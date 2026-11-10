@@ -6442,18 +6442,70 @@ function startTour(){
   });
 })();
 
-/* 「检查更新」同理：按钮 HTML 在脚本之后才解析，直接取会是 null。 */
+/* 「检查更新」与更新源设置同理：按钮 HTML 在脚本之后才解析，直接取会是 null。 */
 (function bindUpdateEntry(){
+  function q(id){ return document.getElementById(id); }
+
   document.addEventListener("click", function(e){
     var t = e.target;
-    if (!t || !t.closest || !t.closest("#pmCheckBtn")) return;
-    if (!window.UPDATE) { try { toast("这台设备的版本不支持联网更新"); } catch (err) {} return; }
-    UPDATE.check().then(function(){
-      var s = UPDATE.state;
-      if (!s.hasContent && !s.hasApp) { try { toast("已是最新"); } catch (err) {} }
-    })["catch"](function(err){
-      try { toast("检查失败：" + ((err && err.message) || "网络不可用")); } catch (err2) {}
-    });
+    if (!t || !t.closest) return;
+
+    /* 检查更新 */
+    if (t.closest("#pmCheckBtn")) {
+      if (!window.UPDATE) { try { toast("这台设备的版本不支持联网更新"); } catch (err) {} return; }
+      UPDATE.check().then(function(){
+        var s = UPDATE.state;
+        if (!s.hasContent && !s.hasApp) { try { toast("已是最新"); } catch (err) {} }
+      })["catch"](function(err){
+        var msg = (err && err.message) || "网络不可用";
+        if (window.UPDATE && UPDATE.state.noSource) return;   /* 未设置源时面板已有说明 */
+        try { toast("检查失败：" + msg); } catch (err2) {}
+      });
+      return;
+    }
+
+    /* 展开更新源输入框 */
+    if (t.closest("#updSrcEdit")) {
+      var box = q("updSrcBox"), inp = q("updSrcInput");
+      if (!box || !inp) return;
+      var cur = window.UPDATE ? UPDATE.sourceBase().replace(/^https?:\/\//i, "").replace(/\/+$/, "") : "";
+      inp.value = cur;
+      box.hidden = false;
+      setTimeout(function(){ try { inp.focus(); } catch (err) {} }, 30);
+      return;
+    }
+
+    if (t.closest("#updSrcCancel")) {
+      var b0 = q("updSrcBox");
+      if (b0) b0.hidden = true;
+      return;
+    }
+
+    /* 保存更新源并立刻检查一次 */
+    if (t.closest("#updSrcSave")) {
+      var inp2 = q("updSrcInput"), b2 = q("updSrcBox");
+      if (!inp2 || !window.UPDATE) return;
+      var v = inp2.value.trim();
+      UPDATE.setSource(v);
+      if (b2) b2.hidden = true;
+      try { inp2.blur(); } catch (err) {}
+      if (!v) { try { toast("已清空更新源"); } catch (err) {} return; }
+      UPDATE.check().then(function(){
+        var s = UPDATE.state;
+        if (!s.hasContent && !s.hasApp) { try { toast("已连上，当前是最新版本"); } catch (err) {} }
+      })["catch"](function(err){
+        try { toast("连不上：" + ((err && err.message) || "未知原因")); } catch (err2) {}
+      });
+      return;
+    }
+  });
+
+  /* 输入框里回车 = 点保存 */
+  document.addEventListener("keydown", function(e){
+    if (e.key !== "Enter") return;
+    if (!e.target || e.target.id !== "updSrcInput") return;
+    var b = q("updSrcSave");
+    if (b) b.click();
   });
 })();
 
@@ -9972,9 +10024,25 @@ try { setupFluidBackground(); } catch (e) {}
         <button class="pm-tour" id="pmTourBtn" type="button">▶ 看新手教程（约 1 分钟，跟着点一遍就会）</button>
         <div class="pm-upd">
           <div class="pm-upd-head">
-            <span class="pm-ver">版本 <b id="pmVerText">2026.11.10-1500</b></span>
+            <span class="pm-ver">版本 <b id="pmVerText">2026.11.10-1900</b></span>
             <button class="pm-upd-btn" id="pmCheckBtn" type="button">检查更新</button>
           </div>
+
+          <div class="upd-src">
+            <span class="upd-src-k">更新源</span>
+            <span class="upd-src-v unset" id="updSrcVal">未设置</span>
+            <button class="upd-src-edit" id="updSrcEdit" type="button">设置</button>
+          </div>
+
+          <div class="upd-src-box" id="updSrcBox" hidden>
+            <input class="pm-input" id="updSrcInput" placeholder="192.168.1.5:8800" autocomplete="off" spellcheck="false" />
+            <div class="upd-src-acts">
+              <button class="upd-go" id="updSrcSave" type="button">保存并检查</button>
+              <button class="upd-go ghost" id="updSrcCancel" type="button">取消</button>
+            </div>
+            <div class="pm-hint">填电脑上运行「发布到手机」后显示的那个地址。只填 IP 和端口也行，会自动补全。</div>
+          </div>
+
           <div class="pm-upd-body" id="pmUpdBody"></div>
         </div>
       </div>

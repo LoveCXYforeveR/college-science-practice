@@ -2002,6 +2002,33 @@ html.is-mobile .pick-bar{bottom:calc(52px + env(safe-area-inset-bottom, 0px)); p
 .upd-go.ghost{background:var(--surface); color:var(--act); border:1px solid var(--act-line)}
 .upd-go.ghost:hover{background:var(--act-soft)}
 
+/* 更新源：一行「更新源 192.168.1.5:8800 [设置]」，
+   点「设置」才展开输入框 —— 平时不占版面，也不吓人。 */
+.upd-src{
+  display:flex; align-items:center; gap:7px; margin-top:9px; padding-top:9px;
+  border-top:.5px solid var(--line2); font-size:11px; min-width:0;
+}
+.upd-src-k{color:var(--t3); flex:none}
+.upd-src-v{
+  color:var(--t2); min-width:0; overflow:hidden; text-overflow:ellipsis;
+  white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+.upd-src-v.unset{color:var(--t3)}
+.upd-src-edit{
+  margin-left:auto; flex:none; padding:3px 9px; border-radius:7px; font-family:inherit;
+  border:1px solid var(--line); background:none; color:var(--act);
+  font-size:11px; font-weight:600; cursor:pointer; transition:all .15s;
+}
+.upd-src-edit:hover{border-color:var(--act-line); background:var(--act-soft)}
+.upd-src-box{margin-top:9px}
+.upd-src-box[hidden]{display:none}
+.upd-src-box .pm-input{margin:0}
+.upd-src-box .pm-hint{margin-top:6px}
+.upd-src-acts{display:flex; gap:8px; margin-top:8px}
+.upd-src-acts .upd-go{padding:8px 10px; font-size:12px}
+.pm-upd-body{margin-top:10px}
+.pm-upd-body:empty{display:none}
+
 /* 检测到更新时，「我的」入口右上角一个点 —— 比弹 toast 安静，也不会打断答题 */
 #profileBtn.has-dot{position:relative}
 #profileBtn.has-dot::after{

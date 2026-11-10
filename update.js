@@ -20,9 +20,13 @@
 
   /* 本地主程序版本。必须和 index.html 里 #pmVerText 的初始文案一致，
      _proto/publish_update.js 会校验这两处，不一致直接报错。 */
-  var LOCAL_VERSION = "2026.11.10-1500";
+  var LOCAL_VERSION = "2026.11.10-1900";
 
-  var DEFAULT_SOURCE = "https://lovecxyforever.github.io/college-science-practice/";
+  /* 默认更新源。
+     本地版不预设任何公网地址 —— 更新源改由「我的 → 其他」里填电脑地址，
+     或者打包时由 _build_apk_assets.js 注入 window.__UPDATE_SOURCE__
+     （发布工具会把当前电脑的局域网地址烧进包里，装上就能连）。 */
+  var DEFAULT_SOURCE = "";
   var LS_SOURCE = "sd_update_source";      /* 可覆盖的内容源（设置里留好了口子） */
   var LS_STATE  = "sd_update_state";
   var DB_NAME   = "sd_update_v1";
@@ -40,6 +44,7 @@
     apk: null,
     hasApp: false,
     hasContent: false,
+    noSource: false,
     appliedContent: "",
     lastError: "",
     lastToastAt: 0,
@@ -73,13 +78,26 @@
   /* ------------------------------------------------------------------
      工具
      ------------------------------------------------------------------ */
+  /* 允许只填「192.168.1.5:8800」或「192.168.1.5」：自动补协议和结尾斜杠。
+     手机上手动输入东西，多敲一个 http:// 就多一次出错机会。 */
+  function normalizeSource(raw) {
+    var s = String(raw == null ? "" : raw).replace(/\s+/g, "");
+    if (!s) return "";
+    s = s.replace(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//, function (m) {
+      /* 保留 http/https，其它协议（比如手滑打成 ftp://）一律当没写 */
+      return /^https?:\/\//i.test(m) ? m : "";
+    });
+    if (!/^https?:\/\//i.test(s)) s = "http://" + s;
+    if (s.charAt(s.length - 1) !== "/") s += "/";
+    return s;
+  }
+
   function sourceBase() {
     var s = "";
     try { s = localStorage.getItem(LS_SOURCE) || ""; } catch (e) {}
-    s = String(s || DEFAULT_SOURCE).replace(/\s+/g, "");
-    if (!/^https?:\/\//i.test(s)) s = DEFAULT_SOURCE;
-    if (s.charAt(s.length - 1) !== "/") s += "/";
-    return s;
+    if (!s) s = (typeof window.__UPDATE_SOURCE__ === "string") ? window.__UPDATE_SOURCE__ : "";
+    if (!s) s = DEFAULT_SOURCE;
+    return normalizeSource(s);
   }
 
   /* 版本号分段比较：2026.11.10-1500 这种格式，逐段比数字。
@@ -326,8 +344,19 @@
 
   function check() {
     var base = sourceBase();
-    state.busy = "check";
     state.lastError = "";
+
+    /* 没配更新源就不发请求，也不要弹错误 —— 首次装上的正常状态 */
+    if (!base) {
+      state.busy = "";
+      state.noSource = true;
+      state.checkedAt = 0;
+      saveState();
+      markUI();
+      return Promise.reject(new Error("还没有设置更新源"));
+    }
+    state.noSource = false;
+    state.busy = "check";
     markUI();
 
     return reqText(base + "version.json?t=" + Date.now(), 8000)
@@ -343,8 +372,14 @@
         state.pack = (v.pack && v.pack.url) ? v.pack : null;
         state.apk = (v.apk && v.apk.url) ? v.apk : null;
 
+        /* 清单里的 url 都是相对清单所在目录的文件名，这里统一补成绝对地址。
+           漏了任何一个，手机端拿到的就是「作品-xxx.apk」这种文件名，
+           原生下载器只收 http(s)，会静默什么都不做。 */
         if (state.pack && !/^https?:/i.test(String(state.pack.url))) {
           state.pack.url = base + String(state.pack.url).replace(/^\.?\//, "");
+        }
+        if (state.apk && !/^https?:/i.test(String(state.apk.url))) {
+          state.apk.url = base + String(state.apk.url).replace(/^\.?\//, "");
         }
         state.hasApp = !!state.remoteApp && verCmp(state.remoteApp, LOCAL_VERSION) > 0;
         state.hasContent = !!state.pack && !!state.remoteContent &&
@@ -457,18 +492,29 @@
     var a = state.apk;
     if (!a || !a.url) return false;
     var url = String(a.url);
-    var name = "作品-" + (state.remoteApp || "new") + ".apk";
+    /* 原生下载器只认 http(s)。走到这里说明 check() 没把地址补全，
+       与其让用户「点了没反应」，不如明确说一句。 */
+    if (!/^https?:/i.test(url)) {
+      try { console.log("UPDATE_APK_BAD_URL " + url); } catch (e) {}
+      try { toast("下载地址不对：" + url); } catch (e) {}
+      return false;
+    }
+    /* 文件名必须纯 ASCII，并且真的做一次编码：
+       DownloadManager 拼 URL 时不会替我们转义中文，
+       表现是 Toast 说「已开始下载」，但一条请求都发不出去。 */
+    var name = "zuopin-" + String(state.remoteApp || "new").replace(/[^\w.\-]+/g, "_") + ".apk";
+    var finalUrl = url.replace(/[^\x00-\x7F]/g, function (c) { return encodeURIComponent(c); });
 
     try {
       if (window.AndroidUI && typeof window.AndroidUI.download === "function") {
-        window.AndroidUI.download(url, name);
+        window.AndroidUI.download(finalUrl, name);
         return true;
       }
     } catch (e) {}
     /* 浏览器 / 桌面版：新窗口打开，交给浏览器自己的下载 */
     try {
-      var w = window.open(url, "_blank");
-      if (!w) location.href = url;
+      var w = window.open(finalUrl, "_blank");
+      if (!w) location.href = finalUrl;
       return true;
     } catch (e) { return false; }
   }
@@ -520,9 +566,20 @@
 
     var html = "";
     var packBytes = state.pack ? kbText(state.pack.bytes) : "";
+    var base = sourceBase();
+
+    /* 更新源那一行（在卡片外面，单独更新） */
+    var srcEl = document.getElementById("updSrcVal");
+    if (srcEl) {
+      srcEl.textContent = base ? base.replace(/^https?:\/\//i, "").replace(/\/+$/, "") : "未设置";
+      if (base) srcEl.classList.remove("unset");
+      else srcEl.classList.add("unset");
+    }
 
     if (state.busy === "download") {
       html = '<div class="upd-note">正在下载内容包…</div>';
+    } else if (!base) {
+      html = '<div class="upd-note">还没设置更新源。点上面的「设置」，填电脑上运行「发布到手机」后显示的那个地址，之后就会自动收到新版本。</div>';
     } else if (state.hasContent || state.hasApp) {
       html += '<div class="upd-card">';
       html += '<div class="upd-card-t">可用更新</div>';
@@ -660,8 +717,33 @@
     tryMergeBank: tryMergeBank,
     clearOverlay: clearOverlay,
     sourceBase: sourceBase,
+    normalizeSource: normalizeSource,
     setSource: function (s) {
-      try { localStorage.setItem(LS_SOURCE, String(s || "")); } catch (e) {}
+      var n = normalizeSource(s);
+      try { localStorage.setItem(LS_SOURCE, n); } catch (e) {}
+      /* 换了源，上一次的检查结果就作废了 */
+      state.checkedAt = 0;
+      state.remoteApp = "";
+      state.remoteContent = "";
+      state.notes = [];
+      state.pack = null;
+      state.apk = null;
+      state.hasContent = false;
+      state.hasApp = false;
+      state.lastError = "";
+      saveState();
+      markUI();
+      return n;
+    },
+    /* 清掉本地已应用的内容覆盖，回到 APK 自带的内容 */
+    resetContent: function () {
+      return clearOverlay().then(function () {
+        overlay.solutions = [];
+        overlay.bank = null;
+        state.appliedContent = "";
+        saveState();
+        markUI();
+      });
     },
     verCmp: verCmp,
     cksum: cksum

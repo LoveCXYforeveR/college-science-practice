@@ -41,3 +41,7 @@ desktop.ini
 _tmp_api/
 _tmp_*/
 _tmp_*.json
+
+# ===== 局域网发布产物（体积大、每台机器不同）=====
+_ota/
+_ota_source.txt

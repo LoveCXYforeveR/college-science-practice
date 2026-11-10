@@ -209,6 +209,52 @@ getUserMedia（ideal 4096） → getCapabilities() 逼到上限
 
 所以只做「下载到下载目录 + 用户点一下装」，且 `update.js` 里 `apk.url` 留空时只提示、不给按钮。
 
+### 分发：电脑直发，不经过任何服务器
+
+`update.js` 只认一个东西：**更新源地址**（`localStorage.sd_update_source`，
+没有就用打包时注入的 `window.__UPDATE_SOURCE__`）。
+
+所以分发方式与客户端无关——`scripts/serve-update.js` 在电脑上起一个 HTTP 服务，
+手机连同一个 WiFi 来拉就行。不用买服务器、不用传网盘、不依赖 GitHub。
+
+代价是**局域网服务是 HTTP 明文**，而 Android 9+ 默认禁止明文请求。
+这是绕不过去的：局域网 IP 随时会变，不可能有公网证书，自签证书 WebView 又不认。
+所以 `AndroidManifest.xml` 里开了 `usesCleartextTraffic="true"`——
+明文请求只指向用户自己填的局域网地址，不涉及任何第三方。
+
+三个实现细节，都踩过：
+
+1. **找 IP 不能靠网卡名字猜**。同一台电脑上可能同时有「WLAN 4 192.168.137.1」
+   （Windows 移动热点）、「以太网 172.29.x」（虚拟网络）和 VPN 网卡。
+   做法是用 UDP `connect` 一下公网 DNS，问出「走默认路由那块网卡」的地址
+   （不真的发包），给它最高优先级，其余按名字打分做备选。
+2. **清单里的 url 必须补成绝对地址**。`apk.url` / `pack.url` 只写文件名，
+   客户端按清单所在目录拼全。漏补任意一个，原生下载器拿到的就是裸文件名，
+   直接静默返回，表现为「点了没反应」。
+3. **文件名必须纯 ASCII**。中文名拼进 URL 时不会被自动转义，
+   服务端连一条请求都收不到。
+
+### 为什么不用 DownloadManager
+
+最初用 `DownloadManager.enqueue()`，在模拟器上的表现是：Toast 说「已开始下载」，
+服务端也收到了请求，但文件一个字节都没写。
+
+两个坑叠在一起：
+
+- **中文文件名** → 请求发不出去（见上）
+- **`setDestinationInExternalPublicDir`** → Android 13+ 上 APK 不属于媒体集合，
+  系统会静默丢弃这个任务。改成不指定 destination 仍然不行
+
+现在是自己下载：`HttpURLConnection` 读进内存（APK 2 MB 量级，可接受）→
+`MediaStore` 写公共「下载」目录 → 拿到 `content://` URI →
+`ACTION_VIEW` 拉起系统安装器。
+
+这条路的额外好处是**失败能说清原因**：HTTP 码、保存失败、权限没开，
+都有各自的提示；DownloadManager 只会静默不干活。
+
+`minSdk` 是 24，API 24–28 上 `MediaStore.Downloads` 不可用、也拿不到
+`content://` URI，降级成「已保存到下载目录，请手动点开安装」。
+
 ## 九、关键取舍
 
 | 决策 | 选了 | 放弃了 | 理由 |
@@ -220,5 +266,7 @@ getUserMedia（ideal 4096） → getCapabilities() 逼到上限
 | 后端 | 桌面版才需要 | 统一后端 | 手机端直连模型服务，省掉部署成本 |
 | 依赖 | 只有 KaTeX | 其他库一律不引 | 单文件体积与老 WebView 兼容性 |
 | 更新方式 | 内容热更（数据合并） | 替换脚本 / WebView 自更新 | 最坏情况退化成「新题没进来」，不会白屏 |
+| 更新分发 | 电脑局域网直发 | 云服务器 / GitHub Pages | 没有运维成本，也不用把内嵌 Key 的 APK 传到公网 |
 | 主程序更新 | 下载 + 用户手动装 | 静默自更新 | 避免安装权限门槛，也避免内嵌 Key 随 APK 公开 |
+| APK 下载 | 自己下 + MediaStore | DownloadManager | 后者在部分 ROM 上静默丢任务，且失败原因不可见 |
 | 完整性校验 | FNV-1a + 字符数 | SHA-256 | `crypto.subtle` 在 `file://` 下不一定可用 |
