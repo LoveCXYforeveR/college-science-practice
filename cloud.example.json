@@ -1,0 +1,21 @@
+{
+  "_说明": [
+    "复制这个文件为 cloud.json，把下面 5 项换成你自己的，然后就不用再管了。",
+    "cloud.json 里有密钥，已经写进 .gitignore，不会被提交。",
+    "",
+    "bucket     = 存储桶名，必须带 -APPID 后缀，例如 zuopin-1250000000",
+    "region     = 桶所在地域，例如 ap-guangzhou（广州）、ap-shanghai（上海）",
+    "secretId   = 腾讯云 API 密钥的 SecretId，以 AKID 开头",
+    "secretKey  = 对应的 SecretKey",
+    "publicBase = 桶的访问域名，末尾不要带路径",
+    "             默认域名形如 https://zuopin-1250000000.cos.ap-guangzhou.myqcloud.com/",
+    ""
+  ],
+
+  "provider": "cos",
+  "bucket": "填你的桶名-1250000000",
+  "region": "ap-guangzhou",
+  "secretId": "填以 AKID 开头的 SecretId",
+  "secretKey": "填 SecretKey",
+  "publicBase": "https://填你的桶名.cos.ap-guangzhou.myqcloud.com/"
+}

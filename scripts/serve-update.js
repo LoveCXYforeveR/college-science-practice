@@ -36,6 +36,19 @@ const PORT = Number(arg("port", 8800)) || 8800;
 const FORCE_IP = (typeof arg("ip", "") === "string") ? arg("ip", "") : "";
 const PREPARE_ONLY = !!arg("prepare", false);
 const NO_APK = !!arg("no-apk", false);
+/* --base：直接用给定的更新源地址（云端分发时由 publish-cloud.js 传公网域名），
+   跳过局域网地址探测。 */
+const BASE_ARG = (typeof arg("base", "") === "string") ? arg("base", "") : "";
+/* --no-serve：只把 _ota/ 准备好就退出，不起 HTTP 服务（打包上传到对象存储时用） */
+const NO_SERVE = !!arg("no-serve", false);
+
+function normBase(s) {
+  let v = String(s == null ? "" : s).trim();
+  if (!v) return "";
+  if (!/^https?:\/\//i.test(v)) v = "https://" + v;
+  if (v.charAt(v.length - 1) !== "/") v += "/";
+  return v;
+}
 
 /* ---------------- 找局域网地址 ---------------- */
 /* 光看网卡名字猜不准：这台电脑上可能同时有「WLAN 4 192.168.137.1」（Windows 移动热点）、
@@ -121,16 +134,22 @@ function findApk() {
   const outIp = await outboundIP();
   const cands = lanCandidates(outIp);
 
-  if (!cands.length) {
-    console.error("\n  ✗ 没找到局域网地址。电脑是不是没连 WiFi / 网线？\n");
-    process.exit(1);
+  let BASE = normBase(BASE_ARG);
+
+  if (!BASE) {
+    if (!cands.length) {
+      console.error("\n  ✗ 没找到局域网地址。电脑是不是没连 WiFi / 网线？");
+      console.error("    如果是要发到云端，用 --base https://你的域名/ 指定地址。\n");
+      process.exit(1);
+    }
+    const pick = FORCE_IP
+      ? { address: FORCE_IP, name: "手动指定", score: 999, outbound: false }
+      : cands[0];
+    BASE = "http://" + pick.address + ":" + PORT + "/";
+  } else {
+    /* 云端模式：没有「本机地址」这个概念，只用于打印 */
+    var pick = { address: BASE.replace(/^https?:\/\//i, "").replace(/\/$/, ""), name: "云端", outbound: false };
   }
-
-  const pick = FORCE_IP
-    ? { address: FORCE_IP, name: "手动指定", score: 999, outbound: false }
-    : cands[0];
-
-  const BASE = "http://" + pick.address + ":" + PORT + "/";
 
   /* ---- 版本清单 ---- */
   const VER_FILE = path.join(ROOT, "version.json");
@@ -210,20 +229,31 @@ function findApk() {
   /* ---- 打印 ---- */
   const W = 54;
   console.log("\n" + "=".repeat(W));
-  console.log("  手机上填这个地址（和电脑连同一个 WiFi）：\n");
-  console.log("      " + pick.address + ":" + PORT);
+  if (BASE_ARG) {
+    console.log("  更新源（云端）：");
+    console.log("      " + BASE);
+  } else {
+    console.log("  手机上填这个地址（和电脑连同一个 WiFi）：");
+    console.log("      " + pick.address + ":" + PORT);
+  }
   console.log("\n  位置：「我的 → 其他 → 更新源 → 设置」");
   console.log("=".repeat(W));
   rows.forEach((r) => {
     console.log("  " + String(r[0]).padEnd(6) + "  " + String(r[1]).padEnd(34) + " " + r[2]);
   });
-  if (cands.length > 1) {
+  if (!BASE_ARG && cands.length > 1) {
     console.log("\n  这台电脑还有别的网卡。如果手机连不上，换一个再试：");
     cands.slice(0, 5).forEach((c) => {
       console.log("      --ip " + c.address.padEnd(16) + " (" + c.name + ")");
     });
   }
   console.log("");
+
+  if (NO_SERVE) {
+    console.log("  上传目录已准备好：" + path.relative(REPO_ROOT, OTA));
+    console.log("  这个目录里的文件就是手机需要拉的全部内容。\n");
+    process.exit(0);
+  }
 
   /* ---- 起服务 ---- */
   const MIME = {
