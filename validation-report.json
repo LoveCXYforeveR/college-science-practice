@@ -1,0 +1,75 @@
+{
+  "generatedAt": "2026-11-11T06:29:00.760Z",
+  "root": "作品",
+  "strict": false,
+  "config": {
+    "minQuestionsPerPaper": 1
+  },
+  "issues": [
+    {
+      "rule": "options.dupText",
+      "severity": "warn",
+      "bucket": "mismatch",
+      "where": "gs_ode_q190",
+      "detail": "选项文字重复",
+      "id": "gs_ode_q190"
+    },
+    {
+      "rule": "options.dupText",
+      "severity": "warn",
+      "bucket": "mismatch",
+      "where": "la_quadratic_q109",
+      "detail": "选项文字重复",
+      "id": "la_quadratic_q109"
+    },
+    {
+      "rule": "content.semantics",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "题干/解析的学科正确性、干扰项质量、公式语义：机器不判定，需人工抽验",
+      "detail": null,
+      "id": null,
+      "count": 8033
+    },
+    {
+      "rule": "content.source",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "题目缺 src 来源标记：不推断来源，只统计",
+      "detail": null,
+      "id": null,
+      "count": 2143
+    },
+    {
+      "rule": "sw.bankJson",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "sw.js",
+      "detail": "bank.json 不在预缓存清单：首次联网后进运行时缓存，装完即断网的极端场景由 bank.js 兜底",
+      "id": null,
+      "count": 1
+    }
+  ],
+  "counts": {
+    "auto_verified": 8040,
+    "unverifiable": 10176,
+    "mismatch": 2,
+    "errors": 0,
+    "warnings": 2
+  },
+  "stats": {
+    "subjects": 4,
+    "papers": 44,
+    "questions": 8033,
+    "noSourceTag": 2143,
+    "questionsWithFormula": 0,
+    "reportAgeDays": 0,
+    "swCache": "sd-math-pwa-v44",
+    "swAssets": 22,
+    "swAssetsHash": "c197aa0f"
+  },
+  "appVersion": "2026.11.10-1900",
+  "contentVersion": "2026.11.10-0745",
+  "swCache": "sd-math-pwa-v44",
+  "manifestFile": "version.json"
+}

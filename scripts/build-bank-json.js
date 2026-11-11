@@ -11,6 +11,7 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
+const QIDS = require("./lib/question-ids.js");
 
 const ROOT = path.resolve(__dirname, "..");
 const OUT = path.join(ROOT, "bank.json");
@@ -35,20 +36,48 @@ if (!BANK || typeof BANK !== "object") {
   process.exit(1);
 }
 
+/* bank_extra.js 只是定义 BANK_EXTRA，并不会自己并进 BANK。
+ * 以前这里只 vm 加载不合并，导致那 21 道补充题只存在于兜底路径（bank.js + bank_extra.js），
+ * 正常走 bank.json 的用户永远看不到——线上首页比分发出去的数据少 21 题。
+ * 合并规则只有一份：scripts/lib/bank-count.js 的 mergeExtra。
+ */
+const { mergeExtra } = require("./lib/bank-count.js");
+let extraQ = 0;
+if (ctx.BANK_EXTRA) {
+  Object.keys(ctx.BANK_EXTRA).forEach(s => (ctx.BANK_EXTRA[s] || []).forEach(c => {
+    extraQ += (c.questions || []).length;
+  }));
+}
+const MERGED = mergeExtra(BANK, ctx.BANK_EXTRA || null);
+
+/* 题目稳定 ID：在这里统一补齐，规则只有一份（scripts/lib/question-ids.js）。
+ * 运行时 buildBankPapers() 另有兜底，因为单文件版内联的是 bank.js 而不是本文件产物。 */
+const ids = QIDS.normalizeBank(MERGED);
+if (ids.conflicts.length) {
+  console.error("题目 ID 冲突（" + ids.conflicts.length + " 处）：");
+  ids.conflicts.slice(0, 10).forEach(function (c) {
+    console.error("  " + c.subject + "/" + c.paper + "  " + c.id + "  位置 " + c.at.join(" & "));
+  });
+  process.exit(1);
+}
+
 let questions = 0, categories = 0;
-Object.keys(BANK).forEach(function (subject) {
-  (BANK[subject] || []).forEach(function (cat) {
+Object.keys(MERGED).forEach(function (subject) {
+  (MERGED[subject] || []).forEach(function (cat) {
     categories++;
     questions += (cat.questions || []).length;
   });
 });
 
-const json = JSON.stringify(BANK);
+const json = JSON.stringify(MERGED);
 fs.writeFileSync(OUT, json, "utf8");
 
 const mb = (n) => (n / 1048576).toFixed(2) + "MB";
 console.log("bank.json 已生成");
-console.log("  学科 " + Object.keys(BANK).length +
-            " / 分类 " + categories + " / 题目 " + questions);
+console.log("  学科 " + Object.keys(MERGED).length +
+            " / 分类 " + categories + " / 题目 " + questions +
+            "（其中 bank_extra 并入 " + extraQ + " 道）");
+console.log("  题目 ID：补写 " + ids.added + " / 已有 " + (questions - ids.added) +
+            " / 冲突 " + ids.conflicts.length);
 console.log("  体积 " + mb(fs.statSync(OUT).size) +
             "（源 bank.js " + mb(fs.statSync(path.join(ROOT, "bank.js")).size) + "）");

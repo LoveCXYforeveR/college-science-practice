@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# 只读仓库；本仓库的发布与上传一律由人工显式触发，CI 绝不推送/上传
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install test deps
+        run: npm install --no-audit --no-fund
+
+      # 灰度规则：严格模式每次都跑、每次都把债务打印出来，但当前存量
+      # 软警告不阻塞合并。等覆盖率收敛后把这一步的 continue-on-error 去掉即可，
+      # 校验器一行都不用改。
+      - name: Strict validation (report only)
+        run: node scripts/validate.js --strict
+        continue-on-error: true
+
+      # 硬门禁 + 全部回归测试；npm test 的第一步就是不带 --strict 的 validate.js
+      - name: Validate and test
+        run: npm test

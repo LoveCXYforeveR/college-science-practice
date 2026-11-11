@@ -766,6 +766,14 @@ function buildBankPapers() {
     BANK[subject].forEach(function(cat){
       var code = "B_" + cat.id;
       var kept = cat.questions.map(function(q, i){
+        /* 题目稳定 ID 的运行时兜底：单文件版内联的是 bank.js（无 id），
+           在线版/APK 读的是 bank.json（构建时已带 id）。两路在这里对齐。
+           注意：id 只是附加身份，绝不参与排序；num = i+1 仍是全部做题状态
+           和 knowledge.js 静态标注表的锚点，改了历史记录会整体错位。 */
+        if (q && typeof q === "object" &&
+            !/^[A-Za-z0-9_]+_q[A-Za-z0-9_]+$/.test(String(q.id || ""))) {
+          q.id = cat.id + "_q" + (i + 1);
+        }
         return { q: q, num: i + 1, key: qkey(q.q) };
       }).filter(function(o){
         if (o.key.length <= 8) return true;      /* 题干过短不做去重，避免误杀 */
@@ -780,7 +788,7 @@ function buildBankPapers() {
           var q = o.q;
           var sh = bankShuffleQ(q);
           return {
-            num: o.num, type: q.type || "single", question: q.q,
+            num: o.num, id: q.id, type: q.type || "single", question: q.q,
             options: sh ? sh.options : q.options,
             answer: sh ? sh.answer : q.answer,
             explanation: q.explanation || "",
@@ -3500,6 +3508,28 @@ function migrateStateByQid(d){
 var wrongReasons = {};
 var notes = {};
 var dailyAcc = {};
+
+/* ------------------------------------------------------------------
+   作答日志（事件溯源）。
+   参考项目把「只持久化 answers[]、派生状态靠 replay 重建」当作最值钱的一条，
+   但它是「一次可丢弃的诊断会话」；我们是长期学习档案，笔记 / 自定义卷 /
+   错因 / 收藏 / 上传图片都不是作答能重放出来的，照搬会直接丢数据。
+
+   所以这里做「基线 + 增量事件」：
+     · answerLog  append-only 的判分事件，是增量真相源；
+     · logBaseline 升级到 v4 那一刻的派生状态快照（迁移用，只写一次）；
+     · logSince    迁移时刻，日志只记这之后的事件。
+   派生状态 = logBaseline 重放 answerLog。这样以后派生状态的字段结构怎么改，
+   都能从日志重建，不再有「存档结构升级」问题；旧存档无日志则完全走原逻辑。
+
+   **不可重放、必须原样保留**的状态：notes / favorites / wrongReasons /
+   customPapers / solutionBank / photoBank / wrongUploads / weeklyReports /
+   solMastery / solReview / 各类偏好与覆盖值。它们是用户输入的原始事实。
+   ------------------------------------------------------------------ */
+var answerLog = [];
+var logBaseline = null;
+var logSince = 0;
+var ANSWER_LOG_MAX = 5000;
 var REASONS = [
   { id: "concept", label: "概念不清" }, { id: "calc", label: "计算失误" },
   { id: "read", label: "审题错" }, { id: "time", label: "时间不够" }
@@ -3507,10 +3537,17 @@ var REASONS = [
 var composeState = { subject: "高等数学", atom: "all", minDiff: 1,
   types: { single: true, multi: true, judge: true }, count: 10 };
 
-function bumpAccuracy(ok){
-  var k = dayKey(), v = dailyAcc[k] || { right: 0, judged: 0 };
+/* 正确率计数的唯一实现。实时判分、日志重放、外部调用（历史测试 / 控制台）
+   都走这里，避免三条路径各算一份。 */
+function bumpAccuracyAt(st, ok, at){
+  var dk = dayKey(new Date(at));
+  var v = st.dailyAcc[dk] || { right: 0, judged: 0 };
   v.judged++; if (ok) v.right++;
-  dailyAcc[k] = v;
+  st.dailyAcc[dk] = v;
+  return st;
+}
+function bumpAccuracy(ok){
+  bumpAccuracyAt(liveReviewState(), ok, Date.now());
 }
 function renderAccTrend(){
   var svg = document.getElementById("hsmTrendSvg"), lab = document.getElementById("hsmTrendVal");
@@ -3755,24 +3792,68 @@ var SNAP_LS_KEY = "sd_math_snapshots";
 var DAY_MS = 86400000;
 
 function qKey(code, num){ return code + "-" + num; }
-function recordReviewResult(code, num, ok){
-  bumpAccuracy(ok);
-  var k = qKey(code, num), now = Date.now();
-  var it = reviewSchedule[k] || { dueAt: 0, stage: 0, lapses: 0, last: 0 };
-  if (it.last && now - it.last < 60000) return;   /* 重复交卷 / 连点不刷复习等级 */
+
+/* ------------------------------------------------------------------
+   唯一的状态转移实现。实时判分与日志重放共用这一份，避免两条路径漂移。
+   at = 事件时间（实时是 Date.now()，重放是日志里的 at）。
+
+   顺序不能改：正确率先 +1，再判 60 秒防抖。这是升级前的行为，
+   重放必须忠实复现，否则升级前后算出来的 dailyAcc 对不上。
+   ------------------------------------------------------------------ */
+function applyReviewEvent(st, code, num, ok, at){
+  bumpAccuracyAt(st, ok, at);          /* 顺序不能改：先计正确率，再判防抖 */
+  var k = qKey(code, num);
+  var it = st.reviewSchedule[k] || { dueAt: 0, stage: 0, lapses: 0, last: 0 };
+  if (it.last && at - it.last < 60000) return st;   /* 重复交卷 / 连点不刷复习等级 */
   if (!ok) {
     it.stage = 0; it.lapses = (it.lapses || 0) + 1;
-    it.dueAt = now + REVIEW_GAPS[0] * DAY_MS;
-    /* 又错了：撤销「已攻克」，回到薄弱 */
-    if (masteredAt[k]) delete masteredAt[k];
+    it.dueAt = at + REVIEW_GAPS[0] * DAY_MS;
+    if (st.masteredAt[k]) delete st.masteredAt[k];   /* 又错了：撤销「已攻克」 */
   } else {
     it.stage = Math.min((it.stage || 0) + 1, REVIEW_GAPS.length - 1);
-    it.dueAt = now + REVIEW_GAPS[it.stage] * DAY_MS;
-    /* 判分驱动的掌握：连对两次（stage≥2）才算真的会了，比自评可靠 */
-    if (it.stage >= 2) masteredAt[k] = now;
+    it.dueAt = at + REVIEW_GAPS[it.stage] * DAY_MS;
+    if (it.stage >= 2) st.masteredAt[k] = at;        /* 连对两次才算真的会 */
   }
-  it.last = now; reviewSchedule[k] = it;
+  it.last = at; st.reviewSchedule[k] = it;
+  return st;
 }
+
+function liveReviewState(){
+  return { reviewSchedule: reviewSchedule, masteredAt: masteredAt, dailyAcc: dailyAcc };
+}
+function recordReviewResult(code, num, ok){
+  applyReviewEvent(liveReviewState(), code, num, ok, Date.now());
+}
+
+/* 追加一条判分事件。qid 是题目稳定 ID，日志因此不受 num 漂移影响。 */
+function appendAnswerLog(code, num, ok, qid){
+  if (!logSince) logSince = Date.now();
+  answerLog.push({ at: Date.now(), code: code, num: num, ok: !!ok, qid: qid || "" });
+  if (answerLog.length > ANSWER_LOG_MAX) answerLog = answerLog.slice(-ANSWER_LOG_MAX);
+}
+
+/* 从基线重放日志。纯函数：不改任何全局状态，也不改基线对象。 */
+function replayAnswerLog(log, baseline){
+  var bs = baseline || {};
+  var st = { reviewSchedule: {}, masteredAt: Object.assign({}, bs.masteredAt), dailyAcc: {} };
+  var srcR = bs.reviewSchedule || {};
+  Object.keys(srcR).forEach(function(k){
+    st.reviewSchedule[k] = Object.assign({}, srcR[k]);   /* 深拷一层，别改到基线 */
+  });
+  var srcA = bs.dailyAcc || {};
+  Object.keys(srcA).forEach(function(k){
+    var v = srcA[k] || {};
+    st.dailyAcc[k] = { right: Number(v.right) || 0, judged: Number(v.judged) || 0 };
+  });
+  (Array.isArray(log) ? log : []).forEach(function(e){
+    if (!e || !e.code || e.num == null) return;
+    applyReviewEvent(st, e.code, Number(e.num), !!e.ok, Number(e.at) || 0);
+  });
+  return st;
+}
+
+/* 排障入口：控制台可手工触发一次重放，检查派生状态与日志是否一致 */
+window.replayDerivedState = function(){ return replayAnswerLog(answerLog, logBaseline); };
 /* 「已攻克」：错题连对 2 次自动认定；再答错自动撤销 */
 function isMastered(code, num){
   return !!masteredAt[qKey(code, num)];
@@ -5584,6 +5665,100 @@ function atomColdness(){
   });
   return stat;
 }
+/* ------------------------------------------------------------------
+   选题策略：两级去重 + 答错降难度 + 种子化可复现。
+   参考项目把 pickQuestion 写成纯函数，我们也把排序规则独立出来，
+   这样「同一天同一学科出的题永远一致」可被回归测试锁住。
+
+   两级去重：
+     · 本次队列内  —— buildSmartQueue 的 picked[qKey]
+     · 跨会话      —— sd_math_seen.v1，题出给用户时就记，全出过也不卡死
+   ------------------------------------------------------------------ */
+var SEEN_LS_KEY = "sd_math_seen.v1";
+var seenSet = null;
+
+function loadSeen(){
+  if (seenSet) return seenSet;
+  seenSet = {};
+  try {
+    var raw = localStorage.getItem(SEEN_LS_KEY);
+    var d = raw ? JSON.parse(raw) : null;
+    if (d && Array.isArray(d.ids)) d.ids.forEach(function(k){ seenSet[k] = 1; });
+  } catch(e) {}
+  return seenSet;
+}
+/* 题目稳定 ID 优先，拿不到退回 code-num（WU 上传卷等） */
+function qIdentity(code, num){
+  var p = PAPERS[code];
+  if (p && p.questions) {
+    for (var i = 0; i < p.questions.length; i++) {
+      if (p.questions[i].num === num && p.questions[i].id) return p.questions[i].id;
+    }
+  }
+  return qKey(code, num);
+}
+function isSeenQ(code, num){ return !!loadSeen()[qIdentity(code, num)]; }
+function markSeenQ(code, num){
+  var s = loadSeen();
+  s[qIdentity(code, num)] = 1;
+  var keys = Object.keys(s);
+  /* 只留最近 3000 个，避免 localStorage 无限膨胀 */
+  if (keys.length > 3000) {
+    keys.slice(0, keys.length - 3000).forEach(function(k){ delete s[k]; });
+  }
+  try { localStorage.setItem(SEEN_LS_KEY, JSON.stringify({ ids: Object.keys(s) })); } catch(e) {}
+}
+/* 清空「出过」记录（换题库 / 想重新刷一遍时用） */
+function resetSeenQ(){
+  seenSet = {};
+  try { localStorage.setItem(SEEN_LS_KEY, JSON.stringify({ ids: [] })); } catch(e) {}
+}
+
+/* FNV-1a + mulberry32：同一 (seed, key) 永远得到同一个 [0,1) */
+function hashStr(s){
+  var h = 0x811c9dc5;
+  for (var i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
+  }
+  return h >>> 0;
+}
+function rand01(seed, key){
+  var x = hashStr(String(seed) + "|" + String(key));
+  x = (x + 0x6D2B79F5) >>> 0;
+  var t = x;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function smartSeed(){
+  /* 按天定种：同一天同一学科反复点「开始」得到同一份卷，可复现、可回归 */
+  var subs = (typeof smartSubjects !== "undefined" && smartSubjects && smartSubjects.length)
+    ? smartSubjects.join(",") : "all";
+  return "sd-" + dayKey() + "-" + subs;
+}
+
+/* 纯函数：给候选题排最终权重并排序，不改入参。
+   item: { code, num, score, seen, diff }
+   opt : { seed, recentWrong }
+   recentWrong 为真时，难度低的题获得额外优先权（避免连续挫败）。 */
+function rankSmartPool(items, opt){
+  opt = opt || {};
+  var seed = opt.seed || "sd";
+  var recentWrong = !!opt.recentWrong;
+  return items.map(function(it){
+    var w = Number(it.score) || 0;
+    if (it.seen) w += 0.6;                                   /* 出过的题降权，但不排除 */
+    if (recentWrong) w -= (3 - (Number(it.diff) || 3)) * 0.35;  /* 刚答错 → 优先更简单的 */
+    w += rand01(seed, it.code + "|" + it.num) * 0.5;       /* 同分确定性打散 */
+    return { code: it.code, num: it.num, score: it.score, rnd: w, w: w };
+  }).sort(function(a, b){
+    return a.w - b.w || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0) || a.num - b.num;
+  }).map(function(it){
+    return { code: it.code, num: it.num, score: it.score, rnd: it.rnd };
+  });
+}
+
 /* 单题的推荐权重（越小越先推荐）：做错的 → 做过对的 → 未做的按考点冷热微调 */
 function smartScore(code, q, cold){
   var p = PAPERS[code] || {};
@@ -5618,19 +5793,30 @@ function buildSmartQueue(n) {
     picked[k] = true;
     out.push({ code: it.code, num: it.num, score: -10, rnd: 0, review: true });
   });
-  var pool = [];
+  /* 最近答错过 / 有到期复习题 → 下一份卷优先更简单的题，避免连续挫败 */
+  var recentWrong = out.length > 0 ||
+    (typeof answerLog !== "undefined" && answerLog.length && !answerLog[answerLog.length - 1].ok);
   var cold = atomColdness();
+  var seed = smartSeed();
+  var pool = [];
   paperCodes().forEach(function(code){
     if (!allow(code)) return;
     var p = PAPERS[code];
     if (!p) return;
     p.questions.forEach(function(q){
-      if (picked[qKey(code, q.num)]) return;
-      pool.push({ code: code, num: q.num, score: smartScore(code, q, cold), rnd: Math.random() });
+      var k = qKey(code, q.num);
+      if (picked[k]) return;
+      pool.push({
+        code: code, num: q.num,
+        score: smartScore(code, q, cold),
+        seen: isSeenQ(code, q.num),                 /* 跨会话两级去重 */
+        diff: recentWrong ? diffOf(code, q) : 3     /* 只在需要时算难度，别拖慢首屏 */
+      });
     });
   });
-  pool.sort(function(a, b){ return a.score - b.score || a.rnd - b.rnd; });
-  return out.concat(pool.slice(0, Math.max(0, n - out.length)));
+  /* 排序规则独立成纯函数，同种子序列可复现、可回归 */
+  var ranked = rankSmartPool(pool, { seed: seed, recentWrong: !!recentWrong });
+  return out.concat(ranked.slice(0, Math.max(0, n - out.length)));
 }
 
 /* 上次没做完的队列：跳过已经答过的题，接着上一题继续。
@@ -5695,6 +5881,9 @@ function gotoSmart(i) {
   };
   try { saveState(); } catch (e) {}
   var item = smartQueue[i];
+  /* 题一旦出给用户就记进跨会话 seen：下次推荐优先没出过的，
+     但全出过也照样能出（rankSmartPool 只降权不排除） */
+  try { markSeenQ(item.code, item.num); } catch (e) {}
   typeFilter = "all";
   bankView = "quiz";
   loadPaper(item.code);
@@ -8116,8 +8305,13 @@ function revealAnswer(qNum, selected, q, flash) {
   if (!answer) return;
   var isCorrect = isCorrectAnswer(currentPaper, q, selected);
   var selStr = String(selected || "");
-  /* 判分即登记复习排程；整卷提交时未作答的占位 "_" 不算作答 */
-  if (selStr && selStr !== "_") recordReviewResult(currentPaper, qNum, isCorrect);
+  /* 判分即登记复习排程；整卷提交时未作答的占位 "_" 不算作答。
+     先写 append-only 日志（真相源），再走实时状态转移，两者共用
+     applyReviewEvent()，所以重放结果必然与实时结果一致。 */
+  if (selStr && selStr !== "_") {
+    appendAnswerLog(currentPaper, qNum, isCorrect, q && q.id);
+    recordReviewResult(currentPaper, qNum, isCorrect);
+  }
 
   card.classList.add("answered");
   card.classList.add(isCorrect ? "correct" : "wrong");
@@ -8326,7 +8520,9 @@ function idbGet() {
 
 function snapshot() {
   return {
-    app: "sd-math-quiz", version: 3,
+    app: "sd-math-quiz", version: 4,
+    /* 派生状态仍冗余保留，作为回滚与旧版兼容；真相源是 answerLog + logBaseline */
+    answerLog: answerLog, logBaseline: logBaseline, logSince: logSince,
     answers: allAnswers, submitted: allSubmitted,
     customPapers: customPapers, answerOverrides: answerOverrides,
     diffOverrides: diffOverrides, daily: dailyLog,
@@ -8378,6 +8574,12 @@ function snapshot() {
 function saveState() {
   /* 启动阶段（同步基线还没恢复）禁止写盘：否则空状态会覆盖 localStorage 里的旧记录 */
   if (!stateReady) return;
+  /* v3 → v4 迁移：把恢复出来的旧派生状态固化为基线，日志从这一刻起只记增量。
+     没有这一步，升级后第一条日志重放会覆盖掉用户多年积累的复习排程。 */
+  if (!logBaseline) {
+    logBaseline = replayAnswerLog([], liveReviewState());
+    if (!logSince) logSince = Date.now();
+  }
   var data = snapshot();
   try { localStorage.setItem(LS_KEY, JSON.stringify(data)); } catch(e) {}
   if (DESKTOP.active) {
@@ -8636,6 +8838,32 @@ function applyState(d) {
   if (d.currentSubject && allSubjects().indexOf(d.currentSubject) >= 0) currentSubject = d.currentSubject;
   paperCodes().forEach(ensurePaperState);
   if (!PAPERS[currentPaper]) currentPaper = paperCodes()[0];
+
+  /* ---- v4：作答日志恢复 + 派生状态重放（放在所有状态恢复之后） ---- */
+  if (Array.isArray(d.answerLog)) {
+    answerLog = d.answerLog.filter(function(e){
+      return e && e.code && e.num != null && Number(e.at) > 0;
+    }).slice(-ANSWER_LOG_MAX);
+    logSince = Number(d.logSince) || 0;
+    logBaseline = (d.logBaseline && typeof d.logBaseline === "object")
+      ? d.logBaseline
+      : replayAnswerLog([], liveReviewState());
+    /* 只有确有增量事件时才用「基线 + 日志」重建派生表。
+       日志为空却拿基线去覆盖，会冲掉 applyState 上半段按内容哈希重映射
+       出来的复习排程（真实踩过：test_round3 的「复习排程按内容重映射」）。
+       没有增量 = 派生状态以快照里已恢复的值为准。 */
+    if (answerLog.length) {
+      var replayed = replayAnswerLog(answerLog, logBaseline);
+      reviewSchedule = replayed.reviewSchedule;
+      masteredAt = replayed.masteredAt;
+      dailyAcc = replayed.dailyAcc;
+    }
+  } else {
+    /* v3 旧存档没有日志：派生状态原样保留，用户记录一条不丢 */
+    answerLog = [];
+    logSince = 0;
+    logBaseline = null;
+  }
   userAnswers = allAnswers[currentPaper];
   submitted = allSubmitted[currentPaper];
 }

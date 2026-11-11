@@ -249,8 +249,36 @@
      覆盖层先到 / 题库先到，两个方向都要能对齐，所以调用点有两处：
        · loadOverlay() 完成后（题库已就绪就立刻补）
        · ensureBank() 建 PAPER 之前（题库后到就顺手并进去）
-     mergeBank 本身幂等：按卷 id 命中、按题干去重，重复调用不会长出重复题。
+
+     去重键 = id 优先、题干兜底，且一题同时占住两个键。这样：
+       · 新包（有 id）与旧数据（无 id）互相能判重；
+       · 同一题改了题干但 id 不变，不会被当成新题重复追加；
+       · 旧包（无 id）仍然靠题干去重，行为与升级前一致。
+
+     两条不可动摇的底线：
+       1. 只往数组末尾 push，绝不排序 / 插入 / 替换；
+       2. num = 数组下标 + 1 保持不变。
+     因为 allAnswers / reviewSchedule / masteredAt / favorites 等十余张状态表
+     以及 knowledge.js 的静态标注表都锚定在 num 上，且运行时合并没有状态迁移。
      ------------------------------------------------------------------ */
+  /* 与 scripts/lib/question-ids.js、index.html 的 buildBankPapers 逐字一致 */
+  var QID_RE = /^[A-Za-z0-9_]+_q[A-Za-z0-9_]+$/;
+
+  function validQid(v) { return typeof v === "string" && QID_RE.test(v); }
+
+  /* 一题可能既带 id 又带题干，两个键都要占住；无 id 时按追加位置推导一个。
+     与 scripts/lib/question-ids.js 的 keysFor() 语义一致（Node 侧）。 */
+  function qKeys(q, paperId, index) {
+    var out = [];
+    if (!q || typeof q !== "object") return out;
+    if (validQid(q.id)) out.push("id:" + q.id);
+    if (typeof q.q === "string" && q.q) out.push("q:" + q.q);
+    if (!validQid(q.id) && paperId != null && index != null) {
+      out.push("id:" + paperId + "_q" + (index + 1));
+    }
+    return out;
+  }
+
   function mergeBank() {
     if (!overlay.bank) return false;
     if (typeof BANK === "undefined" || !BANK) return false;
@@ -268,15 +296,42 @@
         for (var i = 0; i < target.length; i++) {
           if (target[i] && target[i].id === paper.id) { hit = target[i]; break; }
         }
-        if (!hit) { target.push(paper); changed = true; return; }
-        /* 已有这张卷：按题干去重后追加新题，不动原有的题和顺序 */
+
+        if (!hit) {
+          /* 新卷：整卷归一化 id 后再放入，避免无 id 题混进题库 */
+          var fresh = Array.isArray(paper.questions) ? paper.questions : [];
+          fresh.forEach(function (q, n) {
+            if (q && typeof q === "object" && !validQid(q.id)) {
+              q.id = paper.id + "_q" + (n + 1);
+            }
+          });
+          target.push(paper);
+          changed = true;
+          return;
+        }
+
+        /* 已有这张卷：建立双键集合，只追加没见过的题 */
         var add = Array.isArray(paper.questions) ? paper.questions : [];
         if (!Array.isArray(hit.questions)) { hit.questions = []; }
-        var seen = {};
-        hit.questions.forEach(function (q) { if (q && q.q) seen[q.q] = 1; });
+        var seen = Object.create(null);
+        hit.questions.forEach(function (q, n) {
+          qKeys(q, paper.id, n).forEach(function (k) { seen[k] = 1; });
+        });
+
         add.forEach(function (q) {
-          if (!q || !q.q || seen[q.q]) return;
-          seen[q.q] = 1;
+          if (!q || !q.q) return;
+          var idx = hit.questions.length;      /* 追加位置，决定兜底 id 的编号 */
+          var keys = qKeys(q, paper.id, idx);
+          var dup = false;
+          for (var k = 0; k < keys.length; k++) {
+            if (seen[keys[k]]) { dup = true; break; }
+          }
+          if (dup) return;
+          if (!validQid(q.id)) {
+            q.id = paper.id + "_q" + (idx + 1);
+            keys = qKeys(q, paper.id, idx);
+          }
+          keys.forEach(function (key) { seen[key] = 1; });
           hit.questions.push(q);
           changed = true;
         });

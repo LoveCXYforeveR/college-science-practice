@@ -1,0 +1,11 @@
+{
+  "_说明": [
+    "校验器的例外配置。规则实现里不写任何 `id.startsWith(...)` 之类的学科/前缀特判。",
+    "severity: 把某条规则覆盖为 error 或 warn（默认 error 的规则不可降级）。",
+    "allow: 精确题目 id 白名单，只接受完整 id，不接受前缀或通配符。",
+    "minQuestionsPerPaper: 每卷最少题数。"
+  ],
+  "minQuestionsPerPaper": 1,
+  "severity": {},
+  "allow": {}
+}

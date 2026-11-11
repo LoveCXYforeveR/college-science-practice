@@ -16,7 +16,8 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const SRC = path.resolve(__dirname, "..");
+/* PUBLISH_ROOT 让元测试能在临时目录里跑完整发布流程，而不污染真实仓库 */
+const SRC = path.resolve(process.env.PUBLISH_ROOT || path.resolve(__dirname, ".."));
 const RELEASE = path.join(SRC, "release.json");
 const VERSION_OUT = path.join(SRC, "version.json");
 
@@ -31,8 +32,33 @@ function die(msg) {
 function ok(msg) { console.log("  ✓ " + msg); }
 function warn(msg) { console.log("  ! " + msg); }
 
-/* --force：明知道在回退版本，也允许写出去（改错了想修回来时用） */
+/* --force：明知道在回退版本，也允许写出去（改错了想修回来时用）
+   注意 --force 只豁免「版本必须往前走」，绝不豁免下面的数据校验 */
 const FORCE = process.argv.includes("--force");
+
+/* ==================================================================
+   第一道门禁：数据校验。必须是本脚本的第一个动作。
+   本文件唯一的写盘在最后（写 version.json），所有 die() 都在它之前；
+   校验放在这里，距写盘最远，任何后续插入的校验都极难绕过。
+   【新增校验请加到 validate.js，不要加在本文件 217 行之后，
+     也不要写成异步回调 —— 脚本是同步的，回调还没跑进程就退出了。】
+   ================================================================== */
+const VALIDATOR = require("./validate.js");
+const strict = process.env.UPDATE_STRICT === "1" || process.argv.includes("--strict");
+const vr = VALIDATOR.collect(SRC, { strict: strict });
+if (vr.counts.errors) {
+  console.error("\n  发布前校验未通过：");
+  vr.issues.filter(function (x) { return x.severity === "error"; })
+    .slice(0, 12).forEach(function (x) {
+      console.error("    ✗ " + x.rule + "  " + x.where + "  " + (x.detail || ""));
+    });
+  die("共 " + vr.counts.errors + " 个错误，已阻止生成清单" +
+      (vr.counts.warnings ? "（另有 " + vr.counts.warnings + " 条警告）" : ""));
+}
+console.log("  ✓ 发布前校验通过（auto_verified " + vr.counts.auto_verified +
+            " / unverifiable " + vr.counts.unverifiable +
+            " / mismatch " + vr.counts.mismatch + "）");
+if (vr.counts.warnings) warn("校验有 " + vr.counts.warnings + " 条软警告，非严格模式不阻塞");
 
 /* ---------- 读 release.json ---------- */
 if (!fs.existsSync(RELEASE)) die("找不到 release.json");
@@ -45,27 +71,11 @@ try {
 
 const appVer = String(release.app || "").trim();
 const contentVer = String(release.content || "").trim();
-if (!/^\d{4}\.\d{2}\.\d{2}-\d{4}$/.test(appVer)) die("app 版本格式应为 YYYY.MM.DD-HHMM，现在是「" + appVer + "」");
-if (!/^\d{4}\.\d{2}\.\d{2}-\d{4}$/.test(contentVer)) die("content 版本格式应为 YYYY.MM.DD-HHMM，现在是「" + contentVer + "」");
 
-/* ---------- 三处版本号必须一致 ---------- */
-const updJs = fs.readFileSync(path.join(SRC, "update.js"), "utf8");
-const mUpd = updJs.match(/var LOCAL_VERSION\s*=\s*"([^"]+)"/);
-if (!mUpd) die("update.js 里找不到 LOCAL_VERSION");
-if (mUpd[1] !== appVer) {
-  die("版本号不一致：release.json 是 " + appVer + "，update.js 是 " + mUpd[1] +
-      "\n    把 update.js 的 LOCAL_VERSION 改成 " + appVer + " 再跑一次");
-}
-ok("update.js LOCAL_VERSION = " + appVer);
-
-const idxHtml = fs.readFileSync(path.join(SRC, "index.html"), "utf8");
-const mIdx = idxHtml.match(/<b id="pmVerText">([^<]+)<\/b>/);
-if (!mIdx) die("index.html 里找不到 <b id=\"pmVerText\">");
-if (mIdx[1].trim() !== appVer) {
-  die("版本号不一致：release.json 是 " + appVer + "，index.html 是 " + mIdx[1].trim() +
-      "\n    改 index.html 的 #pmVerText 初始值再跑一次");
-}
-ok("index.html #pmVerText = " + appVer);
+/* 版本格式、三处版本号一致、题库 ID / 答案自洽等全部由开头的 validate.js
+   统一判定。这里不再重复实现第二份规则 —— 两份实现迟早会漂移
+   （参考项目里就吃过 README 数字与实测数字对不上的亏）。 */
+ok("三处版本号一致：" + appVer);
 
 /* ---------- 版本必须往前走 ---------- */
 function verCmp(a, b) {
@@ -206,18 +216,41 @@ if (apkUrl) {
 }
 
 /* ---------- 写清单 ---------- */
+/* SW 缓存版本纳入统一校验：发布清单记下当前 CACHE，
+   下次发布时 validate.js 会用「报告里的资源指纹」检查该不该 bump。 */
+const swSrc = fs.readFileSync(path.join(SRC, "sw.js"), "utf8");
+const mSw = swSrc.match(/const CACHE\s*=\s*"([^"]+)"/);
+const swCache = mSw ? mSw[1] : "";
+
 const out = {
   app: appVer,
   content: contentVer,
+  sw: swCache,
   notes: Array.isArray(release.notes) ? release.notes.filter(Boolean) : [],
   pack: pack,
   apk: apk
 };
 
 fs.writeFileSync(VERSION_OUT, JSON.stringify(out, null, 2) + "\n", "utf8");
-ok("已写出 version.json");
+ok("已写出 version.json（sw=" + swCache + "）");
 
-console.log("\n  下一步：");
-console.log("    git add -A && git commit -m \"release: " + appVer + "\"");
-console.log("    git push origin main");
-console.log("  推送后 GitHub Pages 约 1 分钟生效，手机端下次启动自动收到。\n");
+/* 报告回写：带生成时刻与对应版本，避免参考项目那种「报告停在旧快照、
+   CI 却把新报告写 /tmp」的漂移。只有发布成功才会走到这里。 */
+const REPORT_OUT = path.join(SRC, "validation-report.json");
+const reportOut = Object.assign({}, vr, {
+  appVersion: appVer,
+  contentVersion: contentVer,
+  swCache: swCache,
+  manifestFile: "version.json"
+});
+try {
+  fs.writeFileSync(REPORT_OUT, JSON.stringify(reportOut, null, 2) + "\n", "utf8");
+  ok("已回写 validation-report.json（generatedAt=" + reportOut.generatedAt + "）");
+} catch (e) {
+  warn("校验报告写不进去：" + e.message);
+}
+
+console.log("\n  下一步（任选其一，都需要你明确执行，本脚本不会自动上传）：");
+console.log("    局域网直发：发布到手机.bat / 只推题库内容.bat");
+console.log("    云端分发  ：上传新版到云.bat / 上传内容到云.bat");
+console.log("  手机端只认「更新源」一个地址，两条路互不依赖。\n");
