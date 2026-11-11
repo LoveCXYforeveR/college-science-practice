@@ -28,18 +28,22 @@ const ROOT = path.resolve(process.env.PUBLISH_ROOT || path.resolve(__dirname, ".
 /* 兜底考点：题目没命中任何具体考点时才用它，本身不代表知识，不进图 */
 const FALLBACK_IDS = new Set(["general"]);
 
-function loadAtoms() {
+function loadKnowledge() {
   const p = path.join(ROOT, "knowledge.js");
   const ctx = { console: { log() {} } };
   ctx.window = ctx;
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(p, "utf8"), ctx, { filename: "knowledge.js" });
   if (!ctx.ATOM_KB) throw new Error("knowledge.js 里没有 ATOM_KB");
-  return ctx.ATOM_KB;
+  return ctx;
+}
+function loadAtoms() {
+  return loadKnowledge().ATOM_KB;
 }
 
 function validate() {
-  const atoms = loadAtoms();
+  const KB = loadKnowledge();
+  const atoms = KB.ATOM_KB;
   const file = path.join(ROOT, "prereq.json");
   const result = {
     generatedAt: new Date().toISOString(),
@@ -49,6 +53,38 @@ function validate() {
     stats: {},
   };
   const bad = (rule, where, detail) => result.problems.push({ rule, where, detail });
+
+  /* ---------- 0. 引用完整性（先查，后面都依赖它） ---------- */
+  /* 参考项目靠 id-aliases.json 处理「删了知识点但别处还在引用」。
+     我们没有外部引用方（考点 id 只在 knowledge.js 内部用，改了会整体重生成），
+     所以不需要跳转表；但「引用悬空」这个风险是真实的，用完整性检查直接兜住：
+     每个考点指向的知识点详情、每道题指向的考点，都必须真的存在。 */
+  const KP = KB.KP_BY_ID || {};
+  const QATOM = KB.Q_ATOM || {};
+  const VATOM = KB.V_ATOM || {};
+  let danglingKp = 0, danglingQ = 0, danglingV = 0;
+  Object.keys(atoms).forEach(function (id) {
+    const kp = atoms[id].kpId;
+    if (kp && !KP[kp]) {
+      danglingKp++;
+      bad("ref.kp", id, "kpId「" + kp + "」在 KP_BY_ID 里不存在");
+    }
+  });
+  Object.keys(QATOM).forEach(function (k) {
+    if (QATOM[k] && !atoms[QATOM[k]]) {
+      danglingQ++;
+      if (danglingQ <= 5) bad("ref.question", k, "题目指向的考点「" + QATOM[k] + "」不存在");
+    }
+  });
+  Object.keys(VATOM).forEach(function (k) {
+    if (VATOM[k] && !atoms[VATOM[k]]) {
+      danglingV++;
+      if (danglingV <= 5) bad("ref.variant", k, "变式题指向的考点「" + VATOM[k] + "」不存在");
+    }
+  });
+  result.stats = { refs: { kp: danglingKp, question: danglingQ, variant: danglingV,
+                           atoms: Object.keys(atoms).length,
+                           questions: Object.keys(QATOM).length } };
 
   if (!fs.existsSync(file)) {
     bad("file", "prereq.json", "文件不存在");
@@ -154,7 +190,8 @@ function validate() {
   const hardN = valid.filter(e => e.type === "hard").length;
   const softN = valid.length - hardN;
 
-  result.stats = {
+  /* 合并而不是覆盖：前面的 refs 统计要保留 */
+  result.stats = Object.assign(result.stats || {}, {
     atoms: usable.length,
     covered: usable.length - isolated.length,
     isolated: isolated.length,
@@ -165,7 +202,7 @@ function validate() {
     hard: hardN,
     soft: softN,
     cycles,
-  };
+  });
   if (isolated.length) {
     bad("graph.isolated", "prereq.json",
         isolated.length + " 个考点没有任何先修边：" + isolated.slice(0, 12).join(", "));
@@ -235,6 +272,11 @@ function main(argv) {
   console.log("=== 先修图校验 ===");
   console.log("  考点 " + r.atomCount + " 个 / 边 " + r.edgeCount + " 条" +
               (r.stats.hard !== undefined ? "（hard " + r.stats.hard + " / soft " + r.stats.soft + "）" : ""));
+  if (r.stats.refs) {
+    const f = r.stats.refs;
+    console.log("  引用完整性：考点→知识点 " + f.atoms + " / 题目→考点 " + f.questions +
+                "（悬空 " + (f.kp + f.question + f.variant) + "）");
+  }
   if (r.stats.covered !== undefined) {
     console.log("  覆盖 " + r.stats.covered + " / " + r.stats.atoms +
                 " · 根 " + r.stats.roots + " · 叶 " + r.stats.leaves);

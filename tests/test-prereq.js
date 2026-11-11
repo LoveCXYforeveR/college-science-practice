@@ -63,7 +63,7 @@ console.log("\n=== 图结构 ===");
   console.log("\n=== 答错回溯行为 ===");
 
   let html = fs.readFileSync(path.join(DIR, "index.html"), "utf8");
-  ["papers_core.js", "papers_extra.js", "knowledge.js", "prereq.js",
+  ["papers_core.js", "papers_extra.js", "knowledge.js", "prereq.js", "diagnostic.js",
    "practice.js", "bank.js", "bank_extra.js"].forEach(f => {
     const p = path.join(DIR, f);
     if (!fs.existsSync(p)) return;
@@ -189,6 +189,81 @@ console.log("\n=== 图结构 ===");
     ok(typeof h === "string" && h.indexOf("pre-hint") >= 0, "答错两次 → 产出提示块");
     ok(h.indexOf("data-pre-go=") > 0, "提示块里的按钮带 data-pre-go（可跳转）");
     ok(w.eval(`preHintHTML("${probe.code}", ${probe.num}, true)`) === "", "答对 → 不产出提示");
+  }
+
+  /* ---------------- 确认题：先确认，再回溯 ---------------- */
+  console.log("\n=== 确认题机制（参考项目的核心诊断流程） ===");
+  {
+    /* 错一次：给确认题，但**不**提前置——不能因为一道题就断言整块不会 */
+    w.eval(`
+      answerLog.length = 0;
+      answerLog.push({ at: 1, code: "${probe.code}", num: ${probe.num}, ok: false, qid: "" });
+    `);
+    const h1 = w.eval(`preHintHTML("${probe.code}", ${probe.num}, false)`);
+    ok(h1.indexOf("data-confirm-go=") > 0, "答错 1 次 → 给同考点确认题", h1.slice(0, 80));
+    ok(h1.indexOf("data-pre-go=") < 0, "答错 1 次 → 不提「你前置没学好」（越级判断）");
+
+    /* 错两次：确认题 + 前置提示同时给，用户自己选 */
+    w.eval(`
+      answerLog.length = 0;
+      for (var i = 0; i < 2; i++) answerLog.push({ at: 1 + i, code: "${probe.code}", num: ${probe.num}, ok: false, qid: "" });
+    `);
+    const h2 = w.eval(`preHintHTML("${probe.code}", ${probe.num}, false)`);
+    ok(h2.indexOf("data-confirm-go=") > 0 && h2.indexOf("data-pre-go=") > 0,
+       "答错 2 次 → 确认题与前置提示都在（不替用户做决定）");
+
+    /* 确认题不能是刚做错的那道 —— 否则等于让用户重看同一题 */
+    const cf = JSON.parse(w.eval(`JSON.stringify(confirmPick("${probe.code}", ${probe.num}))`));
+    ok(!!cf, "能拿到确认题", cf);
+    ok(cf && !(cf.code === probe.code && cf.num === probe.num),
+       "确认题不是刚做错的那一道", { picked: cf, wrong: probe });
+
+    /* 确认题必须属于同一考点 */
+    const cfAtom = w.eval(`atomOf("${cf.code}", ${cf.num})`);
+    const wrongAtom = w.eval(`atomOf("${probe.code}", ${probe.num})`);
+    ok(cfAtom === wrongAtom, "确认题属于同一考点（" + cfAtom + "）", { got: cfAtom, want: wrongAtom });
+
+    /* 优先挑没做过的 */
+    const rank = w.eval(`(function(){
+      var ans = allAnswers["${cf.code}"] || {};
+      return ans[${cf.num}] ? "已作答" : "未作答";
+    })()`);
+    ok(rank === "未作答", "确认题优先选没做过的（当前：" + rank + "）");
+  }
+
+  /* ---------------- 诊断题 ---------------- */
+  console.log("\n=== 每个考点的诊断题 ===");
+  {
+    const DIAG_PATH = path.join(DIR, "diagnostic.json");
+    ok(fs.existsSync(DIAG_PATH), "diagnostic.json 存在");
+    const diag = JSON.parse(fs.readFileSync(DIAG_PATH, "utf8"));
+    const picks = diag.picks || {};
+    const usable = Object.keys(ATOMS).filter(k => !FALLBACK_IDS.has(k));
+    ok(Object.keys(picks).length === usable.length,
+       "覆盖率 " + Object.keys(picks).length + " / " + usable.length + "（参考项目是 3421/3421）",
+       usable.filter(k => !picks[k]));
+
+    /* 指向的题必须真实存在，且考点对得上 */
+    let bad = 0;
+    Object.keys(picks).forEach(atom => {
+      const p = picks[atom];
+      const it = JSON.parse(w.eval(`JSON.stringify((atomIndex()["${atom}"]||[]).filter(function(x){return x.code==="${p.code}"&&x.num===${p.num}})[0]||null)`));
+      if (!it) bad++;
+    });
+    ok(bad === 0, "每条诊断题都指向真实存在的题", bad);
+
+    /* 页面里能取到，且取到的属于该考点 */
+    const got = JSON.parse(w.eval(`JSON.stringify(diagnosticFor("int_part"))`));
+    ok(!!got && got.code && got.num, "页面能拿到 int_part 的诊断题", got);
+    if (got) {
+      const a = w.eval(`atomOf("${got.code}", ${got.num})`);
+      ok(a === "int_part", "诊断题确实属于该考点（" + a + "）");
+    }
+    ok(w.eval(`JSON.stringify(diagnosticFor("not_a_real_atom"))`) === "null",
+       "不存在的考点返回 null，不炸");
+
+    /* 诊断题优先给没做过的考点用：做过之后就不该再插队 */
+    ok(w.eval(`atomAcc("int_part") < 0`) === true, "int_part 尚未作答（诊断题会插队）");
   }
 
   dom.window.close();

@@ -105,6 +105,47 @@ try {
      "少 2 条软警告、多 1 条硬错误", b.counts.mismatch + " vs " + (r.counts.mismatch - 1));
   ok(b.issues.some(x => x.rule === "answers.key"), "错误定位到 answers.key 规则");
 
+  console.log("\n=== 字段白名单：拼错字段必须被抓到 ===");
+  {
+    /* 真实场景：answer 手滑写成 Answer，页面读不到答案，
+       这道题会变成「永远没有正确答案」——而且不报任何错。 */
+    const bad = build({
+      "高等数学": [{ id: "gs_limit", name: "极限", desc: "", questions: [
+        { id: "gs_limit_q1", type: "single", q: "题干", options: { A: "甲", B: "乙" },
+          Answer: "A", explanation: "解析", src: "手写" }        /* 大小写错 */
+      ] }]
+    });
+    const r = collect(bad.root, { strict: false });
+    ok(r.issues.some(x => x.rule === "bank.field" && /Answer/.test(x.detail)),
+       "answer 写成 Answer → 报未知字段", r.issues.filter(x => x.rule === "bank.field").map(x => x.detail));
+    ok(r.issues.some(x => x.rule === "answers.present"),
+       "同时报「缺 answer」——两处一起说清问题出在哪");
+
+    /* 自造字段：没人读，以后也没人知道它是什么 */
+    const bad2 = build({
+      "高等数学": [{ id: "gs_limit", name: "极限", desc: "", questions: [
+        q("gs_limit_q1", { difficulty: 3 })
+      ] }]
+    });
+    const r2 = collect(bad2.root, { strict: false });
+    ok(r2.issues.some(x => x.rule === "bank.field" && /difficulty/.test(x.detail)),
+       "塞进来的自造字段 difficulty → 报未知字段");
+
+    /* 卷上的未知字段同样要抓 */
+    const bad3 = build({
+      "高等数学": [{ id: "gs_limit", name: "极限", desc: "", questions: [q("gs_limit_q1")], color: "red" }]
+    });
+    const r3 = collect(bad3.root, { strict: false });
+    ok(r3.issues.some(x => x.rule === "bank.field" && /color/.test(x.detail)),
+       "卷上的未知字段 color → 报未知字段");
+
+    /* 正常数据不能误报 */
+    const good = build();
+    const r4 = collect(good.root, { strict: false });
+    ok(!r4.issues.some(x => x.rule === "bank.field"),
+       "字段都合规的夹具 → 不误报", r4.issues.filter(x => x.rule === "bank.field"));
+  }
+
   console.log("\n=== 报告可序列化（供回写 / CI 消费） ===");
   const json = JSON.stringify(r);
   const back = JSON.parse(json);

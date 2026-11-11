@@ -545,6 +545,7 @@ A. 甲    B. 乙    C. 丙    D. 丁
 <script src="papers_extra.js"></script>
 <script src="knowledge.js"></script>
 <script src="prereq.js"></script>
+<script src="diagnostic.js"></script>
 <script src="practice.js"></script>
 <script src="vendor/katex.min.js"></script>
 <script src="solutions.js"></script>
@@ -3983,6 +3984,11 @@ function nextOf(atom){
 function atomLabel(id){
   return (typeof ATOM_KB !== "undefined" && ATOM_KB[id] && ATOM_KB[id].name) || id;
 }
+/* 考点的诊断题（每考点一道代表题，见 scripts/build-diagnostic.js） */
+function diagnosticFor(atom){
+  if (typeof DIAGNOSTIC === "undefined" || !DIAGNOSTIC || !DIAGNOSTIC.picks) return null;
+  return DIAGNOSTIC.picks[atom] || null;
+}
 
 /* 题目 → 考点 的倒排索引，惰性建一次。
    回溯要在「某个考点」这一层判断，而判分只知道 code/num。 */
@@ -4058,28 +4064,89 @@ function suggestPrereq(code, num){
   };
 }
 
-/* 答错后的前置提示块。返回空串表示不提示（错一次、无可退、前置已掌握都不提示）。 */
+/* 同考点的「确认题」：排除刚做错的那道，优先挑没做过的。
+   为什么要有它：一道题错可能是这道题不会，也可能是这个考点不会。
+   直接跳到「你前置没学好」是越级判断——先用同考点另一道题确认，
+   确认题也错了，才说明是这个考点本身的问题。 */
+function confirmPick(code, num){
+  if (typeof atomOf !== "function") return null;
+  var atom = atomOf(code, num);
+  if (!atom) return null;
+  var list = (atomIndex()[atom] || []).filter(function(it){
+    return !(it.code === code && it.num === num);   /* 不要刚做错的那道 */
+  });
+  if (!list.length) return null;
+  var rank = function(it){
+    var ans = allAnswers[it.code] || {};
+    var q = (PAPERS[it.code] || { questions: [] }).questions.filter(function(x){ return x.num === it.num; })[0];
+    var ua = ans[it.num];
+    if (!ua || !q || !getAnswer(it.code, q)) return 0;              /* 没做过：最优先 */
+    return isCorrectAnswer(it.code, q, ua) ? 2 : 1;                  /* 做错过次之，做对的最次 */
+  };
+  list.sort(function(a, b){ return rank(a) - rank(b); });
+  return list[0];
+}
+
+/* 起一个只有一道题的队列，用来做确认题 */
+function startConfirm(code, num){
+  var atom = (typeof atomOf === "function") ? atomOf(code, num) : null;
+  smartQueue = [{ code: code, num: num, score: 0, rnd: 0 }];
+  smartIdx = 0; smartActive = true;
+  smartLabel = "确认题" + (atom ? " · " + atomLabel(atom) : "");
+  showView("practice");
+  gotoSmart(0);
+}
+
+/* 答错后的两块提示。返回空串表示不提示（错一次、无可退、前置已掌握都不提示）。 */
 function preHintHTML(code, num, ok){
   if (ok) return "";
+  var atom = (typeof atomOf === "function") ? atomOf(code, num) : null;
+  if (!atom) return "";
+  var streak = atomStreak(atom);
+  var cf = streak >= 1 ? confirmPick(code, num) : null;
   var s = suggestPrereq(code, num);
-  if (!s) return "";
-  var why = (s.type === "hard") ? "不先掌握它，这道题大概率还会错" : "补一下能更快上手";
-  return '<div class="pre-hint">' +
-    '<div class="pre-hint-h"><b>可能卡在前置「' + escS(s.prereqName) + '」</b>' +
-      '<small>连错 ' + s.streak + ' 题 · ' + escS(why) + '</small></div>' +
-    '<div class="pre-hint-r">' + escS(s.reason) + '</div>' +
-    '<button type="button" class="pre-hint-b" data-pre-go="' + escS(s.prereq) + '">先去练「' + escS(s.prereqName) + '」</button>' +
-    '</div>';
+  if (!cf && !s) return "";
+
+  var out = [];
+  /* 第一层：同考点确认。答错一次就会出现，语气是中性的「再确认一下」 */
+  if (cf) {
+    out.push('<div class="pre-hint pre-hint--confirm">' +
+      '<div class="pre-hint-h"><b>换个角度再确认一下</b>' +
+        '<small>' + (streak >= 2 ? "这一块连错了，可能不是这一道题的问题" : "一道题错了可能只是这道题不会") +
+        '</small></div>' +
+      '<div class="pre-hint-r">同一考点还有 ' + (atomIndex()[atom] || []).length + ' 道题，做一道就知道是真没掌握还是偶然。</div>' +
+      '<button type="button" class="pre-hint-b pre-hint-b--ghost" data-confirm-go="' + escS(cf.code) + '|' + cf.num + '">再做一道同考点的题</button>' +
+      '</div>');
+  }
+  /* 第二层：连错两次才提前置，语气才升级成「可能卡住了」 */
+  if (s) {
+    var why = (s.type === "hard") ? "不先掌握它，这道题大概率还会错" : "补一下能更快上手";
+    out.push('<div class="pre-hint">' +
+      '<div class="pre-hint-h"><b>可能卡在前置「' + escS(s.prereqName) + '」</b>' +
+        '<small>连错 ' + s.streak + ' 题 · ' + escS(why) + '</small></div>' +
+      '<div class="pre-hint-r">' + escS(s.reason) + '</div>' +
+      '<button type="button" class="pre-hint-b" data-pre-go="' + escS(s.prereq) + '">先去练「' + escS(s.prereqName) + '」</button>' +
+      '</div>');
+  }
+  return out.join("");
 }
 
 /* 提示按钮走事件委托：解析区是 innerHTML 重建的，逐个绑会漏 */
 document.addEventListener("click", function(ev){
-  var el = ev.target && ev.target.closest ? ev.target.closest("[data-pre-go]") : null;
-  if (!el) return;
-  ev.preventDefault();
-  var id = el.getAttribute("data-pre-go");
-  if (!id) return;
-  startMasteryPractice({ id: id, name: atomLabel(id) });
+  if (!ev.target || !ev.target.closest) return;
+  var pre = ev.target.closest("[data-pre-go]");
+  if (pre) {
+    ev.preventDefault();
+    var id = pre.getAttribute("data-pre-go");
+    if (id) startMasteryPractice({ id: id, name: atomLabel(id) });
+    return;
+  }
+  var cf = ev.target.closest("[data-confirm-go]");
+  if (cf) {
+    ev.preventDefault();
+    var parts = String(cf.getAttribute("data-confirm-go") || "").split("|");
+    if (parts[0] && parts[1]) startConfirm(parts[0], Number(parts[1]));
+  }
 });
 
 /* ---- 知识点掌握度总览 ---- */
@@ -4848,9 +4915,25 @@ function startMasteryPractice(item){
     });
   });
   if (!pool.length) { toast("这个考点暂时没有题"); return; }
+
+  /* 这个考点从没做过时，把「诊断题」提到队首：
+     它是从该考点的题里按「题干长度适中 + 有解析 + 单选题」挑出的代表题，
+     用来快速判断「基础还在」还是「真的要从头练」，避免一上来就刷十道。 */
+  var fresh = atomAcc(item.id) < 0;
+  var diag = diagnosticFor(item.id);
+  if (fresh && diag) {
+    var at = -1;
+    for (var i = 0; i < pool.length; i++) {
+      if (pool[i].code === diag.code && pool[i].num === diag.num) { at = i; break; }
+    }
+    if (at > 0) { var one = pool.splice(at, 1)[0]; pool.unshift(one); }
+  }
+
   smartQueue = pool.slice(0, Math.min(dailyGoal, pool.length));
-  smartIdx = 0; smartActive = true; smartLabel = "练「" + item.name + "」";
-  showView("practice"); gotoSmart(0); toast("开始练「" + item.name + "」");
+  smartIdx = 0; smartActive = true;
+  smartLabel = "练「" + item.name + "」" + (fresh && diag ? "（先来一道诊断）" : "");
+  showView("practice"); gotoSmart(0);
+  toast(fresh && diag ? "先做一道诊断题看看底子" : "开始练「" + item.name + "」");
 }
 
 /* ---- 收藏 / 待查 ---- */

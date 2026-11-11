@@ -24,6 +24,13 @@ const path = require("path");
 
 const QIDS = require("./lib/question-ids.js");
 
+/* 题目允许的字段，多一个都不行。
+   改这个清单要同时想清楚：加进去的字段，页面里谁在读？
+   如果没人读，那它现在只是噪音，以后就是谜。 */
+const Q_KEYS = ["type", "q", "options", "answer", "explanation", "id", "src"];
+/* 卷允许的字段 */
+const PAPER_KEYS = ["id", "name", "desc", "questions"];
+
 const DEFAULTS = {
   minQuestionsPerPaper: 1,
   /* 规则严重度可覆盖；默认 error 的规则不可降级为 ignore */
@@ -164,6 +171,11 @@ function makeReport(root, opts) {
         papers++;
         const pid = paper && paper.id;
         if (!pid) { issue("bank.paper", "error", subject, "卷缺 id"); return; }
+        Object.keys(paper).forEach(function (k) {
+          if (PAPER_KEYS.indexOf(k) < 0)
+            issue("bank.field", "error", String(pid),
+                  "未知卷字段「" + k + "」，允许的是 " + PAPER_KEYS.join("/"));
+        });
         const qs = Array.isArray(paper.questions) ? paper.questions : null;
         if (!qs) { issue("bank.paper", "error", pid, "缺 questions 数组"); return; }
         if (qs.length < config.minQuestionsPerPaper)
@@ -183,6 +195,16 @@ function makeReport(root, opts) {
           }
           if (!q.q) issue("bank.stem", "error", String(qid || i), "缺题干");
           if (!q.explanation) issue("bank.explanation", "warn", String(qid || i), "缺解析", qid);
+
+          /* 字段白名单：只允许这 7 个。
+             防的是两件事——① 拼错（answer 写成 Answer、explation）会让答案/解析
+             静默丢失，页面照跑但内容没了；② 顺手塞进来的自造字段没人读，
+             过一阵谁也不知道它是干什么的。 */
+          Object.keys(q).forEach(function (k) {
+            if (Q_KEYS.indexOf(k) < 0)
+              issue("bank.field", "error", String(qid || i),
+                    "未知题目字段「" + k + "」，允许的是 " + Q_KEYS.join("/"), qid);
+          });
 
           const opts = q.options;
           if (!opts || typeof opts !== "object" || Array.isArray(opts)) {

@@ -703,6 +703,17 @@ html[data-theme="dark"] .q-pending{background:rgba(245,196,90,.14); color:#E4C17
   color:#fff; background:var(--warn, #BA7517); border:none;
 }
 .pre-hint-b:active{opacity:.85}
+/* 确认题那一块：语气是「再确认一下」而不是「你有问题」，
+   所以用中性色 + 描边按钮，和下面的黄色警告块拉开层次。 */
+.pre-hint--confirm{
+  background:var(--surface2, #F5F6F8); border-left-color:var(--line, #DDE1E6);
+}
+.pre-hint--confirm .pre-hint-h b{color:var(--t1)}
+.pre-hint-b--ghost{
+  color:var(--t1); background:transparent;
+  border:1px solid var(--line, #DDE1E6);
+}
+.pre-hint-b--ghost:active{background:var(--line, #DDE1E6)}
 /* 掌握度列表里的「前置未掌握」：用可点的内联标签，不占一整行高度 */
 .mst-lag{font-size:10.5px; color:var(--warn-t); margin-top:4px; line-height:1.5}
 .mst-lag span{text-decoration:underline; text-underline-offset:2px; cursor:pointer}

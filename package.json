@@ -6,7 +6,9 @@
   "scripts": {
     "validate": "node scripts/validate.js",
     "validate:strict": "node scripts/validate.js --strict",
-    "test": "node scripts/validate.js && node scripts/stats.js --check && node scripts/validate-prereq.js && node tests/test-question-ids.js && node tests/test-validate-buckets.js && node tests/test-sw-version.js && node tests/test-content-version.js && node tests/test-bank-count.js && node tests/test-prereq.js && node tests/test-replay.js && node tests/test-replay-integration.js && node tests/test-pick.js && node tests/test-publish.js && node tests/test-ci-workflow.js"
+    "test": "node scripts/validate.js && node scripts/stats.js --check && node scripts/validate-prereq.js && node scripts/build-diagnostic.js --check && node tests/test-question-ids.js && node tests/test-validate-buckets.js && node tests/test-sw-version.js && node tests/test-content-version.js && node tests/test-bank-count.js && node tests/test-prereq.js && node tests/test-replay.js && node tests/test-replay-integration.js && node tests/test-pick.js && node tests/test-publish.js && node tests/test-ci-workflow.js",
+    "build:diagnostic": "node scripts/build-diagnostic.js",
+    "build:prereq": "node scripts/validate-prereq.js --emit"
   },
   "devDependencies": {
     "jsdom": "^26.0.0"
