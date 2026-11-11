@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-11T06:29:00.760Z",
+  "generatedAt": "2026-11-11T06:32:13.071Z",
   "root": "作品",
   "strict": false,
   "config": {
@@ -63,6 +63,7 @@
     "questions": 8033,
     "noSourceTag": 2143,
     "questionsWithFormula": 0,
+    "bankHash": "04a98c6d",
     "reportAgeDays": 0,
     "swCache": "sd-math-pwa-v44",
     "swAssets": 22,

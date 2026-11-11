@@ -209,7 +209,11 @@ function makeReport(root, opts) {
     });
 
     report.stats = { subjects: Object.keys(bank).length, papers, questions: qTotal,
-                     noSourceTag: noSrc, questionsWithFormula: formulaQs };
+                     noSourceTag: noSrc, questionsWithFormula: formulaQs,
+                     /* 内容指纹：用来判断「题库改了但 content 版本没 bump」。
+                        没有它，加完题忘了改版本号不会有任何提示——
+                        手机端比对版本相同就不拉，新题永远进不去。 */
+                     bankHash: fnv(fs.readFileSync(path.join(root, "bank.json"), "utf8")) };
     /* 软规则：现有数据里有 2 题选项文字重复，不硬卡，STRICT 时才升级 */
     dupTextIds.forEach(id => issue("options.dupText", "warn", id, "选项文字重复", id));
     /* 明确写出不验收什么 —— 不给"正确率"这种会被误读的总分 */
@@ -352,7 +356,22 @@ function makeReport(root, opts) {
     }
   }
 
-  /* ---------- 8. 报告本身 ---------- */
+  /* ---------- 8. 内容指纹 vs content 版本 ---------- */
+  /* 手机端只比 content 版本号来决定拉不拉题库。改了题却忘了改版本号，
+     就不会有任何报错：清单照发、请求照发，用户那边永远是旧的。
+     这类「静默不生效」只能靠指纹比对发现。
+     判据用上一版报告里的 bankHash（它不是发布产物，不会被本脚本回写覆盖）。 */
+  if (prevRep && prevRep.stats && prevRep.stats.bankHash && report.stats.bankHash) {
+    const prevContent = String(prevRep.contentVersion || "");
+    const nowContent = release ? String(release.content || "").trim() : "";
+    if (prevRep.stats.bankHash !== report.stats.bankHash && prevContent && nowContent &&
+        prevContent === nowContent)
+      issue("content.stale", "warn", "release.json",
+            "题库内容变了（指纹 " + prevRep.stats.bankHash + " → " + report.stats.bankHash +
+            "），content 版本仍是 " + nowContent + "，手机端不会重新拉取");
+  }
+
+  /* ---------- 9. 报告本身 ---------- */
   if (loadError) issue("config.json", "error", "scripts/validate.config.json", loadError);
   report.counts.mismatch = report.issues.filter(x => x.bucket === "mismatch").length;
   report.counts.errors = report.issues.filter(x =>
