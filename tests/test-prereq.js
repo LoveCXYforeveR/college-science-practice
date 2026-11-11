@@ -1,0 +1,197 @@
+/* 先修图回归：结构合法 + 回溯行为克制。
+ *
+ * 两组断言，防的是两件不同的事：
+ *   结构组 —— 图本身不能坏。有环 = 回溯死循环，跨学科 = 练物理被推去补高数，
+ *             reason 空白 = 以后没人敢改这张表。
+ *   行为组 —— 提示不能烦人。错一次就弹是骚扰；一路推到定义域是灾难；
+ *             前置早就掌握了还往回推等于没判断。
+ */
+"use strict";
+const fs = require("fs");
+const path = require("path");
+const { JSDOM } = require("jsdom");
+const { validate, loadAtoms, FALLBACK_IDS } = require("../scripts/validate-prereq.js");
+
+const DIR = path.resolve(__dirname, "..");
+let pass = 0, fail = 0;
+function ok(c, label, extra) {
+  if (c) { pass++; console.log("  ✓ " + label); }
+  else { fail++; console.log("  ✗ " + label + (extra !== undefined ? "  →  " + JSON.stringify(extra) : "")); }
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+const GRAPH = JSON.parse(fs.readFileSync(path.join(DIR, "prereq.json"), "utf8"));
+const ATOMS = loadAtoms();
+const EDGES = GRAPH.edges || [];
+
+/* ---------------- 1. 结构 ---------------- */
+console.log("\n=== 图结构 ===");
+{
+  const r = validate();
+  ok(r.problems.filter(p => p.rule !== "graph.isolated").length === 0,
+     "无结构性错误（端点/自环/重复/跨学科/reason）",
+     r.problems.filter(p => p.rule !== "graph.isolated").slice(0, 3));
+  ok(!r.problems.some(p => p.rule === "graph.cycle"), "没有环");
+  ok(r.stats.isolated === 0, "151 个考点全部接入图（无孤岛）", r.stats.isolatedIds);
+
+  ok(EDGES.length >= 200, "边数 " + EDGES.length + " 条（目标 200+）");
+  const hard = EDGES.filter(e => e.type === "hard").length;
+  ok(hard > EDGES.length * 0.6, "hard 边占多数（" + hard + "/" + EDGES.length +
+     "），说明大多数依赖是真的「不会就别做」");
+
+  /* 兜底考点不该出现在图里 —— 它只是「没命中具体考点」的垃圾桶 */
+  const fb = EDGES.filter(e => FALLBACK_IDS.has(e.source) || FALLBACK_IDS.has(e.target));
+  ok(fb.length === 0, "兜底考点 general 不参与先修图", fb.length);
+
+  /* 每条边的 reason 必须能被人读懂，不接受「相关」这种废话 */
+  const weak = EDGES.filter(e => String(e.reason || "").trim().length < 12);
+  ok(weak.length === 0, "每条边都有说得清的 reason（最短 " +
+     Math.min(...EDGES.map(e => String(e.reason || "").trim().length)) + " 字）", weak.slice(0, 3));
+
+  /* 同一学科内不能出现 A→B 与 B→A 同时存在（成环的二人版） */
+  const pair = new Set();
+  let back = 0;
+  EDGES.forEach(e => {
+    if (pair.has(e.target + ">" + e.source)) back++;
+    pair.add(e.source + ">" + e.target);
+  });
+  ok(back === 0, "没有双向边", back);
+}
+
+/* ---------------- 2. 页面级：回溯行为 ---------------- */
+(async function () {
+  console.log("\n=== 答错回溯行为 ===");
+
+  let html = fs.readFileSync(path.join(DIR, "index.html"), "utf8");
+  ["papers_core.js", "papers_extra.js", "knowledge.js", "prereq.js",
+   "practice.js", "bank.js", "bank_extra.js"].forEach(f => {
+    const p = path.join(DIR, f);
+    if (!fs.existsSync(p)) return;
+    const tag = '<script src="' + f + '"></script>';
+    if (html.indexOf(tag) < 0) return;
+    html = html.replace(tag, "<script>" + fs.readFileSync(p, "utf8").replace(/<\/script/gi, "<\\/script") + "</script>");
+  });
+
+  const BANK = JSON.parse(fs.readFileSync(path.join(DIR, "bank.json"), "utf8"));
+  const dom = new JSDOM(html, {
+    runScripts: "dangerously", url: "http://localhost:8080/", pretendToBeVisual: true,
+    beforeParse(w) {
+      w.scrollTo = () => {};
+      w.requestAnimationFrame = cb => { cb(0); return 0; };
+      if (!w.matchMedia) w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+      w.indexedDB = { open: () => ({}) };
+      w.BANK = BANK;   /* 等价于「bank.json 已加载完成」，否则 atomIndex 是空的 */
+    }
+  });
+  await wait(2800);
+  const w = dom.window;
+  w.eval("buildBankPapers()");
+
+  ok(typeof w.eval("typeof preOf") === "string" && w.eval("typeof preOf") === "function",
+     "页面里能拿到 preOf()");
+  ok(w.eval("typeof PREREQ") === "object" && w.eval("PREREQ.edges.length") === EDGES.length,
+     "页面加载到完整先修图（" + EDGES.length + " 条边）");
+
+  /* preOf 排序：hard 在前 */
+  {
+    const types = w.eval('preOf("def_nl").map(function(e){return e.type})');
+    const firstSoft = types.indexOf("soft");
+    const lastHard = types.lastIndexOf("hard");
+    ok(Array.isArray(types) && types.length > 0, "def_nl 有前置（" + types.length + " 个）");
+    ok(firstSoft < 0 || lastHard < firstSoft, "hard 边排在 soft 前面", types);
+    /* 不递归：preOf 返回的每个点都必须存在「它 → atom」的直接边，
+       否则就是把祖先也混进来了（最长链 9 层，混进来就会一路推到底） */
+    const pres = w.eval('preOf("def_nl").map(function(e){return e.source})');
+    const direct = EDGES.filter(e => e.target === "def_nl").map(e => e.source);
+    ok(pres.every(p => direct.indexOf(p) >= 0),
+       "preOf 只返回直接上游，不含间接祖先", { got: pres, direct: direct });
+    ok(pres.length === direct.length, "前置数量与图中的直接入边一致（" +
+       pres.length + " vs " + direct.length + "）");
+  }
+
+  /* 挑一道「有前置」的题来测。B_gs_limit 的第 1 题落在根考点 domain 上，
+     根本无路可退，用它测「连错两次」永远是 null——那是测试选错了样本。 */
+  const probe = JSON.parse(w.eval('JSON.stringify(atomIndex()["def_nl"][0])'));
+  ok(!!probe && !!probe.code, "找到一个属于 def_nl 的题目样本（" +
+     (probe ? probe.code + "#" + probe.num : "无") + "）");
+
+  /* 无历史记录时不提示 */
+  {
+    w.eval("answerLog.length = 0");
+    ok(w.eval(`suggestPrereq("${probe.code}", ${probe.num})`) === null, "没有判分记录 → 不提示");
+  }
+
+  /* 错一次：不提示（可能是手滑） */
+  {
+    w.eval(`
+      answerLog.length = 0;
+      answerLog.push({ at: 1, code: "${probe.code}", num: ${probe.num}, ok: false, qid: "" });
+    `);
+    const s = w.eval(`JSON.stringify(suggestPrereq("${probe.code}", ${probe.num}))`);
+    ok(s === "null", "同一考点只错 1 次 → 不提示（避免手滑就弹窗）", s);
+  }
+
+  /* 错两次：提示，且指向直接前置 */
+  {
+    w.eval(`
+      answerLog.length = 0;
+      for (var i = 0; i < 2; i++) answerLog.push({ at: 1 + i, code: "${probe.code}", num: ${probe.num}, ok: false, qid: "" });
+    `);
+    const s = JSON.parse(w.eval(`JSON.stringify(suggestPrereq("${probe.code}", ${probe.num}))`) || "null");
+    ok(!!s, "同一考点连错 2 次 → 提示", s);
+    if (s) {
+      ok(s.streak === 2, "streak 记为 2", s.streak);
+      ok(!!s.prereq && !!ATOMS[s.prereq], "给出的前置是真实考点：" + s.prereqName, s.prereq);
+      ok(String(s.reason || "").length >= 12, "提示里带上 why 的 reason");
+      const direct = EDGES.filter(e => e.target === s.atom).map(e => e.source);
+      ok(direct.indexOf(s.prereq) >= 0, "推荐的前置确实是该考点的直接上游（只退一步）",
+         { picked: s.prereq, direct: direct });
+    }
+  }
+
+  /* 中间答对一次就断掉连错 */
+  {
+    w.eval(`
+      answerLog.length = 0;
+      answerLog.push({ at: 1, code: "${probe.code}", num: ${probe.num}, ok: false, qid: "" });
+      answerLog.push({ at: 2, code: "${probe.code}", num: ${probe.num}, ok: true,  qid: "" });
+      answerLog.push({ at: 3, code: "${probe.code}", num: ${probe.num}, ok: false, qid: "" });
+    `);
+    const streak = w.eval(`atomStreak(atomOf("${probe.code}", ${probe.num}))`);
+    ok(streak === 1, "答对一次会把连错清零重算（当前 streak=" + streak + "）");
+    ok(w.eval(`JSON.stringify(suggestPrereq("${probe.code}", ${probe.num}))`) === "null", "因此不提示");
+  }
+
+  /* 根考点没有可退的，不该提示 */
+  {
+    const roots = EDGES.filter(e => !EDGES.some(x => x.target === e.source)).map(e => e.source);
+    const rootAtom = roots.filter(r => r !== "general")[0];
+    ok(!!rootAtom, "图里存在根考点：" + rootAtom);
+    w.eval(`
+      answerLog.length = 0;
+      var _c = atomIndex()["${rootAtom}"][0];
+      window.__rc = _c;
+      for (var i = 0; i < 3; i++) answerLog.push({ at: i, code: _c.code, num: _c.num, ok: false, qid: "" });
+    `);
+    const rc = w.eval("JSON.stringify(window.__rc)");
+    const c = JSON.parse(rc);
+    const s = w.eval(`JSON.stringify(suggestPrereq("${c.code}", ${c.num}))`);
+    ok(s === "null", "根考点（" + rootAtom + "）没有前置 → 不提示", s);
+  }
+
+  /* preHintHTML：只在该提示时产出 HTML，且按钮带 data-pre-go */
+  {
+    w.eval(`
+      answerLog.length = 0;
+      for (var i = 0; i < 2; i++) answerLog.push({ at: 1 + i, code: "${probe.code}", num: ${probe.num}, ok: false, qid: "" });
+    `);
+    const h = w.eval(`preHintHTML("${probe.code}", ${probe.num}, false)`);
+    ok(typeof h === "string" && h.indexOf("pre-hint") >= 0, "答错两次 → 产出提示块");
+    ok(h.indexOf("data-pre-go=") > 0, "提示块里的按钮带 data-pre-go（可跳转）");
+    ok(w.eval(`preHintHTML("${probe.code}", ${probe.num}, true)`) === "", "答对 → 不产出提示");
+  }
+
+  dom.window.close();
+  console.log("\n" + (fail ? "✗ 有 " + fail + " 项失败" : "✓ 全部通过（通过 " + pass + " 项）") + "\n");
+  process.exitCode = fail ? 1 : 0;
+})();

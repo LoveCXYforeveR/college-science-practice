@@ -544,6 +544,7 @@ A. 甲    B. 乙    C. 丙    D. 丁
 <script src="papers_core.js"></script>
 <script src="papers_extra.js"></script>
 <script src="knowledge.js"></script>
+<script src="prereq.js"></script>
 <script src="practice.js"></script>
 <script src="vendor/katex.min.js"></script>
 <script src="solutions.js"></script>
@@ -3942,6 +3943,145 @@ function renderReviewWeek(){
   }).join("");
 }
 
+/* ==================================================================
+   先修图：知道「这个考点卡住，是因为前面的没会」
+   ------------------------------------------------------------------
+   数据源是 prereq.js（由 scripts/validate-prereq.js --emit 生成，
+   prereq.json 才是人工维护的那份，成环会直接生成失败）。
+
+   设计上的三条克制：
+   1. 只回溯**直接前置**，不递归到祖先。最长先修链有 9 层，
+      一次推到定义域对用户毫无意义——每次只退一步。
+   2. 不自动跳转。只在判分结果里提示「可能卡在哪」，练不练由用户点。
+      自动切走会让人莫名其妙，也剥夺了「我就要练这个」的选择。
+   3. 连续错误从 answerLog 现算，不新增状态字段，也不用升存档版本。
+   ================================================================== */
+var _preIdx = null;
+function preGraph(){
+  if (_preIdx) return _preIdx;
+  var pre = {}, nxt = {};
+  var g = (typeof PREREQ !== "undefined" && PREREQ && PREREQ.edges) ? PREREQ.edges : [];
+  g.forEach(function(e){
+    if (!e || !e.source || !e.target) return;
+    (pre[e.target] = pre[e.target] || []).push(e);
+    (nxt[e.source] = nxt[e.source] || []).push(e);
+  });
+  _preIdx = { pre: pre, next: nxt };
+  return _preIdx;
+}
+/* 直接前置：先 hard 后 soft，同层按掌握度升序（最该补的排前面） */
+function preOf(atom){
+  var list = (preGraph().pre[atom] || []).slice();
+  return list.sort(function(a, b){
+    if (a.type !== b.type) return a.type === "hard" ? -1 : 1;
+    return atomAcc(a.source) - atomAcc(b.source);
+  });
+}
+function nextOf(atom){
+  return (preGraph().next[atom] || []).slice();
+}
+function atomLabel(id){
+  return (typeof ATOM_KB !== "undefined" && ATOM_KB[id] && ATOM_KB[id].name) || id;
+}
+
+/* 题目 → 考点 的倒排索引，惰性建一次。
+   回溯要在「某个考点」这一层判断，而判分只知道 code/num。 */
+var _atomIdx = null;
+function atomIndex(){
+  if (_atomIdx) return _atomIdx;
+  var map = {};
+  paperCodes().forEach(function(code){
+    var p = PAPERS[code]; if (!p) return;
+    p.questions.forEach(function(q){
+      var a = (typeof atomOf === "function") ? atomOf(code, q.num) : null;
+      if (!a) return;
+      (map[a] = map[a] || []).push({ code: code, num: q.num });
+    });
+  });
+  _atomIdx = map;
+  return map;
+}
+
+/* 某考点的掌握度（0-1），没做过返回 -1（未知，别当成 0 去惩罚） */
+function atomAcc(atom){
+  var list = atomIndex()[atom] || [];
+  var judged = 0, right = 0;
+  list.forEach(function(it){
+    var ans = allAnswers[it.code] || {};
+    var q = (PAPERS[it.code] || { questions: [] }).questions.filter(function(x){ return x.num === it.num; })[0];
+    var ua = ans[it.num];
+    if (!ua || !q || !getAnswer(it.code, q)) return;
+    judged++;
+    if (isCorrectAnswer(it.code, q, ua)) right++;
+  });
+  return judged ? right / judged : -1;
+}
+
+/* 从 answerLog 倒着数：这个考点最近连续错了几次（中途答对就断） */
+function atomStreak(atom){
+  if (!atom || !answerLog || !answerLog.length) return 0;
+  var n = 0;
+  for (var i = answerLog.length - 1; i >= 0; i--) {
+    var e = answerLog[i];
+    var a = (typeof atomOf === "function") ? atomOf(e.code, e.num) : null;
+    if (a !== atom) continue;          /* 别的考点的记录不打断，也不计入 */
+    if (e.ok) break;
+    n++;
+    if (n >= 5) break;                 /* 只需要知道「连续错了」，不必数到底 */
+  }
+  return n;
+}
+
+/* 这道题错了之后，建议回头补哪个考点。返回 null 表示不需要提示。 */
+function suggestPrereq(code, num){
+  if (typeof atomOf !== "function") return null;
+  var atom = atomOf(code, num);
+  if (!atom) return null;
+  var pres = preOf(atom);                 /* 已经按 hard 优先 + 掌握度排好 */
+  if (!pres.length) return null;          /* 根节点，没有可退的 */
+  var streak = atomStreak(atom);
+  if (streak < 2) return null;            /* 错一次是手滑，错两次才认为是真不会 */
+  /* 前置里如果有一个自己也没做过，那它是更值得先确认的 */
+  var pick = pres.filter(function(e){ return atomAcc(e.source) < 0; })[0] || pres[0];
+  /* 前置已经掌握得挺好，就别往回推了——问题不在那儿 */
+  var acc = atomAcc(pick.source);
+  if (acc >= 0.8) return null;
+  return {
+    atom: atom,
+    atomName: atomLabel(atom),
+    prereq: pick.source,
+    prereqName: atomLabel(pick.source),
+    type: pick.type,
+    reason: pick.reason || "",
+    streak: streak,
+    acc: acc
+  };
+}
+
+/* 答错后的前置提示块。返回空串表示不提示（错一次、无可退、前置已掌握都不提示）。 */
+function preHintHTML(code, num, ok){
+  if (ok) return "";
+  var s = suggestPrereq(code, num);
+  if (!s) return "";
+  var why = (s.type === "hard") ? "不先掌握它，这道题大概率还会错" : "补一下能更快上手";
+  return '<div class="pre-hint">' +
+    '<div class="pre-hint-h"><b>可能卡在前置「' + escS(s.prereqName) + '」</b>' +
+      '<small>连错 ' + s.streak + ' 题 · ' + escS(why) + '</small></div>' +
+    '<div class="pre-hint-r">' + escS(s.reason) + '</div>' +
+    '<button type="button" class="pre-hint-b" data-pre-go="' + escS(s.prereq) + '">先去练「' + escS(s.prereqName) + '」</button>' +
+    '</div>';
+}
+
+/* 提示按钮走事件委托：解析区是 innerHTML 重建的，逐个绑会漏 */
+document.addEventListener("click", function(ev){
+  var el = ev.target && ev.target.closest ? ev.target.closest("[data-pre-go]") : null;
+  if (!el) return;
+  ev.preventDefault();
+  var id = el.getAttribute("data-pre-go");
+  if (!id) return;
+  startMasteryPractice({ id: id, name: atomLabel(id) });
+});
+
 /* ---- 知识点掌握度总览 ---- */
 function masteryData(subject){
   var map = {};
@@ -4025,13 +4165,27 @@ function renderMasteryView(){
   box.innerHTML = show.length ? show.map(function(x){
     var acc = x.acc === null ? 0 : Math.round(x.acc * 100);
     var color = x.acc === null ? "var(--t3)" : (acc < 50 ? "#D85A30" : (acc < 80 ? "#BA7517" : "#1D9E75"));
+    /* 前置里「做过但没到 60%」的，才是真正拖后腿的；没做过（acc<0）不算拖累，
+       只标注「未练」。这样不会因为前置空白就把所有考点都标红。 */
+    var lag = preOf(x.id).filter(function(e){
+      var a = atomAcc(e.source);
+      return e.type === "hard" && a >= 0 && a < 0.6;
+    });
+    var lagHTML = lag.length
+      ? '<div class="mst-lag">前置未掌握：' + lag.slice(0, 2).map(function(e){
+          return '<span data-pre-go="' + escS(e.source) + '">' + escS(atomLabel(e.source)) + '</span>';
+        }).join("、") + (lag.length > 2 ? ' 等 ' + lag.length + ' 个' : '') + '</div>'
+      : "";
     return '<div class="mst-row" data-atom="' + escS(x.id) + '">' + ringSVG(acc, 40, color) +
       '<div class="mst-tx"><b>' + escS(x.name) + '</b><small>' +
       (x.judged ? (x.right + " / " + x.judged + " 题判对") : "未作答") + ' · 共 ' + x.total + ' 题' + (x.uploaded ? ' · 含上传' : '') + ' · 点此开练</small>' +
-      '<div class="mst-bar"><i style="width:' + acc + '%;background:' + color + '"></i></div></div></div>';
+      '<div class="mst-bar"><i style="width:' + acc + '%;background:' + color + '"></i></div>' +
+      lagHTML + '</div></div>';
   }).join("") : '<div class="snap-empty">这个学科还没有考点数据</div>';
   box.querySelectorAll("[data-atom]").forEach(function(row){
-    row.addEventListener("click", function(){
+    row.addEventListener("click", function(ev){
+      /* 行里面还有前置链接，点链接是「去练前置」，不能同时启动本行考点 */
+      if (ev.target && ev.target.closest && ev.target.closest("[data-pre-go]")) return;
       var item = all.filter(function(x){ return x.id === row.getAttribute("data-atom"); })[0];
       if (item) startMasteryPractice(item);
     });
@@ -6753,7 +6907,14 @@ var booted = false;
       if (window.requestAnimationFrame) {
         requestAnimationFrame(function(){ requestAnimationFrame(_byeSplash); });
         /* 给自动化测试一个明确的「首屏已就绪」信号（不影响用户） */
-        setTimeout(function(){ try { console.log("BOOT_READY"); } catch (e) {} }, 0);
+        setTimeout(function(){
+          try {
+            /* 先修图有没有加载上，是排障时第一个要看的：
+               缺了它页面一切正常，只是答错后再也不会提示前置。 */
+            var _pe = (typeof PREREQ !== "undefined" && PREREQ && PREREQ.edges) ? PREREQ.edges.length : 0;
+            console.log("BOOT_READY prereq_edges=" + _pe);
+          } catch (e) {}
+        }, 0);
       } else { setTimeout(_byeSplash, 80); }
     } catch (e) {}
     if (!isLowPower()) setupShortcuts();   /* 手机没有物理键盘，1–4 / Enter 快捷键不注册 */
@@ -8348,6 +8509,7 @@ function revealAnswer(qNum, selected, q, flash) {
     ? "回答正确"
     : "回答错误 · 正确答案：" + answer.split("").join("") + (selStr && selStr !== "_" ? "（你选的是 " + selStr.split("").join("") + "）" : "");
   exp.innerHTML = '<span class="exp-answer-tag ' + tagClass + '">' + tagText + '</span>' +
+    preHintHTML(currentPaper, qNum, isCorrect) +
     '<div class="exp-label">解析</div>' + mathHtml(q.explanation || "本题暂无解析。");
   exp.classList.add("show");
 }

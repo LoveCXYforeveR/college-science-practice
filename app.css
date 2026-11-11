@@ -686,6 +686,27 @@ html[data-theme="dark"] .q-pending{background:rgba(245,196,90,.14); color:#E4C17
 .explanation .exp-answer-tag{display:inline-block; font-size:11px; font-weight:650; padding:2px 8px; border-radius:5px; margin-bottom:8px}
 .explanation .exp-answer-tag.correct{background:var(--ok-soft); color:var(--ok)}
 .explanation .exp-answer-tag.wrong{background:var(--bad-soft); color:var(--bad)}
+/* 前置提示：答错且该考点连错两次时才出现。刻意做得比解析轻，
+   它是「建议」不是「判决」，视觉上不能抢解析的位置。 */
+.pre-hint{
+  margin:0 0 10px; padding:9px 11px; border-radius:9px;
+  background:var(--warn-soft, #FBF3E2); border-left:3px solid var(--warn, #BA7517);
+}
+.pre-hint-h{display:flex; flex-direction:column; gap:2px; margin-bottom:4px}
+.pre-hint-h b{font-size:12.5px; font-weight:650; color:var(--t1)}
+.pre-hint-h small{font-size:11px; color:var(--t3)}
+.pre-hint-r{font-size:11.5px; line-height:1.55; color:var(--t2); margin-bottom:7px}
+.pre-hint-b{
+  display:inline-flex; align-items:center; gap:4px;
+  font:inherit; font-size:11.5px; font-weight:600;
+  padding:4px 10px; border-radius:7px; cursor:pointer;
+  color:#fff; background:var(--warn, #BA7517); border:none;
+}
+.pre-hint-b:active{opacity:.85}
+/* 掌握度列表里的「前置未掌握」：用可点的内联标签，不占一整行高度 */
+.mst-lag{font-size:10.5px; color:var(--warn-t); margin-top:4px; line-height:1.5}
+.mst-lag span{text-decoration:underline; text-underline-offset:2px; cursor:pointer}
+.mst-lag span:active{opacity:.7}
 .answer-bar{
   display:flex; align-items:center; gap:10px; margin-top:11px; padding:10px 12px;
   background:var(--surface2); border:1px dashed var(--line); border-radius:10px;

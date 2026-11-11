@@ -60,6 +60,18 @@ function collect() {
   const jsCtx = evalInCtx(["papers_core.js", "papers_extra.js"]);
   const pageCount = countBank(bank, null, jsCtx.PAPERS || null);
 
+  /* 先修图：数字进文档，免得「加了边没更新 README」这种漂移 */
+  let preEdges = 0, preHard = 0, preCovered = 0;
+  try {
+    const g = JSON.parse(fs.readFileSync(path.join(ROOT, "prereq.json"), "utf8"));
+    const edges = Array.isArray(g.edges) ? g.edges : [];
+    preEdges = edges.length;
+    preHard = edges.filter(e => (e.type || "hard") === "hard").length;
+    const touched = new Set();
+    edges.forEach(e => { touched.add(e.source); touched.add(e.target); });
+    preCovered = touched.size;
+  } catch (e) { /* 没有先修图就不显示这几行 */ }
+
   /* 解答题：扫描全部 solution*.js，收集顶层数组里带 id 的条目并按 id 去重。
      不要写死变量名 —— 之前只认 SOLUTION_PAPERS/SOLUTION_BANK，
      漏掉 SOLUTIONS_BANK（多一个 S），把 1295 算成了 20。 */
@@ -99,7 +111,10 @@ function collect() {
     pageBankDedup: pageCount.bankDedup,
     pageBankDropped: pageCount.bankDropped,
     pagePaperCount: pageCount.paperCount,
-    pagePaperQuestions: pageCount.paperQ
+    pagePaperQuestions: pageCount.paperQ,
+    prereqEdges: preEdges,
+    prereqHard: preHard,
+    prereqCovered: preCovered
   };
 }
 
@@ -117,6 +132,9 @@ function block(s) {
     "| 带稳定 ID 的题目 | " + s.questionsWithId + " |",
     "| 带来源标记的题目 | " + s.questionsWithSource + " |",
     "| 解答题 | " + s.solutions + " |",
+    "| 先修关系（hard / soft） | " + s.prereqEdges + " 条（" + s.prereqHard +
+      " / " + (s.prereqEdges - s.prereqHard) + "） |",
+    "| 已接入先修图的考点 | " + s.prereqCovered + " 个 |",
     "| 单选题 / 多选题 / 判断题 | " +
       [s.types.single || 0, s.types.multi || 0, s.types.judge || 0].join(" / ") + " |",
     "| `bank.json` 体积 | " + (s.bankJsonBytes / 1048576).toFixed(2) + " MB |",

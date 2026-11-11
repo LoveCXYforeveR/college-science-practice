@@ -1,0 +1,274 @@
+/* 先修关系图（prereq.json）的校验器。
+ *
+ * 为什么要有它：先修边是「A 没掌握就别去练 B」的唯一依据。
+ * 一旦图里有个环，答错回溯就会在两个考点之间来回跳，用户看到的是
+ * 「怎么做都过不去」，而且日志里什么都不会报。环必须在校验期抓死。
+ *
+ * 检查项：
+ *   1. 端点必须真实存在（防止改了考点 id 留下僵尸边）
+ *   2. 不能自环
+ *   3. 不能成环（三色 DFS，打印完整环路而不只是「有环」）
+ *   4. 不能跨学科（练物理时不该被推去补高数微积分）
+ *   5. 不能有重复边
+ *   6. reason 不能空，也不能是敷衍的「相关」
+ *   7. 兜底考点（general）不参与图
+ *
+ * 用法：
+ *   node scripts/validate-prereq.js           # 人读报告
+ *   node scripts/validate-prereq.js --json    # 机器读
+ *   node scripts/validate-prereq.js --strict  # 孤立点也当失败
+ */
+"use strict";
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const ROOT = path.resolve(process.env.PUBLISH_ROOT || path.resolve(__dirname, ".."));
+
+/* 兜底考点：题目没命中任何具体考点时才用它，本身不代表知识，不进图 */
+const FALLBACK_IDS = new Set(["general"]);
+
+function loadAtoms() {
+  const p = path.join(ROOT, "knowledge.js");
+  const ctx = { console: { log() {} } };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(p, "utf8"), ctx, { filename: "knowledge.js" });
+  if (!ctx.ATOM_KB) throw new Error("knowledge.js 里没有 ATOM_KB");
+  return ctx.ATOM_KB;
+}
+
+function validate() {
+  const atoms = loadAtoms();
+  const file = path.join(ROOT, "prereq.json");
+  const result = {
+    generatedAt: new Date().toISOString(),
+    atomCount: Object.keys(atoms).length,
+    edgeCount: 0,
+    problems: [],
+    stats: {},
+  };
+  const bad = (rule, where, detail) => result.problems.push({ rule, where, detail });
+
+  if (!fs.existsSync(file)) {
+    bad("file", "prereq.json", "文件不存在");
+    return result;
+  }
+  let graph;
+  try {
+    graph = JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch (e) {
+    bad("json", "prereq.json", "不是合法 JSON：" + e.message);
+    return result;
+  }
+  const edges = Array.isArray(graph.edges) ? graph.edges : null;
+  if (!edges) { bad("shape", "prereq.json", "缺 edges 数组"); return result; }
+  result.edgeCount = edges.length;
+
+  /* ---------- 1. 端点存在 / 自环 / 重复 / reason ---------- */
+  const seen = new Map();          /* "a→b" → 第几条边 */
+  const valid = [];
+  edges.forEach((e, i) => {
+    const at = "edges[" + i + "]";
+    if (!e || typeof e !== "object") { bad("edge.shape", at, "不是对象"); return; }
+    const s = e.source, t = e.target;
+    if (typeof s !== "string" || typeof t !== "string") {
+      bad("edge.shape", at, "source/target 必须是字符串"); return;
+    }
+    if (!atoms[s]) { bad("edge.endpoint", at, "source 不存在：" + s); return; }
+    if (!atoms[t]) { bad("edge.endpoint", at, "target 不存在：" + t); return; }
+    if (s === t) { bad("edge.selfLoop", at, s + " 指向自己"); return; }
+    if (FALLBACK_IDS.has(s) || FALLBACK_IDS.has(t)) {
+      bad("edge.fallback", at, "兜底考点不参与先修图：" + (FALLBACK_IDS.has(s) ? s : t));
+      return;
+    }
+    const sk = e.type === "soft" ? "soft" : "hard";
+    if (e.type && e.type !== "hard" && e.type !== "soft") {
+      bad("edge.type", at, "type 只能是 hard / soft，收到：" + e.type);
+    }
+    if (atoms[s].subject !== atoms[t].subject) {
+      bad("edge.crossSubject", at, s + "(" + atoms[s].subject + ") → " +
+          t + "(" + atoms[t].subject + ")");
+    }
+    const reason = String(e.reason || "").trim();
+    if (reason.length < 6) bad("edge.reason", at, s + "→" + t + " 的 reason 太短或为空");
+    const key = s + "→" + t;
+    if (seen.has(key)) bad("edge.duplicate", at, key + " 与 edges[" + seen.get(key) + "] 重复");
+    else seen.set(key, i);
+    valid.push({ source: s, target: t, type: sk, reason });
+  });
+
+  /* ---------- 2. 成环：三色 DFS，打印完整环路 ---------- */
+  const out = new Map();
+  valid.forEach(e => {
+    if (!out.has(e.source)) out.set(e.source, []);
+    out.get(e.source).push(e);
+  });
+  const WHITE = 0, GRAY = 1, BLACK = 2;
+  const color = new Map();
+  const stack = [];
+  const reported = new Set();          /* 同一个环只报一次 */
+  let cycles = 0;
+
+  function dfs(node) {
+    color.set(node, GRAY);
+    stack.push(node);
+    const list = out.get(node) || [];
+    for (const e of list) {
+      const nx = e.target;
+      const c = color.get(nx) || WHITE;
+      if (c === GRAY) {
+        /* 在栈里找到 nx 的位置，截出完整环 */
+        const at = stack.indexOf(nx);
+        const ring = stack.slice(at).concat([nx]);
+        const key = ring.slice(0, -1).sort().join(",");
+        if (!reported.has(key)) {
+          reported.add(key);
+          cycles++;
+          bad("graph.cycle", nx, "存在环：" + ring.join(" → "));
+        }
+      } else if (c === WHITE) {
+        dfs(nx);
+      }
+    }
+    stack.pop();
+    color.set(node, BLACK);
+  }
+  valid.forEach(e => {
+    if ((color.get(e.source) || WHITE) === WHITE) dfs(e.source);
+    if ((color.get(e.target) || WHITE) === WHITE) dfs(e.target);
+  });
+
+  /* ---------- 3. 结构统计 ---------- */
+  const degIn = new Map(), degOut = new Map();
+  const touched = new Set();
+  valid.forEach(e => {
+    degIn.set(e.target, (degIn.get(e.target) || 0) + 1);
+    degOut.set(e.source, (degOut.get(e.source) || 0) + 1);
+    touched.add(e.source); touched.add(e.target);
+  });
+  const usable = Object.keys(atoms).filter(k => !FALLBACK_IDS.has(k));
+  const isolated = usable.filter(k => !touched.has(k));
+  const roots = usable.filter(k => touched.has(k) && !degIn.get(k));
+  const leaves = usable.filter(k => touched.has(k) && !degOut.get(k));
+  const hardN = valid.filter(e => e.type === "hard").length;
+  const softN = valid.length - hardN;
+
+  result.stats = {
+    atoms: usable.length,
+    covered: usable.length - isolated.length,
+    isolated: isolated.length,
+    isolatedIds: isolated,
+    roots: roots.length,
+    rootIds: roots,
+    leaves: leaves.length,
+    hard: hardN,
+    soft: softN,
+    cycles,
+  };
+  if (isolated.length) {
+    bad("graph.isolated", "prereq.json",
+        isolated.length + " 个考点没有任何先修边：" + isolated.slice(0, 12).join(", "));
+  }
+  /* ---------- 4. 运行时产物是否跟上了数据源 ---------- */
+  /* prereq.js 是 prereq.json 的编译产物。只改 json 不重跑 --emit，
+     页面读的就是旧图——改了边但 App 没反应，且没有任何提示。 */
+  const jsFile = path.join(ROOT, "prereq.js");
+  if (!fs.existsSync(jsFile)) {
+    bad("emit.missing", "prereq.js", "运行时文件不存在，跑 node scripts/validate-prereq.js --emit");
+  } else {
+    const src = fs.readFileSync(jsFile, "utf8");
+    const m = src.match(/var PREREQ = (\{[\s\S]*\});\n/);
+    if (!m) {
+      bad("emit.shape", "prereq.js", "找不到 var PREREQ = {...}; 形式，文件被改坏了");
+    } else {
+      try {
+        const baked = JSON.parse(m[1]);
+        const bakedEdges = Array.isArray(baked.edges) ? baked.edges : [];
+        if (bakedEdges.length !== edges.length) {
+          bad("emit.stale", "prereq.js",
+              "边数不同步：json " + edges.length + " 条 / js " + bakedEdges.length + " 条，" +
+              "跑 node scripts/validate-prereq.js --emit");
+        } else {
+          /* 条数一样但内容可能不同，按 source→target→type→reason 逐条比。
+             reason 也进签名：页面是要把它显示给用户看的，改了不同步等于文案没更新。 */
+          const sig = arr => arr.map(e =>
+            e.source + ">" + e.target + ":" + (e.type || "hard") + ":" + String(e.reason || "").trim()
+          ).sort().join("|");
+          if (sig(bakedEdges) !== sig(valid)) {
+            bad("emit.stale", "prereq.js",
+                "边内容与 prereq.json 不同步（条数相同），跑 node scripts/validate-prereq.js --emit");
+          }
+        }
+      } catch (e) {
+        bad("emit.json", "prereq.js", "内嵌 JSON 解析失败：" + e.message);
+      }
+    }
+  }
+
+  result.ok = result.problems.filter(p => !p.rule.startsWith("graph.") || p.rule === "graph.cycle").length === 0;
+  return result;
+}
+
+/* 产出页面加载用的 prereq.js。
+ * 为什么是 .js 不是直接 fetch .json：
+ *   APK 里页面是 file://，Chromium 的 fetch 不支持 file:// 协议；
+ *   bank.json 那条路是靠 XHR + allowFileAccessFromFileURLs 特批的，
+ *   为一张 40KB 的小图再开一次特批不值得。做成 <script> 最稳，
+ *   单文件版构建时也会自动内联。
+ * 只在 --emit 且校验通过时写，避免把有环的图发出去。 */
+function emit(graph) {
+  const out = path.join(ROOT, "prereq.js");
+  const body = "/* 由 scripts/validate-prereq.js --emit 生成，不要手改。\n" +
+               "   数据源：prereq.json（人工维护并校验），本文件只是运行时形态。 */\n" +
+               "var PREREQ = " + JSON.stringify(graph) + ";\n" +
+               "if (typeof window !== \"undefined\") { window.PREREQ = PREREQ; }\n";
+  fs.writeFileSync(out, body, "utf8");
+  return out;
+}
+
+function main(argv) {
+  const strict = argv.includes("--strict");
+  const r = validate();
+  if (argv.includes("--json")) { console.log(JSON.stringify(r, null, 2)); return r.ok ? 0 : 1; }
+
+  console.log("=== 先修图校验 ===");
+  console.log("  考点 " + r.atomCount + " 个 / 边 " + r.edgeCount + " 条" +
+              (r.stats.hard !== undefined ? "（hard " + r.stats.hard + " / soft " + r.stats.soft + "）" : ""));
+  if (r.stats.covered !== undefined) {
+    console.log("  覆盖 " + r.stats.covered + " / " + r.stats.atoms +
+                " · 根 " + r.stats.roots + " · 叶 " + r.stats.leaves);
+  }
+  const hard = r.problems.filter(p => p.rule !== "graph.isolated");
+  const soft = r.problems.filter(p => p.rule === "graph.isolated");
+  if (hard.length) {
+    console.log("  错误：" + hard.length);
+    hard.slice(0, 20).forEach(p => console.log("    [✗] " + p.rule + "  " + p.where + "  " + p.detail));
+  }
+  if (soft.length && (strict || r.stats.isolated)) {
+    console.log("  " + (strict ? "错误" : "提示") + "：");
+    soft.forEach(p => console.log("    [" + (strict ? "✗" : "·") + "] " + p.detail));
+  }
+  const fail = hard.length > 0 || (strict && soft.length > 0);
+  console.log(fail ? "  PREREQ FAILED" : "  PREREQ OK");
+
+  /* 校验不过绝不产出运行时的图 —— 有环的图会把回溯变成死循环。
+     但 emit.* 自己不能挡自己：不同步本来就是要靠重新 emit 解决的，
+     拿它当拦路条件会变成死锁（改 json → 校验失败 → 不许重建 → 永远不同步）。
+     graph.isolated 同理，只是提示不是错误。 */
+  if (argv.includes("--emit")) {
+    const blocking = r.problems.filter(p =>
+      !/^emit\./.test(p.rule) && p.rule !== "graph.isolated");
+    if (blocking.length) {
+      console.log("  ! 有 " + blocking.length + " 个结构性错误，跳过生成 prereq.js");
+      return 1;
+    }
+    const p = emit(JSON.parse(fs.readFileSync(path.join(ROOT, "prereq.json"), "utf8")));
+    console.log("  ✓ 已生成 " + path.basename(p) + "（" +
+                (fs.statSync(p).size / 1024).toFixed(1) + " KB）");
+  }
+  return fail ? 1 : 0;
+}
+
+module.exports = { validate, loadAtoms, FALLBACK_IDS };
+if (require.main === module) process.exitCode = main(process.argv.slice(2));
