@@ -135,6 +135,7 @@ function findApk() {
   const cands = lanCandidates(outIp);
 
   let BASE = normBase(BASE_ARG);
+  let pick = null;
 
   if (!BASE) {
     if (!cands.length) {
@@ -142,13 +143,13 @@ function findApk() {
       console.error("    如果是要发到云端，用 --base https://你的域名/ 指定地址。\n");
       process.exit(1);
     }
-    const pick = FORCE_IP
+    pick = FORCE_IP
       ? { address: FORCE_IP, name: "手动指定", score: 999, outbound: false }
       : cands[0];
     BASE = "http://" + pick.address + ":" + PORT + "/";
   } else {
     /* 云端模式：没有「本机地址」这个概念，只用于打印 */
-    var pick = { address: BASE.replace(/^https?:\/\//i, "").replace(/\/$/, ""), name: "云端", outbound: false };
+    pick = { address: BASE.replace(/^https?:\/\//i, "").replace(/\/$/, ""), name: "云端", outbound: false };
   }
 
   /* ---- 版本清单 ---- */
