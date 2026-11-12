@@ -464,3 +464,20 @@ https://zuopin-ota.app.workbuddy.host/?sharecode=ERXA3XSQYM
 
 客户端 `update.js` 的 `sourceUrl()` 会把更新源里的 query 保留到每个请求末尾，
 所以带 `sharecode` / token 的源都能用；不带 query 的老源行为不变。
+
+## 排障：手机报「连不上内容源，检查网络」
+
+这句来自 `update.js` 的 XHR `status=0` 且响应为空，意思是请求根本没到云端，
+**不是云端挂了**。按这个顺序查：
+
+1. 手机「我的 → 其他 → 更新源」里填的是不是**完整云端地址**（含 `?sharecode=`）。
+   老地址 `172.29.42.9:8800` 是电脑以太网口，手机通常不在这个网段。
+2. APK 里预置的默认源对不对：`unzip -p 作品.apk assets/index.html | grep __UPDATE_SOURCE__`。
+   曾经 `_ota_source.txt` 被 `serve-update.js --prepare` 覆写成局域网地址并烧进 APK，
+   导致装上一开机就去连电脑 → 必然失败。现在云端源默认受保护，
+   只有显式 `--force-lan` 才会覆盖。
+3. 电脑自测（注意不带 sharecode 平台会 403，这是正常的）：
+   `curl -I "https://zuopin-ota.app.workbuddy.host/version.json?t=1&sharecode=ERXA3XSQYM"`
+
+客户端要 2026.11.12-1530 及以上才支持带 query 的更新源；更早的版本会把
+`sharecode` 拼坏。旧版无法自救，需要手动装一次新 APK。

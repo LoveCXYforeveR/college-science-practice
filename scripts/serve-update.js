@@ -169,10 +169,21 @@ function findApk() {
 
   /* ---- 只写注入文件（构建前置步骤）---- */
   if (PREPARE_ONLY) {
-    fs.writeFileSync(SRC_FILE, BASE + "\n", "utf8");
+    /* 云端源优先：已经配好固定公网地址时，别被一次局域网发布悄悄覆写回
+       192.168/172.x。曾因此把电脑以太网口烧进 APK，手机装上一开机就
+       「连不上内容源，检查网络」。真要用局域网，显式加 --force-lan。 */
+    let existing = "";
+    try { existing = fs.readFileSync(SRC_FILE, "utf8").trim(); } catch (e) {}
+    const forceLan = process.argv.includes("--force-lan");
+    if (existing && /^https:\/\//i.test(existing) && !forceLan) {
+      console.log("\n  已有云端更新源，保留不改：" + existing);
+      console.log("  本次局域网发布仍会起服务；要用局域网地址覆盖 APK 默认源，加 --force-lan。");
+    } else {
+      fs.writeFileSync(SRC_FILE, BASE + "\n", "utf8");
+      console.log("\n  已写入 作品/_ota_source.txt，接下来构建会把地址带进 APK。");
+    }
     console.log("\n  电脑局域网地址：" + pick.address + ":" + PORT +
                 (pick.outbound ? "（默认路由出口）" : ""));
-    console.log("  已写入 作品/_ota_source.txt，接下来构建会把地址带进 APK。");
     if (cands.length > 1) {
       console.log("  其它网卡：" + cands.slice(1, 4)
         .map((c) => c.address + "(" + c.name + ")").join("  "));
