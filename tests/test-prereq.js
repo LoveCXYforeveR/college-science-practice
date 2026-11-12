@@ -413,6 +413,22 @@ console.log("\n=== 图结构 ===");
        "空态给了 " + empty0.querySelectorAll("[data-grpick]").length + " 个具体入口");
     ok(!!empty0.querySelector("[data-grfull]"), "空态有「看全图」入口");
 
+    /* 5b. 空态里点「看全图」必须真画出东西 —— 这条路径曾经断过：
+       全图模式下 selected 本来就是 null，被「没选中就进空态」的逻辑拦住，
+       按钮点了等于没点。 */
+    {
+      const fb = w.document.querySelector("[data-grfull]");
+      fb.dispatchEvent(new w.Event("click", { bubbles: true }));
+      const svgF = w.document.getElementById("grSvg");
+      const nF = svgF.querySelectorAll("[data-grnode]").length;
+      ok(w.eval("grState.mode") === "full", "点「看全图」→ mode 切到 full");
+      ok(nF > 10, "点「看全图」→ 真画出 " + nF + " 个节点（不是空态）");
+      /* 回到空态继续后面的用例 */
+      w.eval('grState.mode = "local"; grState.selected = null; renderGraphView();');
+      ok(w.document.getElementById("grSvg").querySelectorAll("[data-grnode]").length === 0,
+         "切回局部模式且未选中 → 回到空态");
+    }
+
     /* 6. 点空态里的入口 → 画局部图 */
     const pick = empty0.querySelector("[data-grpick]");
     pick.dispatchEvent(new w.Event("click", { bubbles: true }));

@@ -757,18 +757,26 @@ html[data-theme="dark"] .q-pending{background:rgba(245,196,90,.14); color:#E4C17
    先修图本来就线多，全亮等于没有重点。 */
 .gr-edge{fill:none; stroke:#C6D0DB; stroke-width:1.2; transition:opacity .15s}
 .gr-edge--soft{stroke-dasharray:3 3; stroke:#D2DAE3}
-.gr-edge.is-hot{stroke:#4A7ED8; stroke-width:2.2; opacity:1}
+.gr-edge.is-hot{stroke:#8AACDE; stroke-width:1.7; opacity:1}
 .gr-edge.is-dim{opacity:.1}
 
 .gr-node{cursor:pointer}
 .gr-node circle{transition:stroke-width .12s, opacity .15s}
 .gr-node.is-dim{opacity:.26}
+/* 全图（无选中）时弱化连线与标签：看的是整体密度，不是某一条关系 */
+.gr-stage.is-full .gr-edge{stroke:#CBD5E1; stroke-width:1; opacity:.55}
+.gr-stage.is-full .gr-label{font-size:8.5px; fill:#7A8695}
 .gr-node.is-sel circle{stroke-width:3.2}
 /* 方向（前置/后续）已经由「在上/在下」表达了，不必再用粗描边抢一次。
    2.6px 描在 8px 的圆上会把掌握度配色整个盖掉——两个信息挤一个通道。 */
 .gr-node.is-pre circle{stroke:#7FA6DE; stroke-width:1.8}
 .gr-node.is-next circle{stroke:#7FC9AC; stroke-width:1.8}
-.gr-label{font-size:9.5px; fill:#6B7684; text-anchor:middle; pointer-events:none; user-select:none}
+.gr-label{
+  font-size:9.5px; fill:#5D6876; text-anchor:middle; pointer-events:none; user-select:none;
+  /* 连线会从节点下方穿过标签区域，给字加一圈底色描边把它压住，
+     否则「线穿字」是这幅图看起来乱的主要原因之一 */
+  paint-order: stroke; stroke:var(--surface); stroke-width:3px; stroke-linejoin:round;
+}
 .gr-node.is-sel .gr-label{fill:var(--t1); font-weight:700; font-size:10.5px}
 .gr-node.is-pre .gr-label,.gr-node.is-next .gr-label{fill:var(--t1); font-weight:600}
 

@@ -4218,7 +4218,7 @@ document.addEventListener("click", function(ev){
 
    布局：拓扑分层（layer = 最长先修路径）+ 4 轮重心排序减交叉。
    ================================================================== */
-var GR_GAP_X = 78, GR_ROW_H = 84, GR_LAYER_GAP = 26, GR_PAD = 46, GR_PER_ROW = 6, GR_MAX_NEXT = 5;
+var GR_GAP_X = 104, GR_ROW_H = 96, GR_LAYER_GAP = 40, GR_PAD = 46, GR_PER_ROW = 6, GR_MAX_NEXT = 4;
 var grState = {
   subject: null,
   selected: null,   /* 当前选中考点；null 时显示空态 */
@@ -4296,7 +4296,11 @@ function graphLayout(subject, opts) {
   var srcEdges = (typeof PREREQ !== "undefined" && PREREQ && PREREQ.edges) ? PREREQ.edges : [];
   var edges = [];
   srcEdges.forEach(function (e) {
-    if (e && set[e.source] && set[e.target]) edges.push(e);
+    if (!e || !set[e.source] || !set[e.target]) return;
+    /* 全图只画 hard 主干。soft 边（有帮助但非必需）在俯瞰时是纯噪音，
+       80 条边铺满画面，结构就看不见了。局部图仍然全画。 */
+    if (mode === "full" && (e.type || "hard") !== "hard") return;
+    edges.push(e);
   });
 
   /* 拓扑分层：layer[v] = 1 + max(layer[u]) */
@@ -4389,7 +4393,41 @@ function graphColor(id) {
   return { fill: "#5FBE9C", ring: "#178A63", acc: pct };
 }
 
-/* 空态里的三个入口：给「不知道从哪开始」的人一个具体的点 */
+/* 标签折行：我们的考点名 8-12 字，横排一行装不下    （「乘积与商的求导法则」+「复合函数链式求导」并排会连成一整行字）。
+   每行最多 5 字、最多 2 行，超出用省略号。 */
+function graphLabelLines(name, perLine, maxLines) {
+  var s = String(name || "");
+  if (s.length <= perLine) return [s];
+
+  /* 中文按字数硬切会把词劈开（「参数方程求」/「导」）。
+     考点名大多以这些词结尾，先把尾缀整体留给第二行。 */
+  var TAILS = ["求导公式", "计算公式", "求导法则", "链式求导", "求导", "公式", "法则",
+               "定理", "方法", "概念", "计算", "应用", "性质", "关系", "极限", "积分"];
+
+  /* 优先在「的 / 、 / 和 / 与」之后断 */
+  var cut = -1;
+  for (var i = Math.min(perLine + 2, s.length - 1); i >= 3; i--) {
+    if ("的、，和与".indexOf(s.charAt(i - 1)) >= 0) { cut = i; break; }
+  }
+  /* 其次按尾缀断 */
+  if (cut < 0) {
+    for (var t = 0; t < TAILS.length; t++) {
+      var tail = TAILS[t];
+      if (s.length - tail.length >= 2 && s.slice(s.length - tail.length) === tail) {
+        cut = s.length - tail.length;
+        break;
+      }
+    }
+  }
+  /* 最后才均分 */
+  if (cut < 0) cut = Math.ceil(s.length / 2);
+
+  var l1 = s.slice(0, cut);
+  var rest = s.slice(cut);
+  var l2 = rest.length > perLine ? rest.slice(0, perLine - 1) + "…" : rest;
+  return [l1, l2];
+}
+
 function graphSuggestions() {
   var list = graphAtoms(grState.subject).map(function (id) {
     return { id: id, name: graphAtomsLabel(id), acc: (typeof atomAcc === "function") ? atomAcc(id) : -1 };
@@ -4463,7 +4501,9 @@ function renderGraphView() {
   });
 
   /* ---------- 空态：不画全图，先给入口 ---------- */
-  if (!grState.selected) {
+  /* 注意：全图模式 selected 本来就是 null，所以不能只判断 selected，
+     否则「看全图」点了等于没点（空态里那个按钮会失效）。 */
+  if (!grState.selected && grState.mode !== "full") {
     svg.innerHTML = "";
     stage.style.height = "auto";
     stage.style.minHeight = "0";
@@ -4522,6 +4562,7 @@ function renderGraphView() {
     });
   });
 
+  try { stage.classList.toggle("is-full", grState.mode === "full"); } catch (e) {}
   var g = graphLayout(grState.subject, {
     mode: isFull ? "full" : "local",
     center: grState.selected,
@@ -4580,12 +4621,15 @@ function renderGraphView() {
       (nextSet[n.id] ? " is-next" : "") +
       ((!isFull && sel && !isSel && !preSet[n.id] && !nextSet[n.id]) ? " is-dim" : "");
     var r = isSel ? 13 : (n.isCenter ? 11 : 8);
-    var label = n.name.length > 8 ? n.name.slice(0, 7) + "…" : n.name;
+    var lines = graphLabelLines(n.name, 6, 2);
+    var ty = n.y + (isSel ? 26 : 22);
+    var tspans = lines.map(function (t, i) {
+      return '<tspan x="' + n.x + '" dy="' + (i === 0 ? 0 : 11.5) + '">' + escS(t) + '</tspan>';
+    }).join("");
     parts.push('<g class="' + cls + '" data-grnode="' + escS(n.id) + '">' +
       '<circle cx="' + n.x + '" cy="' + n.y + '" r="' + r + '" fill="' + c.fill + '"' +
         ' stroke="' + c.ring + '" stroke-width="' + (isSel ? 3.4 : 1.6) + '"/>' +
-      '<text x="' + n.x + '" y="' + (n.y + (isSel ? 30 : 24)) + '" class="gr-label">' +
-        escS(label) + "</text>" +
+      '<text x="' + n.x + '" y="' + ty + '" class="gr-label">' + tspans + "</text>" +
       "</g>");
   });
   svg.innerHTML = parts.join("");
@@ -4607,6 +4651,17 @@ function renderGraphView() {
       g.edges.length + " 条边" + (needScroll ? ' · <b>可滑动</b>' : "");
 
   /* ---------- 详情卡：结构化，主按钮在最上 ---------- */
+  if (isFull) {
+    /* 全图是俯瞰，没有「当前这个点」，不渲染详情卡 */
+    panel.innerHTML = "";
+    document.getElementById("grLegend").innerHTML =
+      "<span><i style=\"background:#AEBAC8\"></i>未作答</span>" +
+      "<span><i style=\"background:#E8836B\"></i>&lt;50%</span>" +
+      "<span><i style=\"background:#E8B860\"></i>50–80%</span>" +
+      "<span><i style=\"background:#5FBE9C\"></i>≥80%</span>" +
+      "<span class=\"gr-lg-soft\">全图只显示必修(hard)边</span>";
+    return;
+  }
   var info = graphInfo(sel) || { name: graphAtomsLabel(sel), chapter: "", point: "", need: [] };
   var acc = (typeof atomAcc === "function") ? atomAcc(sel) : -1;
   var c3 = graphColor(sel);
