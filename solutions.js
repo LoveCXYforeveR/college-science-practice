@@ -65,7 +65,7 @@ var SOLUTIONS = [
       steps: [
         { t: "两边对 $x$ 求导", b: "注意 $y$ 是 $x$ 的函数：$2x+2y\\cdot y'=0$。" },
         { t: "解出 $y'$", b: "$y'=-\\dfrac{x}{y}$，要求 $y\\neq0$。" },
-        { t: "几何含义", b: "圆上一点处切线斜率与半径垂直，$-\\tfrac{x}{y}$ 正是这个结论。" }
+        { t: "几何含义", b: "圆上一点处切线斜率与半径垂直，$-\\tfrac{x}{y}$ 正是这个结论。 [[viz:derivative|base=sin]]" }
       ]
     }],
     traps: ["把 $y^{2}$ 求导写成 $2y$（漏了 $y'$）", "忘记注明 $y\\neq0$"],
@@ -142,7 +142,7 @@ var SOLUTIONS = [
       ask: "求体积",
       answer: "$\\dfrac{\\pi}{2}$",
       steps: [
-        { t: "选公式", b: "绕 $x$ 轴旋转用圆盘法：$V=\\pi\\int_{a}^{b}y^{2}dx$。" },
+        { t: "选公式", b: "绕 $x$ 轴旋转用圆盘法：$V=\\pi\\int_{a}^{b}y^{2}dx$。 [[viz:geom-transform|type=rotate,amount=90]]" },
         { t: "确定范围", b: "图形在 $x\\in[0,1]$，且 $y^{2}=x$。" },
         { t: "积分", b: "$V=\\pi\\int_{0}^{1}x\\,dx=\\pi\\cdot\\dfrac{1}{2}=\\dfrac{\\pi}{2}$。" }
       ]

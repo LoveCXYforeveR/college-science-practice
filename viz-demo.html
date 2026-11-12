@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>作品 · 动态可视化演示（讲解环节）</title>
+<link rel="stylesheet" href="vendor/katex.min.css">
+<style>
+  body{margin:0;background:#F2F2F7;color:#0B0B10;font:15px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+       padding:18px;display:flex;justify-content:center}
+  .card{width:100%;max-width:680px;background:#fff;border:1px solid #E4E4EA;border-radius:16px;padding:16px 18px;box-shadow:0 8px 22px -16px rgba(16,24,40,.16)}
+  .atom{display:inline-block;font-size:13px;color:#84848E;border:1px solid #E4E4EA;border-radius:8px;padding:1px 8px;margin-bottom:8px}
+  .stem{font-size:16px;font-weight:600;margin-bottom:10px}
+  .ana{margin-top:6px}.ana b{color:#0A7CFF}.mth{color:#0A7CFF}
+  h3{font-size:13px;color:#84848E;margin:22px 0 6px}
+  .note{font-size:12px;color:#84848E;margin-top:18px;border-top:1px solid #EEE;padding-top:10px}
+  /* 深色主题预览 */
+  @media (prefers-color-scheme: dark){body{background:#0B0F15;color:#E9EEF6}.card{background:#161A22;border-color:#262C36}.atom{border-color:#262C36;color:#8B95A5}.mth{color:#3B9DFF}.ana b{color:#3B9DFF}.note{border-color:#1E232C}}
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <span class="atom">导数 · 切线斜率</span>
+  <div class="stem">为什么 $f'(x)$ 表示曲线在点 $x$ 处的切线斜率？</div>
+  <div class="ana"><b>解析</b><span id="explain"></span></div>
+</div>
+
+<h3>另外两类代表性可视化（直接嵌在讲解里）</h3>
+<div class="card" id="card2">
+  <span class="atom">函数变换</span>
+  <div class="ana"><b>解析</b><span id="explain2"></span></div>
+</div>
+<div class="card" id="card3">
+  <span class="atom">几何变换</span>
+  <div class="ana"><b>解析</b><span id="explain3"></span></div>
+</div>
+
+<p class="note">本页是「讲解环节动态可视化」的演示：讲解文本里写 <code>[[viz:名称|参数]]</code>，
+由 VIZ.renderRich 切成组件、VIZ.mountAll 挂载——与「作品」App 的解析视图走同一套代码。
+播放看过程、拖动调进度、滑块改参数；颜色随系统深/浅主题自适应。</p>
+
+<script src="vendor/katex.min.js"></script>
+<script src="viz.js"></script>
+<script>
+/* 复刻 App 的讲解渲染：非 viz 文本段走 KaTeX（$..$），viz 段交给 VIZ.renderRich */
+function textFn(raw){
+  var hasK = (typeof katex!=="undefined");
+  var re=/\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g, out="", last=0, m;
+  while((m=re.exec(raw))){
+    out+=escS(raw.slice(last,m.index));
+    var tex=(m[1]!=null)?m[1]:m[2], block=(m[1]!=null);
+    try{ out+='<span class="mth">'+katex.renderToString(tex,{output:"html",throwOnError:false,displayMode:block})+'</span>'; }
+    catch(e){ out+='<code>'+escS(tex)+'</code>'; }
+    last=m.index+m[0].length;
+  }
+  out+=escS(raw.slice(last));
+  return out;
+}
+function escS(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+function fill(id, text){
+  var box=document.getElementById(id);
+  box.innerHTML = VIZ.renderRich(text, textFn);
+  VIZ.mountAll(box);
+}
+
+fill("explain", "导数 $f'(x)=\\lim_{h\\to0}\\frac{f(x+h)-f(x)}{h}$ 的几何意义，就是割线当 $h\\to0$ 时的极限位置——也就是切线。拖动播放看切线如何随点移动：[[viz:derivative|base=sin]]");
+fill("explain2", "以 $y=\\sin x$ 为母函数，看 $y=a\\sin(x-b)+c$ 的相位平移与振幅变化：[[viz:fn-transform|a=1,c=0]]");
+fill("explain3", "把一个三角形做旋转/平移/对称/缩放，体会「形状不变、位置/朝向变」：[[viz:geom-transform|type=rotate,amount=90]]");
+</script>
+</body>
+</html>

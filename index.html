@@ -573,6 +573,7 @@ A. 甲    B. 乙    C. 丙    D. 丁
 <script src="diagnostic.js"></script>
 <script src="practice.js"></script>
 <script src="vendor/katex.min.js"></script>
+<script src="viz.js"></script>
 <script src="solutions.js"></script>
 <script src="solutions_papers.js"></script>
 <script src="solutions_bank.js"></script>
@@ -1170,11 +1171,8 @@ function splitMathParts(raw){
 }
 
 var MATH_CACHE = {}, MATH_CACHE_N = 0;
-/* 把题目/解析文本渲染成 HTML：文字原样，式子交给 KaTeX */
-function mathHtml(raw){
-  var s = String(raw == null ? "" : raw);
-  if (!s) return "";
-  if (MATH_CACHE[s] != null) return MATH_CACHE[s];
+/* 把题目/解析文本渲染成 HTML：文字原样，式子交给 KaTeX；[[viz:...]] 交给 VIZ.renderRich */
+function mathHtmlText(s){
   var out;
   var hasK = (typeof katex !== "undefined" && katex && typeof katex.renderToString === "function");
   if (!hasK || !looksMathText(s)) {
@@ -1193,6 +1191,13 @@ function mathHtml(raw){
       out = escapeHtml(s);
     }
   }
+  return out;
+}
+function mathHtml(raw){
+  var s = String(raw == null ? "" : raw);
+  if (!s) return "";
+  if (MATH_CACHE[s] != null) return MATH_CACHE[s];
+  var out = (window.VIZ && window.VIZ.renderRich) ? VIZ.renderRich(s, mathHtmlText) : mathHtmlText(s);
   if (MATH_CACHE_N > 4000) { MATH_CACHE = {}; MATH_CACHE_N = 0; }
   MATH_CACHE[s] = out; MATH_CACHE_N++;
   return out;
@@ -1322,8 +1327,7 @@ function solPartsOf(item){
   }
   return [];
 }
-function solMath(s){
-  var raw = String(s == null ? "" : s);
+function solMathText(raw){
   var hasK = (typeof katex !== "undefined" && katex && typeof katex.renderToString === "function");
   var out = "", last = 0, m;
   var re = /\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g;
@@ -1347,6 +1351,12 @@ function solMath(s){
   }
   out += mathHtml(raw.slice(last));
   return out;
+}
+function solMath(s){
+  var raw = String(s == null ? "" : s);
+  if (raw.indexOf("$") < 0 && raw.indexOf("[[viz:") < 0) return mathHtml(raw);
+  /* 先把 [[viz:...]] 切出来，文本段再走 $..$ KaTeX 管线（VIZ.renderRich 为单一来源） */
+  return VIZ.renderRich(raw, solMathText);
 }
 function solStars(n){
   n = Math.max(1, Math.min(5, Number(n) || 3));
@@ -1488,6 +1498,8 @@ function renderSolutionView(){
   if (shown.length > page.length) {
     box.innerHTML += '<button class="sol-more" data-sol="more">加载更多（还剩 ' + (shown.length - page.length) + ' 道）</button>';
   }
+  /* 挂载讲解环节的动态可视化组件（[[viz:...]]） */
+  try { if (window.VIZ) VIZ.mountAll(box); } catch (e) { if (window.console) console.error("[viz] mount fail", e); }
 }
 
 /* 解答题也走遗忘曲线：自评决定下一次什么时候再看
