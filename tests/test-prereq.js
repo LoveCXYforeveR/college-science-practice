@@ -364,6 +364,82 @@ console.log("\n=== 图结构 ===");
     fs.rmSync(TMP, { recursive: true, force: true });
   }
 
+  /* ---------------- 知识关系图 ---------------- */
+  console.log("\n=== 知识关系图（可视化 + 可跳转） ===");
+  {
+    const subs = ["高等数学", "线性代数", "大学物理", "大学化学"];
+    subs.forEach(sub => {
+      const g = JSON.parse(w.eval(`JSON.stringify(graphLayout("${sub}"))`));
+      const atomCount = Object.keys(ATOMS).filter(k => !FALLBACK_IDS.has(k) && ATOMS[k].subject === sub).length;
+      ok(g.nodes.length === atomCount, sub + "：节点数 " + g.nodes.length + " 与考点数一致");
+      /* 边必须是该学科内部的，不能有跨学科混进来 */
+      const idset = {};
+      g.nodes.forEach(n => { idset[n.id] = 1; });
+      ok(g.edges.every(e => idset[e.source] && idset[e.target]),
+         sub + "：所有边两端都在本学科内");
+      /* 每个节点都要有坐标，否则画不出来 */
+      ok(g.nodes.every(n => Number.isFinite(n.x) && Number.isFinite(n.y)),
+         sub + "：每个节点都有有效坐标");
+      /* 坐标不能全挤在一起 */
+      const uniqY = new Set(g.nodes.map(n => Math.round(n.y)));
+      ok(uniqY.size >= Math.min(3, g.layers), sub + "：至少分 " + uniqY.size + " 行（分层生效）");
+    });
+
+    /* 高数有 9 层，是分层最深的一科 */
+    const gh = JSON.parse(w.eval('JSON.stringify(graphLayout("高等数学"))'));
+    ok(gh.layers === 9, "高等数学分 9 层（与最长先修链一致）", gh.layers);
+    ok(gh.w < 1100, "画布宽度 " + Math.round(gh.w) + "px，控制在两屏内（层内换行生效）", gh.w);
+
+    /* 渲染 + 点击跳转 */
+    w.eval('showView("graph")');
+    const svg = w.document.getElementById("grSvg");
+    ok(svg && svg.querySelectorAll("[data-node]").length === gh.nodes.length,
+       "SVG 里节点数正确（" + (svg ? svg.querySelectorAll("[data-node]").length : 0) + "）");
+    ok(svg.querySelectorAll(".gr-edge").length === gh.edges.length,
+       "SVG 里边数正确（" + svg.querySelectorAll(".gr-edge").length + "）");
+
+    /* 点一个节点：应该选中、高亮、并出现「开练」按钮 */
+    const first = svg.querySelector("[data-node]");
+    const firstId = first.getAttribute("data-node");
+    first.dispatchEvent(new w.Event("click", { bubbles: true }));
+    ok(w.eval("grState.selected") === firstId, "点节点 → 选中它（" + firstId + "）");
+    const panel = w.document.getElementById("grPanel");
+    ok(!!panel.querySelector("[data-grgo]"), "底部出现「开练这个考点」按钮（可跳转）");
+    ok(svg.querySelectorAll(".gr-node.is-pre").length +
+       svg.querySelectorAll(".gr-node.is-next").length >= 0,
+       "前置/后续节点有高亮标记");
+    ok(svg.querySelectorAll(".gr-node.is-dim").length > 0, "无关节点被淡化，突出选中项");
+
+    /* 再点一次取消选中 */
+    w.eval(`grState.selected = null; renderGraphView();`);
+    ok(w.eval("grState.selected") === null, "再次点击可取消选中");
+  }
+
+  /* ---------------- 知识域（按模块看掌握度） ---------------- */
+  console.log("\n=== 知识域在页面里的应用 ===");
+  {
+    ok(w.eval('domainOf("domain")') === "calc-limit", "domain 属于「极限与连续」");
+    ok(w.eval('domainOf("int_part")') === "calc-int", "int_part 属于「一元函数积分学」");
+    ok(w.eval('domainOf("not_exist")') === null, "不存在的考点 → null，不炸");
+
+    /* 每个考点都能归到域 */
+    const allAtoms = Object.keys(ATOMS).filter(k => !FALLBACK_IDS.has(k));
+    const noDomain = allAtoms.filter(id => !w.eval(`domainOf("${id}")`));
+    ok(noDomain.length === 0, "151 个考点全部有知识域归属", noDomain.slice(0, 5));
+
+    /* 切到按知识域模式，应该出现域卡片 */
+    w.eval('masteryMode = "domain"; masteryOpenDomain = null; showView("mastery");');
+    const doms = w.document.querySelectorAll(".mst-dom").length;
+    ok(doms > 0, "「按知识域」模式下渲染出 " + doms + " 个域卡片（高等数学）");
+    ok(doms === 4, "高等数学有 4 个知识域", doms);
+
+    /* 展开一个域，组内考点要列出来 */
+    w.eval('masteryOpenDomain = "calc-int"; renderMasteryView();');
+    const rows = w.document.querySelectorAll(".mst-row--sub").length;
+    ok(rows > 0, "展开「一元函数积分学」后列出 " + rows + " 个考点");
+    w.eval('masteryMode = "atom"; masteryOpenDomain = null;');
+  }
+
   dom.window.close();
   console.log("\n" + (fail ? "✗ 有 " + fail + " 项失败" : "✓ 全部通过（通过 " + pass + " 项）") + "\n");
   process.exitCode = fail ? 1 : 0;

@@ -718,6 +718,91 @@ html[data-theme="dark"] .q-pending{background:rgba(245,196,90,.14); color:#E4C17
 .mst-lag{font-size:10.5px; color:var(--warn-t); margin-top:4px; line-height:1.5}
 .mst-lag span{text-decoration:underline; text-underline-offset:2px; cursor:pointer}
 .mst-lag span:active{opacity:.7}
+
+/* 掌握度：按考点 / 按知识域 切换 */
+.mst-mode{display:flex; gap:6px; padding:0 12px 10px}
+.mst-mode button{
+  font:inherit; font-size:11.5px; padding:4px 11px; border-radius:8px; cursor:pointer;
+  background:var(--surface2); color:var(--t2); border:1px solid var(--line);
+}
+.mst-mode button.on{background:var(--act-soft); color:var(--act); border-color:var(--act-line); font-weight:650}
+
+/* 知识域分组：一组一张卡，域头可点开 */
+.mst-dom{
+  margin:0 0 10px; background:var(--surface); border:1px solid var(--line);
+  border-radius:12px; overflow:hidden;
+}
+.mst-dom-h{display:flex; align-items:center; gap:11px; padding:12px 13px; cursor:pointer}
+.mst-dom-h .mst-tx{flex:1; min-width:0}
+/* 展开区要有明确的「属于上面这个域」的视觉：分隔线 + 内缩 */
+.mst-dom-b{border-top:1px solid var(--line2); padding:4px 6px 6px; background:var(--surface2)}
+.mst-row--sub{padding:8px 8px; border-radius:9px}
+.mst-row--sub:active{background:var(--surface3)}
+.mst-row--sub b{font-size:12.5px}
+
+/* ================= 知识关系图 ================= */
+.gr-chips{padding:8px 4px 2px}
+.gr-meta{font-size:11.5px; color:var(--t3); padding:2px 14px 9px; line-height:1.6}
+.gr-stage{
+  margin:0 12px; border-radius:12px; background:var(--surface);
+  border:1px solid var(--line); overflow:auto; -webkit-overflow-scrolling:touch;
+  position:relative; box-sizing:border-box;
+}
+/* SVG 按 1:1 像素画，宽图靠这个容器自己滚。
+   用绝对定位把它从布局流里摘出去 —— 否则它的像素宽度会一路把
+   .home-wrap 和下面的卡片一起撑宽，卡片右侧就被切掉了。 */
+.gr-stage svg{display:block; position:absolute; top:0; left:0}
+
+/* 边：默认很淡，只有跟选中节点相连的才亮起来。
+   先修图本来就线多，全亮等于没有重点。 */
+.gr-edge{fill:none; stroke:#C6D0DB; stroke-width:1.2; transition:opacity .15s}
+.gr-edge--soft{stroke-dasharray:3 3; stroke:#D2DAE3}
+.gr-edge.is-hot{stroke:#4A7ED8; stroke-width:2.2; opacity:1}
+.gr-edge.is-dim{opacity:.1}
+
+.gr-node{cursor:pointer}
+.gr-node circle{transition:stroke-width .12s, opacity .15s}
+.gr-node.is-dim{opacity:.26}
+.gr-node.is-sel circle{stroke-width:3.2}
+.gr-node.is-pre circle{stroke:#4A7ED8; stroke-width:2.6}
+.gr-node.is-next circle{stroke:#1D9E75; stroke-width:2.6}
+.gr-label{font-size:9.5px; fill:#6B7684; text-anchor:middle; pointer-events:none; user-select:none}
+.gr-node.is-sel .gr-label{fill:var(--t1); font-weight:700; font-size:10.5px}
+.gr-node.is-pre .gr-label,.gr-node.is-next .gr-label{fill:var(--t1); font-weight:600}
+
+.gr-panel{padding:0 12px; max-width:100%; box-sizing:border-box; overflow:hidden}
+.gr-card{
+  margin-top:10px; background:var(--surface); border:1px solid var(--line);
+  border-radius:12px; padding:12px 13px;
+}
+.gr-card-h{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:8px}
+.gr-card-h b{font-size:14px; color:var(--t1); line-height:1.4}
+.gr-card-h small{font-size:11px; color:var(--t3); flex:none}
+.gr-rel{display:flex; align-items:flex-start; gap:6px; margin-top:6px; flex-wrap:wrap}
+.gr-rel-k{font-size:10.5px; color:var(--t3); flex:none; padding-top:4px; min-width:26px}
+.gr-chip{
+  font:inherit; font-size:11px; padding:3px 8px; border-radius:7px; cursor:pointer;
+  background:var(--surface2); color:var(--t2); border:1px solid var(--line);
+}
+.gr-chip:active{opacity:.7}
+.gr-card-b{display:flex; gap:8px; margin-top:11px}
+.gr-go{
+  flex:1; font:inherit; font-size:12.5px; font-weight:650; padding:8px 12px;
+  border-radius:9px; border:none; cursor:pointer; color:#fff; background:var(--act);
+}
+.gr-focus{
+  flex:none; font:inherit; font-size:12px; padding:8px 12px; border-radius:9px;
+  cursor:pointer; color:var(--t2); background:var(--surface2); border:1px solid var(--line);
+}
+.gr-go:active,.gr-focus:active{opacity:.85}
+
+.gr-legend{
+  display:flex; flex-wrap:wrap; gap:10px; padding:12px 14px 26px;
+  font-size:10.5px; color:var(--t3);
+}
+.gr-legend span{display:inline-flex; align-items:center; gap:4px}
+.gr-legend i{width:9px; height:9px; border-radius:3px; display:inline-block}
+.gr-lg-soft{opacity:.75}
 .answer-bar{
   display:flex; align-items:center; gap:10px; margin-top:11px; padding:10px 12px;
   background:var(--surface2); border:1px dashed var(--line); border-radius:10px;

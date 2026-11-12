@@ -375,6 +375,15 @@ function emit(graph) {
     catch (e) { /* 校验阶段已经报过错了，这里不重复吵 */ }
   }
   const payload = Object.assign({}, graph, { aliases: aliases });
+  /* 知识域也一起烘进去：掌握度页要按模块分组，页面得知道「这一章属于哪个域」 */
+  try {
+    const sp = path.join(ROOT, "standards.json");
+    if (fs.existsSync(sp)) {
+      const sd = JSON.parse(fs.readFileSync(sp, "utf8"));
+      payload.domains = sd.domains || {};
+      payload.chapterToDomain = sd.chapterToDomain || {};
+    }
+  } catch (e) { /* 校验阶段已报错 */ }
   const body = "/* 由 scripts/validate-prereq.js --emit 生成，不要手改。\n" +
                "   数据源：prereq.json（人工维护并校验），本文件只是运行时形态。 */\n" +
                "var PREREQ = " + JSON.stringify(payload) + ";\n" +

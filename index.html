@@ -275,11 +275,34 @@
     <div class="sol-head">
       <button class="back-btn" id="mstBack">&lsaquo; 返回</button>
       <h2>掌握度</h2>
+      <button class="icon-btn" id="mstGraph" title="知识关系图" aria-label="知识关系图">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="9" r="2.4"/><circle cx="9" cy="18" r="2.4"/><path d="M8.2 7.4 15.8 8.4M7.2 8.2 8.4 15.7"/></svg>
+      </button>
     </div>
     <div class="mst-grp" id="mstOverview"></div>
     <div class="mst-sub" id="mstSub">薄弱考点</div>
     <div class="mst-grp" id="mstList"></div>
     <button class="mst-more" id="mstMore">展开全部考点 ›</button>
+  </div>
+</div>
+
+<!-- ================= 知识点关系图 ================= -->
+<div id="graphView" class="view">
+  <div class="home-wrap">
+    <div class="sol-head">
+      <button class="back-btn" id="grBack">&lsaquo; 返回</button>
+      <h2>知识关系图</h2>
+      <button class="icon-btn" id="grFit" title="复位视图" aria-label="复位视图">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V5a2 2 0 0 1 2-2h4"/><path d="M21 9V5a2 2 0 0 0-2-2h-4"/><path d="M3 15v4a2 2 0 0 0 2 2h4"/><path d="M21 15v4a2 2 0 0 1-2 2h-4"/></svg>
+      </button>
+    </div>
+    <div class="pm-chips gr-chips" id="grChips"></div>
+    <div class="gr-meta" id="grMeta"></div>
+    <div class="gr-stage" id="grStage">
+      <svg id="grSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div class="gr-panel" id="grPanel"></div>
+    <div class="gr-legend" id="grLegend"></div>
   </div>
 </div>
 
@@ -3788,6 +3811,14 @@ var favorites = {};        /* "卷码-题号" → true */
 var examState = null;
 var masterySubject = "高等数学";
 var masteryExpanded = false;
+var masteryMode = "atom";          /* atom = 按考点 / domain = 按知识域 */
+var masteryOpenDomain = null;      /* 按知识域模式下，当前展开的域 */
+/* 考点属于哪个知识域（章节 → 域，表在 standards.json，已烘进 PREREQ） */
+function domainOf(atomId) {
+  if (typeof ATOM_KB === "undefined" || !ATOM_KB[atomId]) return null;
+  var m = (typeof PREREQ !== "undefined" && PREREQ && PREREQ.chapterToDomain) || {};
+  return m[ATOM_KB[atomId].chapter] || null;
+}
 var photoProgress = "";
 var REVIEW_GAPS = [1, 2, 4, 7, 15];   /* 间隔重复：答错 1 天，连对逐级拉长 */
 var SNAP_LS_KEY = "sd_math_snapshots";
@@ -4171,6 +4202,314 @@ document.addEventListener("click", function(ev){
   }
 });
 
+/* ==================================================================
+   知识关系图：把先修边画出来，点节点就能跳过去练
+   ------------------------------------------------------------------
+   为什么用分层布局而不是力导向：
+   先修关系是 DAG，「从上往下一层层学」本身就是它的语义。
+   力导向画出来会旋转、同一条链每次位置都不一样，看着热闹但读不出结构。
+   这里用 Sugiyama 的最简版：拓扑分层 → 重心排序减交叉 → 分配坐标。
+
+   为什么不是每科都画全：高数 59 个节点分 9 层，一层 6-7 个，手机上也看得清；
+   但如果把 152 个节点塞进一屏，字会小到没法读，所以按学科分页 + 点节点聚焦。
+   ================================================================== */
+var GR_GAP_X = 80, GR_ROW_H = 82, GR_LAYER_GAP = 24, GR_PAD = 52, GR_PER_ROW = 7;
+var grState = { subject: null, selected: null, focus: false };
+
+function graphAtoms(subject) {
+  var out = [];
+  if (typeof ATOM_KB === "undefined") return out;
+  Object.keys(ATOM_KB).forEach(function (id) {
+    var a = ATOM_KB[id];
+    if (!a || id === "general") return;
+    if (subject && a.subject !== subject) return;
+    out.push(id);
+  });
+  return out;
+}
+
+/* 纯函数：给学科名，返回 { nodes, edges, w, h, layers }。
+   单独拆出来是为了能单测——布局错了，图会难看得让人不想用。 */
+function graphLayout(subject) {
+  var ids = graphAtoms(subject);
+  var set = {};
+  ids.forEach(function (id) { set[id] = 1; });
+
+  var srcEdges = (typeof PREREQ !== "undefined" && PREREQ && PREREQ.edges) ? PREREQ.edges : [];
+  var edges = [];
+  srcEdges.forEach(function (e) {
+    if (e && set[e.source] && set[e.target]) edges.push(e);
+  });
+
+  /* 拓扑分层：layer[v] = 1 + max(layer[u])，即「最长的先修路径有多远」 */
+  var indeg = {}, adj = {}, layer = {};
+  ids.forEach(function (id) { indeg[id] = 0; adj[id] = []; layer[id] = 0; });
+  edges.forEach(function (e) { adj[e.source].push(e.target); indeg[e.target]++; });
+  var queue = ids.filter(function (id) { return indeg[id] === 0; });
+  var visited = 0;
+  while (queue.length) {
+    var u = queue.shift();
+    visited++;
+    adj[u].forEach(function (v) {
+      if (layer[v] < layer[u] + 1) layer[v] = layer[u] + 1;
+      if (--indeg[v] === 0) queue.push(v);
+    });
+  }
+  /* 有环的话拓扑会卡住 —— 校验器已经拦了，这里只做防御，不让画面崩掉 */
+  if (visited < ids.length) {
+    ids.forEach(function (id) { if (!Number.isFinite(layer[id])) layer[id] = 0; });
+  }
+
+  var maxLayer = 0;
+  ids.forEach(function (id) { if (layer[id] > maxLayer) maxLayer = layer[id]; });
+  var rows = [];
+  for (var i = 0; i <= maxLayer; i++) rows.push([]);
+  ids.forEach(function (id) { rows[layer[id]].push(id); });
+
+  /* 重心排序：同层内按「上一层的邻居排在哪」排序，减少连线交叉。
+     排序用的 key 是对手层的前驱平均位置；没有前驱的按名称稳定排序。 */
+  var preds = {};
+  ids.forEach(function (id) { preds[id] = []; });
+  edges.forEach(function (e) { preds[e.target].push(e.source); });
+
+  for (var pass = 0; pass < 4; pass++) {
+    for (var li = 1; li <= maxLayer; li++) {
+      var above = {};
+      rows[li - 1].forEach(function (id, k) { above[id] = k; });
+      rows[li].sort(function (a, b) {
+        var pa = preds[a].filter(function (p) { return above[p] != null; });
+        var pb = preds[b].filter(function (p) { return above[p] != null; });
+        var ka = pa.length ? pa.reduce(function (s, p) { return s + above[p]; }, 0) / pa.length : 1e9;
+        var kb = pb.length ? pb.reduce(function (s, p) { return s + above[p]; }, 0) / pb.length : 1e9;
+        if (ka !== kb) return ka - kb;
+        return graphAtomsLabel(a).localeCompare(graphAtomsLabel(b), "zh");
+      });
+    }
+  }
+
+  var widest = 0;
+  rows.forEach(function (r) { if (r.length > widest) widest = r.length; });
+  /* 层内换行：高数第 4 层挤了 19 个节点，横排要 1900px，手机上要横滚五屏。
+     拆成每行最多 GR_PER_ROW 个之后，宽度砍一半，代价是同层的连线会跨行——
+     比起「一屏只看到三个点」，这个代价划算。 */
+  widest = Math.min(widest, GR_PER_ROW);
+  var w = Math.max(320, widest * GR_GAP_X + GR_PAD * 2);
+
+  var nodes = [];
+  var pos = {};
+  var yCursor = GR_PAD;
+  rows.forEach(function (row, li) {
+    var subRows = [];
+    for (var i = 0; i < row.length; i += GR_PER_ROW) subRows.push(row.slice(i, i + GR_PER_ROW));
+    if (!subRows.length) subRows.push([]);
+    subRows.forEach(function (sr, si) {
+      var y = yCursor + si * GR_ROW_H;
+      var n = sr.length;
+      sr.forEach(function (id, k) {
+        var x = w / 2 + (k - (n - 1) / 2) * GR_GAP_X;
+        pos[id] = { x: x, y: y };
+        nodes.push({ id: id, name: graphAtomsLabel(id), x: x, y: y, layer: li });
+      });
+    });
+    yCursor += subRows.length * GR_ROW_H + GR_LAYER_GAP;
+  });
+  var h = yCursor - GR_LAYER_GAP + GR_PAD;
+
+  var links = edges.map(function (e) {
+    var a = pos[e.source], b = pos[e.target];
+    if (!a || !b) return null;
+    return { source: e.source, target: e.target, type: e.type || "hard", reason: e.reason || "",
+             x1: a.x, y1: a.y, x2: b.x, y2: b.y };
+  }).filter(Boolean);
+
+  return { nodes: nodes, edges: links, w: w, h: h, layers: maxLayer + 1 };
+}
+
+function graphAtomsLabel(id) {
+  return (typeof atomLabel === "function") ? atomLabel(id) : id;
+}
+
+/* 掌握度 → 颜色。没做过用灰色，不假装它「薄弱」。 */
+function graphColor(id) {
+  var acc = (typeof atomAcc === "function") ? atomAcc(id) : -1;
+  if (acc < 0) return { fill: "#A9B6C6", ring: "#8E9CAD", acc: null };
+  var pct = Math.round(acc * 100);
+  if (acc < 0.5) return { fill: "#E8836B", ring: "#D85A30", acc: pct };
+  if (acc < 0.8) return { fill: "#E8B860", ring: "#BA7517", acc: pct };
+  return { fill: "#6FC2A2", ring: "#1D9E75", acc: pct };
+}
+
+function renderGraphView() {
+  var stage = document.getElementById("grStage");
+  var svg = document.getElementById("grSvg");
+  var chips = document.getElementById("grChips");
+  var meta = document.getElementById("grMeta");
+  var panel = document.getElementById("grPanel");
+  if (!stage || !svg) return;
+
+  var subs = allSubjects();
+  if (!grState.subject || subs.indexOf(grState.subject) < 0) grState.subject = subs[0] || "高等数学";
+
+  /* 深链接：?sel=考点id 直接定位到某个考点（从别处分享过来时用） */
+  if (!grState._selInit) {
+    grState._selInit = true;
+    try {
+      var m = /[?&]sel=([^&#]+)/.exec(String(location.search || ""));
+      var want = m ? decodeURIComponent(m[1]) : "";
+      var rid = want ? resolveAtomId(want) : null;
+      if (rid && ATOM_KB[rid]) {
+        grState.selected = rid;
+        grState.subject = ATOM_KB[rid].subject || grState.subject;
+      }
+    } catch (e) {}
+  }
+
+  chips.innerHTML = subs.map(function (s) {
+    return '<button type="button" data-grsub="' + escS(s) + '"' +
+      (s === grState.subject ? ' class="on"' : "") + ">" + escS(s) + "</button>";
+  }).join("");
+  chips.querySelectorAll("[data-grsub]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      grState.subject = b.getAttribute("data-grsub");
+      grState.selected = null;
+      renderGraphView();
+    });
+  });
+
+  var g = graphLayout(grState.subject);
+
+  /* 聚焦模式：只留选中节点的直接前驱/后继 + 自身 */
+  var keep = null;
+  if (grState.focus && grState.selected) {
+    keep = {};
+    keep[grState.selected] = 1;
+    (preGraph().pre[grState.selected] || []).forEach(function (e) { keep[e.source] = 1; });
+    (preGraph().next[grState.selected] || []).forEach(function (e) { keep[e.target] = 1; });
+  }
+
+  var nodes = keep ? g.nodes.filter(function (n) { return keep[n.id]; }) : g.nodes;
+  var links = keep ? g.edges.filter(function (e) { return keep[e.source] && keep[e.target]; }) : g.edges;
+
+  /* 局部视图重新算一次边界，避免画面里一大片空白 */
+  var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+  nodes.forEach(function (n) {
+    if (n.x < minX) minX = n.x; if (n.x > maxX) maxX = n.x;
+    if (n.y < minY) minY = n.y; if (n.y > maxY) maxY = n.y;
+  });
+  if (!nodes.length) { minX = 0; maxX = 320; minY = 0; maxY = 200; }
+  var pad = 46;
+  var vbW = Math.max(320, maxX - minX + pad * 2);
+  var vbH = Math.max(220, maxY - minY + pad * 2);
+  svg.setAttribute("viewBox", (minX - pad) + " " + (minY - pad) + " " + vbW + " " + vbH);
+  /* 按 1:1 画、容器横向滚动，而不是把整张图缩进屏宽。
+     缩进屏宽的话，9 层高的图会被压到 0.4 倍，标签只有 3px，等于没有。 */
+  svg.setAttribute("width", vbW);
+  svg.setAttribute("height", vbH);
+  svg.style.width = vbW + "px";
+  svg.style.height = vbH + "px";
+  stage.style.height = Math.max(300, Math.min(520, vbH)) + "px";
+
+  var sel = grState.selected;
+  var preSet = {}, nextSet = {};
+  if (sel) {
+    (preGraph().pre[sel] || []).forEach(function (e) { preSet[e.source] = 1; });
+    (preGraph().next[sel] || []).forEach(function (e) { nextSet[e.target] = 1; });
+  }
+
+  var parts = [];
+  /* 边先画，节点压在上面 */
+  links.forEach(function (e) {
+    var hot = sel && (e.source === sel || e.target === sel);
+    var dim = sel && !hot;
+    var midY = (e.y1 + e.y2) / 2;
+    var d = "M" + e.x1 + " " + (e.y1 + 9) + " C" + e.x1 + " " + midY + " " + e.x2 + " " + midY + " " + e.x2 + " " + (e.y2 - 9);
+    parts.push('<path d="' + d + '" class="gr-edge' +
+      (e.type === "soft" ? " gr-edge--soft" : "") +
+      (hot ? " is-hot" : "") + (dim ? " is-dim" : "") +
+      '" data-e="' + escS(e.source) + ">" + escS(e.target) + '" />');
+  });
+
+  nodes.forEach(function (n) {
+    var c = graphColor(n.id);
+    var isSel = n.id === sel;
+    var cls = "gr-node" +
+      (isSel ? " is-sel" : "") +
+      (preSet[n.id] ? " is-pre" : "") +
+      (nextSet[n.id] ? " is-next" : "") +
+      ((sel && !isSel && !preSet[n.id] && !nextSet[n.id]) ? " is-dim" : "");
+    parts.push('<g class="' + cls + '" data-node="' + escS(n.id) + '">' +
+      '<circle cx="' + n.x + '" cy="' + n.y + '" r="' + (isSel ? 12 : 9) + '" fill="' + c.fill + '"' +
+        (c.ring !== "transparent" ? ' stroke="' + c.ring + '" stroke-width="2"' : ' stroke="#B6BEC8" stroke-width="1"') + '/>' +
+      '<text x="' + n.x + '" y="' + (n.y + 26) + '" class="gr-label">' +
+        escS(n.name.length > 7 ? n.name.slice(0, 6) + "…" : n.name) + "</text>" +
+      "</g>");
+  });
+
+  svg.innerHTML = parts.join("");
+
+  svg.querySelectorAll("[data-node]").forEach(function (el) {
+    el.addEventListener("click", function () {
+      var id = el.getAttribute("data-node");
+      grState.selected = (grState.selected === id) ? null : id;
+      renderGraphView();
+    });
+  });
+
+  var done = nodes.filter(function (n) { return graphColor(n.id).acc !== null; }).length;
+  meta.innerHTML = keep
+    ? "只显示「" + escS(graphAtomsLabel(sel)) + "」的直接前置与后续（" + nodes.length + " 个节点）。点空白处或再点一次节点取消选中。"
+    : grState.subject + " · " + nodes.length + " 个考点 / " + links.length + " 条先修边 · 已作答 " + done + " 个 · 点任意考点查看前置，左右滑动看全图";
+
+  /* 底部详情卡：点节点后才出现，直接给「开练」入口 —— 这才是「可跳转」 */
+  if (sel) {
+    var pres = preOf(sel), nexts = nextOf(sel);
+    var c2 = graphColor(sel);
+    panel.innerHTML =
+      '<div class="gr-card">' +
+        '<div class="gr-card-h"><b>' + escS(graphAtomsLabel(sel)) + "</b>" +
+          '<small>' + (c2.acc === null ? "还没做过" : "掌握度 " + c2.acc + "%") + "</small></div>" +
+        (pres.length ? '<div class="gr-rel"><span class="gr-rel-k">前置</span>' +
+          pres.slice(0, 4).map(function (e) {
+            return '<button type="button" class="gr-chip" data-node="' + escS(e.source) + '">' +
+              escS(graphAtomsLabel(e.source)) + "</button>";
+          }).join("") + "</div>" : "") +
+        (nexts.length ? '<div class="gr-rel"><span class="gr-rel-k">后续</span>' +
+          nexts.slice(0, 4).map(function (e) {
+            return '<button type="button" class="gr-chip" data-node="' + escS(e.target) + '">' +
+              escS(graphAtomsLabel(e.target)) + "</button>";
+          }).join("") + "</div>" : "") +
+        '<div class="gr-card-b">' +
+          '<button type="button" class="gr-go" data-grgo="' + escS(sel) + '">开练这个考点</button>' +
+          '<button type="button" class="gr-focus" data-grfocus="1">' + (grState.focus ? "看全图" : "只看邻近") + "</button>" +
+        "</div>" +
+      "</div>";
+    panel.querySelectorAll("[data-node]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        grState.selected = b.getAttribute("data-node");
+        renderGraphView();
+      });
+    });
+    var go = panel.querySelector("[data-grgo]");
+    if (go) go.addEventListener("click", function () {
+      startMasteryPractice({ id: sel, name: graphAtomsLabel(sel) });
+    });
+    var fo = panel.querySelector("[data-grfocus]");
+    if (fo) fo.addEventListener("click", function () {
+      grState.focus = !grState.focus;
+      renderGraphView();
+    });
+  } else {
+    panel.innerHTML = "";
+  }
+
+  document.getElementById("grLegend").innerHTML =
+    '<span><i style="background:#CBD2DA"></i>未作答</span>' +
+    '<span><i style="background:#E8836B"></i>&lt;50%</span>' +
+    '<span><i style="background:#E8B860"></i>50–80%</span>' +
+    '<span><i style="background:#6FC2A2"></i>≥80%</span>' +
+    '<span class="gr-lg-soft">细线 = 有帮助(soft)</span>';
+}
+
 /* ---- 知识点掌握度总览 ---- */
 function masteryData(subject){
   var map = {};
@@ -4179,7 +4518,8 @@ function masteryData(subject){
     var ans = allAnswers[code] || {};
     p.questions.forEach(function(q){
       var atom = (typeof atomOf === "function") ? atomOf(code, q.num) : null;
-      if (!atom) return;
+      /* general 是「没命中具体考点」的兜底桶，不是知识点，不进掌握度统计 */
+      if (!atom || atom === "general") return;
       if (!map[atom]) map[atom] = { id: atom,
         name: (typeof ATOM_KB !== "undefined" && ATOM_KB[atom] && ATOM_KB[atom].name) || atom,
         right: 0, judged: 0, total: 0, code: code, num: q.num };
@@ -4244,12 +4584,79 @@ function renderMasteryView(){
     '<div class="pm-chips" style="padding:10px 12px 4px">' + subs.map(function(s){
       return '<button type="button" data-sub="' + escS(s) + '"' + (s === masterySubject ? ' class="on"' : '') + '>' + escS(s) + '</button>';
     }).join("") + '</div>' +
-    '<div style="display:flex;align-items:center;gap:12px;padding:8px 13px 14px">' +
+    '<div style="display:flex;align-items:center;gap:12px;padding:8px 13px 10px">' +
       ringSVG(pct, 52, "var(--act)") +
-      '<div class="mst-tx"><b>' + escS(masterySubject) + ' · 整体掌握度</b><small>已判分 ' + judged + ' 题 · 答对 ' + right + ' 题 · 共 ' + all.length + ' 个考点</small></div></div>';
+      '<div class="mst-tx"><b>' + escS(masterySubject) + ' · 整体掌握度</b><small>已判分 ' + judged + ' 题 · 答对 ' + right + ' 题 · 共 ' + all.length + ' 个考点</small></div></div>' +
+    '<div class="mst-mode">' +
+      '<button type="button" data-mode="atom"' + (masteryMode === "atom" ? ' class="on"' : "") + '>按考点</button>' +
+      '<button type="button" data-mode="domain"' + (masteryMode === "domain" ? ' class="on"' : "") + '>按知识域</button>' +
+    '</div>';
   ov.querySelectorAll("[data-sub]").forEach(function(b){
     b.addEventListener("click", function(){ masterySubject = b.getAttribute("data-sub"); masteryExpanded = false; renderMasteryView(); });
   });
+  ov.querySelectorAll("[data-mode]").forEach(function(b){
+    b.addEventListener("click", function(){ masteryMode = b.getAttribute("data-mode"); masteryOpenDomain = null; renderMasteryView(); });
+  });
+
+  /* 按知识域看：先把考点聚到域，域内再按掌握度升序。
+     这一层才是「我哪一块不行」的答案——149 个考点平铺时，
+     你只能看到零散的低分，看不出「一元积分学整体没起来」。 */
+  if (masteryMode === "domain") {
+    var groups = {}, order = [];
+    all.forEach(function(x){
+      var d = domainOf(x.id) || "__none__";
+      if (!groups[d]) { groups[d] = []; order.push(d); }
+      groups[d].push(x);
+    });
+    var domInfo = (typeof PREREQ !== "undefined" && PREREQ && PREREQ.domains) ? PREREQ.domains : {};
+    order.sort(function(a, b){
+      var oa = (domInfo[a] && domInfo[a].order) || 99, ob = (domInfo[b] && domInfo[b].order) || 99;
+      return oa - ob;
+    });
+    box.innerHTML = order.map(function(d){
+      var list = groups[d];
+      var j = list.reduce(function(n, x){ return n + x.judged; }, 0);
+      var r = list.reduce(function(n, x){ return n + x.right; }, 0);
+      var p = j ? Math.round(r / j * 100) : 0;
+      var col = !j ? "var(--t3)" : (p < 50 ? "#D85A30" : (p < 80 ? "#BA7517" : "#1D9E75"));
+      var name = (domInfo[d] && domInfo[d].name) || (d === "__none__" ? "未归类" : d);
+      var open = masteryOpenDomain === d;
+      var inner = open ? list.map(function(x){
+        var acc = x.acc === null ? 0 : Math.round(x.acc * 100);
+        var c2 = x.acc === null ? "var(--t3)" : (acc < 50 ? "#D85A30" : (acc < 80 ? "#BA7517" : "#1D9E75"));
+        return '<div class="mst-row mst-row--sub" data-atom="' + escS(x.id) + '">' + ringSVG(acc, 32, c2) +
+          '<div class="mst-tx"><b>' + escS(x.name) + '</b><small>' +
+          (x.judged ? (x.right + " / " + x.judged + " 题判对") : "未作答") + " · 共 " + x.total + " 题</small></div></div>";
+      }).join("") : "";
+      return '<div class="mst-dom">' +
+        '<div class="mst-dom-h" data-dom="' + escS(d) + '">' + ringSVG(p, 44, col) +
+          '<div class="mst-tx"><b>' + escS(name) + '</b><small>' + list.length + ' 个考点 · ' +
+          (j ? "已判分 " + j + " 题" : "还没做过") + " · " + (open ? "收起" : "展开") + "</small></div></div>" +
+        (open ? '<div class="mst-dom-b">' + inner + "</div>" : "") +
+      "</div>";
+    }).join("") || '<div class="snap-empty">这个学科还没有考点数据</div>';
+
+    box.querySelectorAll("[data-dom]").forEach(function(el){
+      el.addEventListener("click", function(){
+        var d = el.getAttribute("data-dom");
+        masteryOpenDomain = (masteryOpenDomain === d) ? null : d;
+        renderMasteryView();
+      });
+    });
+    box.querySelectorAll("[data-atom]").forEach(function(row){
+      row.addEventListener("click", function(ev){
+        if (ev.target && ev.target.closest && ev.target.closest("[data-pre-go]")) return;
+        var item = all.filter(function(x){ return x.id === row.getAttribute("data-atom"); })[0];
+        if (item) startMasteryPractice(item);
+      });
+    });
+    var sub0 = document.getElementById("mstSub");
+    if (sub0) sub0.textContent = "按知识域 · 点开看组内考点";
+    var more0 = document.getElementById("mstMore");
+    if (more0) more0.style.display = "none";
+    return;
+  }
+
   var show = masteryExpanded ? all : all.slice(0, 8);
   box.innerHTML = show.length ? show.map(function(x){
     var acc = x.acc === null ? 0 : Math.round(x.acc * 100);
@@ -5342,7 +5749,7 @@ function showView(name) {
   currentView = name;
   document.body.classList.remove("v-home", "v-practice", "v-wrong", "v-upload");
   document.body.classList.add("v-" + name);
-  ["home", "practice", "wrong", "upload", "solution", "photo", "mastery", "weekly"].forEach(function(v){
+  ["home", "practice", "wrong", "upload", "solution", "photo", "mastery", "weekly", "graph"].forEach(function(v){
     var el = document.getElementById(v + "View");
     if (el) el.classList.toggle("active", v === name);
   });
@@ -5352,6 +5759,7 @@ function showView(name) {
   if (name === "solution") renderSolutionView();
   if (name === "photo") renderPhotoView();
   if (name === "mastery") renderMasteryView();
+  if (name === "graph") renderGraphView();
   if (name === "weekly") renderWeeklyView();
   if (name === "wrong") renderWrongView();
   if (name === "upload") renderCustomList();
@@ -7031,6 +7439,14 @@ var booted = false;
     updateSaveBar();
     applyProfile();
     loadAiConfig();
+    /* 深链接：#graph / #mastery / #weekly 直接进对应页。
+       用途一是分享「来看我的知识图」，二是截图和排查时不用手点。 */
+    try {
+      var _h = String(location.hash || "").replace(/^#/, "");
+      if (["graph", "mastery", "weekly", "wrong"].indexOf(_h) >= 0) {
+        setTimeout(function () { try { showView(_h); } catch (e) {} }, 60);
+      }
+    } catch (e) {}
     /* 题库（3MB）不进首屏：先让首页出来，再在后台把它拉起来。
        加载完刷新统计，否则首页会一直显示「0 个知识点 · 90 道题」。 */
     setTimeout(function(){
@@ -7042,8 +7458,12 @@ var booted = false;
         });
       } catch (e) {}
     }, 2600);
-    if (!nickname) openProfileModal(true, false);  /* 首次打开引导设置昵称 */
-    else if (!tourIsDone()) setTimeout(function(){ try { startTour(); } catch (e) {} }, 900);
+    /* 首次打开引导设置昵称。但如果是深链接直接进某个页（#graph 之类），
+       说明用户已经知道自己要干什么，这时候糊一个引导弹窗上去是打断。 */
+    var _deep = false;
+    try { _deep = ["graph", "mastery", "weekly", "wrong"].indexOf(String(location.hash || "").replace(/^#/, "")) >= 0; } catch (e) {}
+    if (!nickname && !_deep) openProfileModal(true, false);
+    else if (!_deep && !tourIsDone()) setTimeout(function(){ try { startTour(); } catch (e) {} }, 900);
   }
   /* IDB 再慢也只影响「补强」，超时兜底保证界面一定能出来 */
   var loading = loadState(baseline);
@@ -7404,6 +7824,8 @@ function bindEvents() {
   document.getElementById("reviewStrip").addEventListener("click", startReview);
   document.getElementById("homeMastery").addEventListener("click", function(){ showView("mastery"); });
   document.getElementById("mstBack").addEventListener("click", function(){ showView("home"); });
+  document.getElementById("mstGraph").addEventListener("click", function(){ showView("graph"); });
+  document.getElementById("grBack").addEventListener("click", function(){ showView("mastery"); });
   document.getElementById("mstMore").addEventListener("click", function(){
     masteryExpanded = !masteryExpanded; renderMasteryView();
   });
