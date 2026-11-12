@@ -89,9 +89,12 @@ function caseOf(name, mutate, opts) {
 
 console.log("=== 发布门禁：校验不过绝不写清单 ===");
 caseOf("基线正常发布", null, { expectFail: false });
+/* 版本号从源文件读，别硬编码 —— 否则每次发布 bump 都会把这条门禁测试挂掉 */
+const CUR_VER = (fs.readFileSync(path.join(SRC, "update.js"), "utf8")
+  .match(/var LOCAL_VERSION = "([^"]+)"/) || [])[1] || "";
 caseOf("三处版本号不一致 → 拦下",
-  () => editText("update.js", 'var LOCAL_VERSION = "2026.11.10-1900";',
-                              'var LOCAL_VERSION = "2026.11.10-9999";'),
+  () => editText("update.js", 'var LOCAL_VERSION = "' + CUR_VER + '";',
+                              'var LOCAL_VERSION = "2099.01.01-9999";'),
   { mustSay: "已阻止生成清单" });
 caseOf("题库 ID 重复 → 拦下",
   () => editJson("bank.json", d => { const q = d["高等数学"][0].questions; q[1].id = q[0].id; }),
@@ -123,6 +126,28 @@ console.log("\n=== 校验器本身：纯只读 ===");
   ok(r.status === 0 && same, "默认运行不改动任何源文件（含 version.json）");
 }
 
+/* ---- 更新源带 query 的 URL（云端分享链接必须） ----
+   曾经是 base+file 直接拼，query 会被顶到路径中间，手机拿到 403。 */
+const upd = fs.readFileSync(path.join(SRC, "update.js"), "utf8");
+const mN = upd.match(/function normalizeSource\(raw\) \{[\s\S]*?\n  \}/);
+const mU = upd.match(/function sourceUrl\(base, file, extra\) \{[\s\S]*?\n  \}/);
+ok(!!mN && !!mU, "update.js 里能取到 normalizeSource / sourceUrl");
+if (mN && mU) {
+  const norm = new Function("return " + mN[0])();
+  const join = new Function("return " + mU[0])();
+  ok(norm("https://h/?sharecode=X") === "https://h/?sharecode=X", "带 query 的源：斜杠不会补到 query 后面");
+  ok(norm("192.168.1.5:8800") === "http://192.168.1.5:8800/", "局域网简写仍自动补协议和斜杠");
+  ok(join("https://h/?sharecode=X", "version.json", "t=123") ===
+     "https://h/version.json?t=123&sharecode=X", "清单 URL：参数在前、sharecode 保留");
+  ok(join("https://h/?sharecode=X", "zuopin.apk") ===
+     "https://h/zuopin.apk?sharecode=X", "APK URL：路径正确且带 sharecode");
+  ok(join("https://h/", "version.json", "t=1") ===
+     "https://h/version.json?t=1", "不带 query 的老源行为不变（防回归）");
+  ok(join("https://h/?a=1&b=2", "x.apk", "t=9") ===
+     "https://h/x.apk?t=9&a=1&b=2", "多参数源也能拼对");
+}
+
 fs.rmSync(TMP, { recursive: true, force: true });
 console.log("\n" + (fail ? "✗ 有 " + fail + " 项失败" : "✓ 全部通过（通过 " + pass + " 项）") + "\n");
 process.exitCode = fail ? 1 : 0;
+

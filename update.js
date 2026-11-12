@@ -20,7 +20,7 @@
 
   /* 本地主程序版本。必须和 index.html 里 #pmVerText 的初始文案一致，
      _proto/publish_update.js 会校验这两处，不一致直接报错。 */
-  var LOCAL_VERSION = "2026.11.12-1315";
+  var LOCAL_VERSION = "2026.11.12-1530";
 
   /* 默认更新源。
      本地版不预设任何公网地址 —— 更新源改由「我的 → 其他」里填电脑地址，
@@ -83,13 +83,34 @@
   function normalizeSource(raw) {
     var s = String(raw == null ? "" : raw).replace(/\s+/g, "");
     if (!s) return "";
+    /* 更新源可能自带 query（分享链接的 sharecode、带 token 的私有源…）。
+       先摘出来，否则下面补 "/" 会补到 query 后面，URL 直接废掉。 */
+    var qi = s.indexOf("?"), q = "";
+    if (qi >= 0) { q = s.slice(qi); s = s.slice(0, qi); }
     s = s.replace(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//, function (m) {
       /* 保留 http/https，其它协议（比如手滑打成 ftp://）一律当没写 */
       return /^https?:\/\//i.test(m) ? m : "";
     });
     if (!/^https?:\/\//i.test(s)) s = "http://" + s;
     if (s.charAt(s.length - 1) !== "/") s += "/";
-    return s;
+    return s + q;
+  }
+
+  /* 把文件名接到更新源后面，同时保留源里自带的 query。
+     base=https://h/?sharecode=X, file=version.json, extra=t=123
+     → https://h/version.json?t=123&sharecode=X
+     不能直接 base+file：query 会被顶到路径中间去。 */
+  function sourceUrl(base, file, extra) {
+    var b = String(base || ""), q = "";
+    var qi = b.indexOf("?");
+    if (qi >= 0) { q = b.slice(qi + 1); b = b.slice(0, qi); }
+    if (b.charAt(b.length - 1) !== "/") b += "/";
+    var url = b + String(file).replace(/^\.?\//, "");
+    var parts = [];
+    if (extra) parts.push(extra);
+    if (q) parts.push(q);
+    if (parts.length) url += "?" + parts.join("&");
+    return url;
   }
 
   function sourceBase() {
@@ -414,7 +435,7 @@
     state.busy = "check";
     markUI();
 
-    return reqText(base + "version.json?t=" + Date.now(), 8000)
+    return reqText(sourceUrl(base, "version.json", "t=" + Date.now()), 8000)
       .then(function (txt) {
         var v;
         try { v = JSON.parse(txt); } catch (e) { throw new Error("清单不是合法 JSON"); }
@@ -431,10 +452,10 @@
            漏了任何一个，手机端拿到的就是「作品-xxx.apk」这种文件名，
            原生下载器只收 http(s)，会静默什么都不做。 */
         if (state.pack && !/^https?:/i.test(String(state.pack.url))) {
-          state.pack.url = base + String(state.pack.url).replace(/^\.?\//, "");
+          state.pack.url = sourceUrl(base, String(state.pack.url));
         }
         if (state.apk && !/^https?:/i.test(String(state.apk.url))) {
-          state.apk.url = base + String(state.apk.url).replace(/^\.?\//, "");
+          state.apk.url = sourceUrl(base, String(state.apk.url));
         }
         state.hasApp = !!state.remoteApp && verCmp(state.remoteApp, LOCAL_VERSION) > 0;
         state.hasContent = !!state.pack && !!state.remoteContent &&
@@ -772,6 +793,7 @@
     tryMergeBank: tryMergeBank,
     clearOverlay: clearOverlay,
     sourceBase: sourceBase,
+    sourceUrl: sourceUrl,
     normalizeSource: normalizeSource,
     setSource: function (s) {
       var n = normalizeSource(s);

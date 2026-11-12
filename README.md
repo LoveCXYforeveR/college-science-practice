@@ -441,3 +441,26 @@ Android WebView 的 CDP **不实现 Browser domain 的 context 管理**，
 `playwright.connectOverCDP` 会挂在 `Browser.setDownloadBehavior` 上。
 所以真机模式走 `tests/lib/cdp-page.js` 这个轻量适配器：直连 page websocket，
 用 DOM 事件验证「点击处理器 → 视图跳转」逻辑链；物理触摸层另用 `adb input tap` 验证。
+
+## 云端分发（当前在用）
+
+日常分发走一个固定公网 OTA 源，手机不用连 WiFi、电脑也不用开着：
+
+```
+https://zuopin-ota.app.workbuddy.host/?sharecode=ERXA3XSQYM
+```
+
+在手机「我的 → 其他 → 更新源」填**完整这一行**（`sharecode` 不能省，平台不带它会 403）。
+
+- 源目录：`../_ota_cloud/`（`version.json` + APK + `server.py` + `index.html`）
+- `server.py` 必须给所有响应加 `Access-Control-Allow-Origin: *`：手机页面是 `file://`，跨域不放行会「连不上内容源」
+- APK 的 MIME 必须是 `application/vnd.android.package-archive`
+- 发布/更新：`workbuddy_sites_deploy` 部署 `_ota_cloud/`，`python + startCmd=python server.py`
+
+**安全约定**：云端 APK 是 `PUBLIC_BUILD=1` 构建的**空 Key 版**（`_android_build/gen_ai_default.py`），
+不预置 DeepSeek API Key——公有读的桶/链接等于把 Key 公开。
+本地 `手机端/作品.apk` 仍是带 Key 的私人版，功能开箱即用，但不要外传。
+手机端需要 AI 功能时在「我的 → AI 设置」自行填 Key。
+
+客户端 `update.js` 的 `sourceUrl()` 会把更新源里的 query 保留到每个请求末尾，
+所以带 `sharecode` / token 的源都能用；不带 query 的老源行为不变。
