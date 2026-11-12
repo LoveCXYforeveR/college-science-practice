@@ -3981,8 +3981,30 @@ function preOf(atom){
 function nextOf(atom){
   return (preGraph().next[atom] || []).slice();
 }
+/* 考点 ID 跳转表（id-aliases.json，由校验器烘进 PREREQ.aliases）。
+   为什么要有：知识点一旦删/改/拆，旧 ID 就不再是节点。但历史存档、
+   旧分享链接、从别的设备导入的记录里可能还带着它——直接当「不存在」处理，
+   用户看到的是「你的记录坏了」，而实际上只是 id 换了名字。 */
+function aliasRec(id){
+  if (!id || typeof PREREQ === "undefined" || !PREREQ || !PREREQ.aliases) return null;
+  return PREREQ.aliases[id] || null;
+}
+/* 旧 ID → 现存考点 ID。一拆多时取第一个（代表节点），拿不到就返回 null。 */
+function resolveAtomId(id){
+  if (!id) return null;
+  if (typeof ATOM_KB !== "undefined" && ATOM_KB[id]) return id;
+  var rec = aliasRec(id);
+  if (!rec || !rec.targets || !rec.targets.length) return null;
+  for (var i = 0; i < rec.targets.length; i++) {
+    if (typeof ATOM_KB !== "undefined" && ATOM_KB[rec.targets[i]]) return rec.targets[i];
+  }
+  return null;
+}
 function atomLabel(id){
-  return (typeof ATOM_KB !== "undefined" && ATOM_KB[id] && ATOM_KB[id].name) || id;
+  if (typeof ATOM_KB !== "undefined" && ATOM_KB[id] && ATOM_KB[id].name) return ATOM_KB[id].name;
+  var rec = aliasRec(id);
+  if (rec) return (rec.name || id) + "（已迁移）";
+  return id;
 }
 /* 考点的诊断题（每考点一道代表题，见 scripts/build-diagnostic.js） */
 function diagnosticFor(atom){
@@ -4898,6 +4920,10 @@ function exportProfilePNG(){
 }
 
 function startMasteryPractice(item){
+  /* 入口统一解析一次：item.id 可能来自旧链接/旧导入，是已迁移的旧 ID */
+  var rid = resolveAtomId(item && item.id);
+  if (!rid) { toast("这个考点已经不存在了"); return; }
+  if (rid !== item.id) item = { id: rid, name: atomLabel(rid) };
   var pool = [];
   /* 该考点下的上传错题排最前（它们没有 atom 标注，靠知识点文本匹配） */
   if (PAPERS[WU_CODE] && typeof photoKpAtoms === "function") {

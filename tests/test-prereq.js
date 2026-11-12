@@ -266,6 +266,104 @@ console.log("\n=== 图结构 ===");
     ok(w.eval(`atomAcc("int_part") < 0`) === true, "int_part 尚未作答（诊断题会插队）");
   }
 
+  /* ---------------- 考点 ID 跳转表 ---------------- */
+  console.log("\n=== 考点 ID 跳转表（旧 ID 不该变成「不存在」） ===");
+  {
+    const os = require("os");
+    const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "zp-alias-"));
+
+    /* 每个用例一个临时根：只要 knowledge.js + prereq.json + id-aliases.json */
+    function fixture(aliases) {
+      const root = fs.mkdtempSync(path.join(TMP, "case-"));
+      fs.copyFileSync(path.join(DIR, "knowledge.js"), path.join(root, "knowledge.js"));
+      fs.copyFileSync(path.join(DIR, "prereq.json"), path.join(root, "prereq.json"));
+      if (aliases !== undefined) {
+        fs.writeFileSync(path.join(root, "id-aliases.json"),
+          JSON.stringify({ version: 1, aliases: aliases }, null, 2));
+      }
+      return root;
+    }
+    const aliasIssues = r => r.problems.filter(p => p.rule.startsWith("alias."));
+    const A = (root) => require("../scripts/validate-prereq.js").validate(root);
+
+    /* 真实仓库：表是空的，但不该报错 */
+    {
+      const r = A(fixture({}));
+      ok(aliasIssues(r).length === 0, "空表 → 不报错（机制就位，当前无迁移）");
+      ok(r.stats.alias && r.stats.alias.count === 0, "统计里如实记 0 条");
+    }
+
+    /* 合法：旧 id → 现存考点 */
+    {
+      const r = A(fixture({ old_domain: { name: "函数定义域（旧）", targets: ["domain"] } }));
+      ok(aliasIssues(r).length === 0, "合法别名（→ 现存考点）通过", aliasIssues(r).slice(0, 3));
+      ok(r.stats.alias.count === 1, "统计到 1 条别名");
+    }
+
+    /* 冲突：旧 id 还是现存考点 —— 两套身份并存，页面不知道认哪个 */
+    {
+      const r = A(fixture({ domain: { name: "重复", targets: ["deriv_def"] } }));
+      ok(aliasIssues(r).some(p => p.rule === "alias.conflict"),
+         "旧 id 仍是现存考点 → 报 conflict", aliasIssues(r).map(p => p.rule));
+    }
+
+    /* 落点不存在 */
+    {
+      const r = A(fixture({ gone: { name: "没了", targets: ["no_such_atom"] } }));
+      ok(aliasIssues(r).some(p => p.rule === "alias.target"),
+         "targets 指向不存在的考点 → 报 target");
+    }
+
+    /* 空 targets */
+    {
+      const r = A(fixture({ gone: { name: "没了", targets: [] } }));
+      ok(aliasIssues(r).some(p => p.rule === "alias.empty"),
+         "targets 为空 → 报 empty（跳过去也没有落点）");
+    }
+
+    /* 指向自己 */
+    {
+      const r = A(fixture({ gone: { name: "没了", targets: ["gone"] } }));
+      ok(aliasIssues(r).some(p => p.rule === "alias.selfLoop"), "targets 含自己 → 报 selfLoop");
+    }
+
+    /* 链式跳转：A→B，B 也是别名 —— 解析时要连跳，容易成环 */
+    {
+      const r = A(fixture({
+        old_a: { name: "A", targets: ["old_b"] },
+        old_b: { name: "B", targets: ["domain"] }
+      }));
+      ok(aliasIssues(r).some(p => p.rule === "alias.chain"),
+         "targets 指向另一个别名 → 报 chain（要求直接指最终考点）",
+         aliasIssues(r).map(p => p.rule));
+    }
+
+    /* 非法 JSON */
+    {
+      const root = fixture({});
+      fs.writeFileSync(path.join(root, "id-aliases.json"), "{ not json", "utf8");
+      const r = A(root);
+      ok(r.problems.some(p => p.rule === "alias.json"), "坏 JSON → 报错而不是崩掉");
+    }
+
+    /* 页面侧：旧 ID 要能解析到现存考点 */
+    {
+      w.eval(`
+        PREREQ.aliases = { legacy_domain: { name: "函数定义域（旧名）", targets: ["domain"] } };
+      `);
+      ok(w.eval(`resolveAtomId("legacy_domain")`) === "domain",
+         "resolveAtomId：旧 ID → 现存考点");
+      ok(w.eval(`resolveAtomId("domain")`) === "domain", "现存 ID 原样返回");
+      ok(w.eval(`resolveAtomId("no_such")`) === null, "完全不存在 → null");
+      ok(/函数定义域/.test(w.eval(`atomLabel("legacy_domain")`)) &&
+         /已迁移/.test(w.eval(`atomLabel("legacy_domain")`)),
+         "旧 ID 的显示名带「已迁移」标注", w.eval(`atomLabel("legacy_domain")`));
+      w.eval(`PREREQ.aliases = {}`);   /* 还原，别污染后面的断言 */
+    }
+
+    fs.rmSync(TMP, { recursive: true, force: true });
+  }
+
   dom.window.close();
   console.log("\n" + (fail ? "✗ 有 " + fail + " 项失败" : "✓ 全部通过（通过 " + pass + " 项）") + "\n");
   process.exitCode = fail ? 1 : 0;

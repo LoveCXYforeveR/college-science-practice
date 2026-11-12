@@ -28,8 +28,8 @@ const ROOT = path.resolve(process.env.PUBLISH_ROOT || path.resolve(__dirname, ".
 /* 兜底考点：题目没命中任何具体考点时才用它，本身不代表知识，不进图 */
 const FALLBACK_IDS = new Set(["general"]);
 
-function loadKnowledge() {
-  const p = path.join(ROOT, "knowledge.js");
+function loadKnowledge(root) {
+  const p = path.join(root || ROOT, "knowledge.js");
   const ctx = { console: { log() {} } };
   ctx.window = ctx;
   vm.createContext(ctx);
@@ -37,14 +37,15 @@ function loadKnowledge() {
   if (!ctx.ATOM_KB) throw new Error("knowledge.js 里没有 ATOM_KB");
   return ctx;
 }
-function loadAtoms() {
-  return loadKnowledge().ATOM_KB;
+function loadAtoms(root) {
+  return loadKnowledge(root).ATOM_KB;
 }
 
-function validate() {
-  const KB = loadKnowledge();
+function validate(rootOverride) {
+  const root = rootOverride || ROOT;
+  const KB = loadKnowledge(root);
   const atoms = KB.ATOM_KB;
-  const file = path.join(ROOT, "prereq.json");
+  const file = path.join(root, "prereq.json");
   const result = {
     generatedAt: new Date().toISOString(),
     atomCount: Object.keys(atoms).length,
@@ -53,6 +54,51 @@ function validate() {
     stats: {},
   };
   const bad = (rule, where, detail) => result.problems.push({ rule, where, detail });
+
+  /* ---------- 0b. 考点 ID 跳转表 ---------- */
+  /* 删点/改名/拆分后，旧 ID 不能作为节点存在，但历史存档与外部链接还带着它。
+     表本身可以一直为空，但校验必须现在就在——等真删了才第一次跑校验，
+     那时才发现规则写错，代价就是用户手里的一堆「考点不存在」。 */
+  const aliasFile = path.join(root, "id-aliases.json");
+  const aliasStats = { count: 0, resolved: 0 };
+  if (fs.existsSync(aliasFile)) {
+    let am;
+    try { am = JSON.parse(fs.readFileSync(aliasFile, "utf8")); }
+    catch (e) { bad("alias.json", "id-aliases.json", "不是合法 JSON：" + e.message); am = null; }
+    if (am) {
+      const aliases = am.aliases;
+      if (aliases && typeof aliases === "object" && !Array.isArray(aliases)) {
+        const keys = Object.keys(aliases);
+        aliasStats.count = keys.length;
+        keys.forEach(oldId => {
+          const rec = aliases[oldId];
+          if (!rec || typeof rec !== "object") {
+            bad("alias.shape", oldId, "值必须是 { name, targets }"); return;
+          }
+          /* 规则 1：旧 ID 不能还是现存考点，否则两套身份并存 */
+          if (atoms[oldId]) {
+            bad("alias.conflict", oldId,
+                "这个 id 仍然是现存考点，不能同时出现在跳转表里（要么删节点，要么删别名）");
+          }
+          const targets = Array.isArray(rec.targets) ? rec.targets : [];
+          if (!targets.length) { bad("alias.empty", oldId, "targets 为空，跳过去也没有落点"); return; }
+          if (targets.indexOf(oldId) >= 0) bad("alias.selfLoop", oldId, "targets 里包含它自己");
+          targets.forEach(t => {
+            if (typeof t !== "string" || !atoms[t])
+              bad("alias.target", oldId, "targets 里的「" + t + "」不是现存考点");
+            /* 规则 3：别名指向另一个别名 → 解析时要跟着跳，容易成环 */
+            if (aliases[t]) bad("alias.chain", oldId,
+                "targets 里包含另一个别名「" + t + "」，请直接指向最终考点，避免链式跳转");
+          });
+          aliasStats.resolved++;
+        });
+      } else if (aliases !== undefined) {
+        bad("alias.shape", "id-aliases.json", "aliases 必须是对象");
+      }
+    }
+  }
+  result.stats = { alias: aliasStats };
+
 
   /* ---------- 0. 引用完整性（先查，后面都依赖它） ---------- */
   /* 参考项目靠 id-aliases.json 处理「删了知识点但别处还在引用」。
@@ -82,9 +128,11 @@ function validate() {
       if (danglingV <= 5) bad("ref.variant", k, "变式题指向的考点「" + VATOM[k] + "」不存在");
     }
   });
-  result.stats = { refs: { kp: danglingKp, question: danglingQ, variant: danglingV,
-                           atoms: Object.keys(atoms).length,
-                           questions: Object.keys(QATOM).length } };
+  result.stats = Object.assign(result.stats || {}, {
+    refs: { kp: danglingKp, question: danglingQ, variant: danglingV,
+            atoms: Object.keys(atoms).length,
+            questions: Object.keys(QATOM).length }
+  });
 
   if (!fs.existsSync(file)) {
     bad("file", "prereq.json", "文件不存在");
@@ -210,7 +258,7 @@ function validate() {
   /* ---------- 4. 运行时产物是否跟上了数据源 ---------- */
   /* prereq.js 是 prereq.json 的编译产物。只改 json 不重跑 --emit，
      页面读的就是旧图——改了边但 App 没反应，且没有任何提示。 */
-  const jsFile = path.join(ROOT, "prereq.js");
+  const jsFile = path.join(root, "prereq.js");
   if (!fs.existsSync(jsFile)) {
     bad("emit.missing", "prereq.js", "运行时文件不存在，跑 node scripts/validate-prereq.js --emit");
   } else {
@@ -241,6 +289,21 @@ function validate() {
         bad("emit.json", "prereq.js", "内嵌 JSON 解析失败：" + e.message);
       }
     }
+    /* 跳转表也要同步：改了别名却没重新 emit，页面仍按旧表解析旧 ID */
+    try {
+      const baked = JSON.parse(src.match(/var PREREQ = (\{[\s\S]*\});\n/)[1]);
+      const bakedAlias = JSON.stringify(baked.aliases || {});
+      let curAlias = "{}";
+      const af = path.join(ROOT, "id-aliases.json");
+      if (fs.existsSync(af)) {
+        try { curAlias = JSON.stringify(JSON.parse(fs.readFileSync(af, "utf8")).aliases || {}); }
+        catch (e) { /* 上面已经报过 JSON 错 */ }
+      }
+      if (bakedAlias !== curAlias) {
+        bad("emit.stale", "prereq.js",
+            "ID 跳转表与 id-aliases.json 不同步，跑 node scripts/validate-prereq.js --emit");
+      }
+    } catch (e) { /* 结构错上一段已报 */ }
   }
 
   result.ok = result.problems.filter(p => !p.rule.startsWith("graph.") || p.rule === "graph.cycle").length === 0;
@@ -256,9 +319,18 @@ function validate() {
  * 只在 --emit 且校验通过时写，避免把有环的图发出去。 */
 function emit(graph) {
   const out = path.join(ROOT, "prereq.js");
+  /* 把跳转表一并烘进去：页面遇到旧 ID 时要在本地就能解析，
+     不能再发一次请求（APK 里是 file://，fetch 不通） */
+  let aliases = {};
+  const af = path.join(ROOT, "id-aliases.json");
+  if (fs.existsSync(af)) {
+    try { aliases = (JSON.parse(fs.readFileSync(af, "utf8")).aliases) || {}; }
+    catch (e) { /* 校验阶段已经报过错了，这里不重复吵 */ }
+  }
+  const payload = Object.assign({}, graph, { aliases: aliases });
   const body = "/* 由 scripts/validate-prereq.js --emit 生成，不要手改。\n" +
                "   数据源：prereq.json（人工维护并校验），本文件只是运行时形态。 */\n" +
-               "var PREREQ = " + JSON.stringify(graph) + ";\n" +
+               "var PREREQ = " + JSON.stringify(payload) + ";\n" +
                "if (typeof window !== \"undefined\") { window.PREREQ = PREREQ; }\n";
   fs.writeFileSync(out, body, "utf8");
   return out;
@@ -276,6 +348,10 @@ function main(argv) {
     const f = r.stats.refs;
     console.log("  引用完整性：考点→知识点 " + f.atoms + " / 题目→考点 " + f.questions +
                 "（悬空 " + (f.kp + f.question + f.variant) + "）");
+  }
+  if (r.stats.alias) {
+    console.log("  ID 跳转表：" + r.stats.alias.count + " 条别名" +
+                (r.stats.alias.count ? "，全部指向现存考点" : "（当前为空，机制已就位）"));
   }
   if (r.stats.covered !== undefined) {
     console.log("  覆盖 " + r.stats.covered + " / " + r.stats.atoms +
