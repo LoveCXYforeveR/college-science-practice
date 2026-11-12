@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-12T00:49:03.105Z",
+  "generatedAt": "2026-11-12T01:16:27.813Z",
   "root": "作品",
   "strict": false,
   "config": {
@@ -48,15 +48,6 @@
       "detail": "bank.json 不在预缓存清单：首次联网后进运行时缓存，装完即断网的极端场景由 bank.js 兜底",
       "id": null,
       "count": 1
-    },
-    {
-      "rule": "sw.versionSync",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "version.json",
-      "detail": "清单记的是上一版 sd-math-pwa-v49，本版是 sd-math-pwa-v50，发布收尾会自动回写",
-      "id": null,
-      "count": 1
     }
   ],
   "counts": {
@@ -74,12 +65,12 @@
     "questionsWithFormula": 0,
     "bankHash": "04a98c6d",
     "reportAgeDays": 0,
-    "swCache": "sd-math-pwa-v50",
+    "swCache": "sd-math-pwa-v51",
     "swAssets": 22,
-    "swAssetsHash": "5b243041"
+    "swAssetsHash": "7c57205b"
   },
   "appVersion": "2026.11.10-1900",
   "contentVersion": "2026.11.10-0745",
-  "swCache": "sd-math-pwa-v50",
+  "swCache": "sd-math-pwa-v51",
   "manifestFile": "version.json"
 }

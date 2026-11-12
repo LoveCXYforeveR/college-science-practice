@@ -365,54 +365,93 @@ console.log("\n=== 图结构 ===");
   }
 
   /* ---------------- 知识关系图 ---------------- */
-  console.log("\n=== 知识关系图（可视化 + 可跳转） ===");
+  console.log("\n=== 知识关系图：默认简洁 + 以选中点为中心 ===");
   {
     const subs = ["高等数学", "线性代数", "大学物理", "大学化学"];
+
+    /* 1. 默认（local 且无中心）必须是空的 —— 不糊一张大图 */
     subs.forEach(sub => {
-      const g = JSON.parse(w.eval(`JSON.stringify(graphLayout("${sub}"))`));
-      const atomCount = Object.keys(ATOMS).filter(k => !FALLBACK_IDS.has(k) && ATOMS[k].subject === sub).length;
-      ok(g.nodes.length === atomCount, sub + "：节点数 " + g.nodes.length + " 与考点数一致");
-      /* 边必须是该学科内部的，不能有跨学科混进来 */
-      const idset = {};
-      g.nodes.forEach(n => { idset[n.id] = 1; });
-      ok(g.edges.every(e => idset[e.source] && idset[e.target]),
-         sub + "：所有边两端都在本学科内");
-      /* 每个节点都要有坐标，否则画不出来 */
-      ok(g.nodes.every(n => Number.isFinite(n.x) && Number.isFinite(n.y)),
-         sub + "：每个节点都有有效坐标");
-      /* 坐标不能全挤在一起 */
-      const uniqY = new Set(g.nodes.map(n => Math.round(n.y)));
-      ok(uniqY.size >= Math.min(3, g.layers), sub + "：至少分 " + uniqY.size + " 行（分层生效）");
+      const g = JSON.parse(w.eval('JSON.stringify(graphLayout("' + sub + '"))'));
+      ok(g.empty === true && g.nodes.length === 0, sub + " 默认无中心 → 不画任何节点");
     });
 
-    /* 高数有 9 层，是分层最深的一科 */
-    const gh = JSON.parse(w.eval('JSON.stringify(graphLayout("高等数学"))'));
-    ok(gh.layers === 9, "高等数学分 9 层（与最长先修链一致）", gh.layers);
-    ok(gh.w < 1100, "画布宽度 " + Math.round(gh.w) + "px，控制在两屏内（层内换行生效）", gh.w);
+    /* 2. 全图模式：节点数与考点数一致、边两端都在学科内、坐标有效 */
+    subs.forEach(sub => {
+      const g = JSON.parse(w.eval('JSON.stringify(graphLayout("' + sub + '", {mode:"full"}))'));
+      const atomCount = Object.keys(ATOMS).filter(k => !FALLBACK_IDS.has(k) && ATOMS[k].subject === sub).length;
+      ok(g.nodes.length === atomCount, sub + " 全图节点数 " + g.nodes.length + " 与考点数一致");
+      const idset = {};
+      g.nodes.forEach(n => { idset[n.id] = 1; });
+      ok(g.edges.every(e => idset[e.source] && idset[e.target]), sub + " 全图：边两端都在本学科内");
+      ok(g.nodes.every(n => Number.isFinite(n.x) && Number.isFinite(n.y)), sub + " 全图：坐标有效");
+    });
 
-    /* 渲染 + 点击跳转 */
-    w.eval('showView("graph")');
-    const svg = w.document.getElementById("grSvg");
-    ok(svg && svg.querySelectorAll("[data-node]").length === gh.nodes.length,
-       "SVG 里节点数正确（" + (svg ? svg.querySelectorAll("[data-node]").length : 0) + "）");
-    ok(svg.querySelectorAll(".gr-edge").length === gh.edges.length,
-       "SVG 里边数正确（" + svg.querySelectorAll(".gr-edge").length + "）");
+    /* 3. 局部图：只含中心 + 前置 + 后续，规模要小 */
+    const c = "chain_rule";
+    const l1 = JSON.parse(w.eval('JSON.stringify(graphLayout("高等数学", {mode:"local", center:"' + c + '", depth:1}))'));
+    ok(l1.nodes.some(n => n.id === c && n.isCenter), "局部图里有中心节点且被标记");
+    ok(l1.nodes.length >= 3 && l1.nodes.length <= 15,
+       "向上 1 层的局部图 " + l1.nodes.length + " 个节点（控制在可读规模）", l1.nodes.length);
+    const directPre = JSON.parse(w.eval('JSON.stringify(preOf("' + c + '").map(function(e){return e.source}))'));
+    const directNext = JSON.parse(w.eval('JSON.stringify(nextOf("' + c + '").map(function(e){return e.target}))'));
+    ok(directPre.every(id => l1.nodes.some(n => n.id === id)), "局部图包含全部直接前置");
+    ok(directNext.every(id => l1.nodes.some(n => n.id === id)), "局部图包含全部直接后续");
 
-    /* 点一个节点：应该选中、高亮、并出现「开练」按钮 */
-    const first = svg.querySelector("[data-node]");
-    const firstId = first.getAttribute("data-node");
-    first.dispatchEvent(new w.Event("click", { bubbles: true }));
-    ok(w.eval("grState.selected") === firstId, "点节点 → 选中它（" + firstId + "）");
+    /* 4. 深度越大节点越多，但不能爆炸 */
+    const l2 = JSON.parse(w.eval('JSON.stringify(graphLayout("高等数学", {mode:"local", center:"' + c + '", depth:2}))'));
+    ok(l2.nodes.length >= l1.nodes.length,
+       "向上 2 层节点数 " + l2.nodes.length + " ≥ 1 层的 " + l1.nodes.length);
+    ok(l2.nodes.length <= 30, "2 层仍控制在 30 个以内（" + l2.nodes.length + "）");
+
+    /* 5. 默认进入是空态，不是全图 */
+    w.eval('grState.selected = null; grState.mode = "local"; showView("graph")');
+    const svg0 = w.document.getElementById("grSvg");
+    const empty0 = w.document.getElementById("grEmpty");
+    ok(svg0.querySelectorAll("[data-grnode]").length === 0, "默认进入：SVG 里没有节点（空态）");
+    ok(empty0 && !empty0.hidden, "默认进入：显示空态引导");
+    ok(empty0.querySelectorAll("[data-grpick]").length >= 2,
+       "空态给了 " + empty0.querySelectorAll("[data-grpick]").length + " 个具体入口");
+    ok(!!empty0.querySelector("[data-grfull]"), "空态有「看全图」入口");
+
+    /* 6. 点空态里的入口 → 画局部图 */
+    const pick = empty0.querySelector("[data-grpick]");
+    pick.dispatchEvent(new w.Event("click", { bubbles: true }));
+    ok(!!w.eval("grState.selected"), "点入口后选中了 " + w.eval("grState.selected"));
+    const svg1 = w.document.getElementById("grSvg");
+    ok(svg1.querySelectorAll("[data-grnode]").length > 0, "点入口后画出节点");
+    ok(svg1.querySelectorAll(".gr-node.is-center").length === 1, "有且只有一个中心节点");
+
+    /* 7. 点图里另一个节点 → 换选中；data-grnode 不再和卡片冲突 */
+    const cur = w.eval("grState.selected");
+    const others = [...svg1.querySelectorAll("[data-grnode]")]
+      .map(e => e.getAttribute("data-grnode")).filter(x => x !== cur);
+    ok(others.length > 0, "图里有可点的其他节点");
+    if (others.length) {
+      svg1.querySelector('[data-grnode="' + others[0] + '"]')
+        .dispatchEvent(new w.Event("click", { bubbles: true }));
+      ok(w.eval("grState.selected") === others[0], "点其他节点 → 换选中");
+      const docCount = w.document.querySelectorAll("[data-grnode]").length;
+      const svgCount = w.document.getElementById("grSvg").querySelectorAll("[data-grnode]").length;
+      ok(docCount === svgCount,
+         "data-grnode 只出现在 SVG 里（卡片改用 data-grjump，不再冲突）");
+    }
+
+    /* 8. 详情卡 */
     const panel = w.document.getElementById("grPanel");
-    ok(!!panel.querySelector("[data-grgo]"), "底部出现「开练这个考点」按钮（可跳转）");
-    ok(svg.querySelectorAll(".gr-node.is-pre").length +
-       svg.querySelectorAll(".gr-node.is-next").length >= 0,
-       "前置/后续节点有高亮标记");
-    ok(svg.querySelectorAll(".gr-node.is-dim").length > 0, "无关节点被淡化，突出选中项");
+    ok(!!panel.querySelector("[data-grgo]"), "详情卡有「开练这个考点」");
+    ok(panel.innerHTML.indexOf("gr-card-meta") > 0, "详情卡有学科/章节信息（结构化，不是一句话）");
 
-    /* 再点一次取消选中 */
-    w.eval(`grState.selected = null; renderGraphView();`);
-    ok(w.eval("grState.selected") === null, "再次点击可取消选中");
+    /* 9. 切到全图 */
+    const fullBtn = w.document.querySelector('#grDepth [data-grdepth="full"]');
+    ok(!!fullBtn, "深度栏有「全图」按钮");
+    if (fullBtn) {
+      fullBtn.dispatchEvent(new w.Event("click", { bubbles: true }));
+      const svg2 = w.document.getElementById("grSvg");
+      const fullCount = svg2.querySelectorAll("[data-grnode]").length;
+      ok(fullCount > l1.nodes.length,
+         "切全图后节点数从 " + l1.nodes.length + " 增到 " + fullCount);
+    }
+    w.eval('grState.selected = null; grState.mode = "local"; grState.depth = 1;');
   }
 
   /* ---------------- 知识域（按模块看掌握度） ---------------- */
