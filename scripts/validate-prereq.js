@@ -99,6 +99,53 @@ function validate(rootOverride) {
   }
   result.stats = { alias: aliasStats };
 
+  /* ---------- 0c. 知识域归属 ---------- */
+  /* 每个考点都得能归到一个知识域。缺一个，按模块统计时就会少一块，
+     而「少了哪一块」不会有人发现——直到有人拿它出卷才发现有空档。 */
+  const stdFile = path.join(root, "standards.json");
+  const stdStats = { domains: 0, chapters: 0, atoms: 0, unmapped: [] };
+  if (fs.existsSync(stdFile)) {
+    let sd = null;
+    try { sd = JSON.parse(fs.readFileSync(stdFile, "utf8")); }
+    catch (e) { bad("std.json", "standards.json", "不是合法 JSON：" + e.message); }
+    if (sd) {
+      const c2d = sd.chapterToDomain || {};
+      const domains = sd.domains || {};
+      stdStats.domains = Object.keys(domains).length;
+      stdStats.chapters = Object.keys(c2d).length;
+      const unmapped = new Set();
+      Object.keys(atoms).forEach(function (id) {
+        if (id === "general") return;              /* 兜底考点不归属任何知识域 */
+        const ch = atoms[id].chapter, sub = atoms[id].subject;
+        const dk = c2d[ch];
+        if (!dk) { unmapped.add(sub + " / " + ch); return; }
+        const d = domains[dk];
+        if (!d) { bad("std.domain", ch, "映射到不存在的知识域「" + dk + "」"); return; }
+        if (d.subject && sub && d.subject !== sub)
+          bad("std.subject", ch, "知识域「" + dk + "」属于" + d.subject + "，但这一章在" + sub);
+        stdStats.atoms++;
+      });
+      stdStats.unmapped = Array.from(unmapped);
+      if (stdStats.unmapped.length) {
+        bad("std.unmapped", "standards.json",
+            stdStats.unmapped.length + " 个章节没有知识域归属：" +
+            stdStats.unmapped.slice(0, 8).join("；"));
+      }
+      /* 空知识域：定义了但没有任何章节落进去，多半是改了章节名忘了改这里 */
+      const used = new Set(Object.keys(c2d).map(k => c2d[k]));
+      Object.keys(domains).forEach(function (dk) {
+        if (!used.has(dk)) bad("std.orphanDomain", dk, "没有章节归入这个知识域");
+      });
+      /* 外部对齐：填了就必须指向现存考点 */
+      const ext = (sd.external && sd.external.atoms) || {};
+      Object.keys(ext).forEach(function (id) {
+        if (!atoms[id]) bad("std.external", id, "external.atoms 里的考点不存在");
+      });
+    }
+  }
+  result.stats = Object.assign(result.stats || {}, { standards: stdStats });
+
+
 
   /* ---------- 0. 引用完整性（先查，后面都依赖它） ---------- */
   /* 参考项目靠 id-aliases.json 处理「删了知识点但别处还在引用」。
@@ -352,6 +399,11 @@ function main(argv) {
   if (r.stats.alias) {
     console.log("  ID 跳转表：" + r.stats.alias.count + " 条别名" +
                 (r.stats.alias.count ? "，全部指向现存考点" : "（当前为空，机制已就位）"));
+  }
+  if (r.stats.standards && r.stats.standards.domains) {
+    const s = r.stats.standards;
+    console.log("  知识域：" + s.domains + " 个 / 章节 " + s.chapters + " 个 / 考点 " + s.atoms +
+                " 个已归属" + (s.unmapped.length ? "（未归属 " + s.unmapped.length + "）" : ""));
   }
   if (r.stats.covered !== undefined) {
     console.log("  覆盖 " + r.stats.covered + " / " + r.stats.atoms +

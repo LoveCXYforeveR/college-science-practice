@@ -1,0 +1,101 @@
+{
+  "_说明": [
+    "把 44 个章节归入更粗的知识域，用于「按模块看掌握度」和「按模块出卷」。",
+    "",
+    "⚠️ 这不是官方课标编号对齐。参考项目能说「考点 cnm_p001 对应课标 cms-2022:1.NA.01」，",
+    "因为它手里有 791 条课标的原文。我们没有大学层面的官方标准文件，所以只做内部整理，",
+    "模块划分参照教育部《大学数学课程教学基本要求》与各学科教学指导委员会的大类结构，",
+    "但归属判断是本项目做的，可以讨论、可以改。",
+    "",
+    "要真做外部对齐，把官方文件放进仓库，然后填下面的 external.atoms —— 结构已经留好。",
+    "在那之前，宁可叫它「知识域」，也不要编一个看起来像课标号的字符串。"
+  ],
+  "version": 1,
+  "framework": {
+    "id": "internal-2026",
+    "name": "内部知识域分类",
+    "basedOn": "参照教育部《大学数学课程教学基本要求》及物理/化学教学指导委员会的大类模块，由本项目整理"
+  },
+  "domains": {
+    "calc-limit": { "name": "极限与连续", "subject": "高等数学", "order": 1 },
+    "calc-diff": { "name": "一元函数微分学", "subject": "高等数学", "order": 2 },
+    "calc-int": { "name": "一元函数积分学", "subject": "高等数学", "order": 3 },
+    "calc-ode": { "name": "常微分方程", "subject": "高等数学", "order": 4 },
+
+    "la-det": { "name": "行列式", "subject": "线性代数", "order": 1 },
+    "la-mat": { "name": "矩阵", "subject": "线性代数", "order": 2 },
+    "la-sys": { "name": "线性方程组", "subject": "线性代数", "order": 3 },
+    "la-vec": { "name": "向量组的线性相关性", "subject": "线性代数", "order": 4 },
+    "la-eig": { "name": "特征值与二次型", "subject": "线性代数", "order": 5 },
+    "la-space": { "name": "线性空间与线性变换", "subject": "线性代数", "order": 6 },
+
+    "ph-kin": { "name": "运动学", "subject": "大学物理", "order": 1 },
+    "ph-dyn": { "name": "动力学与受力分析", "subject": "大学物理", "order": 2 },
+    "ph-mom": { "name": "动量与碰撞", "subject": "大学物理", "order": 3 },
+    "ph-en": { "name": "功与能量", "subject": "大学物理", "order": 4 },
+    "ph-shm": { "name": "振动", "subject": "大学物理", "order": 5 },
+    "ph-rigid": { "name": "刚体转动", "subject": "大学物理", "order": 6 },
+    "ph-mix": { "name": "力学综合", "subject": "大学物理", "order": 7 },
+    "ph-therm": { "name": "热学", "subject": "大学物理", "order": 8 },
+
+    "chem-stoich": { "name": "化学计量与溶液", "subject": "大学化学", "order": 1 },
+    "chem-eq": { "name": "化学平衡与反应速率", "subject": "大学化学", "order": 2 },
+    "chem-redox": { "name": "氧化还原与电化学", "subject": "大学化学", "order": 3 },
+    "chem-struct": { "name": "原子结构与化学键", "subject": "大学化学", "order": 4 },
+    "chem-therm": { "name": "化学热力学", "subject": "大学化学", "order": 5 },
+    "chem-mix": { "name": "化学综合", "subject": "大学化学", "order": 6 }
+  },
+  "chapterToDomain": {
+    "函数与极限": "calc-limit",
+    "无穷小与连续性": "calc-limit",
+    "导数与微分": "calc-diff",
+    "中值定理与导数应用": "calc-diff",
+    "不定积分": "calc-int",
+    "定积分与反常积分": "calc-int",
+    "定积分的几何应用": "calc-int",
+    "常微分方程": "calc-ode",
+
+    "行列式": "la-det",
+    "矩阵运算与转置": "la-mat",
+    "逆矩阵": "la-mat",
+    "矩阵的秩": "la-mat",
+    "线性方程组": "la-sys",
+    "向量组的线性相关性": "la-vec",
+    "特征值与特征向量": "la-eig",
+    "二次型与正定": "la-eig",
+    "线性空间与线性变换": "la-space",
+
+    "直线运动": "ph-kin",
+    "抛体运动与圆周运动": "ph-kin",
+    "牛顿运动定律与受力分析": "ph-dyn",
+    "摩擦力与超重失重": "ph-dyn",
+    "动量定理与冲量": "ph-mom",
+    "动量守恒与碰撞": "ph-mom",
+    "功与动能定理": "ph-en",
+    "势能与机械能守恒": "ph-en",
+    "简谐振动与弹簧振子": "ph-shm",
+    "单摆与振动合成": "ph-shm",
+    "刚体转动与角动量": "ph-rigid",
+    "力学综合应用": "ph-mix",
+    "气体动理论": "ph-therm",
+    "热力学第一定律与气体过程": "ph-therm",
+    "热力学第二定律与熵": "ph-therm",
+
+    "物质的量与化学计量": "chem-stoich",
+    "溶液与浓度": "chem-stoich",
+    "酸碱与 pH": "chem-eq",
+    "化学平衡": "chem-eq",
+    "反应速率与活化能": "chem-eq",
+    "氧化还原反应": "chem-redox",
+    "电化学与电池": "chem-redox",
+    "化学键与分子结构": "chem-struct",
+    "原子结构与周期律": "chem-struct",
+    "配合物与配位化学": "chem-struct",
+    "化学热力学": "chem-therm",
+    "化学综合": "chem-mix"
+  },
+  "external": {
+    "_说明": "外部标准对齐（课标 / 教学基本要求条目号）。拿到官方文件后按考点 id 填，结构见参考项目的 standards 字段。当前为空。",
+    "atoms": {}
+  }
+}

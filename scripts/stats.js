@@ -72,6 +72,21 @@ function collect() {
     preCovered = touched.size;
   } catch (e) { /* 没有先修图就不显示这几行 */ }
 
+  /* 可机器验证的题（verify）与知识域归属，同样进文档避免漂移 */
+  let verifyInfo = { verified: 0, total: 0, mismatch: 0 };
+  try {
+    const v = JSON.parse(fs.readFileSync(path.join(ROOT, "verify.json"), "utf8"));
+    verifyInfo.verified = v.coverage ? v.coverage.verified : Object.keys(v.entries || {}).length;
+    verifyInfo.total = v.coverage ? v.coverage.total : 0;
+    verifyInfo.mismatch = (v.mismatches || []).length;
+  } catch (e) { /* 没有 verify.json 就记 0 */ }
+  let domainInfo = { domains: 0, chapters: 0 };
+  try {
+    const sd = JSON.parse(fs.readFileSync(path.join(ROOT, "standards.json"), "utf8"));
+    domainInfo.domains = Object.keys(sd.domains || {}).length;
+    domainInfo.chapters = Object.keys(sd.chapterToDomain || {}).length;
+  } catch (e) { /* 同上 */ }
+
   /* 解答题：扫描全部 solution*.js，收集顶层数组里带 id 的条目并按 id 去重。
      不要写死变量名 —— 之前只认 SOLUTION_PAPERS/SOLUTION_BANK，
      漏掉 SOLUTIONS_BANK（多一个 S），把 1295 算成了 20。 */
@@ -114,7 +129,12 @@ function collect() {
     pagePaperQuestions: pageCount.paperQ,
     prereqEdges: preEdges,
     prereqHard: preHard,
-    prereqCovered: preCovered
+    prereqCovered: preCovered,
+    verifyCovered: verifyInfo.verified,
+    verifyTotal: verifyInfo.total,
+    verifyMismatch: verifyInfo.mismatch,
+    knowledgeDomains: domainInfo.domains,
+    chaptersMapped: domainInfo.chapters
   };
 }
 
@@ -135,6 +155,9 @@ function block(s) {
     "| 先修关系（hard / soft） | " + s.prereqEdges + " 条（" + s.prereqHard +
       " / " + (s.prereqEdges - s.prereqHard) + "） |",
     "| 已接入先修图的考点 | " + s.prereqCovered + " 个 |",
+    "| 可机器验证的题（verify） | " + s.verifyCovered + " / " + s.verifyTotal +
+      (s.verifyMismatch ? "（其中 " + s.verifyMismatch + " 条算出来与答案不符）" : "") + " |",
+    "| 知识域 / 已归属章节 | " + s.knowledgeDomains + " 个 / " + s.chaptersMapped + " 个 |",
     "| 单选题 / 多选题 / 判断题 | " +
       [s.types.single || 0, s.types.multi || 0, s.types.judge || 0].join(" / ") + " |",
     "| `bank.json` 体积 | " + (s.bankJsonBytes / 1048576).toFixed(2) + " MB |",
