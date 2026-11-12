@@ -412,3 +412,32 @@ ANR 0 次 / JS 错误 0 个
 ## License
 
 MIT。题库内容来自公开教辅，仅供个人学习使用。
+
+## UI 回归（手机端点击与跳转）
+
+用 [Playwright](https://github.com/microsoft/playwright) 的 `playwright-core`（不下载浏览器，
+用系统 Edge）做真实点击回归，覆盖空态、局部图、深度切换、全图、返回路径、
+八个视图切换、开练入练习页，并全程收集 JS 错误。
+
+```bash
+npm run test:ui           # 单文件版，桌面 Edge 手机视口，36 项
+npm run test:ui:device    # 模拟器 APK WebView，37 项（含 adb 物理点击）
+```
+
+`npm test` 已包含 `test:ui`；真机模式需要模拟器在跑，所以单独放。
+
+真机模式的前置：
+
+```bash
+# 1) 装 APK 并启动（MainActivity 在 debuggable 包下会开 WebView 调试）
+adb install -r 作品.apk
+adb shell am start -n com.zuopin.app/.MainActivity
+# 2) 找到 webview_devtools_remote_<pid> 并转发
+adb shell "cat /proc/net/unix | grep devtools"
+adb forward tcp:9222 localabstract:webview_devtools_remote_<pid>
+```
+
+Android WebView 的 CDP **不实现 Browser domain 的 context 管理**，
+`playwright.connectOverCDP` 会挂在 `Browser.setDownloadBehavior` 上。
+所以真机模式走 `tests/lib/cdp-page.js` 这个轻量适配器：直连 page websocket，
+用 DOM 事件验证「点击处理器 → 视图跳转」逻辑链；物理触摸层另用 `adb input tap` 验证。
