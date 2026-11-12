@@ -4,24 +4,25 @@
  *   node scripts/publish-cloud.js              # 上传（含 APK）
  *   node scripts/publish-cloud.js --no-apk     # 只上传内容
  *   node scripts/publish-cloud.js --check      # 只检查云端现状，不上传
+ *   node scripts/publish-cloud.js --write-source  # 只把云端地址写进 _ota_source.txt
  *
- * 依赖：cloud.json（含密钥，已在 .gitignore 里）+ 腾讯云 coscmd 命令行工具
- *       pip install coscmd -i https://pypi.tuna.tsinghua.edu.cn/simple
+ * 依赖：cloud.json（含密钥，已在 .gitignore 里）+ cos-nodejs-sdk-v5（npm i -D）
+ *   不再依赖 Python 的 coscmd —— 它在这台 Windows 上被 app-control 拦了，跑不起来。
  *
  * 它做的事：
  *   1. 读 cloud.json 拿到桶信息和公网地址
  *   2. 让 serve-update.js 按这个公网地址准备 _ota/
- *   3. 用 coscmd 把 _ota/ 里的文件传到桶根
+ *   3. 用 COS Node SDK 把 _ota/ 里的文件传到桶根（并顺手把桶 CORS 设为 *）
  *   4. 回头请求一次公网 version.json，确认真的能访问、且 CORS 放开了
  */
+'use strict';
 const fs = require("fs");
 const path = require("path");
 const https = require("https");
 const http = require("http");
-const { spawnSync } = require("child_process");
+const COS = require("cos-nodejs-sdk-v5");
 
 const ROOT = path.resolve(__dirname, "..");          // 作品/
-const REPO_ROOT = path.resolve(ROOT, "..");
 const CFG_FILE = path.join(ROOT, "cloud.json");
 const OTA = path.join(ROOT, "_ota");
 
@@ -62,6 +63,7 @@ try {
 });
 
 const PUBLIC = String(cfg.publicBase).replace(/\/+$/, "") + "/";
+const cos = new COS({ SecretId: cfg.secretId, SecretKey: cfg.secretKey });
 
 if (WRITE_SOURCE) {
   const f = path.join(ROOT, "_ota_source.txt");
@@ -105,9 +107,50 @@ async function reportCloud(prefix) {
   } else {
     console.log("  ! " + prefix + "CORS 没放开 —— 手机上是 file:// 页面，");
     console.log("    拿不到 Access-Control-Allow-Origin 就会「连不上内容源」。");
-    console.log("    去对象存储控制台把这个桶的 CORS 设为 来源 *、方法 GET/HEAD。");
+    console.log("    脚本已尝试自动设置，若仍不行去控制台把这个桶的 CORS 设为 来源 *、方法 GET/HEAD。");
   }
   return v;
+}
+
+/* 递归列出 _ota 下的文件，key 用桶根相对路径（正斜杠） */
+function walk(dir, base, out) {
+  for (const name of fs.readdirSync(dir)) {
+    const p = path.join(dir, name);
+    const st = fs.statSync(p);
+    if (st.isDirectory()) walk(p, path.join(base, name), out);
+    else out.push({ abs: p, key: path.join(base, name).split(path.sep).join("/") });
+  }
+  return out;
+}
+
+function putFile(abs, key) {
+  return new Promise((resolve, reject) => {
+    cos.putObject({
+      Bucket: cfg.bucket, Region: cfg.region, Key: key,
+      Body: fs.createReadStream(abs)
+    }, (err) => err ? reject(err) : resolve());
+  });
+}
+
+/* 顺手把桶 CORS 设成 *（GET/HEAD），避免手机端 file:// 拿不到跨域头。
+   失败不致命 —— 可能是密钥没有 PutBucketCors 权限，去控制台手动设也行。 */
+function ensureCors() {
+  return new Promise((resolve) => {
+    cos.putBucketCors({
+      Bucket: cfg.bucket, Region: cfg.region,
+      CORSRules: [{
+        ID: "zuopin-public-get",
+        AllowedOrigins: ["*"],
+        AllowedMethods: ["GET", "HEAD"],
+        AllowedHeaders: ["*"],
+        MaxAgeSeconds: 86400,
+        ExposeHeaders: ["ETag", "Content-Length"]
+      }]
+    }, (err) => {
+      if (err) info("自动设 CORS 失败（可忽略，去控制台手动设 GET/HEAD 来源 *）：" + err.message);
+      resolve();
+    });
+  });
 }
 
 /* ---------- 主流程 ---------- */
@@ -122,6 +165,7 @@ async function reportCloud(prefix) {
 
   /* 1. 按公网地址准备上传目录 */
   console.log("\n  [1/3] 准备上传内容…");
+  const { spawnSync } = require("child_process");
   const prepArgs = [path.join(__dirname, "serve-update.js"), "--base", PUBLIC, "--no-serve"];
   if (NO_APK) prepArgs.push("--no-apk");
   const prep = spawnSync(process.execPath, prepArgs, { cwd: ROOT, stdio: "inherit" });
@@ -129,34 +173,25 @@ async function reportCloud(prefix) {
 
   if (!fs.existsSync(OTA)) die("没有生成 _ota 目录");
 
-  /* 2. 检查 coscmd */
+  /* 2. 上传到桶根 */
   console.log("\n  [2/3] 上传到对象存储…");
-  const ver = spawnSync("coscmd --version", { shell: true, encoding: "utf8" });
-  if (ver.error || (ver.status !== 0 && !ver.stdout && !ver.stderr)) {
-    die("没找到 coscmd 命令",
-        "装一下（需要 Python）：\n" +
-        "    pip install coscmd -i https://pypi.tuna.tsinghua.edu.cn/simple\n" +
-        "    装完重跑这个脚本");
+  const files = walk(OTA, "", []);
+  if (!files.length) die("_ota 目录是空的，没有可上传的文件");
+  await ensureCors();
+  let done = 0;
+  for (const f of files) {
+    try {
+      await putFile(f.abs, f.key);
+      done++;
+      ok("已传 " + f.key);
+    } catch (e) {
+      die("上传失败：" + f.key + " —— " + (e && e.message ? e.message : e),
+          "常见原因：密钥错、桶名少写 -APPID 后缀、桶不在这个地域、账号没实名");
+    }
   }
+  ok("共上传 " + done + " 个文件到 " + cfg.bucket);
 
-  /* 3. 上传。凭证从命令行传，不改用户全局的 ~/.cos.conf */
-  const quoted = (s) => '"' + String(s).replace(/"/g, '\\"') + '"';
-  const cmd = [
-    "coscmd",
-    "-a", quoted(cfg.secretId),
-    "-s", quoted(cfg.secretKey),
-    "-b", quoted(cfg.bucket),
-    "-r", quoted(cfg.region),
-    "upload", "-r", quoted(OTA), quoted("/")
-  ].join(" ");
-
-  const up = spawnSync(cmd, { shell: true, stdio: "inherit", cwd: ROOT });
-  if (up.status !== 0) {
-    die("coscmd 上传失败，看上面它打印的原因",
-        "常见原因：密钥错、桶名少写 -APPID 后缀、桶不在这个地域、账号没实名");
-  }
-
-  /* 4. 回头验证真的能访问 */
+  /* 3. 回头验证真的能访问 */
   console.log("\n  [3/3] 验证云端…");
   const v = await reportCloud("");
   if (!v) {

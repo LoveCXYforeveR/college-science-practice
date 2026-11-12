@@ -27,6 +27,21 @@
      或者打包时由 _build_apk_assets.js 注入 window.__UPDATE_SOURCE__
      （发布工具会把当前电脑的局域网地址烧进包里，装上就能连）。 */
   var DEFAULT_SOURCE = "";
+  /* 兜底更新源：打包时由 _build_apk_assets.js 注入 window.__UPDATE_FALLBACK__，
+     或这里留空、靠 version.json 的 fallback 字段在内容级下发（详见 candidateSources）。
+     主源（上面那个）连不上时按顺序尝试，第一个能返回合法 version.json 的即生效。
+     真正「换主源但不重装 APK」靠的是 version.json 的 fallback，不是这一处。 */
+  var FALLBACK_SOURCES = (function () {
+    try {
+      if (Array.isArray(window.__UPDATE_FALLBACK__)) {
+        return window.__UPDATE_FALLBACK__.map(String);
+      }
+      if (typeof window.__UPDATE_FALLBACK__ === "string" && window.__UPDATE_FALLBACK__) {
+        return window.__UPDATE_FALLBACK__.split(/[\s,]+/).filter(Boolean);
+      }
+    } catch (e) {}
+    return [];
+  })();
   var LS_SOURCE = "sd_update_source";      /* 可覆盖的内容源（设置里留好了口子） */
   var LS_STATE  = "sd_update_state";
   var DB_NAME   = "sd_update_v1";
@@ -48,7 +63,9 @@
     appliedContent: "",
     lastError: "",
     lastToastAt: 0,
-    busy: ""
+    busy: "",
+    usedSource: "",          /* 本轮实际用上的源（主源失败时可能是兜底源） */
+    lastFallbacks: []        /* 上次成功清单自带的兜底源，内容级迁移主源用 */
   };
 
   function loadState() {
@@ -418,12 +435,33 @@
     return state.appliedContent || overlay.version || "";
   }
 
+  /* 候选源列表，按优先级：
+       ① 配置的主源（「我的 → 其他」里手填的 > 打包烧进 APK 的 window.__UPDATE_SOURCE__）
+       ② 硬编码兜底（window.__UPDATE_FALLBACK__，需重装 APK 才能改，是最后一道网）
+       ③ 上次成功清单自带的 fallback（内容级迁移主源，部署新清单即可生效，不重装）
+     去重后顺序尝试，第一个能返回合法 version.json 的即生效。 */
+  function candidateSources() {
+    var list = [];
+    var seen = Object.create(null);
+    function push(s) {
+      s = normalizeSource(s);
+      if (s && !seen[s]) { seen[s] = 1; list.push(s); }
+    }
+    var primary = sourceBase();
+    if (primary) push(primary);
+    FALLBACK_SOURCES.forEach(push);
+    if (Array.isArray(state.lastFallbacks)) state.lastFallbacks.forEach(push);
+    return list;
+  }
+
   function check() {
-    var base = sourceBase();
+    var primary = sourceBase();
     state.lastError = "";
 
-    /* 没配更新源就不发请求，也不要弹错误 —— 首次装上的正常状态 */
-    if (!base) {
+    /* 真·无源：主源没配、也没有任何兜底。首装正常状态，不弹错。 */
+    var hasAny = !!(primary || FALLBACK_SOURCES.length ||
+                    (Array.isArray(state.lastFallbacks) && state.lastFallbacks.length));
+    if (!hasAny) {
       state.busy = "";
       state.noSource = true;
       state.checkedAt = 0;
@@ -435,50 +473,69 @@
     state.busy = "check";
     markUI();
 
-    return reqText(sourceUrl(base, "version.json", "t=" + Date.now()), 8000)
-      .then(function (txt) {
-        var v;
-        try { v = JSON.parse(txt); } catch (e) { throw new Error("清单不是合法 JSON"); }
-        if (!v || (!v.app && !v.content)) throw new Error("清单缺少版本号");
+    var candidates = candidateSources();
+    var idx = 0;
 
-        state.checkedAt = Date.now();
-        state.remoteApp = String(v.app || "");
-        state.remoteContent = String(v.content || "");
-        state.notes = Array.isArray(v.notes) ? v.notes.slice(0, 10) : [];
-        state.pack = (v.pack && v.pack.url) ? v.pack : null;
-        state.apk = (v.apk && v.apk.url) ? v.apk : null;
-
-        /* 清单里的 url 都是相对清单所在目录的文件名，这里统一补成绝对地址。
-           漏了任何一个，手机端拿到的就是「作品-xxx.apk」这种文件名，
-           原生下载器只收 http(s)，会静默什么都不做。 */
-        if (state.pack && !/^https?:/i.test(String(state.pack.url))) {
-          state.pack.url = sourceUrl(base, String(state.pack.url));
-        }
-        if (state.apk && !/^https?:/i.test(String(state.apk.url))) {
-          state.apk.url = sourceUrl(base, String(state.apk.url));
-        }
-        state.hasApp = !!state.remoteApp && verCmp(state.remoteApp, LOCAL_VERSION) > 0;
-        state.hasContent = !!state.pack && !!state.remoteContent &&
-                           verCmp(state.remoteContent, appliedVersion()) > 0;
-
+    function attempt() {
+      if (idx >= candidates.length) {
         state.busy = "";
+        state.lastError = "所有更新源都连不上";
         saveState();
         markUI();
-        /* 排障打点：和 BOOT_READY / BANK_JSON_OK 一套，不影响用户 */
-        try {
-          console.log("UPDATE_CHECK_OK app=" + state.remoteApp + " content=" + state.remoteContent +
-                      " hasContent=" + (state.hasContent ? 1 : 0) + " hasApp=" + (state.hasApp ? 1 : 0));
-        } catch (e) {}
-        return state;
-      })
-      ["catch"](function (e) {
-        state.busy = "";
-        state.lastError = (e && e.message) ? e.message : "网络不可用";
-        saveState();
-        markUI();
-        try { console.log("UPDATE_CHECK_FAIL " + state.lastError); } catch (er) {}
-        throw e;
-      });
+        try { console.log("UPDATE_CHECK_FAIL all sources failed"); } catch (e) {}
+        return Promise.reject(new Error(state.lastError));
+      }
+      var base = candidates[idx++];
+      return reqText(sourceUrl(base, "version.json", "t=" + Date.now()), 6000)
+        .then(function (txt) {
+          var v;
+          try { v = JSON.parse(txt); } catch (e) { throw new Error("清单不是合法 JSON"); }
+          if (!v || (!v.app && !v.content)) throw new Error("清单缺少版本号");
+
+          /* 清单自带的兜底源：记下来。下次即便主源先挂，也能直接试这些，不必重装。 */
+          if (Array.isArray(v.fallback) && v.fallback.length) {
+            state.lastFallbacks = v.fallback.map(normalizeSource).filter(Boolean);
+            saveState();
+          }
+          state.usedSource = base;
+          state.checkedAt = Date.now();
+          state.remoteApp = String(v.app || "");
+          state.remoteContent = String(v.content || "");
+          state.notes = Array.isArray(v.notes) ? v.notes.slice(0, 10) : [];
+          state.pack = (v.pack && v.pack.url) ? v.pack : null;
+          state.apk = (v.apk && v.apk.url) ? v.apk : null;
+
+          /* 清单里的 url 都是相对清单所在目录的文件名，这里统一补成绝对地址。
+             漏了任何一个，手机端拿到的就是「作品-xxx.apk」这种文件名，
+             原生下载器只收 http(s)，会静默什么都不做。 */
+          if (state.pack && !/^https?:/i.test(String(state.pack.url))) {
+            state.pack.url = sourceUrl(base, String(state.pack.url));
+          }
+          if (state.apk && !/^https?:/i.test(String(state.apk.url))) {
+            state.apk.url = sourceUrl(base, String(state.apk.url));
+          }
+          state.hasApp = !!state.remoteApp && verCmp(state.remoteApp, LOCAL_VERSION) > 0;
+          state.hasContent = !!state.pack && !!state.remoteContent &&
+                             verCmp(state.remoteContent, appliedVersion()) > 0;
+
+          state.busy = "";
+          saveState();
+          markUI();
+          /* 排障打点：和 BOOT_READY / BANK_JSON_OK 一套，不影响用户 */
+          try {
+            console.log("UPDATE_CHECK_OK src=" + base + " app=" + state.remoteApp +
+                        " content=" + state.remoteContent +
+                        " hasContent=" + (state.hasContent ? 1 : 0) + " hasApp=" + (state.hasApp ? 1 : 0));
+          } catch (e) {}
+          return state;
+        })
+        ["catch"](function (e) {
+          /* 这一个源取不到（超时 / 非 200 / JSON 坏了），试下一个，不让单点失败终止整轮检查 */
+          try { console.log("UPDATE_CHECK_SRC_FAIL " + base + " " + ((e && e.message) || "")); } catch (er) {}
+          return attempt();
+        });
+    }
+    return attempt();
   }
 
   /* ------------------------------------------------------------------
@@ -643,11 +700,12 @@
     var html = "";
     var packBytes = state.pack ? kbText(state.pack.bytes) : "";
     var base = sourceBase();
+    var display = base || state.usedSource || "";
 
     /* 更新源那一行（在卡片外面，单独更新） */
     var srcEl = document.getElementById("updSrcVal");
     if (srcEl) {
-      srcEl.textContent = base ? base.replace(/^https?:\/\//i, "").replace(/\/+$/, "") : "未设置";
+      srcEl.textContent = display ? display.replace(/^https?:\/\//i, "").replace(/\/+$/, "") : "未设置";
       if (base) srcEl.classList.remove("unset");
       else srcEl.classList.add("unset");
     }
