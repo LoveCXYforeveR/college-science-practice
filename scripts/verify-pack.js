@@ -1,6 +1,6 @@
 /* 验收外部交付的「题库增补包」JSON（纯只读，不改任何题库文件）。
  *
- * 依据：题库补充任务清单-交千问.md 第 2/4/5/6 节 + 项目单一来源脚本。
+ * 依据：题库补充任务清单.md 第 2/4/5/6 节 + 项目单一来源脚本（执行方中立，不限定模型）。
  * 用法：node scripts/verify-pack.js <增补包.json>
  * 退出码：0 = 可转人工抽验（可能有扣量提示）；1 = 存在必须退回的硬错误。
  *
@@ -39,15 +39,22 @@ Object.keys(bank).forEach(s => (bank[s] || []).forEach(c => (c.questions || []).
   existingById[q.id] = q;
 })));
 
-/* --- 从清单解析补题目标表（T2 补到 10 / T3 补到 20），避免手抄漂移 --- */
+/* --- 从清单解析补题目标表（T2 补到 10 / T3 补到 20），避免手抄漂移 ---
+ * 清单文件名不含模型名（执行方中立）；这里按候选名依次找，兼容历史命名。
+ * 关键：找不到清单必须显式报错，不能静默 return {} —— 否则「分布校验」会无声跳过，
+ * 一个题数不对的包也会被判成通过（这类静默失效没有任何现象，最危险）。 */
+const CHECKLIST_NAMES = ["题库补充任务清单.md", "题库补充任务清单-交千问.md"];
+let mdText = null, mdUsed = "";
+for (const n of CHECKLIST_NAMES) {
+  const p = path.join(WS, n);
+  if (fs.existsSync(p)) { mdText = fs.readFileSync(p, "utf8"); mdUsed = n; break; }
+}
 function parseTable(begin, end) {
-  const mdPath = path.join(WS, "题库补充任务清单-交千问.md");
-  if (!fs.existsSync(mdPath)) return {};      /* 清单不在（如只拷了 作品/ 目录）→ 跳过分布校验 */
-  const md = fs.readFileSync(mdPath, "utf8");
-  const a = md.indexOf(begin), b = md.indexOf(end);
+  if (mdText == null) return {};
+  const a = mdText.indexOf(begin), b = mdText.indexOf(end);
   if (a < 0 || b < 0) return {};
   const out = {};
-  md.slice(a, b).split("\n").filter(l => /^\|\s*`/.test(l)).forEach(l => {
+  mdText.slice(a, b).split("\n").filter(l => /^\|\s*`/.test(l)).forEach(l => {
     const id = (l.match(/`([^`]+)`/) || [])[1];
     const m = l.match(/\|\s*(\d+)\s*\|\s*\+(\d+)\s*\|/);
     if (id && m) out[id] = +m[2];
@@ -56,6 +63,7 @@ function parseTable(begin, end) {
 }
 const T2 = parseTable("### T2", "### T3");
 const T3 = parseTable("### T3", "### T4");
+const checklistOk = mdText != null && Object.keys(T2).length > 0 && Object.keys(T3).length > 0;
 
 let nErr = 0, nDeduct = 0, nWarn = 0, nPass = 0;
 const errors = [], deducts = [], warns = [];
@@ -66,15 +74,20 @@ function deduct(s) { nDeduct++; deducts.push(s); }
 function warn(s) { nWarn++; warns.push(s); }
 
 /* ============ 1. 顶层结构 ============ */
+const qs = Array.isArray(j.questions) ? j.questions : [];
+const fx = Array.isArray(j.fixes) ? j.fixes : [];
 const TOP = ["batch", "generator", "notes", "questions", "fixes"];
 ok("顶层 5 个键齐全", TOP.every(k => k in j));
 ok("无越界顶层键", Object.keys(j).every(k => TOP.includes(k)), Object.keys(j).join(","));
 ok("batch/generator/notes 非空", ["batch", "generator", "notes"].every(k => typeof j[k] === "string" && j[k].trim()));
 ok("questions/fixes 是数组", Array.isArray(j.questions) && Array.isArray(j.fixes));
+/* T5 那种「纯 fixes 批次」允许 0 道新题，但整包全空必须拦下（空包不该一路判通过） */
+ok("增补包非空（至少 1 道新题或 1 条修正）", qs.length + fx.length > 0);
+/* 工具链自检：清单读不到 / 目标表解析不出来 → 直接判失败，绝不放行「没验过分布」的包 */
+ok("清单可解析（T2/T3 目标表非空）", checklistOk,
+   checklistOk ? "" : "找不到 " + CHECKLIST_NAMES.join(" 或 ") + "，或目标表为空 → 分布校验无法执行");
 
 /* ============ 2. 新题逐条字段 ============ */
-const qs = Array.isArray(j.questions) ? j.questions : [];
-const fx = Array.isArray(j.fixes) ? j.fixes : [];
 const perAtom = {}, answerDist = {}, stemKeys = new Map();
 const allowed = ["atom", "type", "q", "options", "answer", "explanation", "src"];
 const BANNED = /\$|\\[a-zA-Z]|如下图|图中|见图|下图中|图所示/;
@@ -163,27 +176,39 @@ if (types.length === 1 && types[0] === "single") {
      JSON.stringify(answerDist));
 }
 
-/* ============ 4. fixes：改后选项必须唯一、不得动答案 ============ */
-const FIX_IDS = ["gs_ode_q190", "la_quadratic_q109"];   /* T1 的两道坏题 */
+/* ============ 4. fixes：按 field 类型分别校验，不得动答案 ============
+ * 清单里 fixes 有两类，不能只按 T1 的 options.C 硬编码：
+ *   - options.[A-D]：T1 修选项重复 → 必须模拟改后与其余三个选项 + 正确答案比对
+ *   - explanation / q：T5 扩写短解析等 → 校验长度/禁用字符，不涉选项唯一性
+ * 后续批次（T5 有 256 条 explanation fix）走同一套工具，别让工具只认第 01 批。 */
 let fixBad = [];
 fx.forEach(f => {
   if (!f.id || !existingById[f.id]) { fixBad.push(f.id + ": 题库里找不到该题"); return; }
   if (f.answerChanged === true || "answer" in f) { fixBad.push(f.id + ": 涉及改答案，需人工复核"); return; }
-  const m = /^options\.([A-D])$/.exec(f.field || "");
-  if (!m) { fixBad.push(f.id + ": field 非法 = " + f.field); return; }
-  if (!f.value || typeof f.value !== "string" || BANNED.test(f.value)) { fixBad.push(f.id + ": value 为空或含禁用字符"); return; }
-  const orig = existingById[f.id];
-  const after = Object.assign({}, orig.options, { [m[1]]: f.value });
-  const vals = Object.values(after).map(v => String(v).trim());
-  if (new Set(vals).size !== vals.length) {
-    const conflict = Object.keys(after).filter(k => k !== m[1] && String(after[k]).trim() === String(f.value).trim());
-    fixBad.push(f.id + ": 改成「" + f.value + "」后与 " + conflict.join("/") + " 仍重复");
+  if (!f.value || typeof f.value !== "string" || BANNED.test(f.value)) {
+    fixBad.push(f.id + ": value 为空或含禁用字符"); return;
   }
-  if (String(orig.answer) === m[1]) fixBad.push(f.id + ": 正确答案正是 " + m[1] + "，改其文字等于改答案");
   if (!f.reason) fixBad.push(f.id + ": 缺 reason");
+  const orig = existingById[f.id];
+  const mOpt = /^options\.([A-D])$/.exec(f.field || "");
+  if (mOpt) {
+    const letter = mOpt[1];
+    const after = Object.assign({}, orig.options, { [letter]: f.value });
+    const vals = Object.values(after).map(v => String(v).trim());
+    if (new Set(vals).size !== vals.length) {
+      const conflict = Object.keys(after).filter(k => k !== letter && String(after[k]).trim() === String(f.value).trim());
+      fixBad.push(f.id + ": 改成「" + f.value + "」后与 " + conflict.join("/") + " 仍重复");
+    }
+    if (String(orig.answer) === letter) fixBad.push(f.id + ": 正确答案正是 " + letter + "，改其文字等于改答案");
+  } else if (f.field === "explanation") {
+    if (f.value.trim().length < 20) fixBad.push(f.id + ": 扩写后解析仍 <20 字");
+  } else if (f.field === "q") {
+    if (!/（　　）|\(\s{4}\)/.test(f.value)) fixBad.push(f.id + ": 题干缺占位括号");
+  } else {
+    fixBad.push(f.id + ": field 非法 = " + f.field);
+  }
 });
-ok("fixes 全部合法且改后选项唯一", fixBad.length === 0, fixBad.join(" | "));
-if (fx.length) ok("fixes 只针对清单 T1 的 2 道坏题", fx.every(f => FIX_IDS.includes(f.id)), fx.map(f => f.id).join(","));
+ok("fixes 全部合法（选项类改后唯一 / 解析类达标）", fixBad.length === 0, fixBad.join(" | "));
 
 /* ============ 5. 边界 ============ */
 ok("未回填历史题 src（无 id 即无回填）", !qs.some(q => q.id));
@@ -202,6 +227,7 @@ Object.keys(droppedByAtom).forEach(a => {
 /* ============ 输出 ============ */
 console.log("=== 题库增补包 · 工程侧机器验收 ===");
 console.log("批次 " + j.batch + " | generator " + j.generator + " | 新题 " + qs.length + " | fixes " + fx.length + " | 考点 " + pKeys.length + " 个");
+console.log("目标表来源: " + (mdUsed || "（未找到清单）") + " | 执行阶段判定: " + phase);
 console.log("题型 " + (types.join(",") || "-") + " | 答案分布 " + JSON.stringify(answerDist));
 console.log("通过 " + nPass + " 项 | 硬错误 " + nErr + " 项 | 扣量 " + nDeduct + " 道 | 提示 " + nWarn + " 条");
 if (errors.length) { console.log("\n--- 必须退回（整批） ---"); errors.forEach(s => console.log("  ✗ " + s)); }
