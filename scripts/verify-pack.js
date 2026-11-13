@@ -39,16 +39,26 @@ Object.keys(bank).forEach(s => (bank[s] || []).forEach(c => (c.questions || []).
   existingById[q.id] = q;
 })));
 
-/* --- 从清单解析补题目标表（T2 补到 10 / T3 补到 20），避免手抄漂移 ---
+/* --- 从清单解析「机器规格 + 补题目标表」，数字全从清单取，不在脚本里硬编码 ---
  * 清单文件名不含模型名（执行方中立）；这里按候选名依次找，兼容历史命名。
- * 关键：找不到清单必须显式报错，不能静默 return {} —— 否则「分布校验」会无声跳过，
- * 一个题数不对的包也会被判成通过（这类静默失效没有任何现象，最危险）。 */
+ * 关键：找不到清单 / 规格 / 目标表必须显式报错，不能静默 return {} ——
+ * 否则「总量与分布校验」会无声跳过，一个少交一大块的包也会被判成通过。 */
 const CHECKLIST_NAMES = ["题库补充任务清单.md", "题库补充任务清单-交千问.md"];
 let mdText = null, mdUsed = "";
 for (const n of CHECKLIST_NAMES) {
   const p = path.join(WS, n);
   if (fs.existsSync(p)) { mdText = fs.readFileSync(p, "utf8"); mdUsed = n; break; }
 }
+/* PACK_SPEC 注释块：questions/fixes/target_atoms/target_questions/... */
+const SPEC = {};
+if (mdText != null) {
+  const sm = /<!--\s*PACK_SPEC([\s\S]*?)-->/.exec(mdText);
+  if (sm) sm[1].split("\n").forEach(l => {
+    const kv = /^\s*([a-z_]+)\s*=\s*(\d+)\s*$/.exec(l);
+    if (kv) SPEC[kv[1]] = +kv[2];
+  });
+}
+/* T2 段现在是合并后的「51 个考点补到 20」单表；T3 是题型结构表（无考点 id 行）。 */
 function parseTable(begin, end) {
   if (mdText == null) return {};
   const a = mdText.indexOf(begin), b = mdText.indexOf(end);
@@ -61,9 +71,12 @@ function parseTable(begin, end) {
   });
   return out;
 }
-const T2 = parseTable("### T2", "### T3");
-const T3 = parseTable("### T3", "### T4");
-const checklistOk = mdText != null && Object.keys(T2).length > 0 && Object.keys(T3).length > 0;
+const TARGET = parseTable("### T2", "### T3");       /* 一次性总包：51 考点 → 490 道 */
+const targetKeys = Object.keys(TARGET);
+const targetSum = targetKeys.reduce((s, k) => s + TARGET[k], 0);
+const specRequired = ["questions", "fixes", "target_atoms", "target_questions", "tolerance"];
+const specOk = specRequired.every(k => Number.isFinite(SPEC[k]));
+const checklistOk = mdText != null && specOk && targetKeys.length > 0;
 
 let nErr = 0, nDeduct = 0, nWarn = 0, nPass = 0;
 const errors = [], deducts = [], warns = [];
@@ -83,9 +96,14 @@ ok("batch/generator/notes 非空", ["batch", "generator", "notes"].every(k => ty
 ok("questions/fixes 是数组", Array.isArray(j.questions) && Array.isArray(j.fixes));
 /* T5 那种「纯 fixes 批次」允许 0 道新题，但整包全空必须拦下（空包不该一路判通过） */
 ok("增补包非空（至少 1 道新题或 1 条修正）", qs.length + fx.length > 0);
-/* 工具链自检：清单读不到 / 目标表解析不出来 → 直接判失败，绝不放行「没验过分布」的包 */
-ok("清单可解析（T2/T3 目标表非空）", checklistOk,
-   checklistOk ? "" : "找不到 " + CHECKLIST_NAMES.join(" 或 ") + "，或目标表为空 → 分布校验无法执行");
+/* 工具链自检：清单读不到 / 规格缺失 / 目标表解析不出来 → 直接判失败，绝不放行「没验过」的包 */
+ok("清单可解析（PACK_SPEC 规格 + 目标表非空）", checklistOk,
+   checklistOk ? "" : "找不到 " + CHECKLIST_NAMES.join(" 或 ") + "，或 PACK_SPEC/T2 表解析失败 → 无法验收");
+if (specOk) {
+  ok("清单规格自洽：目标表考点数/题数与 PACK_SPEC 一致",
+     targetKeys.length === SPEC.target_atoms && targetSum === SPEC.target_questions,
+     "目标表 " + targetKeys.length + " 考点/" + targetSum + " 道 vs 规格 " + SPEC.target_atoms + "/" + SPEC.target_questions);
+}
 
 /* ============ 2. 新题逐条字段 ============ */
 const perAtom = {}, answerDist = {}, stemKeys = new Map();
@@ -119,7 +137,9 @@ qs.forEach((q, i) => {
 
   const stem = String(q.q || "");
   if (!stem || BANNED.test(stem)) badQ++;
-  if (!/（　　）|\(\s{4}\)/.test(stem)) badHolder++;
+  /* 占位括号兼容三种历史写法：（　　）/ （    ）/ (    )；
+     现有 1156 道判断题里 808 道用「全角括号+半角空格」，只认一种会误杀。 */
+  if (!/[（(][\s\u3000]*[）)]\s*$/.test(stem)) badHolder++;
   const exp = String(q.explanation || "").trim();
   if (exp.length < 20) badExp++;
   if (BANNED.test(exp)) banOptExp++;
@@ -151,29 +171,59 @@ ok("解析均 ≥20 字", badExp === 0, badExp + " 个");
 ok("新增题均有 src", badSrc === 0, badSrc + " 个");
 ok("批次内题干无重复", dupInPack === 0, dupInPack + " 组");
 
-/* ============ 3. 考点分布 vs 清单目标表（自动判 T2 / T3 / 其它） ============ */
-const pKeys = Object.keys(perAtom), t2Keys = Object.keys(T2);
-const allTarget = Object.assign({}, T2); Object.keys(T3).forEach(k => allTarget[k] = (allTarget[k] || 0) + T3[k]);
-let target = null, phase = "自定义";
-if (pKeys.length === t2Keys.length && t2Keys.every(k => k in perAtom)) { target = T2; phase = "T2(补到10)"; }
-else if (pKeys.length === Object.keys(allTarget).length && Object.keys(allTarget).every(k => k in perAtom)) { target = allTarget; phase = "T2+T3(补到20)"; }
-if (target) {
-  ok("[" + phase + "] 覆盖目标表全部考点", Object.keys(target).every(k => k in perAtom),
-     Object.keys(target).filter(k => !(k in perAtom)).join(","));
-  ok("[" + phase + "] 无目标表之外的考点", pKeys.every(k => k in target), pKeys.filter(k => !(k in target)).join(","));
-  const mm = [];
-  Object.keys(target).forEach(k => { if ((perAtom[k] || 0) !== target[k]) mm.push(k + ":期望" + target[k] + "/实际" + (perAtom[k] || 0)); });
-  ok("[" + phase + "] 每个考点题数严格等于目标", mm.length === 0, mm.join("; "));
-} else {
-  warn("考点集合不对应清单 T2/T3 整批目标（" + pKeys.length + " 个），跳过分布校验；适用于分批交付");
+/* ============ 3. 一次性总包：总量 + 目标考点分布 ============
+ * 与旧「按批严格等于」不同：总包允许 T3 的 90 道题型题落在**目标表之外**的已达标考点
+ * （化学多选、判断题补偏斜），所以对目标表只做「每个考点 >= 需求」检查，不禁止额外考点。 */
+const pKeys = Object.keys(perAtom);
+const tol = specOk ? SPEC.tolerance : 5;
+let phase = "一次性总包(FULL)";
+/* 旧版分批包（如第 01 批 96 道）不再单独验收：明确提示并入总包，不刷一屏「缺 26 个考点」的噪音。
+   判据：题数不足规格的一半，且 fixes 也不足一半。 */
+const looksLegacy = specOk && qs.length < SPEC.questions * 0.5 && fx.length < SPEC.fixes * 0.5;
+if (looksLegacy) {
+  phase = "旧分批包（已废止的分批口径）";
+  nErr++; errors.push("这是旧版分批包（" + qs.length + " 道/" + fx.length + " fix），新口径要求一次性总包 " +
+    SPEC.questions + " 道/" + SPEC.fixes + " fix；请把合规内容并入总包后重交，不要单独验收");
 }
+let isFull = false;
+if (specOk && !looksLegacy) {
+  isFull = true;
+  ok("新题总量 = " + SPEC.questions + " ±" + tol,
+     Math.abs(qs.length - SPEC.questions) <= tol, "实际 " + qs.length);
+  ok("fixes 总量 = " + SPEC.fixes + " ±" + tol,
+     Math.abs(fx.length - SPEC.fixes) <= tol, "实际 " + fx.length);
+  const missing = targetKeys.filter(k => !(k in perAtom));
+  ok("T2 全部 " + SPEC.target_atoms + " 个目标考点都有补题", missing.length === 0,
+     missing.length ? "缺 " + missing.length + " 个: " + missing.slice(0, 8).join(",") : "");
+  const short = [];
+  targetKeys.forEach(k => { if ((perAtom[k] || 0) < TARGET[k]) short.push(k + ":需" + TARGET[k] + "/实际" + (perAtom[k] || 0)); });
+  ok("T2 每个考点补题数 >= 需补列", short.length === 0,
+     short.length ? short.length + " 个不足: " + short.slice(0, 8).join("; ") : "");
+  /* T3 题型结构：化学多选题与判断题的存在性（只提示，不硬卡具体章节分布） */
+  const chemMulti = qs.filter(q => q.type === "multi" && ATOMS[q.atom] && ATOMS[q.atom].subject === "大学化学").length;
+  const judgeN = qs.filter(q => q.type === "judge").length;
+  if (chemMulti === 0 && qs.length > 200) warn("未见大学化学多选题（T3 要求 60 道）");
+  if (judgeN === 0 && qs.length > 200) warn("未见判断题（T3 要求 30 道）");
+  /* T4：扩写短解析的 fix 数量 */
+  const expFix = fx.filter(f => f.field === "explanation").length;
+  if (Number.isFinite(SPEC.short_exp_fixes) && Math.abs(expFix - SPEC.short_exp_fixes) > tol)
+    ok("T4 短解析扩写 = " + SPEC.short_exp_fixes + " ±" + tol, false, "实际 " + expFix);
+  const optFix = fx.filter(f => /^options\.[A-D]$/.test(f.field || "")).length;
+  if (optFix < 2) warn("选项修正仅 " + optFix + " 条（T1 应为 2 条）");
+} else if (!specOk) {
+  phase = "规格缺失，跳过总量校验";
+  warn("清单无 PACK_SPEC，无法核验总量；仅执行逐题字段校验");
+}
+/* specOk && looksLegacy：phase 已在上面标为「旧分批包」，总量校验按设计跳过，不再刷噪音 */
 
-/* 答案分布（仅当全为单选时按 A–D 均匀判；混合题型只记录） */
+/* 答案分布：按题型分别判，别把 multi/judge 混进单选的 A–D 均匀性 */
 const types = [...new Set(qs.map(q => q.type))];
-if (types.length === 1 && types[0] === "single") {
+const singleQs = qs.filter(q => q.type === "single");
+if (singleQs.length) {
+  const d = {}; singleQs.forEach(q => d[q.answer] = (d[q.answer] || 0) + 1);
   ok("单选答案 A/B/C/D 各占 25%±10%",
-     ["A", "B", "C", "D"].every(a => (answerDist[a] || 0) >= qs.length * 0.15 && (answerDist[a] || 0) <= qs.length * 0.35),
-     JSON.stringify(answerDist));
+     ["A", "B", "C", "D"].every(a => (d[a] || 0) >= singleQs.length * 0.15 && (d[a] || 0) <= singleQs.length * 0.35),
+     JSON.stringify(d));
 }
 
 /* ============ 4. fixes：按 field 类型分别校验，不得动答案 ============
@@ -203,7 +253,7 @@ fx.forEach(f => {
   } else if (f.field === "explanation") {
     if (f.value.trim().length < 20) fixBad.push(f.id + ": 扩写后解析仍 <20 字");
   } else if (f.field === "q") {
-    if (!/（　　）|\(\s{4}\)/.test(f.value)) fixBad.push(f.id + ": 题干缺占位括号");
+    if (!/[（(][\s\u3000]*[）)]\s*$/.test(f.value)) fixBad.push(f.id + ": 题干缺占位括号");
   } else {
     fixBad.push(f.id + ": field 非法 = " + f.field);
   }
@@ -218,7 +268,7 @@ ok("src 与 generator 一致（来源真实，不编造）", qs.every(q => Strin
 /* ============ 6. 连锁影响：扣量后哪些考点没补够 ============ */
 const shortfall = [];
 Object.keys(droppedByAtom).forEach(a => {
-  const goal = phase === "T2(补到10)" ? 10 : 20;
+  const goal = 20;   /* 一次性总包统一目标：每个目标考点补到 20 题 */
   const real = (atomCount[a] || 0) + (perAtom[a] || 0) - droppedByAtom[a];
   if (real < goal) shortfall.push("  " + a + ": 原有 " + (atomCount[a] || 0) + " + 本批 " + (perAtom[a] || 0) +
     " - 去重丢弃 " + droppedByAtom[a] + " = 实际 " + real + " 题（目标 " + goal + "，仍缺 " + (goal - real) + " 道）");
