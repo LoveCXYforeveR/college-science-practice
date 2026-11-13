@@ -575,6 +575,7 @@ A. 甲    B. 乙    C. 丙    D. 丁
 <script src="practice.js"></script>
 <script src="vendor/katex.min.js"></script>
 <script src="viz.js"></script>
+<script src="steps.js"></script>
 <script src="solutions.js"></script>
 <script src="solutions_papers.js"></script>
 <script src="solutions_bank.js"></script>
@@ -1252,6 +1253,7 @@ var solDueOnly = false;   /* 只看今天该复习的解答题 */
 var solPage = 0;          /* 分页：每次多渲染 SOL_PAGE 道，避免 900 张卡片一次性上屏 */
 var SOL_PAGE = 20;
 var solPartIdx = {};      /* {id: 当前看第几个小问} */
+var solStepIdx = {};      /* {id#part: 当前看第几步} 解题步骤播放器状态（manim 借鉴 ③）*/
 var solDetail = {};       /* {id: true} 老数据的「更详细一档」展开状态 */
 var askCtx = null;        /* {id, step, quote} */
 var selCtx = null;        /* {id, step, quote, x, y} */
@@ -1452,7 +1454,7 @@ function renderSolutionView(){
           '<button class="scc-btn scc-gen" data-sol="gen">补生成解法</button>';
       } else {
         h += '<div class="scc-steps">' + part.steps.map(function(st, i){
-          return '<div class="sol-step" data-step="' + i + '">' +
+          return '<div class="sol-step" data-step="' + i + '"' + (st.s ? (' data-state="' + escS(st.s) + '"') : '') + '>' +
             '<div class="ss-h"><i>' + (i + 1) + '</i><b>' + solMath(st.t || "") + '</b>' +
             '<button class="ss-ask" data-sol="ask-step" data-step="' + i + '">问这一步</button></div>' +
             '<div class="ss-b">' + solMath(st.b || "") + '</div></div>';
@@ -1501,6 +1503,22 @@ function renderSolutionView(){
   }
   /* 挂载讲解环节的动态可视化组件（[[viz:...]]） */
   try { if (window.VIZ) VIZ.mountAll(box); } catch (e) { if (window.console) console.error("[viz] mount fail", e); }
+  /* 挂载解题步骤播放器（manim 借鉴 ③ 分步状态模型）：每道题/每小问独立记忆走到第几步 */
+  try {
+    if (window.STEPS) {
+      box.querySelectorAll(".scc-steps").forEach(function (el) {
+        var card = el.closest(".sol-card");
+        var id = card && card.getAttribute("data-id");
+        var partBtn = card && card.querySelector(".scc-part.on");
+        var pidx = partBtn ? (parseInt(partBtn.getAttribute("data-part"), 10) || 0) : 0;
+        var key = id + "#" + pidx;
+        STEPS.mount(el, {
+          start: solStepIdx[key] || 0,
+          onChange: function (i) { solStepIdx[key] = i; }
+        });
+      });
+    }
+  } catch (e) { if (window.console) console.error("[steps] mount fail", e); }
 }
 
 /* 解答题也走遗忘曲线：自评决定下一次什么时候再看
