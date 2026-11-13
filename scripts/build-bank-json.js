@@ -20,7 +20,7 @@ const ctx = { console: console };
 ctx.window = ctx;              // bank.js 里可能引用 window
 vm.createContext(ctx);
 
-const sources = ["bank.js", "bank_extra.js"];
+const sources = ["bank.js", "bank_extra.js", "bank_extra_pack.js"];
 sources.forEach(function (f) {
   const p = path.join(ROOT, f);
   if (!fs.existsSync(p)) {
@@ -29,6 +29,13 @@ sources.forEach(function (f) {
   }
   vm.runInContext(fs.readFileSync(p, "utf8"), ctx, { filename: f });
 });
+
+/* 内容包里的修正（按 id 改 options.C / explanation），build 时应用一次；
+ * 必须与 bank_extra_pack.js 同源、同批次。 */
+const fixesPath = path.join(ROOT, "bank_fixes.js");
+if (fs.existsSync(fixesPath)) {
+  vm.runInContext(fs.readFileSync(fixesPath, "utf8"), ctx, { filename: "bank_fixes.js" });
+}
 
 const BANK = ctx.BANK;
 if (!BANK || typeof BANK !== "object") {
@@ -48,11 +55,34 @@ if (ctx.BANK_EXTRA) {
     extraQ += (c.questions || []).length;
   }));
 }
-const MERGED = mergeExtra(BANK, ctx.BANK_EXTRA || null);
+if (ctx.BANK_EXTRA_PACK) {
+  Object.keys(ctx.BANK_EXTRA_PACK).forEach(s => (ctx.BANK_EXTRA_PACK[s] || []).forEach(c => {
+    extraQ += (c.questions || []).length;
+  }));
+}
+let MERGED = mergeExtra(BANK, ctx.BANK_EXTRA || null);
+if (ctx.BANK_EXTRA_PACK) MERGED = mergeExtra(MERGED, ctx.BANK_EXTRA_PACK);
 
 /* 题目稳定 ID：在这里统一补齐，规则只有一份（scripts/lib/question-ids.js）。
  * 运行时 buildBankPapers() 另有兜底，因为单文件版内联的是 bank.js 而不是本文件产物。 */
 const ids = QIDS.normalizeBank(MERGED);
+
+/* 应用内容包修正（T1 选项修正 + T4 解析扩写）。必须在 normalizeBank 之后，
+ * 因为 fixes 按 id 定位，而 id 是 normalizeBank 才补齐的。不改答案、不改题面。 */
+if (Array.isArray(ctx.BANK_FIXES) && ctx.BANK_FIXES.length) {
+  const fixById = {};
+  ctx.BANK_FIXES.forEach(f => { fixById[f.id] = f; });
+  let applied = 0;
+  Object.keys(MERGED).forEach(s => (MERGED[s] || []).forEach(c => (c.questions || []).forEach(q => {
+    const f = fixById[q.id];
+    if (!f) return;
+    if (f.field === "options.C") { if (q.options) q.options.C = f.value; }
+    else if (f.field === "explanation") { q.explanation = f.value; }
+    else if (f.field === "q") { q.q = f.value; }
+    applied++;
+  })));
+  console.log("  应用 fixes: " + applied + " / " + ctx.BANK_FIXES.length + " 条");
+}
 if (ids.conflicts.length) {
   console.error("题目 ID 冲突（" + ids.conflicts.length + " 处）：");
   ids.conflicts.slice(0, 10).forEach(function (c) {

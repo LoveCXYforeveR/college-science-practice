@@ -109,7 +109,15 @@ caseOf("三处 ID 正则漂移 → 拦下",
 caseOf("--force 不能豁免数据校验",
   () => editJson("bank.json", d => { d["高等数学"][0].questions[0].answer = "Z"; }),
   { args: ["--force"], mustSay: "已阻止生成清单" });
-caseOf("STRICT 把软警告升级为硬失败", null,
+/* 故意在夹具里制造「选项文字重复」这一软警告，验证 STRICT 会把它升级成硬失败。
+ * 之前这条用例依赖真实题库里恰好有 2 题选项重复（gs_ode_q190 / la_quadratic_q109），
+ * 而那 2 题正是本轮增补包的 T1 坏题修正——修正后重复消失，用例随之误报。
+ * 改成在夹具内确定性地制造软警告，不再依赖真实题库的偶发状态。 */
+caseOf("STRICT 把软警告升级为硬失败",
+  () => editJson("bank.json", d => {
+    const q = d["高等数学"][0].questions[0];
+    q.options.C = q.options.A; /* 人为制造两选项文字相同 */
+  }),
   { args: ["--strict"], mustSay: "options.dupText" });
 
 console.log("\n=== 校验器本身：纯只读 ===");

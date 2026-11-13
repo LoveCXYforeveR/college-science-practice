@@ -4,7 +4,7 @@
     "由 scripts/build-diagnostic.js 生成，不要手改。"
   ],
   "version": 1,
-  "generatedAt": "2026-11-11T15:49:16.961Z",
+  "generatedAt": "2026-11-13T07:56:28.816Z",
   "picks": {
     "domain": {
       "code": "B_gs_limit",
@@ -23,8 +23,8 @@
     },
     "squeeze": {
       "code": "B_gs_limit",
-      "num": 115,
-      "qid": "gs_limit_q115"
+      "num": 450,
+      "qid": "gs_limit_q450"
     },
     "inf_order": {
       "code": "B_gs_continuity",
@@ -73,18 +73,18 @@
     },
     "cont_define": {
       "code": "B_gs_continuity",
-      "num": 14,
-      "qid": "gs_continuity_q14"
+      "num": 209,
+      "qid": "gs_continuity_q209"
     },
     "zero_theorem": {
       "code": "B_gs_continuity",
-      "num": 93,
-      "qid": "gs_continuity_q93"
+      "num": 197,
+      "qid": "gs_continuity_q197"
     },
     "rationalize": {
       "code": "B_gs_continuity",
-      "num": 8,
-      "qid": "gs_continuity_q8"
+      "num": 149,
+      "qid": "gs_continuity_q149"
     },
     "cont_lim": {
       "code": "B_gs_continuity",
@@ -108,8 +108,8 @@
     },
     "implicit": {
       "code": "B_gs_deriv",
-      "num": 66,
-      "qid": "gs_deriv_q66"
+      "num": 382,
+      "qid": "gs_deriv_q382"
     },
     "parametric": {
       "code": "B_gs_deriv",
@@ -193,13 +193,13 @@
     },
     "int_rational": {
       "code": "B_gs_indef",
-      "num": 221,
-      "qid": "gs_indef_q221"
+      "num": 297,
+      "qid": "gs_indef_q297"
     },
     "int_sub": {
       "code": "B_gs_indef",
-      "num": 261,
-      "qid": "gs_indef_q261"
+      "num": 304,
+      "qid": "gs_indef_q304"
     },
     "int_basic": {
       "code": "B_gs_indef",
@@ -228,8 +228,8 @@
     },
     "def_sub": {
       "code": "B_gs_def",
-      "num": 24,
-      "qid": "gs_def_q24"
+      "num": 240,
+      "qid": "gs_def_q240"
     },
     "def_nl": {
       "code": "B_gs_def",
@@ -448,8 +448,8 @@
     },
     "new_incline": {
       "code": "B_phy_newton2",
-      "num": 2,
-      "qid": "phy_newton2_q2"
+      "num": 142,
+      "qid": "phy_newton2_q142"
     },
     "new_fma": {
       "code": "B_phy_newton2",
@@ -473,8 +473,8 @@
     },
     "imp_theorem": {
       "code": "B_phy_impulse",
-      "num": 129,
-      "qid": "phy_impulse_q129"
+      "num": 137,
+      "qid": "phy_impulse_q137"
     },
     "imp_impulse": {
       "code": "B_phy_impulse",
@@ -538,8 +538,8 @@
     },
     "shm_energy": {
       "code": "B_phy_spring",
-      "num": 32,
-      "qid": "phy_spring_q32"
+      "num": 117,
+      "qid": "phy_spring_q117"
     },
     "shm_concept": {
       "code": "B_phy_spring",
@@ -558,13 +558,13 @@
     },
     "pend_factor": {
       "code": "B_phy_pendulum",
-      "num": 15,
-      "qid": "phy_pendulum_q15"
+      "num": 33,
+      "qid": "phy_pendulum_q33"
     },
     "pend_period": {
       "code": "B_phy_pendulum",
-      "num": 1,
-      "qid": "phy_pendulum_q1"
+      "num": 62,
+      "qid": "phy_pendulum_q62"
     },
     "rig_angular": {
       "code": "B_phy_rigid",
@@ -588,13 +588,13 @@
     },
     "cmp_energy_momentum": {
       "code": "B_phy_comprehensive",
-      "num": 3,
-      "qid": "phy_comprehensive_q3"
+      "num": 31,
+      "qid": "phy_comprehensive_q31"
     },
     "cmp_multi": {
       "code": "B_phy_comprehensive",
-      "num": 7,
-      "qid": "phy_comprehensive_q7"
+      "num": 42,
+      "qid": "phy_comprehensive_q42"
     },
     "space_basis": {
       "code": "B_la_space",
@@ -678,8 +678,8 @@
     },
     "th_equilibrium": {
       "code": "B_phy_thermo2",
-      "num": 67,
-      "qid": "phy_thermo2_q67"
+      "num": 73,
+      "qid": "phy_thermo2_q73"
     },
     "chem_mole": {
       "code": "B_chem_mole",
@@ -742,24 +742,24 @@
       "qid": "chem_misc_q55"
     },
     "limit_one_side": {
-      "code": "B",
-      "num": 4,
-      "qid": ""
+      "code": "B_gs_limit",
+      "num": 449,
+      "qid": "gs_limit_q449"
     },
     "continuity": {
-      "code": "A",
-      "num": 8,
-      "qid": ""
+      "code": "B_gs_continuity",
+      "num": 157,
+      "qid": "gs_continuity_q157"
     },
     "deriv_cont": {
-      "code": "A",
-      "num": 9,
-      "qid": ""
+      "code": "B_gs_deriv",
+      "num": 360,
+      "qid": "gs_deriv_q360"
     },
     "monotone": {
-      "code": "B",
-      "num": 17,
-      "qid": ""
+      "code": "B_gs_mvt",
+      "num": 209,
+      "qid": "gs_mvt_q209"
     }
   }
 }
