@@ -376,6 +376,9 @@
   <div class="subject-tabs" id="subjectTabs"></div>
   <div class="practice-switch" id="practiceSwitch"></div>
   <div class="bank-tools" id="bankTools"></div>
+  <div class="variant-tools" id="variantTools">
+    <button class="btn btn-sm btn-primary" id="variantOpenBtn" type="button">变式练习（母题＋参数变换）</button>
+  </div>
   <div id="bankGrid" class="bank-grid"></div>
   <div class="paper-tabs" id="paperTabs"></div>
 
@@ -576,6 +579,7 @@ A. 甲    B. 乙    C. 丙    D. 丁
 <script src="vendor/katex.min.js"></script>
 <script src="viz.js"></script>
 <script src="steps.js"></script>
+<script src="variant.js"></script>
 <script src="solutions.js"></script>
 <script src="solutions_papers.js"></script>
 <script src="solutions_bank.js"></script>
@@ -5973,6 +5977,19 @@ if (document.readyState === "loading") {
 } else {
   initWrongTools();
 }
+
+/* 变式练习（manim 借鉴 ④）：练习视图里的「变式练习」按钮 → 打开生成面板 */
+(function initVariant(){
+  function wire(){
+    var btn = document.getElementById("variantOpenBtn");
+    if (btn && !btn.getAttribute("data-wired")) {
+      btn.setAttribute("data-wired", "1");
+      btn.addEventListener("click", function(){ if (window.VARIANT) VARIANT.open(); });
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire);
+  else wire();
+})();
 
 function showView(name) {
   currentView = name;

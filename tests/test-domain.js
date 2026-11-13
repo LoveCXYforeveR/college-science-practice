@@ -79,7 +79,8 @@ dom.then((d) => {
 
     // 6. 按 subject 查询
     const hs = win.DOMAIN.typesBySubject("高等数学");
-    ok("typesBySubject('高等数学') 返回 3 类", hs.length === 3);
+    ok("typesBySubject('高等数学') 覆盖全部母题（含新增积分/行列式/向量）",
+      hs.length >= 6 && ["deriv_poly", "integral_poly", "det_2x2", "vec_dot"].every((id) => !!win.DOMAIN.getType(id)));
 
     // 7. 不破坏现有渲染
     ok("全程无 JS 运行时报错", errors.length === 0);

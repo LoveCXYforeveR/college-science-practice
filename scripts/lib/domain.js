@@ -109,7 +109,7 @@
       for (var n = 0; n <= deg; n++) coefs.push(rndInt(-5, 5));
       if (coefs[deg] === 0) coefs[deg] = 2;
       var body = coefs.map(function (c, n) { return { c: c, body: n === 0 ? "" : (n === 1 ? "x" : "x^{" + n + "}") }; });
-      var deriv = coefs.map(function (c, n) { return n === 0 ? { c: 0, body: "" } : { c: c * n, body: n === 1 ? "x" : "x^{" + (n - 1) + "}" }; });
+      var deriv = coefs.map(function (c, n) { return n === 0 ? { c: 0, body: "" } : { c: c * n, body: (n - 1) === 1 ? "x" : "x^{" + (n - 1) + "}" }; });
       var stem = "求函数 $f(x)=" + joinTerms(body) + "$ 的导数 $f'(x)$。";
       var correct = joinTerms(deriv);
       var wrongs = [
@@ -177,6 +177,77 @@
       if (Object.keys(ATOMS).length !== Object.keys(ATOM_KB).length) loadAtoms();
     }
   }
+
+  /* ④ 母题 + 参数变换：再补 3 类，证明「母题模板 + 参数空间」模式可泛化（不只在导数上） */
+
+  /* ④-1 多项式不定积分：先随机定「答案多项式」P，再取导得「被积函数」f=P'，
+     保证积分答案与干扰项都是整数，且正确答案可独立复算（测试据此校验）。 */
+  defineType({
+    id: "integral_poly", name: "多项式不定积分", subject: "高等数学", atom: "integral_basic",
+    difficulty: 2, tags: ["积分", "基础", "可参数化"],
+    make: function (p) {
+      var D = p.deg || rndInt(1, 3);
+      var a = [];
+      for (var k = 0; k <= D; k++) a.push(rndInt(-3, 3));
+      if (a[D] === 0) a[D] = 2;
+      var integCoefs = [];                       /* f(x)=P'(x)：x^n 系数为 (n+1)·a_{n+1} */
+      for (var n = 0; n < D; n++) integCoefs[n] = (n + 1) * a[n + 1];
+      var ansCoefs = a.map(function (v, k) { return { c: v, body: k === 0 ? "" : (k === 1 ? "x" : "x^{" + k + "}") }; });
+      var stem = "求不定积分 $\\int (" +
+        joinTerms(integCoefs.map(function (c, i) { return { c: c, body: i === 0 ? "" : (i === 1 ? "x" : "x^{" + i + "}") }; })) +
+        ")\\,dx$。";
+      var correct = joinTerms(ansCoefs) + "+C";
+      var noC = joinTerms(ansCoefs);
+      var wrongCoefs = ansCoefs.map(function (t, i) { return { c: i === D ? t.c * 2 : t.c, body: t.body }; });
+      var doubled = joinTerms(wrongCoefs) + "+C";
+      var derivLike = joinTerms(integCoefs.map(function (c, i) { return { c: c, body: i === 0 ? "" : (i === 1 ? "x" : "x^{" + i + "}") }; })) + "+C";
+      var ch = makeChoices(correct, [noC, doubled, derivLike]);
+      return {
+        stem: stem, type: "single", options: ch.options, answer: ch.answer,
+        explanation: "逐项积分：$\\int x^n dx=\\tfrac{1}{n+1}x^{n+1}+C$，并记得加积分常数 $C$。"
+      };
+    }
+  });
+
+  /* ④-2 二阶行列式：ad-bc，干扰项覆盖常见算错（加错/顺序错/展开错）。 */
+  defineType({
+    id: "det_2x2", name: "二阶行列式", subject: "高等数学", atom: "determinant",
+    difficulty: 1, tags: ["行列式", "基础", "可参数化"],
+    make: function (p) {
+      var a = p.a != null ? p.a : rndInt(1, 5), b = p.b != null ? p.b : rndInt(1, 5),
+          c = p.c != null ? p.c : rndInt(1, 5), d = p.d != null ? p.d : rndInt(1, 5);
+      var correct = a * d - b * c;
+      var ch = makeChoices(String(correct),
+        [String(a * d + b * c), String(b * c - a * d), String((a + b) * (c + d))]);
+      var stem = "计算二阶行列式 $\\begin{vmatrix}" + a + "&" + b + "\\\\" + c + "&" + d + "\\end{vmatrix}$。";
+      return {
+        stem: stem, type: "single", options: ch.options, answer: ch.answer,
+        explanation: "$\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}=ad-bc=" + a + "\\cdot" + d + "-" + b + "\\cdot" + c + "=" + correct + "$。"
+      };
+    }
+  });
+
+  /* ④-3 向量点积：证明跨知识块（向量）也能用同一母题模板生成变式。 */
+  defineType({
+    id: "vec_dot", name: "向量点积", subject: "高等数学", atom: "vector",
+    difficulty: 1, tags: ["向量", "基础", "可参数化"],
+    make: function (p) {
+      var u = [p.ux != null ? p.ux : rndInt(-3, 3), p.uy != null ? p.uy : rndInt(-3, 3), p.uz != null ? p.uz : rndInt(-3, 3)];
+      var v = [p.vx != null ? p.vx : rndInt(-3, 3), p.vy != null ? p.vy : rndInt(-3, 3), p.vz != null ? p.vz : rndInt(-3, 3)];
+      var correct = u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+      var ch = makeChoices(String(correct), [
+        String(u[0] * v[0] + u[1] * v[1] - u[2] * v[2]),
+        String(Math.abs(u[0] * v[0]) + Math.abs(u[1] * v[1]) + Math.abs(u[2] * v[2])),
+        String(correct + 1)
+      ]);
+      var vecStr = function (w) { return "(" + w[0] + "," + w[1] + "," + w[2] + ")"; };
+      var stem = "已知 $\\vec a=" + vecStr(u) + ",\\ \\vec b=" + vecStr(v) + "$，求 $\\vec a\\cdot\\vec b$。";
+      return {
+        stem: stem, type: "single", options: ch.options, answer: ch.answer,
+        explanation: "点积 $=a_xb_x+a_yb_y+a_zb_z=" + correct + "$。"
+      };
+    }
+  });
 
   /* ---------------- 暴露 API ---------------- */
   loadAtoms();
