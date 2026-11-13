@@ -100,10 +100,11 @@
   function makeWidget(el, spec) {
     var params = Object.assign({}, spec.defaults || {});
     if (el.dataset.params) {
-      el.dataset.params.split(";").forEach(function (kv) {
-        var p = kv.split("="); if (p.length === 2) params[p[0].trim()] = p[1].trim();
-      });
+      var given = parseParams(el.dataset.params);   /* 单一来源：逗号 / 分号都认 */
+      for (var gk in given) if (given.hasOwnProperty(gk)) params[gk] = given[gk];
     }
+    /* 别名归一：x2 / x^2 都当作场景选项 x²，避免拼写差异导致静默回退到 sin */
+    if (params.base === "x2" || params.base === "x^2") params.base = "x²";
     var t = 0, playing = false, raf = null, last = null;
     var dur = spec.duration || 6000;
 
@@ -242,18 +243,20 @@
     draw: function (g, t, p, setRead) {
       var tri = [[-1, -0.8], [1, -0.8], [0, 1.2]];
       function apply(pt, k) {
-        var x = pt[0], y = pt[1], amt = Number(p.amount) * Math.PI / 180;
+        var x = pt[0], y = pt[1];
+        var deg = Number(p.amount);            // 用户输入的角度/幅度（度）
+        var rad = deg * Math.PI / 180;         // 仅旋转用弧度
         if (p.type === "rotate") {
-          var c = Math.cos(amt * k), s = Math.sin(amt * k);
+          var c = Math.cos(rad * k), s = Math.sin(rad * k);
           return [x * c - y * s, x * s + y * c];
         }
-        if (p.type === "translate") return [x + (amt / 90) * 1.2 * k, y + (amt / 90) * 0.8 * k];
+        if (p.type === "translate") return [x + (deg / 90) * 1.2 * k, y + (deg / 90) * 0.8 * k];
         if (p.type === "reflect") {
           var f = k; // 轴对称 y 轴：x → -x 在 k=1 完成
           return [-x * f + x * (1 - f), y];
         }
         if (p.type === "scale") {
-          var s2 = 1 + (amt / 180) * k; // amount±180 → 0..2
+          var s2 = 1 + (deg / 180) * k;       // amount±180 → 缩放 0..2
           return [x * s2, y * s2];
         }
         return [x, y];
@@ -315,11 +318,26 @@
     "derivative": derivative
   };
 
-  /* ---------- 挂载 ---------- */
+  /* ---------- 挂载 ----------
+   * 一个页面里可能同时存在多个「挂载根」（解答视图、概念动画视图…）。
+   * 语义约定：
+   *   - mountAll(root) 只重建 root 内的实例，绝不碰别的 root 里仍连着 DOM 的实例；
+   *   - 重复 mountAll(root) 先把 root 内的旧实例从注册表移除再重建，杜绝「死实例堆积」；
+   *   - destroyAll() 无参 = 全部销毁（全局 teardown）；带 root = 只销毁 root 内的 + 回收已脱离 DOM 的孤儿。
+   */
   var instances = [];
+  function dispose(inst) {
+    try { inst.destroy(); } catch (e) {}
+    if (inst.el) delete inst.el._vizInst;
+  }
   function mount(el) {
     if (!el || !el.dataset || !el.dataset.viz) return null;
-    if (el._vizInst) { try { el._vizInst.destroy(); } catch (e) {} }
+    if (el._vizInst) {                       /* 同一节点重复挂：先回收旧实例并从注册表摘掉 */
+      var old = el._vizInst;
+      dispose(old);
+      var k = instances.indexOf(old);
+      if (k >= 0) instances.splice(k, 1);
+    }
     var spec = SCENES[el.dataset.viz];
     if (!spec) { el.textContent = "（未找到可视化：" + el.dataset.viz + "）"; return null; }
     var inst = makeWidget(el, spec);
@@ -328,14 +346,15 @@
     return inst;
   }
   function destroyAll(root) {
-    instances = instances.filter(function (inst) {
-      if (!inst.el || !inst.el.isConnected || (root && !root.contains(inst.el))) {
-        try { inst.destroy(); } catch (e) {}
-        if (inst.el) delete inst.el._vizInst;
-        return false;
-      }
-      return true;
+    var keep = [];
+    instances.forEach(function (inst) {
+      var el = inst.el;
+      var stale = !el || !el.isConnected;                       /* 已从 DOM 移除 → 回收 */
+      var inScope = root ? (el && root.contains(el)) : true;   /* 无 root 则全量 */
+      if (stale || inScope) dispose(inst);
+      else keep.push(inst);                                    /* 别的 root 里仍活着的实例 → 保留 */
     });
+    instances = keep;
   }
   function mountAll(root) {
     root = root || document;
@@ -344,10 +363,18 @@
     Array.prototype.forEach.call(nodes, mount);
   }
 
+  /* 参数串解析（单一来源）：既认文档示例里的逗号分隔 a=1,c=0 / type=rotate,amount=90，
+   * 也兼容分号 a=1;c=0；只取第一段 "=" 之后的值（值里可含等号）。 */
   function parseParams(str) {
-    var o = {}; (str || "").split(";").forEach(function (kv) {
-      var p = kv.split("="); if (p.length === 2) o[p[0].trim()] = p[1].trim();
-    }); return o;
+    var o = {};
+    String(str || "").split(/[;,]/).forEach(function (kv) {
+      if (!kv) return;
+      var eq = kv.indexOf("=");
+      if (eq < 0) return;
+      var k = kv.slice(0, eq).trim(), v = kv.slice(eq + 1).trim();
+      if (k) o[k] = v;
+    });
+    return o;
   }
 
   window.VIZ = { scenes: SCENES, mount: mount, mountAll: mountAll, destroyAll: destroyAll, parseParams: parseParams, renderRich: renderRich, escAttr: escAttr };
