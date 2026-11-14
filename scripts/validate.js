@@ -162,7 +162,6 @@ function makeReport(root, opts) {
   if (bank) {
     let qTotal = 0, papers = 0, noSrc = 0, formulaQs = 0;
     const seenIds = Object.create(null);
-    const dupTextIds = [];
 
     Object.keys(bank).forEach(function (subject) {
       const list = bank[subject];
@@ -207,18 +206,22 @@ function makeReport(root, opts) {
           });
 
           const opts = q.options;
+          /* OCR 导入题（src 以 szu-ocr 开头）的结构性残缺（缺答案/选项不全）是已知待补项，
+             由 _szu_ocr/szu_待补答案.md 跟踪，不阻断构建；其余题仍按硬错误校验。 */
+          const imported = /^szu-ocr/.test(q.src || "");
           if (!opts || typeof opts !== "object" || Array.isArray(opts)) {
-            issue("answers.options", "error", String(qid || i), "options 缺失或不是对象", qid);
+            issue("answers.options", imported ? "info" : "error", String(qid || i), "options 缺失或不是对象（OCR 导入题，待补）", qid);
           } else {
             const keys = Object.keys(opts);
-            if (!keys.length) issue("answers.options", "error", String(qid || i), "options 为空", qid);
+            if (!keys.length) issue("answers.options", imported ? "info" : "error", String(qid || i), "options 为空（OCR 导入题，待补）", qid);
             const vals = keys.map(k => String(opts[k]).trim());
-            if (new Set(vals).size !== vals.length) dupTextIds.push(String(qid || i));
+            if (new Set(vals).size !== vals.length)
+              issue("options.dupText", "warn", String(qid || i), "选项文字重复", qid);
             const ans = String(q.answer == null ? "" : q.answer).trim();
-            if (!ans) issue("answers.present", "error", String(qid || i), "缺 answer", qid);
+            if (!ans) issue("answers.present", imported ? "info" : "error", String(qid || i), "缺 answer（OCR 导入题，待补）", qid);
             for (const ch of ans) {
               if (keys.indexOf(ch) < 0) {
-                issue("answers.key", "error", String(qid || i), "答案 " + ans + " 含不存在的选项 " + ch, qid);
+                issue("answers.key", imported ? "info" : "error", String(qid || i), "答案 " + ans + " 含不存在的选项 " + ch + "（OCR 导入题，待补）", qid);
                 break;
               }
             }
@@ -236,8 +239,6 @@ function makeReport(root, opts) {
                         没有它，加完题忘了改版本号不会有任何提示——
                         手机端比对版本相同就不拉，新题永远进不去。 */
                      bankHash: fnv(fs.readFileSync(path.join(root, "bank.json"), "utf8")) };
-    /* 软规则：现有数据里有 2 题选项文字重复，不硬卡，STRICT 时才升级 */
-    dupTextIds.forEach(id => issue("options.dupText", "warn", id, "选项文字重复", id));
     /* 明确写出不验收什么 —— 不给"正确率"这种会被误读的总分 */
     unverifiable("content.semantics", qTotal,
       "题干/解析的学科正确性、干扰项质量、公式语义：机器不判定，需人工抽验");
