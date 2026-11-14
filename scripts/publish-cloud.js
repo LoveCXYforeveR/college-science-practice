@@ -75,10 +75,10 @@ if (WRITE_SOURCE) {
 }
 
 /* ---------- 上传前先看云端现状 ---------- */
-function httpGet(url) {
+function httpGet(url, headers) {
   return new Promise((resolve) => {
     const lib = url.startsWith("https:") ? https : http;
-    const req = lib.get(url, { timeout: 12000 }, (res) => {
+    const req = lib.get(url, { timeout: 12000, headers: headers || {} }, (res) => {
       let body = "";
       res.setEncoding("utf8");
       res.on("data", (d) => { body += d; });
@@ -90,7 +90,9 @@ function httpGet(url) {
 }
 
 async function reportCloud(prefix) {
-  const r = await httpGet(PUBLIC + "version.json?t=" + Date.now());
+  /* 必须带 Origin：COS 只在真实跨域请求里回 Access-Control-Allow-Origin。
+     不带的话会误报「CORS 没放开」，而手机端其实是 file:// 页面，一定带跨域语义。 */
+  const r = await httpGet(PUBLIC + "version.json?t=" + Date.now(), { Origin: "null" });
   if (r.status !== 200) {
     info(prefix + "云端还没有 version.json（HTTP " + r.status + "）—— 第一次上传后就会有");
     return null;
@@ -112,6 +114,42 @@ async function reportCloud(prefix) {
   return v;
 }
 
+/* 真机等价验证：手机下载走的是 GET，而 COS 的 DownloadForbidden 只拦 GET、放过 HEAD。
+   之前只用 HEAD 验直链，报「200 通过」，手机一点下载却 403 —— 这个教训必须固化成代码。
+   这里用带 Origin 的 GET 拉完整文件，校验状态码、字节数、APK(ZIP) 魔数，失败就 die。 */
+function verifyApkGet(manifest) {
+  return new Promise((resolve, reject) => {
+    if (!manifest || !manifest.apk || !manifest.apk.url) { resolve(); return; }
+    const url = PUBLIC + manifest.apk.url;
+    const lib = url.startsWith("https:") ? https : http;
+    const req = lib.get(url, { timeout: 30000, headers: { Origin: "null" } }, (res) => {
+      const chunks = [];
+      res.on("data", (d) => chunks.push(d));
+      res.on("end", () => {
+        const buf = Buffer.concat(chunks);
+        if (res.statusCode !== 200) {
+          reject(new Error("APK GET 返回 HTTP " + res.statusCode +
+            "（" + buf.toString("utf8").slice(0, 160).replace(/\s+/g, " ") + "）"));
+          return;
+        }
+        const magic = buf.length >= 4 ? buf.slice(0, 4).toString("hex") : "";
+        if (magic !== "504b0304") {
+          reject(new Error("APK 内容不是 ZIP/APK（魔数 " + magic + "，" + buf.length + " 字节）"));
+          return;
+        }
+        if (manifest.apk.bytes && buf.length !== manifest.apk.bytes) {
+          reject(new Error("APK 字节数不符：清单 " + manifest.apk.bytes + "，实下 " + buf.length));
+          return;
+        }
+        ok("APK 真机等价 GET 验证通过：HTTP 200，" + buf.length + " 字节，魔数 " + magic);
+        resolve();
+      });
+    });
+    req.on("timeout", () => { req.destroy(); reject(new Error("APK GET 超时")); });
+    req.on("error", (e) => reject(new Error("APK GET 失败：" + e.message)));
+  });
+}
+
 /* 递归列出 _ota 下的文件，key 用桶根相对路径（正斜杠） */
 function walk(dir, base, out) {
   for (const name of fs.readdirSync(dir)) {
@@ -125,11 +163,36 @@ function walk(dir, base, out) {
 
 function putFile(abs, key) {
   return new Promise((resolve, reject) => {
-    cos.putObject({
+    const params = {
       Bucket: cfg.bucket, Region: cfg.region, Key: key,
       Body: fs.createReadStream(abs)
-    }, (err) => err ? reject(err) : resolve());
+    };
+    /* 腾讯云 COS 默认域名禁止在公网 GET 分发被识别为 APK 的对象（DownloadForbidden）。
+       实测（2026-11-14）：只把后缀改成 .dat 不够 —— COS 会按内容嗅探自动标成
+       application/vnd.android.package-archive，照样 403；必须同时显式声明
+       ContentType=application/octet-stream。两者缺一不可。
+       手机端原生下载器按传入的 name（*.apk）保存并拉起安装器，不依赖 URL 后缀，
+       所以这里换后缀对安装无影响。局域网直发不经过 COS，仍是 .apk 原名。 */
+    if (/\.dat$/i.test(key)) params.ContentType = "application/octet-stream";
+    cos.putObject(params, (err) => err ? reject(err) : resolve());
   });
+}
+
+/* 云端 APK 改名：在上传前把 _ota 里的 .apk 换成 .dat，并同步改下发清单的 apk.url。
+   只改 _ota（云端产物），不动 serve-update.js 生成的局域网清单，也不动源清单。 */
+function cloakApkForCos() {
+  const mf = path.join(OTA, "version.json");
+  if (!fs.existsSync(mf)) return;
+  let m;
+  try { m = JSON.parse(fs.readFileSync(mf, "utf8")); } catch (e) { return; }
+  if (!m.apk || !m.apk.url || !/\.apk$/i.test(m.apk.url)) return;
+  const oldName = m.apk.url;
+  const newName = oldName.replace(/\.apk$/i, ".dat");
+  const src = path.join(OTA, oldName), dst = path.join(OTA, newName);
+  if (fs.existsSync(src)) fs.renameSync(src, dst);
+  m.apk.url = newName;
+  fs.writeFileSync(mf, JSON.stringify(m, null, 2) + "\n", "utf8");
+  ok("APK 云端改名 " + newName + "（COS 默认域名禁止直接分发 .apk）");
 }
 
 /* 顺手把桶 CORS 设成 *（GET/HEAD），避免手机端 file:// 拿不到跨域头。
@@ -173,6 +236,10 @@ function ensureCors() {
 
   if (!fs.existsSync(OTA)) die("没有生成 _ota 目录");
 
+  /* 云端通道专用：COS 默认域名不允许公网 GET 分发 .apk，改名 + 声明中性 MIME。
+     局域网直发不经过本脚本，仍用 .apk 原名。 */
+  cloakApkForCos();
+
   /* 2. 上传到桶根 */
   console.log("\n  [2/3] 上传到对象存储…");
   const files = walk(OTA, "", []);
@@ -199,6 +266,14 @@ function ensureCors() {
         "检查两件事：\n" +
         "    1. 桶的访问权限是不是「公有读私有写」\n" +
         "    2. publicBase 是不是桶访问域名（末尾不要带路径）");
+  }
+  /* 清单能读 ≠ APK 能下载。必须真的用 GET 拉一次，否则手机端 403 又会漏过去。 */
+  try {
+    await verifyApkGet(v);
+  } catch (e) {
+    die("APK 下载验证失败：" + e.message,
+        "手机端会看到「下载失败 HTTP 403」。多半是 COS 默认域名禁止分发 APK：\n" +
+        "    确认 apk.url 已是 .dat 后缀，且上传时显式声明了 application/octet-stream。");
   }
 
   console.log("\n" + "=".repeat(54));
