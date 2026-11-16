@@ -695,6 +695,9 @@ html[data-theme="dark"] .q-pending{background:rgba(245,196,90,.14); color:#E4C17
 
 /* 变式练习面板（overlay） */
 .vpanel-mask{position:fixed; inset:0; background:rgba(0,0,0,.4); display:flex; align-items:flex-start; justify-content:center; z-index:80; padding:48px 14px; overflow:auto}
+/* display:flex 会盖过 UA 的 [hidden]{display:none}：漏了这条，遮罩从加载起就一直盖住页面，
+   下面的按钮全点不动。其它弹窗（ask-mask / modal-overlay）都有对应的 [hidden] 规则。 */
+.vpanel-mask[hidden]{display:none}
 .vpanel{width:min(680px, 100%); background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:0 18px 60px rgba(0,0,0,.28); padding:16px 18px 20px; animation:fadeIn .16s ease}
 .vpanel-head{display:flex; align-items:center; gap:10px; margin-bottom:12px}
 .vpanel-head b{font-size:16px; color:var(--t1)}

@@ -162,10 +162,33 @@ dom.then((d) => {
     win.VARIANT.open();
     const mask = doc.querySelector(".vpanel-mask");
     ok("VARIANT.open 显示面板", mask && mask.hidden === false);
+    ok("VARIANT.open 面板实际可见（computed display=flex）",
+       win.getComputedStyle(mask).display !== "none");
     const sel = doc.querySelector("#variantType");
     ok("母题下拉已按学科分组（含 optgroup）", sel && sel.querySelectorAll("optgroup").length >= 1);
     win.VARIANT.close();
     ok("VARIANT.close 收起面板", mask.hidden === true);
+    /* 2026-11-16 真机 bug：.vpanel-mask{display:flex} 盖过 UA 的 [hidden]，
+       close() 虽设了 hidden 但遮罩还在，× 和底下的按钮全点不动。
+       只查 hidden 属性测不出来，必须查实际渲染。 */
+    ok("VARIANT.close 后遮罩真的不渲染（computed display=none）",
+       win.getComputedStyle(mask).display === "none");
+
+    /* ---- 6b. 页面引用的本地脚本文件必须都存在 ----
+       2026-11-16：domain.js 在 scripts/lib/ 子目录，APK 打包只扫根目录漏掉它，
+       手机上 DOMAIN 不存在 → 母题空、生成按钮静默失效。这条锁住源码侧不变量，
+       APK 侧由 _build_apk_assets.js 的构建期硬校验兜底。 */
+    const fs = require("fs");
+    const htmlSrc = fs.readFileSync(require("path").join(ROOT, "index.html"), "utf8");
+    const refs = [];
+    htmlSrc.replace(/<script\s+src="([^"]+)"[^>]*>/g, function (m, s) {
+      if (!/^https?:/i.test(s) && /\.js$/i.test(s)) refs.push(s.replace(/^\.\//, ""));
+      return m;
+    });
+    const missing = refs.filter(function (s) {
+      return !fs.existsSync(require("path").join(ROOT, s));
+    });
+    ok("index.html 引用的 " + refs.length + " 个本地脚本全部存在", missing.length === 0);
 
     /* ---- 7. 无运行时报错 ---- */
     ok("全程无 JS 运行时报错", errors.length === 0);
