@@ -1,0 +1,93 @@
+{
+  "_说明": [
+    "《高数A练习题2》按原卷重录（PDF 全篇就是答卷版，每题后直接跟【参考答案】与【试题解答】）。",
+    "进度：Q1–Q9 完成（PDF p1–p3），共 18 页。",
+    "接入方式：整卷录完后在 build_szu.js 的 CLEAN_MAP 里登记，才会替换题库里该卷的 OCR 条目。"
+  ],
+  "paper": "深圳大学《高等数学》A练习题2",
+  "course": "高数A",
+  "questions": [
+    {
+      "no": 1,
+      "q": "求极限 $\\lim\\limits_{n\\to\\infty}\\dfrac{1+2+3+\\cdots+(n-1)}{n^{2}}=$（　）。",
+      "options": {
+        "A": "$\\dfrac12$", "B": "$0$", "C": "$\\dfrac{\\pi}{6}$", "D": "$\\dfrac{\\pi^{2}}{8}$"
+      },
+      "answer": "A",
+      "explanation": "$\\lim\\limits_{n\\to\\infty}\\dfrac{1+2+\\cdots+(n-1)}{n^{2}}=\\lim\\limits_{n\\to\\infty}\\dfrac{\\frac{(n-1)n}{2}}{n^{2}}=\\dfrac12$。"
+    },
+    {
+      "no": 2,
+      "q": "求极限 $\\lim\\limits_{n\\to\\infty}\\dfrac{(n+1)(n+2)(n+3)}{5n^{3}}=$（　）。",
+      "options": {
+        "A": "$\\dfrac15$", "B": "$0$", "C": "$\\dfrac65$", "D": "$\\dfrac35$"
+      },
+      "answer": "A",
+      "explanation": "$\\lim\\limits_{n\\to\\infty}\\dfrac{(n+1)(n+2)(n+3)}{5n^{3}}=\\dfrac15\\lim\\limits_{n\\to\\infty}\\left(1+\\dfrac1n\\right)\\left(1+\\dfrac2n\\right)\\left(1+\\dfrac3n\\right)=\\dfrac15$。"
+    },
+    {
+      "no": 3,
+      "q": "$\\lim\\limits_{n\\to\\infty}\\left(1+\\dfrac12+\\dfrac{1}{2^{2}}+\\cdots+\\dfrac{1}{2^{n}}\\right)=$（　）。",
+      "options": {
+        "A": "$\\dfrac52$", "B": "$\\infty$", "C": "$2\\sqrt2$", "D": "$2$"
+      },
+      "answer": "D",
+      "explanation": "$\\lim\\limits_{n\\to\\infty}\\left(1+\\dfrac12+\\cdots+\\dfrac{1}{2^{n}}\\right)=\\lim\\limits_{n\\to\\infty}\\dfrac{1-\\frac{1}{2^{n+1}}}{1-\\frac12}=2$。"
+    },
+    {
+      "no": 4,
+      "q": "极限 $\\lim\\limits_{n\\to\\infty}\\left(\\dfrac{1}{n^{2}}+\\dfrac{2}{n^{2}}+\\cdots+\\dfrac{n}{n^{2}}\\right)=$（　）。",
+      "options": {
+        "A": "$0$", "B": "$2$", "C": "$1$", "D": "$\\dfrac12$"
+      },
+      "answer": "D",
+      "explanation": "无穷多个小之和, 先变形再求极限：$\\lim\\limits_{n\\to\\infty}\\dfrac{1+2+\\cdots+n}{n^{2}}=\\lim\\limits_{n\\to\\infty}\\dfrac{\\frac12 n(n+1)}{n^{2}}=\\lim\\limits_{n\\to\\infty}\\dfrac12\\left(1+\\dfrac1n\\right)=\\dfrac12$。"
+    },
+    {
+      "no": 5,
+      "q": "数列极限 $\\lim\\limits_{n\\to\\infty}\\left(\\sqrt{n^{2}+n}-n\\right)$ 的值为（　）。",
+      "options": {
+        "A": "$0$", "B": "$\\dfrac12$", "C": "$1$", "D": "不存在"
+      },
+      "answer": "B",
+      "explanation": "$\\lim\\limits_{n\\to\\infty}\\left(\\sqrt{n^{2}+n}-n\\right)=\\lim\\limits_{n\\to\\infty}\\dfrac{n}{\\sqrt{n^{2}+n}+n}=\\dfrac12$。"
+    },
+    {
+      "no": 6,
+      "q": "$\\lim\\limits_{n\\to\\infty}\\left[\\dfrac{3}{1^{2}\\cdot2^{2}}+\\dfrac{5}{2^{2}\\cdot3^{2}}+\\cdots+\\dfrac{2n-1}{n^{2}(n-1)^{2}}\\right]=$（　）。",
+      "options": {
+        "A": "$0$", "B": "$1$", "C": "$2$", "D": "$\\infty$"
+      },
+      "answer": "B",
+      "explanation": "裂项相消：$\\dfrac{2n-1}{n^{2}(n-1)^{2}}=\\dfrac{1}{(n-1)^{2}}-\\dfrac{1}{n^{2}}$, 故原式 $=\\lim\\limits_{n\\to\\infty}\\left[1-\\dfrac{1}{(n+1)^{2}}\\right]=1$。",
+      "_note": "原件该行 5/(2²3²) 前的符号看着像减号，但试题解答按全加做裂项相消，故按解答处理。"
+    },
+    {
+      "no": 7,
+      "q": "$\\lim\\limits_{n\\to\\infty}n\\left(\\dfrac{1}{n^{2}+\\pi}+\\dfrac{1}{n^{2}+2\\pi}+\\cdots+\\dfrac{1}{n^{2}+n\\pi}\\right)=$（　）。",
+      "options": {
+        "A": "$0$", "B": "$1$", "C": "$2$", "D": "不确定"
+      },
+      "answer": "B",
+      "explanation": "由 $n\\cdot\\dfrac{n}{n^{2}+n\\pi}<n\\sum\\limits_{k=1}^{n}\\dfrac{1}{n^{2}+k\\pi}<n\\cdot\\dfrac{n}{n^{2}+\\pi}$ 及夹逼准则即得。"
+    },
+    {
+      "no": 8,
+      "q": "$\\lim\\limits_{n\\to\\infty}\\sqrt[n]{e^{\\frac1n}\\cdot e^{\\frac2n}\\cdots e^{\\frac{n-1}{n}}\\cdot e}=$（　）。",
+      "options": {
+        "A": "$1$", "B": "$\\sqrt{e}$", "C": "$e$", "D": "$e^{2}$"
+      },
+      "answer": "B",
+      "explanation": "原式 $=\\lim\\limits_{n\\to\\infty}e^{\\frac{\\frac1n+\\frac2n+\\cdots+\\frac{n-1}{n}+1}{n}}=e^{\\lim\\limits_{n\\to\\infty}\\frac{1+2+\\cdots+n}{n^{2}}}=e^{\\frac12}=\\sqrt e$。"
+    },
+    {
+      "no": 9,
+      "q": "$\\lim\\limits_{n\\to\\infty}\\dfrac{(n+2)^{3}+(2n+3)^{3}}{(n-1)(2n-1)(3n-2)}=$（　）。",
+      "options": {
+        "A": "$\\dfrac32$", "B": "$\\infty$", "C": "$\\dfrac43$", "D": "$1$"
+      },
+      "answer": "A",
+      "explanation": "原式 $=\\lim\\limits_{n\\to\\infty}\\dfrac{\\left(1+\\frac2n\\right)^{3}+\\left(2+\\frac3n\\right)^{3}}{\\left(1-\\frac1n\\right)\\left(2-\\frac1n\\right)\\left(3-\\frac2n\\right)}=\\dfrac{1+8}{1\\cdot2\\cdot3}=\\dfrac32$。"
+    }
+  ]
+}
