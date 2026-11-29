@@ -21,11 +21,31 @@ function ok(c, label, extra) {
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
+/* 页面时钟固定在本用例存档所属那一周（2026-11-09 ~ 11-15）的周中。
+   原因：旧存档里的历史正确率落在 2026-11-10，一旦这一周滑进「过去 8 周」，
+   启动时的 maybeArchiveWeeks() 会补一份周报 → 顺手 saveState() → 把
+   logBaseline 提前播种，「v3 尚未迁移」的断言就随日历漂移（2026-11-16 之后必挂）。
+   固定时钟，语义才是「从 v3 原样起步」，本用例才与跑测试的日期无关。 */
+const FROZEN_NOW = new Date(2026, 10, 12, 10, 0, 0).getTime();
+function freezeClock(w) {
+  const RealDate = w.Date;
+  function FakeDate() {
+    if (!new.target) return new RealDate(FROZEN_NOW).toString();
+    return arguments.length ? new RealDate(...arguments) : new RealDate(FROZEN_NOW);
+  }
+  FakeDate.now = () => FROZEN_NOW;
+  FakeDate.parse = RealDate.parse;
+  FakeDate.UTC = RealDate.UTC;
+  FakeDate.prototype = RealDate.prototype;
+  w.Date = FakeDate;
+}
+
 function common(w) {
   w.scrollTo = function () {};
   w.requestAnimationFrame = cb => { cb(0); return 0; };
   if (!w.matchMedia) w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
   w.indexedDB = { open: function () { return {}; } };   // 卡住，逼它只用 localStorage
+  freezeClock(w);
 }
 
 /* v3 旧存档：有派生状态、有不可重放的用户数据、没有 answerLog */
@@ -65,6 +85,10 @@ async function boot(stateText) {
   ok(w1.eval("stateReady") === true, "stateReady=true");
   ok(w1.eval("answerLog.length") === 0, "v3 存档没有日志，answerLog 为空");
   ok(w1.eval("logBaseline === null"), "v3 存档 logBaseline 为 null（尚未迁移）");
+  /* 上面那条断言成立的前提：启动过程不写盘。这里把它锁住，免得以后有人在
+     init 里加一次「顺手保存」，又把迁移时机悄悄提前。 */
+  ok(w1.localStorage.getItem("sd_math_practice") === JSON.stringify(oldState()),
+     "启动过程没有写盘：v3 存档原样留着，等第一次真保存才迁移");
   ok(w1.eval("Object.keys(reviewSchedule).length") === 1, "旧复习排程完整恢复");
   ok(w1.eval("!!masteredAt['A-1']"), "旧「已攻克」标记完整恢复");
   ok(w1.eval("dailyAcc['2026-11-10'].judged") === 4, "旧正确率完整恢复");
