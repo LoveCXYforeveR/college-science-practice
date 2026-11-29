@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T06:26:11.420Z",
+  "generatedAt": "2026-11-29T06:51:40.354Z",
   "root": "作品",
   "strict": false,
   "config": {
@@ -2142,7 +2142,7 @@
       "severity": "info",
       "bucket": "unverifiable",
       "where": "version.json",
-      "detail": "清单记的是上一版 sd-math-pwa-v58，本版是 sd-math-pwa-v59，发布收尾会自动回写",
+      "detail": "清单记的是上一版 sd-math-pwa-v59，本版是 sd-math-pwa-v60，发布收尾会自动回写",
       "id": null,
       "count": 1
     }
@@ -2162,12 +2162,12 @@
     "questionsWithFormula": 3,
     "bankHash": "c34203d6",
     "reportAgeDays": 0,
-    "swCache": "sd-math-pwa-v59",
+    "swCache": "sd-math-pwa-v60",
     "swAssets": 22,
-    "swAssetsHash": "fe5b3f08"
+    "swAssetsHash": "91c7a08d"
   },
-  "appVersion": "2026.11.29-1426",
-  "contentVersion": "2026.11.29-1426",
-  "swCache": "sd-math-pwa-v59",
+  "appVersion": "2026.11.29-1451",
+  "contentVersion": "2026.11.29-1451",
+  "swCache": "sd-math-pwa-v60",
   "manifestFile": "version.json"
 }

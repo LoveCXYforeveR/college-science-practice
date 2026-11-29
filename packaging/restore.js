@@ -70,6 +70,7 @@ put(path.join(PKG, "android", "build.sh"), path.join(ANDROID, "build.sh"));
 put(path.join(PKG, "android", "gen_ai_default.py"), path.join(ANDROID, "gen_ai_default.py"));
 put(path.join(PKG, "_build_apk_assets.js"), path.join(WS, "_build_apk_assets.js"));
 put(path.join(PKG, "_gen_bank_json.js"), path.join(WS, "_gen_bank_json.js"));
+put(path.join(PKG, "_build_mobile.js"), path.join(WS, "_build_mobile.js"));
 
 /* 3) 签名密钥：只在缺失时补。覆盖它等于让老用户无法升级。 */
 put(path.join(PKG, "android", "keystore.jks"), path.join(ANDROID, "keystore.jks"), { neverOverwrite: true });

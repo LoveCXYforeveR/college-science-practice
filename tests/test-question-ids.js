@@ -130,11 +130,13 @@ run("新卷：整卷补 id；已有 id 的新卷原样保留", {
 /* ---------------- 7. 运行时兜底：单文件版走 bank.js（无 id） ---------------- */
 console.log("\n=== buildBankPapers() 运行时兜底 ===");
 {
-  /* 从 index.html 里抽出真实函数体，在 jsdom 里跑，不复制实现 */
+  /* 从 index.html 里抽出真实函数体（连它依赖的 mergeExtraInto 一起），在 jsdom 里跑，
+     不复制实现。切到合并辅助函数那里，是因为 buildBankPapers 现在依赖它。 */
+  const fnStart = HTML_SRC.indexOf("function mergeExtraInto");
   const start = HTML_SRC.indexOf("function buildBankPapers()");
   const end = HTML_SRC.indexOf("buildBankPapers();", start);
-  assert(start > 0 && end > start, "能定位到 buildBankPapers");
-  const fnSrc = HTML_SRC.slice(start, end);
+  assert(fnStart > 0 && start > fnStart && end > start, "能定位到 mergeExtraInto + buildBankPapers");
+  const fnSrc = HTML_SRC.slice(fnStart, end);
 
   const dom = new JSDOM("<!doctype html><html><body></body></html>", { runScripts: "outside-only" });
   const w = dom.window;

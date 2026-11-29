@@ -699,9 +699,13 @@ function ensureBank(cb) {
     cbs.forEach(function (f) { try { f(); } catch (e) {} });
   }
 
-  /* 兜底：没有 bank.json 时仍按 <script> 加载 bank.js */
+  /* 兜底：没有 bank.json 时仍按 <script> 加载题库。
+     顺序必须与 scripts/build-bank-json.js 的 sources 一致（bank → extra → pack → szu
+     → fixes），否则合并出来的题号会和 bank.json 错开，已存的作答记录会串题。
+     以前这里只有前两个文件，导致兜底路径（含单文件版）少 710 道 pack/SZU 题。 */
   function byScript() {
-    var files = ["bank.js", "bank_extra.js"], i = 0, failed = 0;
+    var files = ["bank.js", "bank_extra.js", "bank_extra_pack.js",
+                 "bank_extra_szu.js", "bank_fixes.js"], i = 0, failed = 0;
     (function next() {
       if (i >= files.length) {
         /* 两个都失败 = 题库真没加载上。以前一律当成 finish()，
@@ -801,20 +805,39 @@ function bankShuffleQ(q){
   } catch (e) { return null; }
 }
 
+/* 把一组补充题库并入 BANK：同科同名的大类追加题目，没有同名就新增一类。
+   与 scripts/lib/bank-count.js 的 mergeExtra 规则必须逐字一致（那边是构建期，
+   这边是运行时兜底），否则两路算出来的题号/题数会漂移。 */
+function mergeExtraInto(bank, extra){
+  if (!extra || typeof extra !== "object") return bank;
+  Object.keys(extra).forEach(function(sub){
+    if (!bank[sub]) bank[sub] = [];
+    (extra[sub] || []).forEach(function(e){
+      var hit = bank[sub].filter(function(c){ return c.name === e.name; })[0];
+      if (hit) { hit.questions = (hit.questions || []).concat(e.questions || []); }
+      else { bank[sub].push(e); }
+    });
+  });
+  return bank;
+}
+
 function buildBankPapers() {
   if (typeof BANK === "undefined") return;
   bankPermCnt = 0;   /* 每次重建都从排列表头开始，保证同一套题每次结果一致 */
-  /* 合并薄弱章节补充题：按大类名并入现有大类，找不到则新建（只执行一次，避免重复追加） */
-  if (!buildBankPapers._merged && typeof BANK_EXTRA !== "undefined" && BANK_EXTRA) {
+  /* 合并补充题库：只执行一次，避免重复追加。
+     顺序 extra → pack → szu 与 build-bank-json.js 一致，题号才对得上。 */
+  if (!buildBankPapers._merged) {
     buildBankPapers._merged = true;
-    Object.keys(BANK_EXTRA).forEach(function(sub){
-      if (!BANK[sub]) BANK[sub] = [];
-      (BANK_EXTRA[sub] || []).forEach(function(extra){
-        var hit = BANK[sub].filter(function(c){ return c.name === extra.name; })[0];
-        if (hit) { hit.questions = (hit.questions || []).concat(extra.questions || []); }
-        else { BANK[sub].push(extra); }
-      });
-    });
+    mergeExtraInto(BANK, typeof BANK_EXTRA !== "undefined" ? BANK_EXTRA : null);
+    mergeExtraInto(BANK, typeof BANK_EXTRA_PACK !== "undefined" ? BANK_EXTRA_PACK : null);
+    mergeExtraInto(BANK, typeof BANK_EXTRA_SZU !== "undefined" ? BANK_EXTRA_SZU : null);
+  }
+  /* 内容包修正（选项重复、解析扩写）：构建期已写进 bank.json；
+     兜底路径必须自己应用一次，否则单文件版看到的还是没修过的选项。 */
+  var FIX = null;
+  if (typeof BANK_FIXES !== "undefined" && Array.isArray(BANK_FIXES) && BANK_FIXES.length) {
+    FIX = {};
+    for (var fi = 0; fi < BANK_FIXES.length; fi++) FIX[BANK_FIXES[fi].id] = BANK_FIXES[fi];
   }
   /* 去重：同一道题只保留首次出现；保留原始题号 num，避免打乱已保存的作答记录 */
   var seenQ = {};
@@ -830,6 +853,13 @@ function buildBankPapers() {
         if (q && typeof q === "object" &&
             !/^[A-Za-z0-9_]+_q[A-Za-z0-9_]+$/.test(String(q.id || ""))) {
           q.id = cat.id + "_q" + (i + 1);
+        }
+        /* 内容包修正要在算去重键之前应用：bank.json 里存的就是修正后的题面 */
+        if (q && typeof q === "object" && FIX && FIX[q.id]) {
+          var fx = FIX[q.id];
+          if (fx.field === "options.C") { if (q.options) q.options.C = fx.value; }
+          else if (fx.field === "explanation") q.explanation = fx.value;
+          else if (fx.field === "q") q.q = fx.value;
         }
         return { q: q, num: i + 1, key: qkey(q.q) };
       }).filter(function(o){
@@ -11383,7 +11413,7 @@ try { setupFluidBackground(); } catch (e) {}
         <button class="pm-tour" id="pmTourBtn" type="button">▶ 看新手教程（约 1 分钟，跟着点一遍就会）</button>
         <div class="pm-upd">
           <div class="pm-upd-head">
-            <span class="pm-ver">版本 <b id="pmVerText">2026.11.29-1426</b></span>
+            <span class="pm-ver">版本 <b id="pmVerText">2026.11.29-1451</b></span>
             <button class="pm-upd-btn" id="pmCheckBtn" type="button">检查更新</button>
           </div>
 
