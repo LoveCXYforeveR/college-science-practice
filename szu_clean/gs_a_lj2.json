@@ -88,6 +88,77 @@
       },
       "answer": "A",
       "explanation": "原式 $=\\lim\\limits_{n\\to\\infty}\\dfrac{\\left(1+\\frac2n\\right)^{3}+\\left(2+\\frac3n\\right)^{3}}{\\left(1-\\frac1n\\right)\\left(2-\\frac1n\\right)\\left(3-\\frac2n\\right)}=\\dfrac{1+8}{1\\cdot2\\cdot3}=\\dfrac32$。"
+    },
+    {
+      "no": 10,
+      "q": "$\\lim\\limits_{x\\to\\infty}\\dfrac{x^{2}+x}{x^{4}-3x^{2}+1}=$（　）。",
+      "options": { "A": "$0$", "B": "$\\infty$", "C": "$\\dfrac12$", "D": "$\\sqrt2$" },
+      "answer": "A",
+      "explanation": "分子分母同除以 $x^{4}$：$\\lim\\limits_{x\\to\\infty}\\dfrac{\\frac{1}{x^{2}}+\\frac{1}{x^{3}}}{1-\\frac{3}{x^{2}}+\\frac{1}{x^{4}}}=\\dfrac01=0$。"
+    },
+    {
+      "no": 11,
+      "q": "$\\lim\\limits_{h\\to0}\\dfrac{(x+h)^{2}-x^{2}}{h}=$（　）。",
+      "options": { "A": "$2x$", "B": "$0$", "C": "$x$", "D": "不存在" },
+      "answer": "A",
+      "explanation": "$\\lim\\limits_{h\\to0}\\dfrac{(x+h)^{2}-x^{2}}{h}=\\lim\\limits_{h\\to0}\\dfrac{2hx+h^{2}}{h}=\\lim\\limits_{h\\to0}(2x+h)=2x$。"
+    },
+    {
+      "no": 12,
+      "q": "极限 $\\lim\\limits_{x\\to2}\\dfrac{x^{2}-6x+8}{x^{2}-8x+12}$ 的值为（　）。",
+      "options": { "A": "$0$", "B": "$1$", "C": "$\\dfrac12$", "D": "$2$" },
+      "answer": "C",
+      "explanation": "$\\lim\\limits_{x\\to2}\\dfrac{(x-2)(x-4)}{(x-2)(x-6)}=\\lim\\limits_{x\\to2}\\dfrac{x-4}{x-6}=\\dfrac{2-4}{2-6}=\\dfrac12$。"
+    },
+    {
+      "no": 13,
+      "q": "极限 $\\lim\\limits_{x\\to1}(x^{3}-6x^{2}+2x+1)=$（　）。",
+      "options": { "A": "$-2$", "B": "$0$", "C": "$-1$", "D": "$-3$" },
+      "answer": "A",
+      "explanation": "$=(\\lim x)^{3}-6(\\lim x)^{2}+2\\lim x+1=1-6+2+1=-2$。"
+    },
+    {
+      "no": 14,
+      "q": "极限 $\\lim\\limits_{x\\to1}\\dfrac{4x-1}{x^{2}+2x-3}=$（　）。",
+      "options": { "A": "$\\infty$", "B": "$0$", "C": "$1$", "D": "$-1$" },
+      "answer": "A",
+      "explanation": "$\\lim\\limits_{x\\to1}(x^{2}+2x-3)=0$, 商的法则不能用；又 $\\lim\\limits_{x\\to1}(4x-1)=3\\ne0$, 而 $\\lim\\limits_{x\\to1}\\dfrac{x^{2}+2x-3}{4x-1}=\\dfrac03=0$, 由无穷小与无穷大的关系得原式 $=\\infty$。"
+    },
+    {
+      "_dup": "卷面第 15 题与第 14 题完全相同（同一卷内重复排版），此处不重复收录",
+      "no": 15,
+      "skip": true
+    },
+    {
+      "no": 16,
+      "q": "极限 $\\lim\\limits_{x\\to\\infty}\\dfrac{2x^{3}+3x^{2}+5}{7x^{3}+4x^{2}-1}=$（　）。",
+      "options": { "A": "$\\dfrac27$", "B": "$\\dfrac17$", "C": "$\\dfrac72$", "D": "$7$" },
+      "answer": "A",
+      "explanation": "$x\\to\\infty$ 时为 $\\dfrac{\\infty}{\\infty}$ 型, 用 $x^{3}$ 除分子分母：$\\lim\\limits_{x\\to\\infty}\\dfrac{2+\\frac3x+\\frac{5}{x^{3}}}{7+\\frac4x-\\frac{1}{x^{3}}}=\\dfrac27$。"
+    },
+    {
+      "no": 17,
+      "q": "$\\lim\\limits_{x\\to2}\\dfrac{x^{3}+2x^{2}}{(x-2)^{2}}=$（　）。",
+      "options": { "A": "$\\infty$", "B": "$0$", "C": "$1$", "D": "$-1$" },
+      "answer": "A",
+      "explanation": "$\\lim\\limits_{x\\to2}\\dfrac{(x-2)^{2}}{x^{3}+2x^{2}}=\\dfrac0{16}=0$, 故原式 $=\\infty$。"
+    },
+    {
+      "no": 18,
+      "q": "$\\lim\\limits_{x\\to1}\\left(\\dfrac{1}{1-x}-\\dfrac{3}{1-x^{3}}\\right)=$（　）。",
+      "options": { "A": "$-1$", "B": "$0$", "C": "$1$", "D": "$\\infty$" },
+      "answer": "A",
+      "explanation": "通分得 $\\dfrac{1+x+x^{2}-3}{1-x^{3}}=\\dfrac{(x-1)(x+2)}{(1-x)(1+x+x^{2})}=-\\dfrac{x+2}{1+x+x^{2}}$, 取极限得 $-\\dfrac{3}{3}=-1$。"
+    },
+    {
+      "no": 19,
+      "q": "在某极限过程中, 若 $f(x)$ 有极限, $g(x)$ 无极限, 下列关于 $f(x)g(x)$ 说法正确的是（　）。",
+      "options": {
+        "A": "一定存在极限", "B": "一定不存在极限",
+        "C": "不一定存在极限", "D": "无意义"
+      },
+      "answer": "C",
+      "explanation": "不一定存在, 例如 $\\lim\\limits_{x\\to+\\infty}x$ 不存在而 $\\lim\\limits_{x\\to+\\infty}\\dfrac{1}{x^{2}}$ 存在。"
     }
   ]
 }
