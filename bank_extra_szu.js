@@ -415,342 +415,275 @@ var BANK_EXTRA_SZU = {
         },
         {
           "type": "single",
-          "q": "& 深大帮帮君函数《高等数学》试卷姓名 : 学号 ; 专业班级 : CMM f(",
+          "q": "已知函数 $f(x)=x^3-x$, $\\varphi(x)=\\sin 2x$, 则 $f\\left[\\varphi\\left(\\frac{\\pi}{12}\\right)\\right]$, $f\\{f[f(1)]\\}$ 分别为（　）。",
           "options": {
-            "A": "=x\" x, eC9-sinar 则川 g[ 井才 FUCDJ ( ). 01 分 ) hs ex",
-            "B": "-1,1,4 C001",
-            "C": ". (1 分 ) | 2, x>0 Des qj nf Av= 1,081",
-            "D": "-,1,4 4 4 3. 已知一 (x) 是线性函数 , 昆 f(-1)=2,f(1)= -2, Wf@=(). A"
+            "A": "$-\\frac{3}{8}\\,,\\ 1$",
+            "B": "$\\frac{3}{8}\\,,\\ 0$",
+            "C": "$-\\frac{3}{8}\\,,\\ 0$",
+            "D": "$\\frac{3}{8}\\,,\\ 1$"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "C",
+          "explanation": "$f[\\varphi(\\frac{\\pi}{12})]=\\varphi(\\frac{\\pi}{12})^3-\\varphi(\\frac{\\pi}{12})=(\\frac12)^3-\\frac12=-\\frac38$；$f\\{f[f(1)]\\}=f\\{f[0]\\}=f(0)=0$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "-.0 D 王8 8 8 8 ‘l+x, x<0 2 Bf(x)=4 “ . WW f(—2), £0), FQ) MC). (1 分 ) | 2, x>0 Des qj nf Av= 1,081 B. -1,1,4 C001 D. -,1,4 4 4 3. 已知一 (x) 是线性函数 , 昆 f(-1)=2,f(1)= -2, Wf@=(). A",
+          "q": "设 $f(x)=\\begin{cases}1+x,& x\\le 0\\\\ 2^x,& x>0\\end{cases}$, 则 $f(-2)$, $f(0)$, $f(2)$ 的值分别为（　）。",
           "options": {
-            "A": "-2x",
-            "B": "2x 1 吴",
-            "D": "x+3 1. i f(x) =psinx + 2gxcosx+x?, Hi p,g WK, Cm f(2)=3. WW f(-2)=(). AD"
+            "A": "$-1\\,,\\ 0\\,,\\ 1$",
+            "B": "$-1\\,,\\ 1\\,,\\ 4$",
+            "C": "$\\frac14\\,,\\ 0\\,,\\ 1$",
+            "D": "$\\frac14\\,,\\ 1\\,,\\ 4$"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "B",
+          "explanation": "$f(-2)=1+(-2)=-1$；$f(0)=1+0=1$；$f(2)=2^2=4$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "x 1 吴 D.x+3 1. i f(x) =psinx + 2gxcosx+x?, Hi p,g WK, Cm f(2)=3. WW f(-2)=(). AD",
+          "q": "已知 $f(x)$ 是线性函数, 且 $f(-1)=2$, $f(1)=-2$, 则 $f(x)=$（　）。",
           "options": {
-            "A": "3",
-            "B": "5",
-            "C": "psin2 — 4gcos2 - 4",
-            "D": "8qcos2 +5 1 fx, x50 顶、 5. 利用绝对值记号 , 将函数一 Cr) = 1 , 用一个式子表示出娄 ,fCo) = ( )、(1 分 ) L2x, cena Voce g i"
+            "A": "$-2x$",
+            "B": "$2x$",
+            "C": "$x-3$",
+            "D": "$x+3$"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "A",
+          "explanation": "设 $f(x)=kx+b$, 由 $f(-1)=2$, $f(1)=-2$ 得 $\\begin{cases}k+b=-2\\\\-k+b=2\\end{cases}$, 解得 $k=-2$, $b=0$, 故 $f(x)=-2x$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "qcos2 +5 1 fx, x50 顶、 5. 利用绝对值记号 , 将函数一 Cr) = 1 , 用一个式子表示出娄 ,fCo) = ( )、(1 分 ) L2x, cena Voce g i",
+          "q": "设 $f(x)=p\\sin x+2q\\cos x+x^2$, 其中 $p,q$ 为常数, 已知 $f(2)=3$, 则 $f(-2)=$（　）。",
           "options": {
-            "A": "于 Gx+ [ )",
-            "B": "(3xr-[)",
-            "C": "3x4+|x]",
-            "D": "3x-\\x 6. # f(x) =arcsinyJ2 -x, 则一 Cr) 的定义域用区间表示为 ( ) (1 分 )"
+            "A": "$3$",
+            "B": "$5$",
+            "C": "$p\\sin2-4q\\cos2-4$",
+            "D": "$8q\\cos2+5$"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "B",
+          "explanation": "由 $f(2)=p\\sin2+4q\\cos2+4=3$ 得 $p\\sin2+4q\\cos2=-1$, 故 $f(-2)=-(p\\sin2+4q\\cos2)+4=5$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "x-\\x 6. # f(x) =arcsinyJ2 -x, 则一 Cr) 的定义域用区间表示为 ( ) (1 分 )",
+          "q": "利用绝对值记号, 将函数 $f(x)=\\begin{cases}x,& x\\le 0\\\\ 2x,& x>0\\end{cases}$ 用一个式子表示出来, $f(x)=$（　）。",
           "options": {
-            "A": "[1, 2]",
-            "B": "(1, 2)",
-            "C": "[1, 5]",
-            "D": "[0, 2]"
+            "A": "$\\frac12(3x+|x|)$",
+            "B": "$\\frac12(3x-|x|)$",
+            "C": "$3x+|x|$",
+            "D": "$3x-|x|$"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "A",
+          "explanation": "当 $x\\le0$ 时 $|x|=-x$, 此时 $x=\\frac12(3x+|x|)$；当 $x>0$ 时 $|x|=x$, 此时 $x=\\frac12(3x+|x|)$, 故 $f(x)=\\frac12(3x+|x|)$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "。若函数 F(x) = mx? + mx + 1 的定义域为尸 , 则实数 TE FE (+). (1 分 )",
+          "q": "设 $f(x)=\\arcsin\\sqrt{2-x}$, 则 $f(x)$ 的定义域用区间表示为（　）。",
           "options": {
-            "A": "0<m<4",
-            "B": "0<m<4",
-            "C": "m2>4 Ig(3 —x) ‘ 1 8. 函数 = 不一一的自然定义域为 ( ) (1 分 ) y yar 定 ( )"
+            "A": "$[1,2]$",
+            "B": "$(1,2)$",
+            "C": "$[1,5]$",
+            "D": "$[0,2]$"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "A",
+          "explanation": "由 $\\begin{cases}2-x\\ge0\\\\ \\sqrt{2-x}\\le1\\end{cases}$ 解得 $1\\le x\\le 2$, 故定义域为 $[1,2]$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "m2>4 Ig(3 —x) ‘ 1 8. 函数 = 不一一的自然定义域为 ( ) (1 分 ) y yar 定 ( )",
+          "q": "若函数 $f(x)=\\sqrt{mx^2+mx+1}$ 的定义域为 $R$, 则实数 $m$ 的取值范围是（　）。",
           "options": {
-            "A": "(—%, — 1)U(1,3)",
-            "B": "(-«, 1)U(1,3)",
-            "C": "(-o - 1)U(1, 3]",
-            "D": "(—1,1)U0,3) 9. i f(x)=2Inx, g(x)=arcsinx. WW f[o(x)] ME RMWE ( ) 0 分 )"
+            "A": "$0<m<4$",
+            "B": "$0\\le m\\le 4$",
+            "C": "$m\\ge4$",
+            "D": "$0<m\\le4$"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "B",
+          "explanation": "当 $m=0$ 时 $f(x)=1$, 定义域为 $R$；当 $m>0$ 且 $\\Delta=m^2-4m\\le0$ 时 $0<m\\le4$。综合得 $0\\le m\\le4$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "—1,1)U0,3) 9. i f(x)=2Inx, g(x)=arcsinx. WW f[o(x)] ME RMWE ( ) 0 分 )",
+          "q": "函数 $y=\\frac{\\lg(3-x)}{\\sqrt{|x|-1}}$ 的自然定义域为（　）。",
           "options": {
-            "A": "(0, 1]",
-            "B": "(-1,1]",
-            "C": "[0,1]浩 o 5 10. 函数 y 二 J 引 Z+ arcsin3 一 2X 的定义域为 ( ) ( 外 )"
+            "A": "$(-\\infty,-1)\\cup(1,3)$",
+            "B": "$(-\\infty,1)\\cup(1,3)$",
+            "C": "$(-\\infty,-1)\\cup(1,3]$",
+            "D": "$(-1,1)\\cup(1,3)$"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "A",
+          "explanation": "由 $3-x>0$ 且 $|x|-1>0$ 得定义域为 $1<x<3$ 或 $x<-1$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "[0,1]浩 o 5 10. 函数 y 二 J 引 Z+ arcsin3 一 2X 的定义域为 ( ) ( 外 )",
+          "q": "设 $f(x)=2\\ln x$, $\\varphi(x)=\\arcsin x$, 则 $f[\\varphi(x)]$ 的定义域是（　）。",
           "options": {
-            "A": "xre[- 1,3]",
-            "B": "re[1,3]",
-            "C": ". (1 分 ), T 一"
+            "A": "$(0,1]$",
+            "B": "$(-1,1]$",
+            "C": "$[0,1]$",
+            "D": "$(-1,0)$"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "A",
+          "explanation": "$f[\\varphi(x)]=2\\ln(\\arcsin x)$, 需 $\\arcsin x>0$ 且 $-1\\le x\\le1$, 解得 $0<x\\le1$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "x> 3 或 x< -1 11. 下列函数的值域为 (0, +00) MC). (1 分 ), T 一",
+          "q": "函数 $y=\\sqrt{3-x}+\\arcsin\\frac{3-2x}{5}$ 的定义域为（　）。",
           "options": {
-            "A": "y=x",
-            "B": "y-(2)",
-            "C": "y=J1-¥ 12. 设 soy-*, 求一 GD 的定义域及值域为 ( )。 (1 分 ) ie"
+            "A": "$x\\in[-1,3]$",
+            "B": "$x\\in[1,3]$",
+            "C": "$x>3$ 或 $x<-1$",
+            "D": "$x>3$ 或 $x<1$"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "A",
+          "explanation": "由 $3-x\\ge0$ 且 $\\left|\\frac{3-2x}{5}\\right|\\le1$ 得 $x\\le3$ 且 $-1\\le x\\le4$, 故 $D=[-1,3]$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "y=J1-¥ 12. 设 soy-*, 求一 GD 的定义域及值域为 ( )。 (1 分 ) ie",
+          "q": "下列函数的值域为 $(0,+\\infty)$ 的是（　）。",
           "options": {
-            "A": "定义域 ( 一 ca, 1JU(1, +00), fk (— 00, — 1)U(-1, +00)",
-            "B": "定义域 ( 一 oo, —1)U(—1, +00), ttilt(—00, —1)U(-1, +0)",
-            "C": "定义域 ( 一 co, 2)U(2, 十 o0), 值域 ( 一 co, 一 1)u( 一 1, +00)",
-            "D": "i Lt (— 00, 1)(1, +00), {tise (— 00, + 00) -¥, -3<x<0 13. Bf(x)= , 则此函数是 ( )。 (1 分 ) x, O<x<2色 . 奇函数 B . 俊函敬 C , 有界函数 14.、函数丨 r) =xsinx (). (1 分 )"
+            "A": "$y=x^{\\frac12}$",
+            "B": "$y=\\left(\\frac15\\right)^{1-x}$",
+            "C": "$y=\\sqrt{1-x^2}$",
+            "D": "$y=x+\\frac1x\\ (x>0)$"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "B",
+          "explanation": "$y=x^{1/2}$ 值域 $[0,+\\infty)$；$y=(\\frac15)^{1-x}$ 值域 $(0,+\\infty)$；$y=\\sqrt{1-x^2}$ 值域 $[0,1]$；$y=x+\\frac1x(x>0)$ 值域 $[2,+\\infty)$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "i Lt (— 00, 1)(1, +00), {tise (— 00, + 00) -¥, -3<x<0 13. Bf(x)= , 则此函数是 ( )。 (1 分 ) x, O<x<2色 . 奇函数 B . 俊函敬 C , 有界函数 14.、函数丨 r) =xsinx (). (1 分 )",
+          "q": "设 $f(x)=\\frac{1+x}{1-x}$, 则 $f(x)$ 的定义域及值域为（　）。",
           "options": {
-            "A": "4 (—00, +00) 内无界",
-            "B": "在 ( 一 cc, 十 c",
-            "C": "当 x 一 oo 时为无穷大",
-            "D": "x> 3 或 x<1 D y=x4 >) x D 周期函数"
+            "A": "定义域 $(-\\infty,1)\\cup(1,+\\infty)$, 值域 $(-\\infty,-1)\\cup(-1,+\\infty)$",
+            "B": "定义域 $(-\\infty,-1)\\cup(-1,+\\infty)$, 值域 $[-\\infty,-1)\\cup(-1,+\\infty)$",
+            "C": "定义域 $(-\\infty,2)\\cup(2,+\\infty)$, 值域 $(-\\infty,-1)\\cup(-1,+\\infty)$",
+            "D": "定义域 $(-\\infty,1)\\cup(1,+\\infty)$, 值域 $(-\\infty,+\\infty)$"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "A",
+          "explanation": "当 $x\\ne1$ 时有定义, 定义域为 $(-\\infty,1)\\cup(1,+\\infty)$；又 $y=\\frac{2}{1-x}-1$, 故 $y\\ne-1$, 值域为 $(-\\infty,-1)\\cup(-1,+\\infty)$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "个 19. f(x) ee 才囚是 ( ) ( 分 )、九 ) 二弋三。 7. Ji+e+x+l",
+          "q": "设 $f(x)=\\begin{cases}-x^3,& -3\\le x\\le0\\\\ x^3,& 0<x\\le2\\end{cases}$, 则此函数是（　）。",
           "options": {
-            "A": "ie",
-            "B": "余函数 C . 非奇非偶函数 D 无法判断a 20. 下列函数中为奇函数的是 ( ).。 (1 分 )"
+            "A": "奇函数",
+            "B": "偶函数",
+            "C": "有界函数",
+            "D": "周期函数"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "C",
+          "explanation": "定义域关于原点不对称, 故非奇非偶；$x\\in[-3,0]$ 时 $f(x)\\in[-27,0]$, $x\\in(0,2]$ 时 $f(x)\\in(0,4]$, 故在定义域内有界；显然不是周期函数。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "余函数 C . 非奇非偶函数 D 无法判断a 20. 下列函数中为奇函数的是 ( ).。 (1 分 )",
+          "q": "函数 $f(x)=x\\sin x$（　）。",
           "options": {
-            "A": ". (1 分 ) + 0<x<1 1=x",
-            "B": "y=x’cos(x+ =)",
-            "C": "y =cos(arctanx)",
-            "D": "f(x)=2x- +, x41 Lr"
+            "A": "在 $(-\\infty,+\\infty)$ 内无界",
+            "B": "在 $(-\\infty,+\\infty)$ 内有界",
+            "C": "当 $x\\to\\infty$ 时为无穷大",
+            "D": "当 $x\\to\\infty$ 时极限存在"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "A",
+          "explanation": "取 $x=k\\pi$ 时 $f(x)=0$, 取 $x=2k\\pi+\\frac{\\pi}{2}$ 时 $f\\to\\infty$, 故无界；但 $x\\to\\infty$ 时既非无穷大, 极限也不存在。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "y= 2\" 21. 已知个 (sin2r) =cos2x + tan’x, O<x<1, Wik f(x) MRA). (1 分 ) + 0<x<1 1=x D. f(x)=2x- +, x41 Lr",
+          "q": "函数 $f(x)=\\frac{\\sqrt{1+x^2}+x-1}{\\sqrt{1+x^2}+x+1}$ $(x\\in R)$ 为（　）。",
           "options": {
-            "A": "f= -2r+ [ 一 ,0<x<1一弋Qu 河上 l 1 -x",
-            "B": ". (1 分 )"
+            "A": "奇函数",
+            "B": "偶函数",
+            "C": "非奇非偶函数",
+            "D": "无法确定"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "A",
+          "explanation": "计算 $f(-x)+f(x)$ 得 0, 故 $f(-x)=-f(x)$, $f(x)$ 是奇函数。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "f(x)=2x-22。 f(x)=sinx, f[e(x)] = 1-27, MW g(x) RHE RB). (1 分 )",
+          "q": "若下面命题中函数的定义域关于原点对称, 则正确的有（　）。(1) 两个偶函数的和是偶函数；(2) 两个奇函数的是奇函数；(3) 两个偶函数的乘积是偶函数；(4) 两个奇函数的乘积是奇函数；(5) 偶函数与奇函数的乘积是奇函数。",
           "options": {
-            "A": "arcsin(1 —x’), f=2, 21 C,arccos(1 一口 ), [-v2, +v2]",
-            "B": "arcsin(1-x),[-1, 1]",
-            "D": "arccos(1—x’), [—1, 1]"
+            "A": "2 个",
+            "B": "3 个",
+            "C": "4 个",
+            "D": "5 个"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "C",
+          "explanation": "(1)(2)(3)(5) 正确；(4) 两个奇函数的乘积是偶函数, 不是奇函数。共 4 个。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "函数( 高等数学》试卷 ( 答卷 )姊名 : 学号 : 专业班级 : “ 钟翩 1. CRNA (Ox) = 2° — x, ox) = sindx, I so 1) PSU O09 3",
+          "q": "下列函数中为奇函数的是（　）。",
           "options": {
-            "A": "-1,0,1 Pi 夏 203 芸不. -10, .-1,1, 于 0 命【参考答案】 8【对应考点】函数值【试题解答】f(-2)=1+(-2)= -1:; f(0)=1+0=1; /(2)=22=4 3, 已知万 Ce) 是线性函数 , 一 /(-1)=2,f(10)= -2, WSQ)=(). OH",
-            "B": "30",
-            "C": "- =,0",
-            "D": "i 8 8 8 8【参考答案】 C【试题解答】小 ( 副 ]-e( 咏 - 判 - 圆 - 主一+ L =+tHf[01 = £0) = 0. f志一 2 遣一人2, 设 / =1 , 则一一 2), 一 0), 丁 2) 的值分别为 ( ) 1 分 )【 2, x>0"
+            "A": "$y=x^2\\tan(\\sin x)$",
+            "B": "$y=x^2\\cos\\left(x+\\frac{\\pi}{4}\\right)$",
+            "C": "$y=\\cos(\\arctan x)$",
+            "D": "$y=\\sqrt{2^x}$"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "A",
+          "explanation": "$f(-x)=(-x)^2\\tan(\\sin(-x))=-x^2\\tan(\\sin x)=-f(x)$, 故为奇函数。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "i 8 8 8 8【参考答案】 C【试题解答】小 ( 副 ]-e( 咏 - 判 - 圆 - 主一+ L =+tHf[01 = £0) = 0. f志一 2 遣一人2, 设 / =1 , 则一一 2), 一 0), 丁 2) 的值分别为 ( ) 1 分 )【 2, x>0 A. -1,0,1 Pi 夏 203 芸不. -10, .-1,1, 于 0 命【参考答案】 8【对应考点】函数值【试题解答】f(-2)=1+(-2)= -1:; f(0)=1+0=1; /(2)=22=4 3, 已知万 Ce) 是线性函数 , 一 /(-1)=2,f(10)= -2, WSQ)=(). OH",
+          "q": "已知 $f(\\sin^2 x)=\\cos 2x+\\tan^2 x$, $0<x<1$, 则函数 $f(x)$ 的表达式为（　）。",
           "options": {
-            "A": "-2x",
-            "B": "2x Cex=3",
-            "D": "x+3【参考答案】 A"
+            "A": "$f(x)=-2x+\\frac{1}{1-x}$, $0<x<1$",
+            "B": "$f(x)=2x-\\frac{1}{1-x}$, $0<x<1$",
+            "C": "$f(x)=-2x+\\frac{1}{1-x}$, $x\\ne1$",
+            "D": "$f(x)=2x-\\frac{1}{1-x}$, $x\\ne1$"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "A",
+          "explanation": "$f(\\sin^2x)=1-2\\sin^2x+\\frac{1}{\\cos^2x}-1=1-2\\sin^2x+\\frac{1}{1-\\sin^2x}-1$, 令 $t=\\sin^2x\\in(0,1)$, 得 $f(x)=-2x+\\frac{1}{1-x}$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "【对应考点】 “ 函数的常用表示法【试题解答】『(x) 是线性函数 , 则可设 /(x) = Kx+ 8, 卜 - 1)=<=2, 丨 1) = 一 2, 可列方程组 :脱 2 解得一 2, b=0, FLA f(x) 2x =-2, b=0, x)= —2x. \\-k+b=2 4. W(x) =psinx + 2gxcosxta?. Jet p,q AHR. Ba f(2)=3. 则 C-2)=( ),(1 分 )",
+          "q": "设 $f(x)=\\sin x$, $f[\\varphi(x)]=1-x^2$, 则 $\\varphi(x)$ 及其定义域为（　）。",
           "options": {
-            "A": ". (1 分 )",
-            "B": "33x)",
-            "C": "3x+{[x",
-            "D": "3x— x|【参考答案】 A【对应考点】 “ 函数的常用表示法【试题解答】4x<0, |x| = -x, 此时 x= 5Gx+ x); 当 x> 0 时 , [ =x, 此时 x= 5Gx+ x), 所以用一个式子表示函数700 为丨 ) = srt (x). 6. i f(x)=arcsinj2—x, WM f(x) HE OA a"
+            "A": "$\\arcsin(1-x^2)$，$[-\\sqrt2,\\sqrt2]$",
+            "B": "$\\arcsin(1-x^2)$，$[-1,1]$",
+            "C": "$\\arccos(1-x^2)$，$[-\\sqrt2,\\sqrt2]$",
+            "D": "$\\arccos(1-x^2)$，$[-1,1]$"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "A",
+          "explanation": "$f[\\varphi(x)]=1-x^2=\\sin\\varphi(x)$, 故 $\\varphi(x)=\\arcsin(1-x^2)$, 由 $|1-x^2|\\le1$ 得定义域 $[-\\sqrt2,\\sqrt2]$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "gcos2 +5【参考答案】 8B【对应考点】函数值【试题解答】由 (2)=psin2 +4qcos2+4=3, #4 psin2 + 4qcos2 = -1,故 /(-2)= —(psin2 + 4qcos2)+4=5.: , <0 5. 利用绝对值记号 , 将函数 pey= 4? 飞 “ , 用一个式子表示出来 , f@)=(). as) \\2x, x>0 A 5Gx+ lx) B. 33x) C. 3x+{[x D. 3x— x|【参考答案】 A【对应考点】 “ 函数的常用表示法【试题解答】4x<0, |x| = -x, 此时 x= 5Gx+ x); 当 x> 0 时 , [ =x, 此时 x= 5Gx+ x), 所以用一个式子表示函数700 为丨 ) = srt (x). 6. i f(x)=arcsinj2—x, WM f(x) HE OA aA). (1 分 )",
+          "q": "设函数 $y=f(x)=\\begin{cases}1+x,& x<2\\\\ x^2-1,& x\\ge2\\end{cases}$, 则其反函数 $y=f^{-1}(x)=$（　）。",
           "options": {
-            "A": "[1, 2]",
-            "B": "(1, 2)",
-            "C": "[1, 5]",
-            "D": "[0, 2]【参考答案】 A【对应考点】 “ 函数的定义域【试题解答】f 2 一 x> 0由题意得 1 a 解得 1 Ex< 2, 则原函数定义域用区间表示为 [1, 2]. \\W2-x<1"
+            "A": "$\\begin{cases}1-x,& x<3\\\\ (x+1)^2,& x\\ge3\\end{cases}$",
+            "B": "$\\begin{cases}x-1,& x<3\\\\ \\sqrt{x+1},& x\\ge3\\end{cases}$",
+            "C": "$\\begin{cases}1-x,& x<2\\\\ (x+1)^2,& x\\ge2\\end{cases}$",
+            "D": "$\\begin{cases}x-1,& x<2\\\\ \\sqrt{x+1},& x\\ge2\\end{cases}$"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "B",
+          "explanation": "当 $x<2$ 时由 $y=1+x$ 得 $x=y-1$, 其中 $y<3$；当 $x\\ge2$ 时由 $y=x^2-1$ 得 $x=\\sqrt{y+1}$, 其中 $y\\ge3$。故 $f^{-1}(x)=\\begin{cases}x-1,&x<3\\\\\\sqrt{x+1},&x\\ge3\\end{cases}$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "【参考答案】 A【对应考点】 “ 函数的常用表示法【试题解答】4x<0, [|= -x, 此时 x= 5Gx+ x); 当 x> Ont, [x] =x, stmt x= 5Gx+ x)), 所以用一个式子表示函数了 0 为丨 ) = srt lx). 6. 设 (r) =arcsinyJ2 一 x, 则一 (r) 的定义域用区间表示为 ( ) (1 分 )",
+          "q": "函数 $y=10^{x-1}-2$ 的反函数是（　）。",
           "options": {
-            "A": "[1, 2]",
-            "B": "(1, 2)",
-            "C": "[1. 5]",
-            "D": "[0, 2]【参考答案】 A【对应考点】 “ 函数的定义域【试题解答】f 2-x20 =由题意得 1 , 解得 1 <x <2, 则原函数定义域用区间表示为 [1, 2]. \\J2-x51 7. 若函数 /(x) = JWX2 + mx t 1 的定义域为叉 , 则实数办的取值范围是 ( ) (1 分 )"
+            "A": "$y=1+\\lg(x+2)$",
+            "B": "$y=1+\\lg(x-2)$",
+            "C": "$y=1-\\ln(x+2)$",
+            "D": "$y=1-\\lg(x+2)$"
           },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "<m<4【参考答案】 B【对应考点】 “ 函数的定义域【试题解答】 1. 办 =0 时 , 一 (x) = 1, 定义域为口 ; ‘m>0 m>0 Zou = We. O<m<4. \\As0 m—4ms0绊合 1、 240<m<4. l&(3 —x) 8 函数 y =乙一 1的自然定义域为 ( )., (1 分 )",
-          "options": {
-            "A": "(—, - 1)U(1, 3)",
-            "B": "(-*, 1)U(1,3)",
-            "C": "(—%, - 1)U(1, 3]",
-            "D": "(- 1, 1)U(1,3)【参考答案】 A【对应考点】 “ 函数的定义域【试题解答】f3-x>0 『x<3 『 x<3 » 4 | * (x}-1>0 lx>1 xw> 1 或 x< -1定义域为 1 <x<3 或 x< ~-1."
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "若函数 SO) = mx? + mx + 1 的定义域为口 , 则实数力的取值范围是 ( ). (1 分 )",
-          "options": {
-            "A": "(—, - 1)U(1,3)",
-            "B": "(-—«, 1)U(1,3)",
-            "C": "m24",
-            "D": "(- 1, 1)U(1,3) 9. B f(x)=2inx, g(x)=arcsinx, WW f[ p(x] LE ( ) 0 幼 )"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "<m<4【参考答案】 B【对应考点】 “ 函数的定义域【试题解答】 1. 办 =0 时 , 了 (x) = 1, 定义域为口 ; [m > 0 加二 0 2. 4 乙\\As0 m—4ms0综合 1、 240<m<4.时 ,0< 力三 4. I8G 一口vx|-1 A. (—, - 1)U(1,3) C. (-—%, - 1)U(1, 3] 8. Ra y= 的自然定义域为 ( )., (1 分 )【参考答案】 A【对应考点】 “ 函数的定义域【试题解答】[3-x>0 [x<3 f x<3 \\ixj-1>0° x >1 \\x> 1 或 x < -1定义域为 1<x<3 或 x< -1. C.m24 D.0<m<4 B. (-—«, 1)U(1,3) D. (- 1, 1)U(1,3) 9. B f(x)=2inx, g(x)=arcsinx, WW f[ p(x] LE ( ) 0 幼 )",
-          "options": {
-            "A": "re[- 1,3]",
-            "B": "xe[1,3] 10, 函数 y = 3 一工十 afCSin",
-            "C": "x>3 或 x< - 1",
-            "D": "x> 3 或 x < 1"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "【参考答案】 A【对应考点】 “ 函数的定义域f 3 x20【试题解答】由 |3 _2x *s3 > 51 ip 2x| $$ x83 xS3 > 子-~56S3-2x55 —)sxs4故所求函数的定义域为 _ 口 = [ 一 1, 3]. 11. 下列函数的值域为 (0, + ) 的是 ( )、 (1 分 ) iy J",
-          "options": {
-            "A": "y=x",
-            "B": "v (",
-            "C": ", 值域 ( 一 oo, — 1)U(-1, +00)",
-            "D": "y=x+ T(x>o0) x"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "f 1 5 儿一马 F x 一 1 x<3 Ax * B. 1 n \\@+1); x>3 Ax 卜 ] , x23 f 1 x, x<2 fx-1 x<2 C.1 AS ee (+1), x22 JX 王 1 , x22【参考答案】 B【对应考点】反函数【试题解答】当 x<2 时 , 由 y= 1+x, 解得 x=y- 1, 其中 y< 3:;当 x>2 时 , 由 y=xZ - 1, 解得 x= Jy+ 1, 其中 y> 3;于是霁 y 1, y<3 x*= 丨 0) = 、Vy+1, v>3 24, 函数 y= 10\" 1- 2 的反函数是 ( ) (1 分 )",
-          "options": {
-            "A": "y=1+1g(r+2)",
-            "B": "偶函数 C . 单调函数【对应考点】 “ 指数函数、三角函数、函数的单调性【试题解答】S( =x) =e'cosx # + f(x). HAUL f(x) 既不是奇函数也不是偶函数 :由三角函数的图像可知广 ) 没有单调性 ; If (x)| = e-rcosx|Se- * -(t). “xE[0,0). | f(x)|< 1.",
-            "C": "内是 ( ) (1 分 )鱼 . 奇函数【参考答案】 D",
-            "D": "有界函数"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "| 1-x, x<3 f x-1. x<3 班 B \\(Qx+1), x23 wx], x23 i l-x, x<2 fx=1, x<2 J ’ D . (+1), x22 x41, x22 【参考答案】 B 【对应考点】 “ 反函数 【试题解答】 当 X< 2 时 , fy=l+x, @Ax=y—1, 其中 y< 3: 当 x> 2 时 , 由 p 二七 - 1, 解得 x=Jy+ 1, 其中 y> 3; 丁是o 753 x DV) = 1 , IHI V 久 3 24. 函数 y= 10「 1 - 2 的反函数是 ( ) (1 分 )",
-          "options": {
-            "A": "y=1+1g(x+2)",
-            "B": "y=1+Igix—2)",
-            "C": "内是 ( ) (1 分 )",
-            "D": "y=1-Igix+2) 【参考答案】 A 【对应考点】 “ 反函数 【试题解答】由函数 y= 10「 1 - 2 求得 x= 1 + 18(y + 2), 所以其反函数为 y= 1 + lg(x+ 2). 25. 函数【(r) =e “cosx 在 [0,c"
-          },
-          "answer": "",
-          "explanation": "",
+          "answer": "A",
+          "explanation": "由 $y=10^{x-1}-2$ 求得 $x=1+\\lg(y+2)$, 故反函数为 $y=1+\\lg(x+2)$。",
           "src": "szu-ocr-gs-a"
         },
         {
@@ -1223,15 +1156,28 @@ var BANK_EXTRA_SZU = {
         },
         {
           "type": "single",
-          "q": "设上 (xr) 为定义在 ( 一 ) 内的奇函数 , 若 f(xr) 在 (0,7) 内单调增加 , 则 (r) 在 ( 一 0) 内 ( ). (1 分 )鱼 . 单词增加印 . 单谍递况C . 先增加后递凑 D . 先递减后增加16, 函数丁 C) - 理网为 ( ) ( 分 )。儿 ) 二一一一 (XE 九 A yl +x°4x+41心 . 胥函数 B . 倡函数 C . 非奇非偶函数 D 无法确定 17. HM f(x) =e-*cosx 在 [0,oc) 内是 ( ) (1 分 )色 . 奇函数 B . 倡函数 C 单调函数 D 有界函数 18.。若下面命题中函数的定义域关于原点对称 , 则正确的有 ( ) (1) 两个偶函数的和是偶函数 : (2) 两个奇函数的是奇函数 ; (3) 两个偶函数的乘积是偶函数 :分 ) (4) 两个奇函数的乘积是奇函数 : (5) 偶函数与奇函数的乘积是奇函数 .",
+          "q": "设 $f(x)$ 为定义在 $(-l,l)$ 内的奇函数, 若 $f(x)$ 在 $(0,l)$ 内单调增加, 则 $f(x)$ 在 $(-l,0)$ 内（　）。",
           "options": {
-            "A": "2 个",
-            "B": "3%",
-            "C": "4 个",
-            "D": "35 个 19. f(x) ee 才囚是 ( ) ( 分 )、九 ) 二弋三。 7. Ji+e+x+l"
+            "A": "单调增加",
+            "B": "单调递减",
+            "C": "先增加后递减",
+            "D": "先递减后增加"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "A",
+          "explanation": "任取 $x_1,x_2\\in(-l,0)$, $x_1<x_2$, 则 $-x_1,-x_2\\in(0,l)$ 且 $-x_2<-x_1$, 由奇函数得 $f(x_1)<f(x_2)$, 故也单调增加。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "函数 $f(x)=e^{-x}\\cos x$ 在 $[0,\\infty)$ 内是（　）。",
+          "options": {
+            "A": "奇函数",
+            "B": "偶函数",
+            "C": "单调函数",
+            "D": "有界函数"
+          },
+          "answer": "D",
+          "explanation": "$f(-x)=e^{x}\\cos x\\ne\\pm f(x)$, 故非奇非偶；由图像知无单调性；$|f(x)|\\le e^{-x}\\le1$, 故有界。",
           "src": "szu-ocr-gs-a"
         },
         {
@@ -1424,25 +1370,6 @@ var BANK_EXTRA_SZU = {
           "answer": "",
           "explanation": "",
           "src": "szu-ocr-gs-c"
-        }
-      ]
-    },
-    {
-      "id": "gs_indef",
-      "name": "不定积分",
-      "questions": [
-        {
-          "type": "single",
-          "q": "[0, 2]【参考答案】 A【对应考点】 “ 函数的定义域【试题解答】f 2-x20 =由题意得 1 , 解得 1 <x <2, 则原函数定义域用区间表示为 [1, 2]. \\J2-x51 7. 若函数 /(x) = JWX2 + mx t 1 的定义域为叉 , 则实数办的取值范围是 ( ) (1 分 )",
-          "options": {
-            "A": "0<m<4",
-            "B": "0<m<4",
-            "C": "m24",
-            "D": "0<m<4【参考答案】 B【对应考点】 “ 函数的定义域【试题解答】 1. 办 =0 时 , 一 (x) = 1, 定义域为口 ; ‘m>0 m>0 Zou = We. O<m<4. \\As0 m—4ms0绊合 1、 240<m<4. l&(3 —x) 8 函数 y =乙一 1的自然定义域为 ( )., (1 分 )"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
         }
       ]
     },

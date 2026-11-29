@@ -4,12 +4,12 @@
     "由 scripts/build-diagnostic.js 生成，不要手改。"
   ],
   "version": 1,
-  "generatedAt": "2026-11-13T07:56:28.816Z",
+  "generatedAt": "2026-11-29T07:56:57.045Z",
   "picks": {
     "domain": {
       "code": "B_gs_limit",
-      "num": 17,
-      "qid": "gs_limit_q17"
+      "num": 507,
+      "qid": "gs_limit_q507"
     },
     "parity": {
       "code": "B_gs_limit",
