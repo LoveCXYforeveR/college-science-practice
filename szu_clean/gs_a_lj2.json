@@ -234,6 +234,61 @@
       "options": { "A": "$0$", "B": "$1$", "C": "$2$", "D": "$\\dfrac12$" },
       "answer": "D",
       "explanation": "$\\lim\\limits_{x\\to0}\\dfrac{\\tan x-\\sin x}{x^{3}}=\\lim\\limits_{x\\to0}\\dfrac{1-\\cos x}{\\cos x\\cdot x^{2}}\\cdot\\dfrac{\\sin x}{x}=\\lim\\limits_{x\\to0}\\dfrac{\\frac12 x^{2}}{x^{2}}=\\dfrac12$。"
+    },
+    {
+      "no": 29,
+      "q": "极限 $\\lim\\limits_{x\\to+\\infty}\\left(\\sqrt{(x+p)(x+q)}-x\\right)=$（　）。",
+      "options": {
+        "A": "$\\dfrac{p+q}{2}$", "B": "$\\dfrac{p}{2}$",
+        "C": "$\\dfrac{q}{2}$", "D": "$p+q$"
+      },
+      "answer": "A",
+      "explanation": "分子有理化：$\\lim\\limits_{x\\to+\\infty}\\dfrac{(x+p)(x+q)-x^{2}}{\\sqrt{(x+p)(x+q)}+x}=\\dfrac{p+q}{2}$。"
+    },
+    {
+      "no": 30,
+      "q": "极限 $\\lim\\limits_{x\\to\\infty}\\dfrac{\\sqrt[3]{8x^{3}+6x^{2}+5x+1}}{3x-2}=$（　）。",
+      "options": {
+        "A": "$\\dfrac23$", "B": "$\\dfrac32$", "C": "$1$", "D": "$-1$"
+      },
+      "answer": "A",
+      "explanation": "分子分母同除以绝对值最大项 $x$：$\\lim\\limits_{x\\to\\infty}\\dfrac{\\sqrt[3]{8+\\frac6x+\\frac{5}{x^{2}}+\\frac{1}{x^{3}}}}{3-\\frac2x}=\\dfrac{2}{3}$。"
+    },
+    {
+      "no": 31,
+      "q": "极限 $\\lim\\limits_{x\\to4}\\dfrac{\\sqrt{2x+1}-3}{\\sqrt{x-2}-\\sqrt2}=$（　）。",
+      "options": {
+        "A": "$\\dfrac{2\\sqrt2}{3}$", "B": "$\\dfrac{\\sqrt2}{3}$",
+        "C": "$\\dfrac{4\\sqrt2}{3}$", "D": "$\\sqrt2$"
+      },
+      "answer": "A",
+      "explanation": "分子分母分别有理化：$\\lim\\limits_{x\\to4}\\dfrac{(2x+1-9)(\\sqrt{x-2}+\\sqrt2)}{(x-2-2)(\\sqrt{2x+1}+3)}=2\\lim\\limits_{x\\to4}\\dfrac{\\sqrt{x-2}+\\sqrt2}{\\sqrt{2x+1}+3}=\\dfrac{2\\sqrt2}{3}$。"
+    },
+    {
+      "no": 32,
+      "q": "$\\lim\\limits_{x\\to0}\\dfrac{\\sqrt{1+\\tan x}-\\sqrt{1-\\tan x}}{e^{x}-1}=$（　）。",
+      "options": { "A": "$1$", "B": "$\\infty$", "C": "$0$", "D": "不存在" },
+      "answer": "A",
+      "explanation": "原极限 $=\\lim\\limits_{x\\to0}\\dfrac{2\\tan x}{(e^{x}-1)(\\sqrt{1+\\tan x}+\\sqrt{1-\\tan x})}$, 用等价无穷小 $\\tan x\\sim x$, $e^{x}-1\\sim x$ 得 $\\lim\\limits_{x\\to0}\\dfrac{2x}{x(\\sqrt{1+\\tan x}+\\sqrt{1-\\tan x})}=1$。"
+    },
+    {
+      "no": 33,
+      "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{\\tan x}{x}=$（　）。",
+      "options": { "A": "$1$", "B": "$-1$", "C": "$0$", "D": "不存在" },
+      "answer": "A",
+      "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{\\sin x}{x}\\cdot\\dfrac{1}{\\cos x}=1\\cdot1=1$。"
+    },
+    {
+      "no": 34,
+      "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{\\tan5x}{x}=$（　）。",
+      "options": { "A": "$5$", "B": "$\\dfrac15$", "C": "$1$", "D": "$-1$" },
+      "answer": "A",
+      "explanation": "$\\lim\\limits_{x\\to0}\\dfrac{\\tan5x}{x}=\\lim\\limits_{x\\to0}\\dfrac{\\sin5x}{5x}\\cdot\\dfrac{5}{\\cos5x}=1\\cdot\\dfrac51=5$。"
+    },
+    {
+      "_dup": "卷面第 35 题与第 23 题完全相同（同一卷内重复排版），此处不重复收录",
+      "no": 35,
+      "skip": true
     }
   ]
 }
