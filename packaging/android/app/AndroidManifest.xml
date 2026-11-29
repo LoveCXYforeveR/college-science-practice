@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.zuopin.app"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
+
+    <!-- AI 直连模型服务需要联网（Key 只发给用户自己填的服务地址） -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 拍照解题 / 上传错题：WebView 的 getUserMedia 需要 App 先持有 CAMERA -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- 选图/看图（Android 13+ 用 READ_MEDIA_IMAGES，之前用读存储） -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <!-- Android 9 及以下把导出文件写进公共「下载」目录需要它；10+ 走 MediaStore 不需要 -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+    <!-- 下载完新版 APK 后拉起系统安装器。没有它，ACTION_VIEW 会被系统拦掉，
+         表现是「点了没反应」；真正安装那一步还要用户在系统设置里放行一次。 -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <application
+        android:label="作品"
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="true"
+        android:hardwareAccelerated="true"
+        android:debuggable="true"
+        android:theme="@android:style/Theme.NoTitleBar"
+        android:usesCleartextTraffic="true">
+        <!-- usesCleartextTraffic：Android 9+ 默认禁止明文 HTTP，而局域网更新源
+             就是电脑上起的 http 服务（没有证书，也不可能有公网域名）。
+             不开这个开关，手机端连 version.json 都拉不到，表现为「连不上内容源」。
+             代价是同网络内的明文请求不再被系统拦截 —— 这个 App 的明文请求
+             只指向自己填的局域网地址，不涉及任何第三方。 -->
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="作品"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

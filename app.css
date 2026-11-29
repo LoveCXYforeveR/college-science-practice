@@ -1365,6 +1365,13 @@ body.in-quiz .install-btn{display:none}
 .rr-chip.on{background:var(--warn-bg,#FFFBF0);border-color:var(--warn-line,#F0DEB4);color:var(--warn-t,#7A5F14)}
 .q-note-wrap{margin-top:8px}
 .q-note-btn{font-family:inherit;font-size:11px;padding:4px 8px;border:0;background:transparent;color:var(--act);cursor:pointer}
+/* 卡片底部动作行：笔记 · 题目有问题 并排一行，不额外占高度 */
+.q-acts{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.q-acts-sep{color:var(--t3);font-size:11px;opacity:.55;user-select:none}
+.q-note-btn.on{color:var(--warn-t,#7A5F14)}
+.qr-row{margin-top:6px;padding-top:6px}
+/* 「我的」里那种行内文字按钮，和 pm-hint 同一行也不跳字号 */
+.pm-link{font-family:inherit;font-size:11px;padding:0;border:0;background:transparent;color:var(--act);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .q-note-text{font-size:11.5px;color:var(--t2);line-height:1.6;white-space:pre-wrap;padding:2px 8px}
 .q-note-edit{width:100%;box-sizing:border-box;font-family:inherit;font-size:12px;line-height:1.6;color:var(--t1);background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:54px;resize:vertical;outline:none}
 .hsm-trend{margin:8px 0 0;padding-top:7px;border-top:1px solid var(--line2)}

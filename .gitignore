@@ -1,5 +1,6 @@
 # ===== 凭据：绝对不能提交 =====
-# 构建脚本会把本机 AI Key 写进这个文件用于打包 APK
+# gen_ai_default.py 会把本机 AI Key 写进 ai_default.js；打包时会剔除 key 再进 APK
+# （见 packaging/README.md），但文件本身仍是凭据，绝不提交
 ai_default.js
 **/ai_default.js
 ai_key.bin

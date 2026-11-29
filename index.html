@@ -1866,8 +1866,9 @@ var AI_P_SOLUTION = '你是大学理科的出题老师，产出一道可自学�
 function aiDirectConfig(){
   var o = {};
   try { o = JSON.parse(localStorage.getItem(AI_LOCAL_KEY) || "{}") || {}; } catch (e) { o = {}; }
-  /* APK 里由构建脚本写入 ai_default.js（= 电脑端那套 Key），
-     用户不填也能直接用；在设置里自己填过就以本机填的为准。 */
+  /* APK 里由构建脚本写入 ai_default.js，但只带服务地址与模型名：
+     2026-11-29 起不再把 API Key 打进包（APK 在公开可下载的位置，明文=泄露）。
+     用户在「个人设置 → AI 生成详解」里自己填一次，存本机 localStorage。 */
   var d = (typeof window !== "undefined" && window.__AI_DEFAULT__) ? window.__AI_DEFAULT__ : {};
   function pick(a, b, c){ return a || b || c || ""; }
   return {
@@ -3583,7 +3584,7 @@ function migrateStateByQid(d){
   var newIdx = buildQidIndex(), out = {};
   Object.keys(d).forEach(function(k){ out[k] = d[k]; });
   out.answers = remapAnswers(d.answers, oldIdx, newIdx);
-  ["reviewSchedule", "favorites", "diffOverrides", "answerOverrides", "wrongReasons", "notes"].forEach(function(f){
+  ["reviewSchedule", "favorites", "diffOverrides", "answerOverrides", "wrongReasons", "notes", "qReports"].forEach(function(f){
     if (d[f]) out[f] = remapKeyedMap(d[f], oldIdx, newIdx);
   });
   return out;
@@ -3593,6 +3594,23 @@ function migrateStateByQid(d){
 var wrongReasons = {};
 var notes = {};
 var dailyAcc = {};
+
+/* 题目反馈：「这题有问题」。键 = qKey(code,num)，值 = { r: 原因 id, at: 时间 }。
+   和 wrongReasons / notes 一样属于用户的原始事实，不可重放，必须原样保存、迁移、导出。
+   用途：作答时当场标记，事后在「我的 → 记录文件」一键导出成可读清单，交给维护者修题。 */
+var qReports = {};
+var REPORT_REASONS = [
+  { id: "answer", label: "答案错" },
+  { id: "solution", label: "解析错" },
+  { id: "stem", label: "题干错" },
+  { id: "blank", label: "缺答案/选项" }
+];
+function reportLabel(id){
+  for (var i = 0; i < REPORT_REASONS.length; i++) {
+    if (REPORT_REASONS[i].id === id) return REPORT_REASONS[i].label;
+  }
+  return "";
+}
 
 /* ------------------------------------------------------------------
    作答日志（事件溯源）。
@@ -3682,9 +3700,47 @@ function renderReasonRow(code, num){
 }
 function renderNoteRow(code, num){
   var v = notes[qKey(code, num)];
-  return '<div class="q-note-wrap" data-note-wrap="' + num + '">' +
-    '<button type="button" class="q-note-btn" data-note="' + num + '">✎ 笔记' + (v ? " · 已记" : "") + '</button>' +
+  var rep = qReports[qKey(code, num)];
+  /* 一行两个动作：笔记 · 题目有问题。报过之后按钮直接显示结论，不用再点开看。 */
+  var acts =
+    '<div class="q-acts">' +
+      '<button type="button" class="q-note-btn" data-note="' + num + '">✎ 笔记' + (v ? " · 已记" : "") + '</button>' +
+      '<span class="q-acts-sep" aria-hidden="true">·</span>' +
+      '<button type="button" class="q-note-btn' + (rep ? " on" : "") + '" data-report="' + num + '"' +
+        ' title="答案 / 解析 / 题干有问题？标记一下，可在「我的 → 记录文件」导出给我">' +
+        (rep ? "⚑ 已报：" + escapeHtml(reportLabel(rep.r)) : "⚑ 题目有问题") +
+      '</button>' +
+    '</div>';
+  return '<div class="q-note-wrap" data-note-wrap="' + num + '">' + acts +
     (v ? '<div class="q-note-text">' + escapeHtml(v) + '</div>' : '') + '</div>';
+}
+/* 标记/取消一道题的反馈：同一个原因再点一次就是撤销（和错因的操作一致） */
+function setQuestionReport(code, num, id){
+  var k = qKey(code, num);
+  if (qReports[k] && qReports[k].r === id) {
+    delete qReports[k];
+    toast("已撤销这条反馈");
+  } else {
+    qReports[k] = { r: id, at: Date.now() };
+    toast("已记下「" + reportLabel(id) + "」，可在「我的」导出");
+  }
+  saveState();
+  renderQuestions();
+}
+/* 点开/收起原因选择条。放在笔记同一张卡内，不弹窗、不跳页。 */
+function openReportPicker(num){
+  var wrap = document.querySelector('[data-note-wrap="' + num + '"]');
+  if (!wrap) return;
+  var old = wrap.querySelector(".qr-row");
+  if (old) { old.remove(); return; }
+  var cur = qReports[qKey(currentPaper, num)];
+  var row = document.createElement("div");
+  row.className = "reason-row qr-row";
+  row.innerHTML = '<span class="rr-lab">哪里有问题？</span>' + REPORT_REASONS.map(function(r){
+    return '<button type="button" class="rr-chip' + (cur && cur.r === r.id ? " on" : "") +
+      '" data-report-pick="' + r.id + '" data-report-num="' + num + '">' + r.label + '</button>';
+  }).join("");
+  wrap.appendChild(row);
 }
 function openNoteEditor(num){
   var wrap = document.querySelector('[data-note-wrap="' + num + '"]');
@@ -5682,6 +5738,66 @@ function exportStateFile(){
   /* 浏览器 / APK：统一走保存出口 */
   saveTextFile(name, "application/json", text);
 }
+/* ---------------- 题目反馈清单（给维护者看的人话版） ----------------
+   键是 qKey(code,num)，能从当前题库解析出 qid 与题干；
+   题库里已经找不到的旧题也照样列出来，不丢反馈。 */
+function reportRows(){
+  var rows = [];
+  Object.keys(qReports).forEach(function(k){
+    var r = qReports[k] || {};
+    var dash = k.lastIndexOf("-");
+    var code = dash > 0 ? k.slice(0, dash) : k;
+    var num = Number(k.slice(dash + 1)) || 0;
+    var p = PAPERS[code];
+    var q = (p && p.questions && p.questions[num - 1]) ? p.questions[num - 1] : null;
+    rows.push({
+      qid: (q && q.id) ? q.id : "",
+      paper: (p && (p.label || code)) || code,
+      num: num,
+      type: reportLabel(r.r),
+      at: Number(r.at) || 0,
+      stem: q ? String(q.question || "").replace(/\s+/g, " ").slice(0, 80)
+              : "（题库里已找不到这道题）"
+    });
+  });
+  /* 新的在前：最近报的通常是刚撞见的 */
+  rows.sort(function(a, b){ return (b.at || 0) - (a.at || 0); });
+  return rows;
+}
+function fmtStamp(ts){
+  if (!ts) return "";
+  var d = new Date(ts);
+  return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2) +
+    " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+}
+function exportReportsFile(){
+  var rows = reportRows();
+  if (!rows.length) { toast("还没有标记过题目"); return; }
+  var byType = {};
+  rows.forEach(function(x){ byType[x.type] = (byType[x.type] || 0) + 1; });
+  var head = "题目反馈清单 · 共 " + rows.length + " 条\n" +
+    Object.keys(byType).map(function(t){ return t + " " + byType[t]; }).join(" / ") + "\n" +
+    "生成于 " + fmtStamp(Date.now()) +
+    (typeof UPDATE !== "undefined" && UPDATE.version ? "（版本 " + UPDATE.version + "）" : "") + "\n" +
+    "格式：序号 | 类型 | 套卷 题号 | qid | 题干（前 80 字）\n" +
+    "----------------------------------------------\n";
+  var body = rows.map(function(x, i){
+    return (i + 1) + " | " + x.type + " | " + x.paper + " " + x.num + " | " + (x.qid || "-") + " | " + x.stem;
+  }).join("\n");
+  var d = new Date();
+  var name = "题目反馈-" + d.getFullYear() + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2) + ".txt";
+  saveTextFile(name, "text/plain", head + body + "\n");
+}
+/* 「我的」里那一行只在真有反馈时才出现，没有就不占地方 */
+function refreshReportHint(){
+  var el = document.getElementById("pmReportHint");
+  var btn = document.getElementById("pmReportExport");
+  if (!el || !btn) return;
+  var n = Object.keys(qReports).length;
+  if (!n) { el.style.display = "none"; return; }
+  el.style.display = "";
+  btn.textContent = "题目反馈 " + n + " 条";
+}
 function importStateFile(file){
   if (!file) return;
   var reader = new FileReader();
@@ -6184,6 +6300,7 @@ function openProfileModal(firstRun, focusGoal) {
       "当前导出通道：" + saveChannel() + "。";
   }
   renderSnapshotList();
+  refreshReportHint();
   try { if (window.UPDATE) UPDATE.renderPanel(); } catch (e) {}
   m.classList.add("show");
   document.body.classList.add("modal-open");
@@ -8136,6 +8253,7 @@ function bindEvents() {
   document.getElementById("examDone").addEventListener("click", closeExamModal);
   document.getElementById("snapCreate").addEventListener("click", createSnapshot);
   document.getElementById("stateExport").addEventListener("click", exportStateFile);
+  document.getElementById("pmReportExport").addEventListener("click", exportReportsFile);
   document.getElementById("stateImportBtn").addEventListener("click", function(){
     document.getElementById("stateImportFile").click();
   });
@@ -8254,6 +8372,10 @@ function bindEvents() {
   document.getElementById("questionsContainer").addEventListener("click", function(e){
     var r = e.target.closest ? e.target.closest("[data-reason]") : null;
     if (r) { setWrongReason(currentPaper, Number(r.getAttribute("data-rnum")), r.getAttribute("data-reason")); return; }
+    var pk = e.target.closest ? e.target.closest("[data-report-pick]") : null;
+    if (pk) { setQuestionReport(currentPaper, Number(pk.getAttribute("data-report-num")), pk.getAttribute("data-report-pick")); return; }
+    var rp = e.target.closest ? e.target.closest("[data-report]") : null;
+    if (rp) { openReportPicker(Number(rp.getAttribute("data-report"))); return; }
     var nt = e.target.closest ? e.target.closest("[data-note]") : null;
     if (nt) openNoteEditor(Number(nt.getAttribute("data-note")));
   });
@@ -9532,7 +9654,7 @@ function snapshot() {
     masteredAt: masteredAt, solReview: solReview,
     praiseUsed: praiseUsed,
     reviewSchedule: reviewSchedule, favorites: favorites,
-    wrongReasons: wrongReasons, notes: notes, dailyAcc: dailyAcc,
+    wrongReasons: wrongReasons, notes: notes, dailyAcc: dailyAcc, qReports: qReports,
     qidIndex: buildQidIndex().byKey,
     photoBank: photoBank.slice(0, 200).map(function(p){
       return { id: p.id, question: p.question, basic: p.basic, detailed: p.detailed,
@@ -9785,6 +9907,16 @@ function applyState(d) {
     wrongReasons = {};
     Object.keys(d.wrongReasons).forEach(function(k){
       if (REASONS.some(function(r){ return r.id === d.wrongReasons[k]; })) wrongReasons[k] = d.wrongReasons[k];
+    });
+  }
+  /* 题目反馈：只认内置的四种原因，时间戳留原值（导出时要用） */
+  if (d.qReports && typeof d.qReports === "object") {
+    qReports = {};
+    Object.keys(d.qReports).forEach(function(k){
+      var v = d.qReports[k];
+      if (!v || typeof v !== "object") return;
+      if (!REPORT_REASONS.some(function(r){ return r.id === v.r; })) return;
+      qReports[k] = { r: v.r, at: Number(v.at) || 0 };
     });
   }
   if (d.notes && typeof d.notes === "object") {
@@ -11237,6 +11369,10 @@ try { setupFluidBackground(); } catch (e) {}
             <input type="file" id="stateImportFile" accept=".json,application/json" hidden />
           </div>
           <div class="pm-hint" id="pmExportHint">导出一个 JSON（含题库记录、错题、解答题自评与追问），换设备时导入即可接着用；不含 API Key。</div>
+          <div class="pm-hint" id="pmReportHint" style="display:none">
+            <button class="pm-link" type="button" id="pmReportExport">题目反馈</button>
+            · 导出成可读清单，题库里的错答案 / 错解析可以直接发给我
+          </div>
         </div>
       </div>
     </div>
@@ -11247,7 +11383,7 @@ try { setupFluidBackground(); } catch (e) {}
         <button class="pm-tour" id="pmTourBtn" type="button">▶ 看新手教程（约 1 分钟，跟着点一遍就会）</button>
         <div class="pm-upd">
           <div class="pm-upd-head">
-            <span class="pm-ver">版本 <b id="pmVerText">2026.11.29-1140</b></span>
+            <span class="pm-ver">版本 <b id="pmVerText">2026.11.29-1426</b></span>
             <button class="pm-upd-btn" id="pmCheckBtn" type="button">检查更新</button>
           </div>
 
