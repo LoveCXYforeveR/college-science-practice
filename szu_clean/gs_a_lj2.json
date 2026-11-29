@@ -159,6 +159,81 @@
       },
       "answer": "C",
       "explanation": "不一定存在, 例如 $\\lim\\limits_{x\\to+\\infty}x$ 不存在而 $\\lim\\limits_{x\\to+\\infty}\\dfrac{1}{x^{2}}$ 存在。"
+    },
+    {
+      "no": 20,
+      "q": "设 $\\lim\\limits_{x\\to x_0}f(x)=A$, $\\lim\\limits_{x\\to x_0}g(x)=\\infty$, 则下列极限式成立的是（　）。",
+      "options": {
+        "A": "$\\lim\\limits_{x\\to x_0}\\dfrac{f(x)}{g(x)}=0$",
+        "B": "$\\lim\\limits_{x\\to x_0}\\dfrac{g(x)}{f(x)}=\\infty$",
+        "C": "$\\lim\\limits_{x\\to x_0}f(x)g(x)=\\infty$",
+        "D": "$\\lim\\limits_{x\\to x_0}f(x)^{g(x)}=\\infty$"
+      },
+      "answer": "A",
+      "explanation": "若 $A=0$ 则 B、C、D 都不成立；$g(x)$ 为无穷大量, $\\dfrac{1}{g(x)}$ 为无穷小量, $f(x)$ 有界, 有界量与无穷小量之积仍是无穷小量, 故 $\\lim\\dfrac{f(x)}{g(x)}=0$。"
+    },
+    {
+      "no": 21,
+      "q": "$\\lim\\limits_{x\\to1}\\left[\\ln(1+x)\\right]^{\\frac{1}{(x-1)^{2}}}=$（　）。",
+      "options": { "A": "$\\infty$", "B": "$1$", "C": "$0$", "D": "$\\ln2$" },
+      "answer": "C",
+      "explanation": "$\\lim\\limits_{x\\to1}\\dfrac{1}{(x-1)^{2}}=\\infty$, 而 $\\lim\\limits_{x\\to1}\\ln(1+x)=\\ln2<1$, 由指数函数性质得原式 $=0$。"
+    },
+    {
+      "no": 22,
+      "q": "$\\lim\\limits_{x\\to\\infty}\\dfrac{(2-x)^{3}(3+x)^{5}}{(6-x)^{8}}=$（　）。",
+      "options": {
+        "A": "$-1$", "B": "$1$", "C": "$\\dfrac{1}{2^{5}\\times3^{3}}$", "D": "不存在"
+      },
+      "answer": "A",
+      "explanation": "分子分母同除 $x^{8}$：$\\lim\\limits_{x\\to\\infty}\\dfrac{\\left(\\frac2x-1\\right)^{3}\\left(\\frac3x+1\\right)^{5}}{\\left(\\frac6x-1\\right)^{8}}=\\dfrac{(-1)^{3}\\cdot1^{5}}{(-1)^{8}}=-1$。"
+    },
+    {
+      "no": 23,
+      "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{x-\\sin2x}{x+\\sin2x}=$（　）。",
+      "options": { "A": "$-\\dfrac13$", "B": "$3$", "C": "$1$", "D": "不存在" },
+      "answer": "A",
+      "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{1-\\frac{\\sin2x}{x}}{1+\\frac{\\sin2x}{x}}=\\lim\\limits_{x\\to0}\\dfrac{1-2\\frac{\\sin2x}{2x}}{1+2\\frac{\\sin2x}{2x}}=\\dfrac{1-2}{1+2}=-\\dfrac13$。"
+    },
+    {
+      "no": 24,
+      "q": "$\\lim\\limits_{x\\to0}\\dfrac{5x+\\sin^{2}x-2x^{3}}{\\tan x+4x^{2}}=$（　）。",
+      "options": { "A": "$5$", "B": "$\\dfrac54$", "C": "$0$", "D": "$1$" },
+      "answer": "A",
+      "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{5+\\frac{\\sin^{2}x}{x}-2x^{2}}{\\frac{\\tan x}{x}+4x}=\\dfrac{5+0-0}{1+0}=5$。"
+    },
+    {
+      "no": 25,
+      "q": "极限 $\\lim\\limits_{x\\to+\\infty}\\left[\\cos\\sqrt{x+1}-\\cos\\sqrt{x}\\right]$ 的结果是（　）。",
+      "options": {
+        "A": "无穷大", "B": "$0$", "C": "$\\dfrac12$", "D": "不存在, 也不是无穷大"
+      },
+      "answer": "B",
+      "explanation": "和差化积：$\\lim\\limits_{x\\to+\\infty}\\left(-2\\sin\\dfrac{\\sqrt{x+1}-\\sqrt x}{2}\\sin\\dfrac{\\sqrt{x+1}+\\sqrt x}{2}\\right)=0$（前者趋于 0, 后者有界）。"
+    },
+    {
+      "no": 26,
+      "q": "当 $c\\ne0$ 时, $\\lim\\limits_{x\\to0}\\dfrac{\\sin(ax)-\\sin(bx)}{\\sin(cx)}=$（　）。",
+      "options": {
+        "A": "$\\dfrac{a-b}{c}$", "B": "$\\dfrac{b-a}{c}$",
+        "C": "$\\dfrac{c-b}{a}$", "D": "$\\dfrac{a+b}{c}$"
+      },
+      "answer": "A",
+      "explanation": "分子分母同乘 $abcx$ 并用 $\\lim\\limits_{x\\to0}\\dfrac{\\sin x}{x}=1$：$\\dfrac{\\frac{1}{bc}-\\frac{1}{ac}}{\\frac{1}{ab}}=\\dfrac{a-b}{c}$。"
+    },
+    {
+      "no": 27,
+      "q": "$\\lim\\limits_{x\\to0}\\left(x\\sin x+2\\cos x\\right)=$（　）。",
+      "options": { "A": "$0$", "B": "$1$", "C": "$2$", "D": "不确定" },
+      "answer": "C",
+      "explanation": "$\\lim\\limits_{x\\to0}(x\\sin x+2\\cos x)=\\lim\\limits_{x\\to0}x\\sin x+2\\lim\\limits_{x\\to0}\\cos x=2$。"
+    },
+    {
+      "no": 28,
+      "q": "$\\lim\\limits_{x\\to0}\\dfrac{\\tan x-\\sin x}{x^{3}}=$（　）。",
+      "options": { "A": "$0$", "B": "$1$", "C": "$2$", "D": "$\\dfrac12$" },
+      "answer": "D",
+      "explanation": "$\\lim\\limits_{x\\to0}\\dfrac{\\tan x-\\sin x}{x^{3}}=\\lim\\limits_{x\\to0}\\dfrac{1-\\cos x}{\\cos x\\cdot x^{2}}\\cdot\\dfrac{\\sin x}{x}=\\lim\\limits_{x\\to0}\\dfrac{\\frac12 x^{2}}{x^{2}}=\\dfrac12$。"
     }
   ]
 }
