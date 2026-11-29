@@ -688,341 +688,665 @@ var BANK_EXTRA_SZU = {
         },
         {
           "type": "single",
-          "q": "极限运算《高等数学》试卷 ( 答卷 )姓名 : 学号 : 专业班级 :上一炳卡 3 水一1 lim 一一一一一一一 =( )、(1 分 ) Andee 芸 “1 目 = A= B.0 c= ~ 5 ( D .【参考答案】 A【对应考点】 “ 数列极限的运算(n—1)(n—141) 142434 + 程一技 - |【试题解答】 lim 5 = lim = 心二 . lian rv avn 正 2小所一工 Sn 1 6 3",
+          "q": "求极限 $\\lim\\limits_{n\\to\\infty}\\dfrac{1+2+3+\\cdots+(n-1)}{n^{2}}=$（　）。",
           "options": {
-            "A": "= c D 3",
-            "B": "0 j ;【参考答案】 A【对应考点】 “ 数列极限的运算"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "j ;【参考答案】 A【对应考点】 “ 数列极限的运算",
-          "options": {
-            "A": "Tk. se) [ 试题解答】 lim Ct VO+VO+3) _ 1 lim 1 1 ‘(1 怡【 | 才: 俊 d Sn 5 ape nis 三 } n 5 f 44 1 3. in| 1x3+ 学 r =(). (4h) nee 2 2? 2\"才 2/3 D 5",
-            "B": "o",
-            "C": "2/2 2【参考答案】 D"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "geri【试题解答】 lim 14 匹李 - 1 = lim =2 ne 2 2? Qn nw 11 2: 1 2 n 4, ww 关 + 交 r |g ). ( 分 ) nore) no n恩 .0 B.2 C1【参考答案】 D【试题解答】本题考虑无穷多个小之和 . 先变形再求极限刑 1+2+---+n ‖ 里 , 途 5 lim) 一十一 + …+ 一 |= lim 一一一一一tox 芒 “ 芸 “ 芬 “ Aww 花 “din) ( ] 1 = lim 一一一 = lim=| 1+ 一 |= 二 . nye 花 non 小芸 2 5. 数列极限 lim(y/ 口一力的值为 ( ) ( 分 ) 1",
-          "options": {
-            "A": "0",
-            "B": "2",
-            "C": "1 D 不存在【参考答案】 B【对应考点】 “ 数列极限的四则运算法则【试题解答】. 2 . n 1 lim( n° +n—n)= lim ————- = = =— 介古十丁二凡 2 6. ita | - 息一 - 怀 dust 一 | 团 ,( 外 )医 12.22 22.32 n(n 1y?"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "D 不存在【参考答案】 B【对应考点】 “ 数列极限的四则运算法则【试题解答】. 2 . n 1 lim( n° +n—n)= lim ————- = = =— 介古十丁二凡 2 6. ita | - 息一 - 怀 dust 一 | 团 ,( 外 )医 12.22 22.32 n(n 1y?",
-          "options": {
-            "A": "0",
-            "B": "1",
-            "C": "2【参考答案】 B【对应考点】 “ 数列极限的运算【试题解答】Ce ee 一ava} 丞 2 2 标 nm (n+i1y 2 | 一"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "- 曰 |- 园| (n+17 1 1了十 > 十 . 十 2从十兀 n+2n 梁十 7 兀 7. ima J. 》 (4) a>",
-          "options": {
-            "A": "0",
-            "B": "1 C2 DAE【参考答案】 B【试题解答】1 Us菊心暗 “ 一一kn m+n n> — <n) 一X 卜 N Sr由夹逼准则即得【参考答案】 5【对应考点】 “ 数列极限的运算【试题解答】办一【1 > +e | + ‘1 2 wl x F ye SERPs s 越 . avn wr limye\"-e\"--e \" -e= lime 木二eva Neve怀 | im M+ 1)【ee 2n: = ag =€ 世 , . 3 3 9 tim 2) + Ont3y _ | ). ( 分 ) r (n—1)(2n—1)(3n —2)"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "C2 DAE【参考答案】 B【试题解答】1 Us菊心暗 “ 一一kn m+n n> — <n) 一X 卜 N Sr由夹逼准则即得【参考答案】 5【对应考点】 “ 数列极限的运算【试题解答】办一【1 > +e | + ‘1 2 wl x F ye SERPs s 越 . avn wr limye\"-e\"--e \" -e= lime 木二eva Neve怀 | im M+ 1)【ee 2n: = ag =€ 世 , . 3 3 9 tim 2) + Ont3y _ | ). ( 分 ) r (n—1)(2n—1)(3n —2)",
-          "options": {
-            "A": "心Lo | oe巳",
-            "B": "2 | 2【参考答案】 h4【对应考点】 “ 数列极限的运算| 答原式 = lim - 一一一一 - 一一【试题解答】 “ 原式 (ity 丁 J n n"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "元丨蒙 10. lim ——————- = ( ).、 (1 分 ) pr a A.0 B o C ) D. v2【参考答案】 A【对应考点】 “ 函数极限的四则运算法则【试题解答】一动选4x 【灵 : 河 0 lim 一一 = im =-=0 Se ee 1 1 <> © (x+hy-x ll. lim-—————-. =().._ 4) A-+0 h",
-          "options": {
-            "A": "= 2x. hoo h ho h h—0、 x-6x+8 12, 极限 lim 一一一一一的值为 ( ) (1 分 ) rot x? By + 12 1",
-            "B": "0 Cx D 不存在【参考答案】 A【对应考点】 “ 函数极限的四则运算法则C+ 阳 - 不 axe he,【试题解答】 lim —————— = lim = lim(2x +"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "Cx D 不存在【参考答案】 A【对应考点】 “ 函数极限的四则运算法则C+ 阳 - 不 axe he,【试题解答】 lim —————— = lim = lim(2x + A) = 2x. hoo h ho h h—0、 x-6x+8 12, 极限 lim 一一一一一的值为 ( ) (1 分 ) rot x? By + 12 1",
-          "options": {
-            "A": "0",
-            "B": "1",
-            "C": "5",
-            "D": "2【参考答案】〔C【试题解答】心 -Gx+38 _2)(xr - 国目lim = _lim 22 2OH4D — jim 4 _2-4 1 ret By 412 m2 (r-2)(r-6) 2x-6 2-6 2 13. BEER lim (x* — 6x? + 2x + 1) =( ). (1 分 )"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "【参考答案】〔C【试题解答】心 -Gx+38 _2)(xr - 国目lim = _lim 22 2OH4D — jim 4 _2-4 1 ret By 412 m2 (r-2)(r-6) 2x-6 2-6 2 13. BEER lim (x* — 6x? + 2x + 1) =( ). (1 分 )",
-          "options": {
-            "A": "-2",
-            "B": "0 C",
-            "C": "-1",
-            "D": "-3【参考答案】 A【对应考点】 “ 函数极限的四则运算法则【试题解答】 lim(r —6x'+2x+ 1)= lim.’ - liméx’ + lim 2x + lim |"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "= (limx)'— 6(limx’ + 2limx + 1=1°—6-1? +241 = 一 2 4x 一 1 14. 极限 lim 一一一一 =( )、(1 分 ) rol x? 4+ 2y—3",
-          "options": {
-            "A": "00",
-            "B": "0 C 1【参考答案】 h【对应考点】 “ 函数极限的四则运算法则 , 无穷大与无穷小之间的关系【试题解答】防 lim(xr + 2x—-3)=0, 商的法则不能用 , 又. _ x +2x-3 Q “lim(4x-1)=340, 一 lim = 二 =0. vl ml 4x-1 3 BS Bo » 4 . 4x-1由无穷小与无穷大的关系 , 得 lim ——— = rol x24 2x —3 15. BR lim - 怡一 _ =( ), aay ral x? 4+ 2x—3"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "C 1【参考答案】 h【对应考点】 “ 函数极限的四则运算法则 , 无穷大与无穷小之间的关系【试题解答】防 lim(xr + 2x—-3)=0, 商的法则不能用 , 又. _ x +2x-3 Q “lim(4x-1)=340, 一 lim = 二 =0. vl ml 4x-1 3 BS Bo » 4 . 4x-1由无穷小与无穷大的关系 , 得 lim ——— = rol x24 2x —3 15. BR lim - 怡一 _ =( ), aay ral x? 4+ 2x—3",
-          "options": {
-            "A": "w",
-            "B": "+ ce 7 7 2【参考答案】 A【对应考点】 “ 函数极限的四则运算法则【试题解答】 ryo0 时 , 外二和春的医都是无义大 | 玑垂 | 0C先用 7 去除分子分母 , 分出无穷小 , 再求极限 .",
-            "D": "7"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "命木训吴 = 29+3+5 【 x 明 2 im ————— = lim ==. ram T 十 4 一 1 o 4 1 7 x x 3 | 2 17. lim 5=()- a)",
-          "options": {
-            "A": "in Te} O",
-            "B": "0 C 1",
-            "D": "-1【参考答案】 A【对应考点】 “ 函数极限的四则运算法则、 CGr-2) 9 、不十 2【试题解答】 . lim -=—=0, . lim 7 = x2 x 十 ax 16 x2 (x 一 2y _f 4 3 18. lim) ——-—— |=()."
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "C 1 D. -1【参考答案】 A【对应考点】 “ 函数极限的四则运算法则、 CGr-2) 9 、不十 2【试题解答】 . lim -=—=0, . lim 7 = x2 x 十 ax 16 x2 (x 一 2y _f 4 3 18. lim) ——-—— |=(). a) in Te} O",
-          "options": {
-            "A": "-1",
-            "B": "一定不存在极限亿 . 不一定存在极限 D 无意义【参考答案】 C【对应考点】 “ 函数极限的四则运算法则【试题解答】不一定存在极限 , 例如 , lim x 不存在 , lim 一存在 ,区f=) + C I~ 十 C心",
-            "D": "«【参考答案】 A【对应考点】 “ 函数极限的四则运算法则【试题解答】 w es | mit 工 x J—x 14z+2-3 = lim 一一一一rel 1 一洗m= DGr+2)_ rol (1 —x)(14+x4+2) x+2 = - lim 3 rl 14x42 19. 在某极限过程中 , 若 f(x) 有极限 ,g(x) 无极限 , 下列关于 (x)g(xX) 说法正确的是 ( ) (1 分 )亟 . 一定存在极限"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "但 , lim x 二 = lim 1 = 0 存在xo. eX 20. 设 lim f(x) =A, limg(x) =o0, 则下列极限式成立的是 ( ) (1 分 )",
-          "options": {
-            "A": "tim £&) -",
-            "B": "tim 2 = «0 x, 2(x) aaah F(x)",
-            "C": "==0, 则也满足 lim /Gr) = 0, 于是 hm = | lim f(x)g(x)=00, lim f(x) = 不成立。&(X) 为无穷大量 , 则一一为无穷小量 lim f(x) = 4 为有界量 , 有界量与无穷小量的乘积依然是无穷小量 , 所以友 L E | 21. limfIn(1+x)]\" '\"=(). G4)",
-            "D": "lim fCgs = c AX,【参考答案】 A【对应考点】 “ 函数极限的四则运算法则 ; 复合函数的极限运算法则【试额解答】 _ 若了"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "im fCgs = c AX,【参考答案】 A【对应考点】 “ 函数极限的四则运算法则 ; 复合函数的极限运算法则【试额解答】 _ 若了 C) ==0, 则也满足 lim /Gr) = 0, 于是 hm = | lim f(x)g(x)=00, lim f(x) = 不成立。&(X) 为无穷大量 , 则一一为无穷小量 lim f(x) = 4 为有界量 , 有界量与无穷小量的乘积依然是无穷小量 , 所以友 L E | 21. limfIn(1+x)]\" '\"=(). G4)",
-          "options": {
-            "A": "-1 1 x . 不存在【参考答案】 A【对应考点】 “ 函数极限的四则运算法则【试题解答】(2 - (3 +x)° ( CQL-JG+A x lim ————————— = lim rn (6—x)* rr (6—x)° x!",
-            "B": "1",
-            "C": "0",
-            "D": "In2【参考答案】 C【对应考点】 “ 复合函数的极限运算法则1 [ 证愚解答】 in - - 伟 = 吊 ,limin(1 +x)=In2< 1, 根据指数函数的性质 , 可得 lim[In(1+x)]“ “ =0 rl (x — - r~> cx 2 -(3 +x) 22. tim 2 EFF ( ], ( 分 ) ren (6—x)* B C - D"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "Hex Ont, lim WM) -sin(Ax) - yy) x sin(cx)一| > > >一心户心| >巳“ |【参考答案】 A【对应考点】lim 32 = 1, 函数极限的四则运算法则mo x【试题解答】sin(ax) _ sin(bx) 1 1._ Sinfax)—sin(bx) , abex abcx be ac a-b lim —————. = in 一一一一一 = x0 sin(cx) x10 sin(cx) 业 C abex ab 27. lim(xsinx +2cosx) = ( ) (14)",
-          "options": {
-            "A": "0",
-            "B": "1",
-            "C": "2【参考答案】 C【试题解答】lim(xsinr+ 2cosx) = limxsinx+2 limcosr = 2 Y T d tanx — sinx 28. lim————— = ( ) (144) x0 x"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "【参考答案】 C【试题解答】lim(xsinr+ 2cosx) = limxsinx+2 limcosr = 2 Y T d tanx — sinx 28. lim————— = ( ) (144) x0 x",
-          "options": {
-            "A": "0",
-            "B": "1",
-            "C": "2【参考答案】 D【试题解答】1 2: . —%, tanx—siny |. 1—cosx Sinx _ 1:, 2 1 Im 一一一 =lim 一一一 . 一 =lim 一 = 二 . E x st COSXY.AX- b , 工一刑 x 2 29. 极限 lim (VGr+P)Cr+9g) -x) =( ) 分 )人a+b刀 . 不确定Da"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "A 白 2 BF cs D.p+q【参考答案】 A【对应考点】 “ 函数极限的四则运算法则GCr+PJC+9qg) - 一 p+q【试题解答】 lim (V(x+p)(x+q)—x) = lim —————_ - 一一 . Jim ( P . ) mt N(x+p)(x+q)+x 2 8x +6x°+5x+1 30. AKER lim ———————_———- = (( ) (14) ans 3x-2 a2 R 一 , D. 一 1 3 2【参考答案】 A【对应考点】 “ 函数极限的四则运算法则【试题解答】 x-yo0 时 , 分子分母均趋于史 , 此类极限也不能直接用极限运算法则 , 可把分子分母同除以绝对值最大的项 ,再用极限运算法则 . 6 5 1: 8 卜一十二十一【 8x? + 6x? + Sx+ 1 xs x 3 lim -——— = lim =. 19% 3x-2 xp 2 3, x 2x+1-3 31. 极限 lim =(). (1 分 ) x-34 yp 2-2 a B 2 c 44 b. V2 3 3 3【参考答案】 A【对应考点】 “ 函数极限的四则运算法则【试题解答】san e+ 1-3 him (2x + 1-9) 9)(Jx-2 +2) nH ea? @_2-2)(V2ev1 +3) = 2him ME=2+N2 - 242, a8 /2x+143 3 Jl +tanx—y1—t 32. tim OO. (149)",
-          "options": {
-            "A": "l",
-            "B": "x C",
-            "C": "0",
-            "D": "不存在"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "[ 参考答案】 A【试题解答】| 2tanx原极限 = IHm 一一 - 一一一一一一r (er- 1)(V 1 + tanx + 1 — tanx)由筒价无窍小 |代换。2x mn ———— _ = | *-8x(J 1 + tanx + Jl tanx) 33. 极限 Lim SO - ( ). (a) x-3 x",
-          "options": {
-            "A": "l",
-            "B": "— C 1 5【参考答案】 A【对应考点】 lim SS = 1 m0 x【试顽解答】 bn SEX _ jim *._9_ 2s. mo 6x mt Sx cosSx ] 35, 极限 lim 一 SIn2x _ ( )、 ( 分 ) x30 x + sin2x沥 =k B 3 C 1英 |【参考答案】 A【对应考点】 lim =1, 函数极限的四则运算法则mo x = sin2x 1 2 ) l【试题解答】原式 = lim 一 L_ 二 lim 一一 C = < 二一二 , x sin2x x0 sin2x 14+2 3 1+ +2 7 x 36. 极限 limxcot(x) = ( ). (1 分 )",
-            "D": "AG4 D . 不存在"
+            "A": "$\\dfrac12$",
+            "B": "$0$",
+            "C": "$\\dfrac{\\pi}{6}$",
+            "D": "$\\dfrac{\\pi^{2}}{8}$"
           },
           "answer": "A",
-          "explanation": "",
+          "explanation": "$\\lim\\limits_{n\\to\\infty}\\dfrac{1+2+\\cdots+(n-1)}{n^{2}}=\\lim\\limits_{n\\to\\infty}\\dfrac{\\frac{(n-1)n}{2}}{n^{2}}=\\dfrac12$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "Al B. 0 C.e D. 不存在【参考答案】 A. sin【对应考点】 “lim 一一一 1 x-3 x【试题解答】 limxcotx = lim ——cosx = 1 1 = 1. x0 sinx x —sinx 37. 极限 lim “ 一一一二 ( )、 4) m0 儿十 sinx",
+          "q": "求极限 $\\lim\\limits_{n\\to\\infty}\\dfrac{(n+1)(n+2)(n+3)}{5n^{3}}=$（　）。",
           "options": {
-            "A": "2 B . 1 C 5 D 不存在【参考答案】 A sin【对应考点】 lim—-=1 m0 x",
-            "B": "1 Cc «J D 无法确定【参考答案】 A [ 对应考点】 tim SI - 1 m0 x _ sink [ 试题解答】 lim2 SI - lim _ = 1! 9. x0 x + SINY x0 siny 1+1 (4~=2 x 38. 柳限 im SO COs = ( ),( 分 ) 2 1",
-            "C": "2 D 不存在【参考答案】 A [ 对应考点】 tim _ 1 x-3 x ‘go “wae s coe . 2sin*— 1 sin’ 一 1 sms 1【试题解答】原式 = lim 一一一一二 lim 一一 = 二 lim| 一一 | = =-1?=-. T 一 20) k 春 2 0 s a r—() x 2 2【 39. Bib tim 一 5082X _ ( )、 ( 分=m) xsInx 1"
+            "A": "$\\dfrac15$",
+            "B": "$0$",
+            "C": "$\\dfrac65$",
+            "D": "$\\dfrac35$"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "A",
+          "explanation": "$\\lim\\limits_{n\\to\\infty}\\dfrac{(n+1)(n+2)(n+3)}{5n^{3}}=\\dfrac15\\lim\\limits_{n\\to\\infty}\\left(1+\\dfrac1n\\right)\\left(1+\\dfrac2n\\right)\\left(1+\\dfrac3n\\right)=\\dfrac15$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "sin*x i【试题解答】 I 一 = lim 一一 =2lim 一一 =2. re XSINY r—>)) XYSINnY x0) P 40. 极限 He I ). ( 分 ) x0 3x 3 2",
+          "q": "$\\lim\\limits_{n\\to\\infty}\\left(1+\\dfrac12+\\dfrac{1}{2^{2}}+\\cdots+\\dfrac{1}{2^{n}}\\right)=$（　）。",
           "options": {
-            "A": "5",
-            "B": "3",
-            "C": "2",
-            "D": "3【参考答案】 B [ 试版姑谷】 Lire n 人标心北林 m 李 22.1 22.3x 3x90 x 30 sint 3 3 Al. 极限 lim “™* — ). ( 分 ) xn 儿一光"
+            "A": "$\\dfrac52$",
+            "B": "$\\infty$",
+            "C": "$2\\sqrt2$",
+            "D": "$2$"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "D",
+          "explanation": "$\\lim\\limits_{n\\to\\infty}\\left(1+\\dfrac12+\\cdots+\\dfrac{1}{2^{n}}\\right)=\\lim\\limits_{n\\to\\infty}\\dfrac{1-\\frac{1}{2^{n+1}}}{1-\\frac12}=2$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "【参考答案】 B [ 试版姑谷】 Lire n 人标心北林 m 李 22.1 22.3x 3x90 x 30 sint 3 3 Al. 极限 lim “™* — ). ( 分 ) xn 儿一光",
+          "q": "极限 $\\lim\\limits_{n\\to\\infty}\\left(\\dfrac{1}{n^{2}}+\\dfrac{2}{n^{2}}+\\cdots+\\dfrac{n}{n^{2}}\\right)=$（　）。",
           "options": {
-            "A": "l",
-            "B": "0 C",
-            "C": "一 1",
-            "D": "【参考答案】 C【对应考点】 lim 22Y = 1 mo x【试题解答】一一水一发人 , -1. xn 儿一 TL xR x-T 42. 极限 a 一 En ). ( 分 ) C x"
+            "A": "$0$",
+            "B": "$2$",
+            "C": "$1$",
+            "D": "$\\dfrac12$"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "D",
+          "explanation": "无穷多个小之和, 先变形再求极限：$\\lim\\limits_{n\\to\\infty}\\dfrac{1+2+\\cdots+n}{n^{2}}=\\lim\\limits_{n\\to\\infty}\\dfrac{\\frac12 n(n+1)}{n^{2}}=\\lim\\limits_{n\\to\\infty}\\dfrac12\\left(1+\\dfrac1n\\right)=\\dfrac12$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "【参考答案】 C【对应考点】 lim 22Y = 1 mo x【试题解答】一一水一发人 , -1. xn 儿一 TL xR x-T 42. 极限 a 一 En ). ( 分 ) C x",
+          "q": "数列极限 $\\lim\\limits_{n\\to\\infty}\\left(\\sqrt{n^{2}+n}-n\\right)$ 的值为（　）。",
           "options": {
-            "A": "-1",
-            "B": "2",
-            "C": "0 D 不存在【参考答案】 C【对应考点】 lim =-1 m0 x",
-            "D": "不存在【参考答案】 C [ 试题解答】 lim SS - |im 弥 [ 一一 -0.一 20 b x20 = 6X cosx a X S 一 43. lim “ 区的值是 ( ). (1 分 ) x ahLK Al"
+            "A": "$0$",
+            "B": "$\\dfrac12$",
+            "C": "$1$",
+            "D": "不存在"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "B",
+          "explanation": "$\\lim\\limits_{n\\to\\infty}\\left(\\sqrt{n^{2}+n}-n\\right)=\\lim\\limits_{n\\to\\infty}\\dfrac{n}{\\sqrt{n^{2}+n}+n}=\\dfrac12$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "【试题解答】2 2 > 2文 S 一 xsm-lim = lim — 0 tamnx 190 siny 5 cosx = limxsin-—cosx = 0. Csdl 工 44、下列各式中正确的是 ( ) (1 分 )鲜 . lim 3 心一 1 mn x c 日 -E B 。【参考答案】 5 s 1 x: Sinv 。【对应考点】 “lim 一一 = 1, im( 1+) =e m0 x ro x【试题解答】, ]. sin—. Sink ] : 3 x lim — -0: limxsin— = lim—— = 1; me 一文一 65 x XE | x x -x{-1) (1-2) tin) ne儿一 30 x xe P 45. lim2\"sin= =( ) (x40). (4)",
+          "q": "$\\lim\\limits_{n\\to\\infty}\\left[\\dfrac{3}{1^{2}\\cdot2^{2}}+\\dfrac{5}{2^{2}\\cdot3^{2}}+\\cdots+\\dfrac{2n-1}{n^{2}(n-1)^{2}}\\right]=$（　）。",
           "options": {
-            "A": "sinx【对应考点】 lim—-=1 x-30 x yf sinx/2\"【试题解答】 Im2 stn7: 二 lim xX =i] =x. x/2\" nD Nowe 4 46. 极限 lim(1 十不 ) (a 40,5 4 0) ME",
-            "B": "1【参考答案】"
+            "A": "$0$",
+            "B": "$1$",
+            "C": "$2$",
+            "D": "$\\infty$"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "B",
+          "explanation": "裂项相消：$\\dfrac{2n-1}{n^{2}(n-1)^{2}}=\\dfrac{1}{(n-1)^{2}}-\\dfrac{1}{n^{2}}$, 故原式 $=\\lim\\limits_{n\\to\\infty}\\left[1-\\dfrac{1}{(n+1)^{2}}\\right]=1$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "【参考答案】 A、 sinx【对应考点】 lim—-=1 x-30 x yf sinx/2\"【试题解答】 Im2 stn7: 二 lim xX =i] =x. x/2\" nD Nowe 4 46. 极限 lim(1 十不 ) (a 40,5 4 0) ME",
+          "q": "$\\lim\\limits_{n\\to\\infty}n\\left(\\dfrac{1}{n^{2}+\\pi}+\\dfrac{1}{n^{2}+2\\pi}+\\cdots+\\dfrac{1}{n^{2}+n\\pi}\\right)=$（　）。",
           "options": {
-            "A": ". (1 分 )一 a r= I",
-            "B": "limxsin— = 1 x【 ( 1",
-            "D": "lim 1+ 一 | =-e王 - 一的飞一C . 2 | 忠"
+            "A": "$0$",
+            "B": "$1$",
+            "C": "$2$",
+            "D": "不确定"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "B",
+          "explanation": "由 $n\\cdot\\dfrac{n}{n^{2}+n\\pi}<n\\sum\\limits_{k=1}^{n}\\dfrac{1}{n^{2}+k\\pi}<n\\cdot\\dfrac{n}{n^{2}+\\pi}$ 及夹逼准则即得。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "B. In-a力C.e* D 一【参考答案】〔C【对应考点】 im( 1+) =e cove x【试题解答】x 户 x ab b lim(1 + ~)* = lim[(1 + ~)\"]*=e*. ro) ad ra a 47. BER lim (1 - 上 ) 的值为 ( )、 ( 分 ) rs Ix Ae Bc | Ce p【参考答案】 D【对应考点】 im( 1+) =e Poe 0 7 pr 1 1【试题解答】 lim (1 - -)? = timc - 一 ) tse 4. T 2x os 2x 48. 极限 Lim(1— 2x)\"=()- ( 分 )",
+          "q": "$\\lim\\limits_{n\\to\\infty}\\sqrt[n]{e^{\\frac1n}\\cdot e^{\\frac2n}\\cdots e^{\\frac{n-1}{n}}\\cdot e}=$（　）。",
           "options": {
-            "A": "e B= C e色",
-            "B": "e Ce!【参考答案】 A【对应考点】 im( 1+) =e王 - 区 5 1 1 1【试题解答】 lim(1 — 2x)\" = lim[(1 ~ 2x)",
-            "D": "e「"
+            "A": "$1$",
+            "B": "$\\sqrt{e}$",
+            "C": "$e$",
+            "D": "$e^{2}$"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "B",
+          "explanation": "原式 $=\\lim\\limits_{n\\to\\infty}e^{\\frac{\\frac1n+\\frac2n+\\cdots+\\frac{n-1}{n}+1}{n}}=e^{\\lim\\limits_{n\\to\\infty}\\frac{1+2+\\cdots+n}{n^{2}}}=e^{\\frac12}=\\sqrt e$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "【参考答案】 C【对应考点】 im( 1+) =e x工 30【试题解答】 im (1 — 2x)* = lim(1 一 2x) 二 \"= lim[(1 ~2x) ] 一 =e-2.1 50. 已知 lim (1 + kx)’ =e, 则吴的值为 ( ). (1 分 ) B. -1 ci D 2 5 |【参考答案】〔C【对应考点】 im( 1+) =e x 5 1 iy 1 1【试题解答】 lim (1+ kx)\" = lim(1 + kx)\" =e =e’, ith k= 5. 51. 下列极限中 , 极限值为 @ 的是 ( ) (1 分 ) 1. 1 ,",
+          "q": "$\\lim\\limits_{n\\to\\infty}\\dfrac{(n+2)^{3}+(2n+3)^{3}}{(n-1)(2n-1)(3n-2)}=$（　）。",
           "options": {
-            "A": "lim(1+x) *",
-            "B": "lim(1 + -) rt 左一亿 x 1 2",
-            "C": "limt(l 一刘 “",
-            "D": "lim(1 “a *【参考答案】 D【对应考点】 tim( 1+) =e x【试题解答】1. . Des 万lim(1+x) ‘=e 's lim(1+—)\"*=e\"!; ret rm: x Le lim(1 —x)* ret 1 lim(1—x) *=e. rer) 1 = lim[(1—x) \"] ?=e 2 52. 极限 Lim 如 C 土司一 Ina ( > 0) 的值为 ( ). ( 分 ) x my"
+            "A": "$\\dfrac32$",
+            "B": "$\\infty$",
+            "C": "$\\dfrac43$",
+            "D": "$1$"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "A",
+          "explanation": "原式 $=\\lim\\limits_{n\\to\\infty}\\dfrac{\\left(1+\\frac2n\\right)^{3}+\\left(2+\\frac3n\\right)^{3}}{\\left(1-\\frac1n\\right)\\left(2-\\frac1n\\right)\\left(3-\\frac2n\\right)}=\\dfrac{1+8}{1\\cdot2\\cdot3}=\\dfrac32$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "single",
-          "q": "im(1 “a *【参考答案】 D【对应考点】 tim( 1+) =e x【试题解答】1. . Des 万lim(1+x) ‘=e 's lim(1+—)\"*=e\"!; ret rm: x Le lim(1 —x)* ret 1 lim(1—x) *=e. rer) 1 = lim[(1—x) \"] ?=e 2 52. 极限 Lim 如 C 土司一 Ina ( > 0) 的值为 ( ). ( 分 ) x my",
+          "q": "$\\lim\\limits_{x\\to\\infty}\\dfrac{x^{2}+x}{x^{4}-3x^{2}+1}=$（　）。",
           "options": {
-            "A": "0",
-            "B": "【参考答案】 D",
-            "C": "a p"
+            "A": "$0$",
+            "B": "$\\infty$",
+            "C": "$\\dfrac12$",
+            "D": "$\\sqrt2$"
           },
-          "answer": "",
-          "explanation": "",
+          "answer": "A",
+          "explanation": "分子分母同除以 $x^{4}$：$\\lim\\limits_{x\\to\\infty}\\dfrac{\\frac{1}{x^{2}}+\\frac{1}{x^{3}}}{1-\\frac{3}{x^{2}}+\\frac{1}{x^{4}}}=\\dfrac01=0$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "$\\lim\\limits_{h\\to0}\\dfrac{(x+h)^{2}-x^{2}}{h}=$（　）。",
+          "options": {
+            "A": "$2x$",
+            "B": "$0$",
+            "C": "$x$",
+            "D": "不存在"
+          },
+          "answer": "A",
+          "explanation": "$\\lim\\limits_{h\\to0}\\dfrac{(x+h)^{2}-x^{2}}{h}=\\lim\\limits_{h\\to0}\\dfrac{2hx+h^{2}}{h}=\\lim\\limits_{h\\to0}(2x+h)=2x$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "极限 $\\lim\\limits_{x\\to2}\\dfrac{x^{2}-6x+8}{x^{2}-8x+12}$ 的值为（　）。",
+          "options": {
+            "A": "$0$",
+            "B": "$1$",
+            "C": "$\\dfrac12$",
+            "D": "$2$"
+          },
+          "answer": "C",
+          "explanation": "$\\lim\\limits_{x\\to2}\\dfrac{(x-2)(x-4)}{(x-2)(x-6)}=\\lim\\limits_{x\\to2}\\dfrac{x-4}{x-6}=\\dfrac{2-4}{2-6}=\\dfrac12$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "极限 $\\lim\\limits_{x\\to1}(x^{3}-6x^{2}+2x+1)=$（　）。",
+          "options": {
+            "A": "$-2$",
+            "B": "$0$",
+            "C": "$-1$",
+            "D": "$-3$"
+          },
+          "answer": "A",
+          "explanation": "$=(\\lim x)^{3}-6(\\lim x)^{2}+2\\lim x+1=1-6+2+1=-2$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "极限 $\\lim\\limits_{x\\to1}\\dfrac{4x-1}{x^{2}+2x-3}=$（　）。",
+          "options": {
+            "A": "$\\infty$",
+            "B": "$0$",
+            "C": "$1$",
+            "D": "$-1$"
+          },
+          "answer": "A",
+          "explanation": "$\\lim\\limits_{x\\to1}(x^{2}+2x-3)=0$, 商的法则不能用；又 $\\lim\\limits_{x\\to1}(4x-1)=3\\ne0$, 而 $\\lim\\limits_{x\\to1}\\dfrac{x^{2}+2x-3}{4x-1}=\\dfrac03=0$, 由无穷小与无穷大的关系得原式 $=\\infty$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "极限 $\\lim\\limits_{x\\to\\infty}\\dfrac{2x^{3}+3x^{2}+5}{7x^{3}+4x^{2}-1}=$（　）。",
+          "options": {
+            "A": "$\\dfrac27$",
+            "B": "$\\dfrac17$",
+            "C": "$\\dfrac72$",
+            "D": "$7$"
+          },
+          "answer": "A",
+          "explanation": "$x\\to\\infty$ 时为 $\\dfrac{\\infty}{\\infty}$ 型, 用 $x^{3}$ 除分子分母：$\\lim\\limits_{x\\to\\infty}\\dfrac{2+\\frac3x+\\frac{5}{x^{3}}}{7+\\frac4x-\\frac{1}{x^{3}}}=\\dfrac27$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "$\\lim\\limits_{x\\to2}\\dfrac{x^{3}+2x^{2}}{(x-2)^{2}}=$（　）。",
+          "options": {
+            "A": "$\\infty$",
+            "B": "$0$",
+            "C": "$1$",
+            "D": "$-1$"
+          },
+          "answer": "A",
+          "explanation": "$\\lim\\limits_{x\\to2}\\dfrac{(x-2)^{2}}{x^{3}+2x^{2}}=\\dfrac0{16}=0$, 故原式 $=\\infty$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "$\\lim\\limits_{x\\to1}\\left(\\dfrac{1}{1-x}-\\dfrac{3}{1-x^{3}}\\right)=$（　）。",
+          "options": {
+            "A": "$-1$",
+            "B": "$0$",
+            "C": "$1$",
+            "D": "$\\infty$"
+          },
+          "answer": "A",
+          "explanation": "通分得 $\\dfrac{1+x+x^{2}-3}{1-x^{3}}=\\dfrac{(x-1)(x+2)}{(1-x)(1+x+x^{2})}=-\\dfrac{x+2}{1+x+x^{2}}$, 取极限得 $-\\dfrac{3}{3}=-1$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "在某极限过程中, 若 $f(x)$ 有极限, $g(x)$ 无极限, 下列关于 $f(x)g(x)$ 说法正确的是（　）。",
+          "options": {
+            "A": "一定存在极限",
+            "B": "一定不存在极限",
+            "C": "不一定存在极限",
+            "D": "无意义"
+          },
+          "answer": "C",
+          "explanation": "不一定存在, 例如 $\\lim\\limits_{x\\to+\\infty}x$ 不存在而 $\\lim\\limits_{x\\to+\\infty}\\dfrac{1}{x^{2}}$ 存在。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "设 $\\lim\\limits_{x\\to x_0}f(x)=A$, $\\lim\\limits_{x\\to x_0}g(x)=\\infty$, 则下列极限式成立的是（　）。",
+          "options": {
+            "A": "$\\lim\\limits_{x\\to x_0}\\dfrac{f(x)}{g(x)}=0$",
+            "B": "$\\lim\\limits_{x\\to x_0}\\dfrac{g(x)}{f(x)}=\\infty$",
+            "C": "$\\lim\\limits_{x\\to x_0}f(x)g(x)=\\infty$",
+            "D": "$\\lim\\limits_{x\\to x_0}f(x)^{g(x)}=\\infty$"
+          },
+          "answer": "A",
+          "explanation": "若 $A=0$ 则 B、C、D 都不成立；$g(x)$ 为无穷大量, $\\dfrac{1}{g(x)}$ 为无穷小量, $f(x)$ 有界, 有界量与无穷小量之积仍是无穷小量, 故 $\\lim\\dfrac{f(x)}{g(x)}=0$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "$\\lim\\limits_{x\\to1}\\left[\\ln(1+x)\\right]^{\\frac{1}{(x-1)^{2}}}=$（　）。",
+          "options": {
+            "A": "$\\infty$",
+            "B": "$1$",
+            "C": "$0$",
+            "D": "$\\ln2$"
+          },
+          "answer": "C",
+          "explanation": "$\\lim\\limits_{x\\to1}\\dfrac{1}{(x-1)^{2}}=\\infty$, 而 $\\lim\\limits_{x\\to1}\\ln(1+x)=\\ln2<1$, 由指数函数性质得原式 $=0$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "$\\lim\\limits_{x\\to\\infty}\\dfrac{(2-x)^{3}(3+x)^{5}}{(6-x)^{8}}=$（　）。",
+          "options": {
+            "A": "$-1$",
+            "B": "$1$",
+            "C": "$\\dfrac{1}{2^{5}\\times3^{3}}$",
+            "D": "不存在"
+          },
+          "answer": "A",
+          "explanation": "分子分母同除 $x^{8}$：$\\lim\\limits_{x\\to\\infty}\\dfrac{\\left(\\frac2x-1\\right)^{3}\\left(\\frac3x+1\\right)^{5}}{\\left(\\frac6x-1\\right)^{8}}=\\dfrac{(-1)^{3}\\cdot1^{5}}{(-1)^{8}}=-1$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{x-\\sin2x}{x+\\sin2x}=$（　）。",
+          "options": {
+            "A": "$-\\dfrac13$",
+            "B": "$3$",
+            "C": "$1$",
+            "D": "不存在"
+          },
+          "answer": "A",
+          "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{1-\\frac{\\sin2x}{x}}{1+\\frac{\\sin2x}{x}}=\\lim\\limits_{x\\to0}\\dfrac{1-2\\frac{\\sin2x}{2x}}{1+2\\frac{\\sin2x}{2x}}=\\dfrac{1-2}{1+2}=-\\dfrac13$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "$\\lim\\limits_{x\\to0}\\dfrac{5x+\\sin^{2}x-2x^{3}}{\\tan x+4x^{2}}=$（　）。",
+          "options": {
+            "A": "$5$",
+            "B": "$\\dfrac54$",
+            "C": "$0$",
+            "D": "$1$"
+          },
+          "answer": "A",
+          "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{5+\\frac{\\sin^{2}x}{x}-2x^{2}}{\\frac{\\tan x}{x}+4x}=\\dfrac{5+0-0}{1+0}=5$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "极限 $\\lim\\limits_{x\\to+\\infty}\\left[\\cos\\sqrt{x+1}-\\cos\\sqrt{x}\\right]$ 的结果是（　）。",
+          "options": {
+            "A": "无穷大",
+            "B": "$0$",
+            "C": "$\\dfrac12$",
+            "D": "不存在, 也不是无穷大"
+          },
+          "answer": "B",
+          "explanation": "和差化积：$\\lim\\limits_{x\\to+\\infty}\\left(-2\\sin\\dfrac{\\sqrt{x+1}-\\sqrt x}{2}\\sin\\dfrac{\\sqrt{x+1}+\\sqrt x}{2}\\right)=0$（前者趋于 0, 后者有界）。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "当 $c\\ne0$ 时, $\\lim\\limits_{x\\to0}\\dfrac{\\sin(ax)-\\sin(bx)}{\\sin(cx)}=$（　）。",
+          "options": {
+            "A": "$\\dfrac{a-b}{c}$",
+            "B": "$\\dfrac{b-a}{c}$",
+            "C": "$\\dfrac{c-b}{a}$",
+            "D": "$\\dfrac{a+b}{c}$"
+          },
+          "answer": "A",
+          "explanation": "分子分母同乘 $abcx$ 并用 $\\lim\\limits_{x\\to0}\\dfrac{\\sin x}{x}=1$：$\\dfrac{\\frac{1}{bc}-\\frac{1}{ac}}{\\frac{1}{ab}}=\\dfrac{a-b}{c}$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "$\\lim\\limits_{x\\to0}\\left(x\\sin x+2\\cos x\\right)=$（　）。",
+          "options": {
+            "A": "$0$",
+            "B": "$1$",
+            "C": "$2$",
+            "D": "不确定"
+          },
+          "answer": "C",
+          "explanation": "$\\lim\\limits_{x\\to0}(x\\sin x+2\\cos x)=\\lim\\limits_{x\\to0}x\\sin x+2\\lim\\limits_{x\\to0}\\cos x=2$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "$\\lim\\limits_{x\\to0}\\dfrac{\\tan x-\\sin x}{x^{3}}=$（　）。",
+          "options": {
+            "A": "$0$",
+            "B": "$1$",
+            "C": "$2$",
+            "D": "$\\dfrac12$"
+          },
+          "answer": "D",
+          "explanation": "$\\lim\\limits_{x\\to0}\\dfrac{\\tan x-\\sin x}{x^{3}}=\\lim\\limits_{x\\to0}\\dfrac{1-\\cos x}{\\cos x\\cdot x^{2}}\\cdot\\dfrac{\\sin x}{x}=\\lim\\limits_{x\\to0}\\dfrac{\\frac12 x^{2}}{x^{2}}=\\dfrac12$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "极限 $\\lim\\limits_{x\\to+\\infty}\\left(\\sqrt{(x+p)(x+q)}-x\\right)=$（　）。",
+          "options": {
+            "A": "$\\dfrac{p+q}{2}$",
+            "B": "$\\dfrac{p}{2}$",
+            "C": "$\\dfrac{q}{2}$",
+            "D": "$p+q$"
+          },
+          "answer": "A",
+          "explanation": "分子有理化：$\\lim\\limits_{x\\to+\\infty}\\dfrac{(x+p)(x+q)-x^{2}}{\\sqrt{(x+p)(x+q)}+x}=\\dfrac{p+q}{2}$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "极限 $\\lim\\limits_{x\\to\\infty}\\dfrac{\\sqrt[3]{8x^{3}+6x^{2}+5x+1}}{3x-2}=$（　）。",
+          "options": {
+            "A": "$\\dfrac23$",
+            "B": "$\\dfrac32$",
+            "C": "$1$",
+            "D": "$-1$"
+          },
+          "answer": "A",
+          "explanation": "分子分母同除以绝对值最大项 $x$：$\\lim\\limits_{x\\to\\infty}\\dfrac{\\sqrt[3]{8+\\frac6x+\\frac{5}{x^{2}}+\\frac{1}{x^{3}}}}{3-\\frac2x}=\\dfrac{2}{3}$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "极限 $\\lim\\limits_{x\\to4}\\dfrac{\\sqrt{2x+1}-3}{\\sqrt{x-2}-\\sqrt2}=$（　）。",
+          "options": {
+            "A": "$\\dfrac{2\\sqrt2}{3}$",
+            "B": "$\\dfrac{\\sqrt2}{3}$",
+            "C": "$\\dfrac{4\\sqrt2}{3}$",
+            "D": "$\\sqrt2$"
+          },
+          "answer": "A",
+          "explanation": "分子分母分别有理化：$\\lim\\limits_{x\\to4}\\dfrac{(2x+1-9)(\\sqrt{x-2}+\\sqrt2)}{(x-2-2)(\\sqrt{2x+1}+3)}=2\\lim\\limits_{x\\to4}\\dfrac{\\sqrt{x-2}+\\sqrt2}{\\sqrt{2x+1}+3}=\\dfrac{2\\sqrt2}{3}$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "$\\lim\\limits_{x\\to0}\\dfrac{\\sqrt{1+\\tan x}-\\sqrt{1-\\tan x}}{e^{x}-1}=$（　）。",
+          "options": {
+            "A": "$1$",
+            "B": "$\\infty$",
+            "C": "$0$",
+            "D": "不存在"
+          },
+          "answer": "A",
+          "explanation": "原极限 $=\\lim\\limits_{x\\to0}\\dfrac{2\\tan x}{(e^{x}-1)(\\sqrt{1+\\tan x}+\\sqrt{1-\\tan x})}$, 用等价无穷小 $\\tan x\\sim x$, $e^{x}-1\\sim x$ 得 $\\lim\\limits_{x\\to0}\\dfrac{2x}{x(\\sqrt{1+\\tan x}+\\sqrt{1-\\tan x})}=1$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{\\tan x}{x}=$（　）。",
+          "options": {
+            "A": "$1$",
+            "B": "$-1$",
+            "C": "$0$",
+            "D": "不存在"
+          },
+          "answer": "A",
+          "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{\\sin x}{x}\\cdot\\dfrac{1}{\\cos x}=1\\cdot1=1$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{\\tan5x}{x}=$（　）。",
+          "options": {
+            "A": "$5$",
+            "B": "$\\dfrac15$",
+            "C": "$1$",
+            "D": "$-1$"
+          },
+          "answer": "A",
+          "explanation": "$\\lim\\limits_{x\\to0}\\dfrac{\\tan5x}{x}=\\lim\\limits_{x\\to0}\\dfrac{\\sin5x}{5x}\\cdot\\dfrac{5}{\\cos5x}=1\\cdot\\dfrac51=5$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "极限 $\\lim\\limits_{x\\to0}x\\cot x=$（　）。",
+          "options": {
+            "A": "$1$",
+            "B": "$0$",
+            "C": "$e$",
+            "D": "不存在"
+          },
+          "answer": "A",
+          "explanation": "$\\lim\\limits_{x\\to0}x\\cot x=\\lim\\limits_{x\\to0}\\dfrac{x}{\\sin x}\\cos x=\\dfrac11\\cdot1=1$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{x-\\sin x}{x+\\sin x}=$（　）。",
+          "options": {
+            "A": "$0$",
+            "B": "$1$",
+            "C": "$-1$",
+            "D": "无法确定"
+          },
+          "answer": "A",
+          "explanation": "$\\lim\\limits_{x\\to0}\\dfrac{1-\\frac{\\sin x}{x}}{1+\\frac{\\sin x}{x}}=\\dfrac{1-1}{1+1}=0$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{1-\\cos x}{x^{2}}=$（　）。",
+          "options": {
+            "A": "$\\dfrac12$",
+            "B": "$1$",
+            "C": "$2$",
+            "D": "不存在"
+          },
+          "answer": "A",
+          "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{2\\sin^{2}\\frac x2}{x^{2}}=\\dfrac12\\left(\\lim\\limits_{x\\to0}\\dfrac{\\sin\\frac x2}{\\frac x2}\\right)^{2}=\\dfrac12$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{1-\\cos2x}{x\\sin x}=$（　）。",
+          "options": {
+            "A": "$2$",
+            "B": "$1$",
+            "C": "$\\dfrac12$",
+            "D": "不存在"
+          },
+          "answer": "A",
+          "explanation": "$\\lim\\limits_{x\\to0}\\dfrac{2\\sin^{2}x}{x\\sin x}=2\\lim\\limits_{x\\to0}\\dfrac{\\sin x}{x}=2$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{2\\arcsin x}{3x}=$（　）。",
+          "options": {
+            "A": "$\\dfrac32$",
+            "B": "$\\dfrac23$",
+            "C": "$2$",
+            "D": "$3$"
+          },
+          "answer": "B",
+          "explanation": "令 $t=\\arcsin x$, 则 $x=\\sin t$, $\\lim\\limits_{x\\to0}\\dfrac{2\\arcsin x}{3x}=\\dfrac23\\lim\\limits_{t\\to0}\\dfrac{t}{\\sin t}=\\dfrac23\\cdot1=\\dfrac23$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "极限 $\\lim\\limits_{x\\to\\pi}\\dfrac{\\sin x}{x-\\pi}=$（　）。",
+          "options": {
+            "A": "$1$",
+            "B": "$0$",
+            "C": "$-1$",
+            "D": "$\\infty$"
+          },
+          "answer": "C",
+          "explanation": "$\\lim\\limits_{x\\to\\pi}\\dfrac{\\sin x}{x-\\pi}=-\\lim\\limits_{x\\to\\pi}\\dfrac{\\sin(x-\\pi)}{x-\\pi}=-1$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{\\tan x-\\sin x}{x}=$（　）。",
+          "options": {
+            "A": "$-1$",
+            "B": "$1$",
+            "C": "$0$",
+            "D": "不存在"
+          },
+          "answer": "C",
+          "explanation": "$\\lim\\limits_{x\\to0}\\dfrac{\\tan x-\\sin x}{x}=\\lim\\limits_{x\\to0}\\dfrac{\\sin x}{x}\\left(\\dfrac{1}{\\cos x}-1\\right)=0$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "$\\lim\\limits_{x\\to0}\\dfrac{x^{2}\\sin\\frac2x}{\\tan x}$ 的值是（　）。",
+          "options": {
+            "A": "$1$",
+            "B": "$2$",
+            "C": "$0$",
+            "D": "不存在"
+          },
+          "answer": "C",
+          "explanation": "$\\left|\\sin\\frac2x\\right|\\le1$ 有界, 而 $\\dfrac{x^{2}}{\\tan x}\\to0$, 故极限为 0（无穷小乘有界量）。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "下列各式中正确的是（　）。",
+          "options": {
+            "A": "$\\lim\\limits_{x\\to\\infty}\\dfrac{\\sin x}{x}=1$",
+            "B": "$\\lim\\limits_{x\\to\\infty}x\\sin\\dfrac1x=1$",
+            "C": "$\\lim\\limits_{x\\to\\infty}\\left(1-\\dfrac1x\\right)^{x}=-e$",
+            "D": "$\\lim\\limits_{x\\to\\infty}\\left(1+\\dfrac1x\\right)^{x}=-e$"
+          },
+          "answer": "B",
+          "explanation": "$\\lim\\dfrac{\\sin x}{x}=0$；$\\lim\\limits_{x\\to\\infty}x\\sin\\dfrac1x=\\lim\\dfrac{\\sin(1/x)}{1/x}=1$；$\\lim\\left(1-\\frac1x\\right)^{x}=e^{-1}$；$\\lim\\left(1+\\frac1x\\right)^{x}=e$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "$\\lim\\limits_{n\\to\\infty}2^{n}\\sin\\dfrac{x}{2^{n}}=$（　）$(x\\ne0)$。",
+          "options": {
+            "A": "$x$",
+            "B": "$1$",
+            "C": "$0$",
+            "D": "$\\dfrac x2$"
+          },
+          "answer": "A",
+          "explanation": "$\\lim\\limits_{n\\to\\infty}2^{n}\\sin\\dfrac{x}{2^{n}}=\\lim\\limits_{n\\to\\infty}\\dfrac{\\sin\\left(x/2^{n}\\right)}{x/2^{n}}\\cdot x=1\\cdot x=x$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "极限 $\\lim\\limits_{x\\to0}\\left(1+\\dfrac{x}{a}\\right)^{\\frac bx}$ $(a\\ne0,\\ b\\ne0)$ 的值为（　）。",
+          "options": {
+            "A": "$1$",
+            "B": "$\\ln\\dfrac ba$",
+            "C": "$e^{\\frac ba}$",
+            "D": "$\\dfrac{be}{a}$"
+          },
+          "answer": "C",
+          "explanation": "$\\lim\\limits_{x\\to0}\\left(1+\\dfrac xa\\right)^{\\frac bx}=\\lim\\limits_{x\\to0}\\left[\\left(1+\\dfrac xa\\right)^{\\frac ax}\\right]^{\\frac ba}=e^{\\frac ba}$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "极限 $\\lim\\limits_{x\\to\\infty}\\left(1-\\dfrac{1}{2x}\\right)^{\\frac x2}$ 的值为（　）。",
+          "options": {
+            "A": "$e$",
+            "B": "$e^{-1}$",
+            "C": "$e^{4}$",
+            "D": "$e^{-\\frac14}$"
+          },
+          "answer": "D",
+          "explanation": "$\\lim\\limits_{x\\to\\infty}\\left(1-\\dfrac1{2x}\\right)^{\\frac x2}=\\lim\\limits_{x\\to\\infty}\\left(1-\\dfrac1{2x}\\right)^{-2x\\cdot\\left(-\\frac14\\right)}=e^{-\\frac14}$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "极限 $\\lim\\limits_{x\\to0}(1-2x)^{\\frac1x}=$（　）。",
+          "options": {
+            "A": "$e^{-2}$",
+            "B": "$e$",
+            "C": "$e^{-1}$",
+            "D": "不存在"
+          },
+          "answer": "A",
+          "explanation": "$\\lim\\limits_{x\\to0}(1-2x)^{\\frac1x}=\\lim\\limits_{x\\to0}\\left[(1-2x)^{\\frac{1}{-2x}}\\right]^{-2}=e^{-2}$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "已知 $\\lim\\limits_{x\\to0}(1+kx)^{\\frac1x}=\\sqrt{e}$, 则 $k$ 的值为（　）。",
+          "options": {
+            "A": "$1$",
+            "B": "$-1$",
+            "C": "$\\dfrac12$",
+            "D": "$2$"
+          },
+          "answer": "C",
+          "explanation": "$\\lim\\limits_{x\\to0}(1+kx)^{\\frac1x}=\\lim\\limits_{x\\to0}(1+kx)^{\\frac{1}{kx}\\cdot k}=e^{k}=e^{\\frac12}$, 故 $k=\\dfrac12$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "下列极限中, 极限值为 $e$ 的是（　）。",
+          "options": {
+            "A": "$\\lim\\limits_{x\\to0}(1+x)^{-\\frac1x}$",
+            "B": "$\\lim\\limits_{x\\to\\infty}\\left(1+\\dfrac1x\\right)^{-x}$",
+            "C": "$\\lim\\limits_{x\\to0}(1-x)^{\\frac1x+2}$",
+            "D": "$\\lim\\limits_{x\\to0}(1-x)^{-\\frac1x}$"
+          },
+          "answer": "D",
+          "explanation": "A $=e^{-1}$；B $=e^{-1}$；C $=e^{-2}$；D $=e$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{\\ln(x+a)-\\ln a}{x}$ $(a>0)$ 的值为（　）。",
+          "options": {
+            "A": "$0$",
+            "B": "$1$",
+            "C": "$a$",
+            "D": "$\\dfrac1a$"
+          },
+          "answer": "D",
+          "explanation": "原式 $=\\lim\\limits_{x\\to0}\\ln\\left(1+\\dfrac xa\\right)^{\\frac1x}=\\ln e^{\\frac1a}=\\dfrac1a$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "$\\lim\\limits_{x\\to0}\\dfrac{\\ln(a+x)+\\ln(a-x)-2\\ln a}{x^{2}}=$（　）。",
+          "options": {
+            "A": "$-\\dfrac{1}{a^{2}}$",
+            "B": "$-\\dfrac1a$",
+            "C": "$\\dfrac{1}{a^{2}}$",
+            "D": "$0$"
+          },
+          "answer": "A",
+          "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{\\ln\\left(1-\\frac{x^{2}}{a^{2}}\\right)}{x^{2}}=\\lim\\limits_{x\\to0}\\dfrac{-\\frac{x^{2}}{a^{2}}}{x^{2}}=-\\dfrac{1}{a^{2}}$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "$\\lim\\limits_{n\\to\\infty}\\left(\\dfrac{n-2}{n+1}\\right)^{n}=$（　）。",
+          "options": {
+            "A": "$e^{-3}$",
+            "B": "$e^{3}$",
+            "C": "$e^{-1}$",
+            "D": "$e$"
+          },
+          "answer": "A",
+          "explanation": "$\\lim\\limits_{n\\to\\infty}\\left(1-\\dfrac{3}{n+1}\\right)^{n}=\\lim\\limits_{n\\to\\infty}\\left(1-\\dfrac{3}{n+1}\\right)^{-\\frac{n+1}{3}\\cdot\\left(-\\frac{3n}{n+1}\\right)}=e^{-3}$。",
           "src": "szu-ocr-gs-a"
         },
         {
@@ -1377,19 +1701,6 @@ var BANK_EXTRA_SZU = {
       "id": "gs_continuity",
       "name": "无穷小与连续性",
       "questions": [
-        {
-          "type": "single",
-          "q": "【对应考点】 “ 初等函数的连续性【试题解答】原式 = tim dn? +2 0 x a = im 1 不 ) x) a x IS怀 | 一 53. 下列各式中正确的是 ( ). (1 分 )",
-          "options": {
-            "A": "一二 B - 1 C4",
-            "B": "limzsint = ] mn xX rn xX丨 x ( A",
-            "C": "tim{ 1-1] = -e",
-            "D": "0 a a a【参考答案】 A Be【对应考点】 im( 1+) =e x"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
         {
           "type": "solve",
           "q": "《高等数学》上综合题 4. 若丨 (x) = “ 一 ,X 大 0 , 求广 (0) 之值 . 0 ,x=0 we o LOLOL Ig lim —— 5 一二万x90 3x 3 5. 设丨 (x) 在 x=1 点附近有定义 , 且在 x=1 点可导 , 个 ( =0. 广 (0 = 2 lim [Sit #6084) x0 x°+xtanx",

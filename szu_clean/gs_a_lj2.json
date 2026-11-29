@@ -289,6 +289,157 @@
       "_dup": "卷面第 35 题与第 23 题完全相同（同一卷内重复排版），此处不重复收录",
       "no": 35,
       "skip": true
+    },
+    {
+      "no": 36,
+      "q": "极限 $\\lim\\limits_{x\\to0}x\\cot x=$（　）。",
+      "options": { "A": "$1$", "B": "$0$", "C": "$e$", "D": "不存在" },
+      "answer": "A",
+      "explanation": "$\\lim\\limits_{x\\to0}x\\cot x=\\lim\\limits_{x\\to0}\\dfrac{x}{\\sin x}\\cos x=\\dfrac11\\cdot1=1$。"
+    },
+    {
+      "no": 37,
+      "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{x-\\sin x}{x+\\sin x}=$（　）。",
+      "options": { "A": "$0$", "B": "$1$", "C": "$-1$", "D": "无法确定" },
+      "answer": "A",
+      "explanation": "$\\lim\\limits_{x\\to0}\\dfrac{1-\\frac{\\sin x}{x}}{1+\\frac{\\sin x}{x}}=\\dfrac{1-1}{1+1}=0$。"
+    },
+    {
+      "no": 38,
+      "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{1-\\cos x}{x^{2}}=$（　）。",
+      "options": { "A": "$\\dfrac12$", "B": "$1$", "C": "$2$", "D": "不存在" },
+      "answer": "A",
+      "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{2\\sin^{2}\\frac x2}{x^{2}}=\\dfrac12\\left(\\lim\\limits_{x\\to0}\\dfrac{\\sin\\frac x2}{\\frac x2}\\right)^{2}=\\dfrac12$。"
+    },
+    {
+      "no": 39,
+      "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{1-\\cos2x}{x\\sin x}=$（　）。",
+      "options": { "A": "$2$", "B": "$1$", "C": "$\\dfrac12$", "D": "不存在" },
+      "answer": "A",
+      "explanation": "$\\lim\\limits_{x\\to0}\\dfrac{2\\sin^{2}x}{x\\sin x}=2\\lim\\limits_{x\\to0}\\dfrac{\\sin x}{x}=2$。"
+    },
+    {
+      "no": 40,
+      "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{2\\arcsin x}{3x}=$（　）。",
+      "options": { "A": "$\\dfrac32$", "B": "$\\dfrac23$", "C": "$2$", "D": "$3$" },
+      "answer": "B",
+      "explanation": "令 $t=\\arcsin x$, 则 $x=\\sin t$, $\\lim\\limits_{x\\to0}\\dfrac{2\\arcsin x}{3x}=\\dfrac23\\lim\\limits_{t\\to0}\\dfrac{t}{\\sin t}=\\dfrac23\\cdot1=\\dfrac23$。"
+    },
+    {
+      "no": 41,
+      "q": "极限 $\\lim\\limits_{x\\to\\pi}\\dfrac{\\sin x}{x-\\pi}=$（　）。",
+      "options": { "A": "$1$", "B": "$0$", "C": "$-1$", "D": "$\\infty$" },
+      "answer": "C",
+      "explanation": "$\\lim\\limits_{x\\to\\pi}\\dfrac{\\sin x}{x-\\pi}=-\\lim\\limits_{x\\to\\pi}\\dfrac{\\sin(x-\\pi)}{x-\\pi}=-1$。"
+    },
+    {
+      "no": 42,
+      "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{\\tan x-\\sin x}{x}=$（　）。",
+      "options": { "A": "$-1$", "B": "$1$", "C": "$0$", "D": "不存在" },
+      "answer": "C",
+      "explanation": "$\\lim\\limits_{x\\to0}\\dfrac{\\tan x-\\sin x}{x}=\\lim\\limits_{x\\to0}\\dfrac{\\sin x}{x}\\left(\\dfrac{1}{\\cos x}-1\\right)=0$。"
+    },
+    {
+      "no": 43,
+      "q": "$\\lim\\limits_{x\\to0}\\dfrac{x^{2}\\sin\\frac2x}{\\tan x}$ 的值是（　）。",
+      "options": { "A": "$1$", "B": "$2$", "C": "$0$", "D": "不存在" },
+      "answer": "C",
+      "explanation": "$\\left|\\sin\\frac2x\\right|\\le1$ 有界, 而 $\\dfrac{x^{2}}{\\tan x}\\to0$, 故极限为 0（无穷小乘有界量）。"
+    },
+    {
+      "no": 44,
+      "q": "下列各式中正确的是（　）。",
+      "options": {
+        "A": "$\\lim\\limits_{x\\to\\infty}\\dfrac{\\sin x}{x}=1$",
+        "B": "$\\lim\\limits_{x\\to\\infty}x\\sin\\dfrac1x=1$",
+        "C": "$\\lim\\limits_{x\\to\\infty}\\left(1-\\dfrac1x\\right)^{x}=-e$",
+        "D": "$\\lim\\limits_{x\\to\\infty}\\left(1+\\dfrac1x\\right)^{x}=-e$"
+      },
+      "answer": "B",
+      "explanation": "$\\lim\\dfrac{\\sin x}{x}=0$；$\\lim\\limits_{x\\to\\infty}x\\sin\\dfrac1x=\\lim\\dfrac{\\sin(1/x)}{1/x}=1$；$\\lim\\left(1-\\frac1x\\right)^{x}=e^{-1}$；$\\lim\\left(1+\\frac1x\\right)^{x}=e$。"
+    },
+    {
+      "no": 45,
+      "q": "$\\lim\\limits_{n\\to\\infty}2^{n}\\sin\\dfrac{x}{2^{n}}=$（　）$(x\\ne0)$。",
+      "options": { "A": "$x$", "B": "$1$", "C": "$0$", "D": "$\\dfrac x2$" },
+      "answer": "A",
+      "explanation": "$\\lim\\limits_{n\\to\\infty}2^{n}\\sin\\dfrac{x}{2^{n}}=\\lim\\limits_{n\\to\\infty}\\dfrac{\\sin\\left(x/2^{n}\\right)}{x/2^{n}}\\cdot x=1\\cdot x=x$。"
+    },
+    {
+      "no": 46,
+      "q": "极限 $\\lim\\limits_{x\\to0}\\left(1+\\dfrac{x}{a}\\right)^{\\frac bx}$ $(a\\ne0,\\ b\\ne0)$ 的值为（　）。",
+      "options": {
+        "A": "$1$", "B": "$\\ln\\dfrac ba$", "C": "$e^{\\frac ba}$", "D": "$\\dfrac{be}{a}$"
+      },
+      "answer": "C",
+      "explanation": "$\\lim\\limits_{x\\to0}\\left(1+\\dfrac xa\\right)^{\\frac bx}=\\lim\\limits_{x\\to0}\\left[\\left(1+\\dfrac xa\\right)^{\\frac ax}\\right]^{\\frac ba}=e^{\\frac ba}$。"
+    },
+    {
+      "no": 47,
+      "q": "极限 $\\lim\\limits_{x\\to\\infty}\\left(1-\\dfrac{1}{2x}\\right)^{\\frac x2}$ 的值为（　）。",
+      "options": { "A": "$e$", "B": "$e^{-1}$", "C": "$e^{4}$", "D": "$e^{-\\frac14}$" },
+      "answer": "D",
+      "explanation": "$\\lim\\limits_{x\\to\\infty}\\left(1-\\dfrac1{2x}\\right)^{\\frac x2}=\\lim\\limits_{x\\to\\infty}\\left(1-\\dfrac1{2x}\\right)^{-2x\\cdot\\left(-\\frac14\\right)}=e^{-\\frac14}$。"
+    },
+    {
+      "no": 48,
+      "q": "极限 $\\lim\\limits_{x\\to0}(1-2x)^{\\frac1x}=$（　）。",
+      "options": { "A": "$e^{-2}$", "B": "$e$", "C": "$e^{-1}$", "D": "不存在" },
+      "answer": "A",
+      "explanation": "$\\lim\\limits_{x\\to0}(1-2x)^{\\frac1x}=\\lim\\limits_{x\\to0}\\left[(1-2x)^{\\frac{1}{-2x}}\\right]^{-2}=e^{-2}$。"
+    },
+    {
+      "_dup": "卷面第 49 题与第 48 题题干完全相同（只调换了选项顺序），此处不重复收录",
+      "no": 49,
+      "skip": true
+    },
+    {
+      "no": 50,
+      "q": "已知 $\\lim\\limits_{x\\to0}(1+kx)^{\\frac1x}=\\sqrt{e}$, 则 $k$ 的值为（　）。",
+      "options": { "A": "$1$", "B": "$-1$", "C": "$\\dfrac12$", "D": "$2$" },
+      "answer": "C",
+      "explanation": "$\\lim\\limits_{x\\to0}(1+kx)^{\\frac1x}=\\lim\\limits_{x\\to0}(1+kx)^{\\frac{1}{kx}\\cdot k}=e^{k}=e^{\\frac12}$, 故 $k=\\dfrac12$。"
+    },
+    {
+      "no": 51,
+      "q": "下列极限中, 极限值为 $e$ 的是（　）。",
+      "options": {
+        "A": "$\\lim\\limits_{x\\to0}(1+x)^{-\\frac1x}$",
+        "B": "$\\lim\\limits_{x\\to\\infty}\\left(1+\\dfrac1x\\right)^{-x}$",
+        "C": "$\\lim\\limits_{x\\to0}(1-x)^{\\frac1x+2}$",
+        "D": "$\\lim\\limits_{x\\to0}(1-x)^{-\\frac1x}$"
+      },
+      "answer": "D",
+      "explanation": "A $=e^{-1}$；B $=e^{-1}$；C $=e^{-2}$；D $=e$。"
+    },
+    {
+      "no": 52,
+      "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{\\ln(x+a)-\\ln a}{x}$ $(a>0)$ 的值为（　）。",
+      "options": { "A": "$0$", "B": "$1$", "C": "$a$", "D": "$\\dfrac1a$" },
+      "answer": "D",
+      "explanation": "原式 $=\\lim\\limits_{x\\to0}\\ln\\left(1+\\dfrac xa\\right)^{\\frac1x}=\\ln e^{\\frac1a}=\\dfrac1a$。"
+    },
+    {
+      "_dup": "卷面第 53 题与第 44 题完全相同（同一卷内重复排版），此处不重复收录",
+      "no": 53,
+      "skip": true
+    },
+    {
+      "no": 54,
+      "q": "$\\lim\\limits_{x\\to0}\\dfrac{\\ln(a+x)+\\ln(a-x)-2\\ln a}{x^{2}}=$（　）。",
+      "options": {
+        "A": "$-\\dfrac{1}{a^{2}}$", "B": "$-\\dfrac1a$",
+        "C": "$\\dfrac{1}{a^{2}}$", "D": "$0$"
+      },
+      "answer": "A",
+      "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{\\ln\\left(1-\\frac{x^{2}}{a^{2}}\\right)}{x^{2}}=\\lim\\limits_{x\\to0}\\dfrac{-\\frac{x^{2}}{a^{2}}}{x^{2}}=-\\dfrac{1}{a^{2}}$。"
+    },
+    {
+      "no": 55,
+      "q": "$\\lim\\limits_{n\\to\\infty}\\left(\\dfrac{n-2}{n+1}\\right)^{n}=$（　）。",
+      "options": { "A": "$e^{-3}$", "B": "$e^{3}$", "C": "$e^{-1}$", "D": "$e$" },
+      "answer": "A",
+      "explanation": "$\\lim\\limits_{n\\to\\infty}\\left(1-\\dfrac{3}{n+1}\\right)^{n}=\\lim\\limits_{n\\to\\infty}\\left(1-\\dfrac{3}{n+1}\\right)^{-\\frac{n+1}{3}\\cdot\\left(-\\frac{3n}{n+1}\\right)}=e^{-3}$。"
     }
   ]
 }
