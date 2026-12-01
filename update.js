@@ -20,7 +20,7 @@
 
   /* 本地主程序版本。必须和 index.html 里 #pmVerText 的初始文案一致，
      _proto/publish_update.js 会校验这两处，不一致直接报错。 */
-  var LOCAL_VERSION = "2026.11.29-1451";
+  var LOCAL_VERSION = "2026.12.01-1115";
 
   /* 默认更新源。
      本地版不预设任何公网地址 —— 更新源改由「我的 → 其他」里填电脑地址，
