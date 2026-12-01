@@ -19,28 +19,6 @@ var BANK_EXTRA_SZU = {
           "src": "szu-ocr-phy"
         },
         {
-          "type": "judge",
-          "q": "质点做圆周运动时, 它的加速度方向一定指向圆心。",
-          "options": {
-            "A": "正确",
-            "B": "错误"
-          },
-          "answer": "B",
-          "explanation": "错误。只有匀速圆周运动加速度才指向圆心；一般圆周运动还有切向加速度, 合加速度不指向圆心。",
-          "src": "szu-ocr-phy"
-        },
-        {
-          "type": "judge",
-          "q": "角速度的量纲为 $LT^{-1}$。",
-          "options": {
-            "A": "正确",
-            "B": "错误"
-          },
-          "answer": "B",
-          "explanation": "错误。角速度 $\\omega=\\dfrac{d\\theta}{dt}$ 的量纲为 $T^{-1}$；$LT^{-1}$ 是速度的量纲。",
-          "src": "szu-ocr-phy"
-        },
-        {
           "type": "single",
           "q": "一质点在平面上做圆周运动, 其瞬时速度为 $\\vec v$, 瞬时速率为 $v$, 某时间段内的平均速度为 $\\bar{\\vec v}$, 平均速率为 $\\bar v$, 它们之间的关系是（　）。",
           "options": {
@@ -65,18 +43,57 @@ var BANK_EXTRA_SZU = {
           "answer": "C",
           "explanation": "$x=12+\\int_0^{t}\\left(4+\\tau^{2}\\right)d\\tau=12+4t+\\dfrac13t^{3}$。",
           "src": "szu-ocr-phy"
+        }
+      ]
+    },
+    {
+      "id": "phy_projectile",
+      "name": "抛体运动与圆周运动",
+      "questions": [
+        {
+          "type": "judge",
+          "q": "质点做圆周运动时, 它的加速度方向一定指向圆心。",
+          "options": {
+            "A": "正确",
+            "B": "错误"
+          },
+          "answer": "B",
+          "explanation": "错误。只有匀速圆周运动加速度才指向圆心；一般圆周运动还有切向加速度, 合加速度不指向圆心。",
+          "src": "szu-ocr-phy"
+        },
+        {
+          "type": "judge",
+          "q": "角速度的量纲为 $LT^{-1}$。",
+          "options": {
+            "A": "正确",
+            "B": "错误"
+          },
+          "answer": "B",
+          "explanation": "错误。角速度 $\\omega=\\dfrac{d\\theta}{dt}$ 的量纲为 $T^{-1}$；$LT^{-1}$ 是速度的量纲。",
+          "src": "szu-ocr-phy"
+        },
+        {
+          "type": "judge",
+          "q": "做定轴转动的刚体, 除转轴外, 其上各点的角速度都是相同的。",
+          "options": {
+            "A": "正确",
+            "B": "错误"
+          },
+          "answer": "A",
+          "explanation": "正确。定轴转动时角速度是刚体的整体量, 各点角速度相同（线速度 $v=\\omega r$ 才随到轴距离不同）。",
+          "src": "szu-ocr-phy"
         },
         {
           "type": "single",
-          "q": "对一质点施以恒定合外力, 则该质点（　）。",
+          "q": "质点做圆周运动时, 它的（　）。",
           "options": {
-            "A": "沿着恒定合外力的方向运动",
-            "B": "速率变得越来越大",
-            "C": "一定做匀变速直线运动",
-            "D": "速度变化的方向与恒定合外力的方向相同"
+            "A": "切向加速度一定改变, 法向加速度也改变",
+            "B": "切向加速度可能不变, 法向加速度一定改变",
+            "C": "切向加速度可能不变, 法向加速度不变",
+            "D": "切向加速度一定不变, 法向加速度不变"
           },
-          "answer": "D",
-          "explanation": "恒定合外力 → 加速度恒定且与力同向, 由 $\\Delta\\vec v=\\vec a\\,t$ 知速度变化方向与力同向。但初速度可以不沿力方向（如抛体运动）, 故 A、C 不一定成立；速率也可能先减小后增大, B 不一定。",
+          "answer": "B",
+          "explanation": "法向加速度 $a_n=\\frac{v^{2}}{R}$ 方向始终指向圆心, 随位置变化, 一定改变；切向加速度 $a_t=\\frac{dv}{dt}$ 在匀变速圆周运动中不变, 故只是「可能不变」。",
           "src": "szu-ocr-phy"
         },
         {
@@ -90,19 +107,6 @@ var BANK_EXTRA_SZU = {
           },
           "answer": "B",
           "explanation": "下滑中速率增大, 向心加速度 $\\frac{v^{2}}{R}$ 增大；轨道支持力 $N=mg\\cos\\theta+\\frac{mv^{2}}{R}$ 随速率增大而增大。合外力还包含切向分量, 不指向圆心。",
-          "src": "szu-ocr-phy"
-        },
-        {
-          "type": "single",
-          "q": "关于力矩, 下列说法中正确的是（　）。",
-          "options": {
-            "A": "对某一定轴的力矩大小与力的作用方向无关",
-            "B": "对某一定轴的力矩大小与力的作用点位置无关",
-            "C": "一对作用力和反作用力对同一轴的力矩之和不为零",
-            "D": "对绕某一定轴转动刚体而言, 内力矩不改变刚体的角加速度"
-          },
-          "answer": "D",
-          "explanation": "内力矩成对出现且对同一轴之和为零, 不改变刚体的角加速度；力矩大小与力的大小、方向及作用点都有关。",
           "src": "szu-ocr-phy"
         }
       ]
@@ -134,12 +138,25 @@ var BANK_EXTRA_SZU = {
           "answer": "B",
           "explanation": "$W=\\int_{r_1}^{r_2}\\dfrac{Gm_1m_2}{r^{2}}dr=Gm_1m_2\\left(\\dfrac{1}{r_1}-\\dfrac{1}{r_2}\\right)$, 也等于引力势能减少量 $-\\Delta E_p$。",
           "src": "szu-ocr-phy"
+        },
+        {
+          "type": "single",
+          "q": "下列说法中正确的是（　）。",
+          "options": {
+            "A": "质点组总动量的改变与内力有关",
+            "B": "质点组总动能的改变与内力做功无关",
+            "C": "质点组机械能的改变与合外力做功无关",
+            "D": "质点组机械能的改变与保守内力做功无关"
+          },
+          "answer": "D",
+          "explanation": "保守内力的功已计入势能变化, 故机械能的改变只与非保守力（含外力与非保守内力）做功有关, 与保守内力做功无关。总动量改变只取决于外力；总动能的改变与内力做功有关。",
+          "src": "szu-ocr-phy"
         }
       ]
     },
     {
-      "id": "phy_newton2",
-      "name": "牛顿运动定律与受力分析",
+      "id": "phy_work",
+      "name": "功与动能定理",
       "questions": [
         {
           "type": "judge",
@@ -150,6 +167,30 @@ var BANK_EXTRA_SZU = {
           },
           "answer": "A",
           "explanation": "正确。这正是保守力（重力、弹力、万有引力、静电力）的定义性性质。",
+          "src": "szu-ocr-phy"
+        },
+        {
+          "type": "judge",
+          "q": "一对作用力和反作用力所做功的代数和一定为零。",
+          "options": {
+            "A": "正确",
+            "B": "错误"
+          },
+          "answer": "B",
+          "explanation": "错误。作用力与反作用力大小相等方向相反, 但两个力的作用点位移一般不同, 做功之和不必为零（例如摩擦力对相对滑动的两物体做的功之和为负）。",
+          "src": "szu-ocr-phy"
+        },
+        {
+          "type": "single",
+          "q": "下列说法中正确的是（　）。",
+          "options": {
+            "A": "摩擦力做功与路径无关",
+            "B": "保守力做正功, 系统内相应的势能增加",
+            "C": "一对作用力和反作用力所做功的代数和必为零",
+            "D": "质点运动经一闭合路径, 保守力对质点做的功为零"
+          },
+          "answer": "D",
+          "explanation": "保守力沿任意闭合路径做功为零, 这是保守力的定义性性质；摩擦力做功与路径有关；保守力做正功时势能减少；作用力与反作用力的功之和一般不为零（作用点位移不同）。",
           "src": "szu-ocr-phy"
         }
       ]
@@ -167,62 +208,6 @@ var BANK_EXTRA_SZU = {
           },
           "answer": "A",
           "explanation": "正确。由动量定理 $\\vec I=\\int\\vec F\\,dt=\\Delta\\vec p$, 冲量方向即动量变化的方向。",
-          "src": "szu-ocr-phy"
-        }
-      ]
-    },
-    {
-      "id": "phy_friction",
-      "name": "摩擦力与超重失重",
-      "questions": [
-        {
-          "type": "judge",
-          "q": "一对作用力和反作用力所做功的代数和一定为零。",
-          "options": {
-            "A": "正确",
-            "B": "错误"
-          },
-          "answer": "B",
-          "explanation": "错误。作用力与反作用力大小相等方向相反, 但两个力的作用点位移一般不同, 做功之和不必为零（例如摩擦力对相对滑动的两物体做的功之和为负）。",
-          "src": "szu-ocr-phy"
-        },
-        {
-          "type": "single",
-          "q": "一段路面水平的公路, 转弯处轨道半径为 $R$, 汽车轮胎与路面间的摩擦因数为 $\\mu$, 要使汽车不至于发生侧向打滑, 汽车在该处的行驶速率（　）。",
-          "options": {
-            "A": "不得小于 $\\sqrt{\\mu gR}$",
-            "B": "不得大于 $\\sqrt{\\mu gR}$",
-            "C": "必须等于 $\\sqrt{\\mu gR}$",
-            "D": "由汽车的质量决定"
-          },
-          "answer": "B",
-          "explanation": "转弯所需向心力由静摩擦力提供：$\\dfrac{mv^{2}}{R}\\le\\mu mg$, 得 $v\\le\\sqrt{\\mu gR}$, 与质量无关。",
-          "src": "szu-ocr-phy"
-        },
-        {
-          "type": "single",
-          "q": "用水平力 $F_N$ 把一个物体压着靠在粗糙的竖直墙面上保持静止。当 $F_N$ 逐渐增大时, 物体所受的静摩擦力 $F_f$ 的大小（　）。",
-          "options": {
-            "A": "不为零, 但保持不变",
-            "B": "随着水平力 $F_N$ 成正比地增大",
-            "C": "随着水平力 $F_N$ 成反比地增大",
-            "D": "先随着水平力 $F_N$ 增大, 达到某一最大值后, 保持不变"
-          },
-          "answer": "A",
-          "explanation": "物体静止, 竖直方向重力与静摩擦力平衡: $F_f=mg$, 与 $F_N$ 无关；$F_N$ 只影响最大静摩擦力 $f_{max}=\\mu F_N$ 的上限, 只要不滑动, $F_f$ 就不变。",
-          "src": "szu-ocr-phy"
-        },
-        {
-          "type": "single",
-          "q": "下列说法中正确的是（　）。",
-          "options": {
-            "A": "摩擦力做功与路径无关",
-            "B": "保守力做正功, 系统内相应的势能增加",
-            "C": "一对作用力和反作用力所做功的代数和必为零",
-            "D": "质点运动经一闭合路径, 保守力对质点做的功为零"
-          },
-          "answer": "D",
-          "explanation": "保守力沿任意闭合路径做功为零, 这是保守力的定义性性质；摩擦力做功与路径有关；保守力做正功时势能减少；作用力与反作用力的功之和一般不为零（作用点位移不同）。",
           "src": "szu-ocr-phy"
         }
       ]
@@ -257,6 +242,19 @@ var BANK_EXTRA_SZU = {
         },
         {
           "type": "single",
+          "q": "关于力矩, 下列说法中正确的是（　）。",
+          "options": {
+            "A": "对某一定轴的力矩大小与力的作用方向无关",
+            "B": "对某一定轴的力矩大小与力的作用点位置无关",
+            "C": "一对作用力和反作用力对同一轴的力矩之和不为零",
+            "D": "对绕某一定轴转动刚体而言, 内力矩不改变刚体的角加速度"
+          },
+          "answer": "D",
+          "explanation": "内力矩成对出现且对同一轴之和为零, 不改变刚体的角加速度；力矩大小与力的大小、方向及作用点都有关。",
+          "src": "szu-ocr-phy"
+        },
+        {
+          "type": "single",
           "q": "均匀细棒 $OA$ 可绕垂直纸面的固定光滑轴 $O$ 转动。细棒从水平位置由静止开始自由下落, 摆动到竖直位置的过程中, 下述说法中正确的是（　）。",
           "options": {
             "A": "角速度从小到大, 角加速度不变",
@@ -271,50 +269,52 @@ var BANK_EXTRA_SZU = {
       ]
     },
     {
-      "id": "phy_projectile",
-      "name": "抛体运动与圆周运动",
+      "id": "phy_friction",
+      "name": "摩擦力与超重失重",
       "questions": [
         {
-          "type": "judge",
-          "q": "做定轴转动的刚体, 除转轴外, 其上各点的角速度都是相同的。",
+          "type": "single",
+          "q": "一段路面水平的公路, 转弯处轨道半径为 $R$, 汽车轮胎与路面间的摩擦因数为 $\\mu$, 要使汽车不至于发生侧向打滑, 汽车在该处的行驶速率（　）。",
           "options": {
-            "A": "正确",
-            "B": "错误"
+            "A": "不得小于 $\\sqrt{\\mu gR}$",
+            "B": "不得大于 $\\sqrt{\\mu gR}$",
+            "C": "必须等于 $\\sqrt{\\mu gR}$",
+            "D": "由汽车的质量决定"
           },
-          "answer": "A",
-          "explanation": "正确。定轴转动时角速度是刚体的整体量, 各点角速度相同（线速度 $v=\\omega r$ 才随到轴距离不同）。",
+          "answer": "B",
+          "explanation": "转弯所需向心力由静摩擦力提供：$\\dfrac{mv^{2}}{R}\\le\\mu mg$, 得 $v\\le\\sqrt{\\mu gR}$, 与质量无关。",
           "src": "szu-ocr-phy"
         },
         {
           "type": "single",
-          "q": "质点做圆周运动时, 它的（　）。",
+          "q": "用水平力 $F_N$ 把一个物体压着靠在粗糙的竖直墙面上保持静止。当 $F_N$ 逐渐增大时, 物体所受的静摩擦力 $F_f$ 的大小（　）。",
           "options": {
-            "A": "切向加速度一定改变, 法向加速度也改变",
-            "B": "切向加速度可能不变, 法向加速度一定改变",
-            "C": "切向加速度可能不变, 法向加速度不变",
-            "D": "切向加速度一定不变, 法向加速度不变"
+            "A": "不为零, 但保持不变",
+            "B": "随着水平力 $F_N$ 成正比地增大",
+            "C": "随着水平力 $F_N$ 成反比地增大",
+            "D": "先随着水平力 $F_N$ 增大, 达到某一最大值后, 保持不变"
           },
-          "answer": "B",
-          "explanation": "法向加速度 $a_n=\\frac{v^{2}}{R}$ 方向始终指向圆心, 随位置变化, 一定改变；切向加速度 $a_t=\\frac{dv}{dt}$ 在匀变速圆周运动中不变, 故只是「可能不变」。",
+          "answer": "A",
+          "explanation": "物体静止, 竖直方向重力与静摩擦力平衡: $F_f=mg$, 与 $F_N$ 无关；$F_N$ 只影响最大静摩擦力 $f_{max}=\\mu F_N$ 的上限, 只要不滑动, $F_f$ 就不变。",
           "src": "szu-ocr-phy"
         }
       ]
     },
     {
-      "id": "phy_work",
-      "name": "功与动能定理",
+      "id": "phy_newton2",
+      "name": "牛顿运动定律与受力分析",
       "questions": [
         {
           "type": "single",
-          "q": "下列说法中正确的是（　）。",
+          "q": "对一质点施以恒定合外力, 则该质点（　）。",
           "options": {
-            "A": "质点组总动量的改变与内力有关",
-            "B": "质点组总动能的改变与内力做功无关",
-            "C": "质点组机械能的改变与合外力做功无关",
-            "D": "质点组机械能的改变与保守内力做功无关"
+            "A": "沿着恒定合外力的方向运动",
+            "B": "速率变得越来越大",
+            "C": "一定做匀变速直线运动",
+            "D": "速度变化的方向与恒定合外力的方向相同"
           },
           "answer": "D",
-          "explanation": "保守内力的功已计入势能变化, 故机械能的改变只与非保守力（含外力与非保守内力）做功有关, 与保守内力做功无关。总动量改变只取决于外力；总动能的改变与内力做功有关。",
+          "explanation": "恒定合外力 → 加速度恒定且与力同向, 由 $\\Delta\\vec v=\\vec a\\,t$ 知速度变化方向与力同向。但初速度可以不沿力方向（如抛体运动）, 故 A、C 不一定成立；速率也可能先减小后增大, B 不一定。",
           "src": "szu-ocr-phy"
         }
       ]
@@ -587,6 +587,19 @@ var BANK_EXTRA_SZU = {
         },
         {
           "type": "single",
+          "q": "设 $f(x)$ 为定义在 $(-l,l)$ 内的奇函数, 若 $f(x)$ 在 $(0,l)$ 内单调增加, 则 $f(x)$ 在 $(-l,0)$ 内（　）。",
+          "options": {
+            "A": "单调增加",
+            "B": "单调递减",
+            "C": "先增加后递减",
+            "D": "先递减后增加"
+          },
+          "answer": "A",
+          "explanation": "任取 $x_1,x_2\\in(-l,0)$, $x_1<x_2$, 则 $-x_1,-x_2\\in(0,l)$ 且 $-x_2<-x_1$, 由奇函数得 $f(x_1)<f(x_2)$, 故也单调增加。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
           "q": "函数 $f(x)=\\frac{\\sqrt{1+x^2}+x-1}{\\sqrt{1+x^2}+x+1}$ $(x\\in R)$ 为（　）。",
           "options": {
             "A": "奇函数",
@@ -596,6 +609,19 @@ var BANK_EXTRA_SZU = {
           },
           "answer": "A",
           "explanation": "计算 $f(-x)+f(x)$ 得 0, 故 $f(-x)=-f(x)$, $f(x)$ 是奇函数。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "函数 $f(x)=e^{-x}\\cos x$ 在 $[0,\\infty)$ 内是（　）。",
+          "options": {
+            "A": "奇函数",
+            "B": "偶函数",
+            "C": "单调函数",
+            "D": "有界函数"
+          },
+          "answer": "D",
+          "explanation": "$f(-x)=e^{x}\\cos x\\ne\\pm f(x)$, 故非奇非偶；由图像知无单调性；$|f(x)|\\le e^{-x}\\le1$, 故有界。",
           "src": "szu-ocr-gs-a"
         },
         {
@@ -1341,6 +1367,324 @@ var BANK_EXTRA_SZU = {
         },
         {
           "type": "solve",
+          "q": "设 $f(x)$ 在 $x=1$ 点附近有定义, 且在 $x=1$ 点可导, $f(1)=0$, $f'(1)=2$, 求 $\\lim\\limits_{x\\to0}\\dfrac{f(\\sin^{2}x+\\cos x)}{x^{2}+x\\tan x}$。",
+          "options": {},
+          "answer": "",
+          "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{f(\\sin^{2}x+\\cos x)-f(1)}{\\sin^{2}x+\\cos x-1}\\cdot\\dfrac{\\sin^{2}x+\\cos x-1}{x^{2}+x\\tan x}=f'(1)\\cdot\\lim\\limits_{x\\to0}\\dfrac{\\frac{\\sin^{2}x}{x^{2}}+\\frac{\\cos x-1}{x^{2}}}{1+\\frac{\\tan x}{x}}=\\dfrac12$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设 $f(x)$ 有二阶连续导数, 当 $x\\to0$ 时, $F(x)=\\displaystyle\\int_0^{x}(x^{2}-t^{2})f''(t)\\,dt$ 的导数是 $x^{2}$ 的等价无穷小, 求 $f''(0)$。",
+          "options": {},
+          "answer": "",
+          "explanation": "$F'(x)=\\left[x^{2}\\int_0^{x}f''(t)dt-\\int_0^{x}t^{2}f''(t)dt\\right]'=2x\\int_0^{x}f''(t)dt$。由 $\\lim\\limits_{x\\to0}\\dfrac{F'(x)}{x^{2}}=\\lim\\limits_{x\\to0}\\dfrac{2x\\int_0^{x}f''(t)dt}{x^{2}}=\\lim\\limits_{x\\to0}\\dfrac{2\\int_0^{x}f''(t)dt}{x}=\\lim\\limits_{x\\to0}\\dfrac{2f''(x)}{1}=1$, 又 $f$ 有二阶连续导数, 得 $f''(0)=\\lim\\limits_{x\\to0}f''(x)=\\dfrac12$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "求极限 $\\lim\\limits_{n\\to\\infty}\\displaystyle\\int_0^{1}\\dfrac{x^{n}e^{x}}{e^{x}+1}dx$。",
+          "options": {},
+          "answer": "",
+          "explanation": "由于 $0\\le\\dfrac{x^{n}e^{x}}{e^{x}+1}\\le x^{n}$, $x\\in[0,1]$, 故 $0\\le\\lim\\limits_{n\\to\\infty}\\int_0^{1}\\dfrac{x^{n}e^{x}}{e^{x}+1}dx\\le\\lim\\limits_{n\\to\\infty}\\int_0^{1}x^{n}dx=\\lim\\limits_{n\\to\\infty}\\dfrac{1}{n+1}=0$, 由夹逼准则原极限 $=0$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "求极限 $\\lim\\limits_{x\\to+\\infty}\\dfrac1x\\displaystyle\\int_0^{x}\\left(t-[t]\\right)dt$, 其中 $[t]$ 为不超过 $t$ 的最大整数。",
+          "options": {},
+          "answer": "",
+          "explanation": "由 $0\\le t-[t]<1$ 得 $\\dfrac{1}{[x]+1}\\cdot\\dfrac{[x]}{2}=\\dfrac{\\int_0^{[x]}(t-[t])dt}{[x]+1}\\le\\dfrac{\\int_0^{x}(t-[t])dt}{x}\\le\\dfrac{\\int_0^{[x]+1}(t-[t])dt}{[x]}=\\dfrac{1}{[x]}\\cdot\\dfrac{[x]+1}{2}$, 两端极限均为 $\\dfrac12$, 故由夹逼准则原极限 $=\\dfrac12$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "当 $x\\to0$ 时, $x(x+\\sin x)$ 与 $x^{2}$ 比较是（　）。",
+          "options": {
+            "A": "同阶但不等价无穷小",
+            "B": "等价无穷小",
+            "C": "高阶无穷小",
+            "D": "低阶无穷小"
+          },
+          "answer": "A",
+          "explanation": "$\\lim\\limits_{x\\to0}\\dfrac{x(x+\\sin x)}{x^{2}}=\\lim\\limits_{x\\to0}\\left(1+\\dfrac{\\sin x}{x}\\right)=2$, 极限为非零常数且不为 1, 故为同阶但不等价无穷小。",
+          "src": "szu-ocr-gs-c"
+        },
+        {
+          "type": "solve",
+          "q": "求极限 $\\lim\\limits_{x\\to\\infty}\\left(\\dfrac{x+3}{x-1}\\right)^{x}=$ ________。",
+          "options": {},
+          "answer": "",
+          "explanation": "答案：$e^{4}$。因为 $\\dfrac{x+3}{x-1}=1+\\dfrac{4}{x-1}$, 故原式 $=\\lim\\limits_{x\\to\\infty}\\left[\\left(1+\\dfrac{4}{x-1}\\right)^{\\frac{x-1}{4}}\\right]^{\\frac{4x}{x-1}}=e^{4}$。",
+          "src": "szu-ocr-gs-c"
+        },
+        {
+          "type": "solve",
+          "q": "求极限 $\\lim\\limits_{x\\to2}\\dfrac{x^{2}-3x+2}{x^{2}-4}$。",
+          "options": {},
+          "answer": "",
+          "explanation": "$\\dfrac00$ 型, 用洛必达法则：原式 $=\\lim\\limits_{x\\to2}\\dfrac{2x-3}{2x}=\\dfrac14$。",
+          "src": "szu-ocr-gs-c"
+        },
+        {
+          "type": "solve",
+          "q": "求极限 $\\lim\\limits_{x\\to0}\\left(\\dfrac{1}{\\sin x}-\\dfrac1x\\right)$。",
+          "options": {},
+          "answer": "",
+          "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{x-\\sin x}{x\\sin x}=\\lim\\limits_{x\\to0}\\dfrac{1-\\cos x}{\\sin x+x\\cos x}=\\lim\\limits_{x\\to0}\\dfrac{\\sin x}{2\\cos x-x\\sin x}=0$。",
+          "src": "szu-ocr-gs-c"
+        },
+        {
+          "type": "solve",
+          "q": "求极限 $\\lim\\limits_{x\\to+\\infty}\\dfrac{e^{x}}{\\left(1+\\frac1x\\right)^{x^{2}}}$。",
+          "options": {},
+          "answer": "",
+          "explanation": "原式 $=\\lim\\limits_{x\\to+\\infty}e^{x-x^{2}\\ln\\left(1+\\frac1x\\right)}=\\lim\\limits_{x\\to+\\infty}e^{x\\left[1-x\\ln\\left(1+\\frac1x\\right)\\right]}$。令 $t=\\dfrac1x\\to0^{+}$, 则 $\\lim\\limits_{t\\to0^{+}}\\dfrac{1-\\frac{\\ln(1+t)}{t}}{t}=\\lim\\limits_{t\\to0^{+}}\\dfrac{t-\\ln(1+t)}{t^{2}}=\\lim\\limits_{t\\to0^{+}}\\dfrac{1-\\frac{1}{1+t}}{2t}=\\lim\\limits_{t\\to0^{+}}\\dfrac{t}{2t(1+t)}=\\dfrac12$, 所以原式 $=e^{\\frac12}$。",
+          "src": "szu-ocr-gs-c"
+        }
+      ]
+    },
+    {
+      "id": "gs_mvt",
+      "name": "中值定理与导数应用",
+      "questions": [
+        {
+          "type": "single",
+          "q": "两条水平渐近线 , 两条饭广添近经。 7. R 园 [ 子) rere 23 (",
+          "options": {
+            "A": "polis x#-} (buy (8) / = - 仪胡的0, 工二一 | vitx-1 oo eed () /=1 vz x7 dy",
+            "B": "- (",
+            "C": "0",
+            "D": "f(x)= fF an 0, xs0 11. 设 / = 乙 +4 -3x-1, WHR SC 〔《 ) . ("
+          },
+          "answer": "",
+          "explanation": "",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "证明题：设 $f(x)$ 可导, 试证 $f(x)$ 的两个零点之间一定有 $f(x)+f'(x)$ 的零点。",
+          "options": {},
+          "answer": "",
+          "explanation": "设 $x_1,x_2$ 为 $f(x)$ 的两个零点, 构造辅助函数 $g(x)=e^{x}f(x)$, 则 $g(x_1)=g(x_2)=0$。从而可以对 $g(x)$ 在 $x_1,x_2$ 之间使用罗尔定理, 所以存在 $\\xi$ 在 $x_1,x_2$ 之间, 使得 $g'(\\xi)=0$, 也即 $e^{\\xi}\\left[f(\\xi)+f'(\\xi)\\right]=0$, 故 $f(\\xi)+f'(\\xi)=0$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设 $f(x),g(x)$ 都在 $[a,b]$ 上连续, 且在 $(a,b)$ 内可微, 对于 $(a,b)$ 内的 $x$ 有 $g'(x)\\ne0$, 则在 $(a,b)$ 内至少存在一点 $\\xi$, 使 $\\dfrac{f'(\\xi)}{g'(\\xi)}=\\dfrac{f(\\xi)-f(a)}{g(b)-g(\\xi)}$。",
+          "options": {},
+          "answer": "",
+          "explanation": "令 $\\varphi(x)=\\left[f(a)-f(x)\\right]\\left[g(b)-g(x)\\right]$。由已知 $\\varphi(x)$ 在 $[a,b]$ 上连续, 在 $(a,b)$ 内可微, 且 $\\varphi(a)=\\varphi(b)=0$, 由罗尔定理, 存在 $\\xi\\in(a,b)$ 使 $\\varphi'(\\xi)=0$, 即 $-f'(\\xi)\\left[g(b)-g(\\xi)\\right]+\\left[f(a)-f(\\xi)\\right]\\left[-g'(\\xi)\\right]=0$。由于对 $(a,b)$ 内的 $x$ 有 $g'(x)\\ne0$, 从而 $g(b)-g(\\xi)=g'(\\xi_1)(b-\\xi)\\ne0,\\ \\xi_1\\in(\\xi,b)$, 因而原式成立。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设 $y=f(x)$ 是区间 $[0,1]$ 上任一非负连续函数。(1) 证明存在 $x_0\\in(0,1)$, 使得在 $[0,x_0]$ 上以 $f(x_0)$ 为高的矩形面积等于在区间 $[x_0,1]$ 上以 $y=f(x)$ 为曲边的曲边梯形面积。(2) 设 $f(x)$ 在 $(0,1)$ 可导, 且 $f'(x)>-\\dfrac{2f(x)}{x}$, 证明 (1) 中的 $x_0$ 是唯一的。",
+          "options": {},
+          "answer": "",
+          "explanation": "(1) 令 $g(x)=x\\int_x^{1}f(t)dt$, 因 $g(0)=0$, $g(1)=0$, 且 $g(x)$ 在 $[0,1]$ 上连续、在 $(0,1)$ 内可导, 由罗尔定理存在 $x_0\\in(0,1)$ 使 $g'(x_0)=\\int_{x_0}^{1}f(t)dt-x_0f(x_0)=0$, 即 $\\int_{x_0}^{1}f(t)dt=x_0f(x_0)$, 结论成立。(2) 由 $f'(x)>-\\dfrac{2f(x)}{x}$ 得 $2f(x)+xf'(x)>0$；而 $g'(x)=\\int_x^{1}f(t)dt-xf(x)$, 故 $g''(x)=-f(x)-f(x)-xf'(x)=-\\left[2f(x)+xf'(x)\\right]<0$, 即 $g'(x)$ 严格单调递减, 故零点唯一。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设 $f(x)$ 在 $(a,b)$ 内的点 $x_0$ 处取得最大值, 且 $|f''(x)|\\le K\\ (a\\le x\\le b)$。证明：$|f'(a)|+|f'(b)|\\le K(b-a)$。",
+          "options": {},
+          "answer": "",
+          "explanation": "因 $x_0$ 是最大值点, $f'(x_0)=0$。在 $[a,x_0]$ 上对 $f'$ 应用拉格朗日定理：$f'(x_0)-f'(a)=f''(\\xi_1)(x_0-a)\\ (a<\\xi_1<x_0)$, 即 $f'(a)=f''(\\xi_1)(a-x_0)$, 故 $|f'(a)|\\le K(x_0-a)$；同样在 $[x_0,b]$ 上 $f'(b)=f''(\\xi_2)(b-x_0)\\ (x_0<\\xi_2<b)$, 故 $|f'(b)|\\le K(b-x_0)$。两式相加即得结论。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设函数 $f(x)$ 在 $[0,1]$ 上有二阶连续导数, 且 $f(0)=f(1)=0$, 而 $f(x)\\ne0,\\ x\\in(0,1)$, 求证：$\\displaystyle\\int_0^{1}\\left|\\dfrac{f''(x)}{f(x)}\\right|dx\\ge4$。",
+          "options": {},
+          "answer": "",
+          "explanation": "由已知存在 $c\\in(0,1)$ 使 $|f(c)|=\\max|f(x)|=M>0$, 故 $\\int_0^{1}\\left|\\dfrac{f''(x)}{f(x)}\\right|dx\\ge\\dfrac1M\\int_0^{1}|f''(x)|dx$。$f(x)$ 在 $[0,c]$ 上满足拉格朗日条件, 故 $f(c)-f(0)=f'(\\xi_1)c\\ (\\xi_1\\in(0,c))$, 即 $f'(\\xi_1)=\\dfrac Mc$；同理 $-f(c)=f(1)-f(c)=f'(\\xi_2)(1-c)\\ (\\xi_2\\in(c,1))$, 即 $f'(\\xi_2)=\\dfrac{-M}{1-c}$。于是 $\\int_0^{1}\\left|\\dfrac{f''(x)}{f(x)}\\right|dx\\ge\\dfrac1M\\left|\\int_{\\xi_1}^{\\xi_2}f''(x)dx\\right|=\\dfrac1M|f'(\\xi_2)-f'(\\xi_1)|=\\dfrac1M\\left|\\dfrac{-M}{1-c}-\\dfrac Mc\\right|=\\dfrac{1}{c(1-c)}\\ge4$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设 $f(x)=e^{x}$。(1) 求满足 $f(x+h)-f(x)=hf'(x+\\theta h)\\ (0<\\theta<1)$ 的 $\\theta$（用 $x,h$ 表示）；(2) 求 $\\lim\\limits_{h\\to0}\\theta$。",
+          "options": {},
+          "answer": "",
+          "explanation": "(1) $e^{x+h}-e^{x}=he^{x+\\theta h}$, 所以 $\\theta=\\dfrac1h\\ln\\dfrac{e^{h}-1}{h}$。(2) $\\lim\\limits_{h\\to0}\\theta=\\lim\\limits_{h\\to0}\\dfrac{\\ln|e^{h}-1|-\\ln|h|}{h}=\\lim\\limits_{h\\to0}\\dfrac{he^{h}-e^{h}+1}{h\\left(e^{h}-1\\right)}=\\lim\\limits_{h\\to0}\\dfrac{he^{h}-e^{h}+1}{h^{2}}=\\lim\\limits_{h\\to0}\\dfrac{he^{h}}{2h}=\\dfrac12$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "在原点附近, 试用一个二次多项式近似代替函数 $f(x)=3+\\displaystyle\\int_0^{x}\\dfrac{1+\\sin t}{2+t^{2}}\\,dt$。",
+          "options": {},
+          "answer": "",
+          "explanation": "$f(0)=3$；$f'(x)=\\dfrac{1+\\sin x}{2+x^{2}}$, $f'(0)=\\dfrac12$；$f''(x)=\\dfrac{(2+x^{2})\\cos x-2x(1+\\sin x)}{(2+x^{2})^{2}}$, $f''(0)=\\dfrac12$。故泰勒多项式近似为 $f(x)\\approx f(0)+\\dfrac{f'(0)}{1!}x+\\dfrac{f''(0)}{2!}x^{2}=3+\\dfrac12x+\\dfrac14x^{2}$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设 $f(x)$ 在 $[0,1]$ 上有二阶连续导数, 且 $f(1)=f(0)$, $|f''(x)|\\le A$, 证明对一切 $x\\in[0,1]$, 有 $|f'(x)|\\le\\dfrac A2$。",
+          "options": {},
+          "answer": "",
+          "explanation": "对一切 $x\\in(0,1)$ 分别在 $1$ 与 $0$ 处展开：$f(1)=f(x)+f'(x)(1-x)+\\dfrac{f''(\\xi_1)}{2}(1-x)^{2}\\ (x<\\xi_1<1)$；$f(0)=f(x)+f'(x)(0-x)+\\dfrac{f''(\\xi_2)}{2}(0-x)^{2}\\ (0<\\xi_2<x)$。由 $f(1)=f(0)$ 两式相减得 $f'(x)+\\dfrac{f''(\\xi_1)}{2}(1-x)^{2}-\\dfrac{f''(\\xi_2)}{2}x^{2}=0$, 即 $f'(x)=\\dfrac{f''(\\xi_2)}{2}x^{2}-\\dfrac{f''(\\xi_1)}{2}(1-x)^{2}$。由 $|f''(x)|\\le A$ 得 $|f'(x)|\\le\\dfrac A2\\left[x^{2}+(1-x)^{2}\\right]$, 而 $x^{2}+(1-x)^{2}=1-2x(1-x)\\le1$, 故 $|f'(x)|\\le\\dfrac A2\\ (x\\in(0,1))$, 端点处由连续性同样成立。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设 $f''(x)$ 在 $[0,1]$ 上连续, 且 $f'(0)=f'(1)=0$。证明：存在 $\\xi\\in(0,1)$ 使得 $\\displaystyle\\int_0^{1}f(x)dx=\\dfrac12\\left[f(0)+f(1)\\right]+\\dfrac16f''(\\xi)$。",
+          "options": {},
+          "answer": "",
+          "explanation": "将 $f(x)$ 分别在 $x_1=0$, $x_2=1$ 处展开：$f(x)=f(0)+\\dfrac12f''(\\xi_1)x^{2}\\ (0<\\xi_1<x)$ 与 $f(x)=f(1)+\\dfrac12f''(\\xi_2)(1-x)^{2}\\ (x<\\xi_2<1)$。两式分别积分后相加得 $\\int_0^{1}f(x)dx=\\dfrac12\\left[f(0)+f(1)\\right]+\\dfrac14\\int_0^{1}\\left[f''(\\xi_1)x^{2}+f''(\\xi_2)(x-1)^{2}\\right]dx$。由 $f''$ 连续存在最小值 $m$、最大值 $M$, 得 $\\dfrac32m\\le\\int_0^{1}\\left[f''(\\xi_1)x^{2}+f''(\\xi_2)(x-1)^{2}\\right]dx\\le\\dfrac32M$, 由介值定理存在 $\\xi$ 使 $f''(\\xi)=\\dfrac23\\int_0^{1}\\left[\\cdots\\right]dx$, 代回即得结论。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设 $f(x)$ 在区间 $[-a,a]\\ (a>0)$ 上有二阶连续导数, 且 $f(0)=0$, 证明至少有一个 $\\eta\\in[-a,a]$, 使 $a^{3}f''(\\eta)=3\\displaystyle\\int_{-a}^{a}f(x)dx$。",
+          "options": {},
+          "answer": "",
+          "explanation": "对任意 $x\\in[-a,a]$, $f(x)=f(0)+f'(0)x+\\dfrac{f''(\\xi)}{2!}x^{2}=f'(0)x+\\dfrac{f''(\\xi)}{2}x^{2}$（$\\xi$ 介于 $0$ 与 $x$ 之间）。积分得 $\\int_{-a}^{a}f(x)dx=\\int_{-a}^{a}\\left[f'(0)x+\\dfrac{f''(\\xi)}{2}x^{2}\\right]dx$, 其中 $\\int_{-a}^{a}f'(0)x\\,dx=0$, 故 $\\int_{-a}^{a}f(x)dx=\\dfrac12\\int_{-a}^{a}f''(\\xi)x^{2}dx$。因 $f''$ 连续, 设其最小、最大值分别为 $m,M$, 则 $\\dfrac13ma^{3}\\le\\dfrac12\\int_{-a}^{a}f''(\\xi)x^{2}dx\\le\\dfrac13Ma^{3}$, 即 $m\\le\\dfrac{3}{a^{3}}\\int_{-a}^{a}f(x)dx\\le M$, 由介值定理存在 $\\eta\\in[-a,a]$ 使 $f''(\\eta)=\\dfrac{3}{a^{3}}\\int_{-a}^{a}f(x)dx$, 即 $a^{3}f''(\\eta)=3\\int_{-a}^{a}f(x)dx$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "若 $F(x)=\\displaystyle\\int_0^{x}(2t-x)f(t)\\,dt$, 其中 $f(x)$ 在区间 $(-1,1)$ 二阶可导且 $f'(x)>0$, 则（　）。",
+          "options": {
+            "A": "函数 $F(x)$ 必在 $x=0$ 处取得极大值",
+            "B": "函数 $F(x)$ 必在 $x=0$ 处取得极小值",
+            "C": "函数 $F(x)$ 在 $x=0$ 处没有极值, 但点 $(0,F(0))$ 为曲线 $y=F(x)$ 的拐点",
+            "D": "函数 $F(x)$ 在 $x=0$ 处没有极值, 点 $(0,F(0))$ 也不是曲线 $y=F(x)$ 的拐点"
+          },
+          "answer": "C",
+          "explanation": "把 $x$ 提出积分号：$F(x)=2\\int_0^{x}tf(t)dt-x\\int_0^{x}f(t)dt$, 求导得 $F'(x)=2xf(x)-\\int_0^{x}f(t)dt-xf(x)=xf(x)-\\int_0^{x}f(t)dt$, 且 $F'(0)=0$；再求导 $F''(x)=f(x)+xf'(x)-f(x)=xf'(x)$。因 $f'(x)>0$, $F''(x)$ 在 $x=0$ 两侧变号, 故 $(0,F(0))$ 是拐点；又 $F''$ 在 $0$ 两侧异号、$F'$ 不取极值, 所以 $F$ 在 $x=0$ 无极值。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设 $\\lim\\limits_{x\\to0}\\dfrac{f(x)-f(0)}{x^{2}}=-1$, 则 $f(x)$ 在 $x=0$ 取得极大值还是极小值？说明原因。",
+          "options": {},
+          "answer": "",
+          "explanation": "$\\because\\lim\\limits_{x\\to0}\\dfrac{f(x)-f(0)}{x^{2}}=-1$, 由极限的保号性有 $\\dfrac{f(x)-f(0)}{x^{2}}<0$, 故 $f(x)-f(0)<0$ 在 $x=0$ 的某邻域内成立, 由极值定义知 $x=0$ 是极大值点。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "讨论函数 $f(x)=\\dfrac{\\ln x}{x}$ 的单调性, 并证明 $e^{\\pi}>\\pi^{e}$。",
+          "options": {},
+          "answer": "",
+          "explanation": "令 $f'(x)=\\dfrac{1-\\ln x}{x^{2}}=0$ 得 $x=e$。当 $x\\in(0,e)$ 时 $f'(x)>0$, $f(x)$ 单调增；当 $x\\in(e,+\\infty)$ 时 $f'(x)<0$, $f(x)$ 单调减。又 $\\pi>e$, 所以 $f(\\pi)<f(e)$, 即 $\\dfrac{\\ln\\pi}{\\pi}<\\dfrac{\\ln e}{e}$, 即 $e\\ln\\pi<\\pi\\ln e$, 故 $e^{\\pi}>\\pi^{e}$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设 $f(x)$ 在 $[0,1]$ 上有连续导数, 且 $f(1)-f(0)=1$, 证明 $\\displaystyle\\int_0^{1}\\left[f'(x)\\right]^{2}dx\\ge1$。",
+          "options": {},
+          "answer": "",
+          "explanation": "因为 $\\int_0^{1}\\left[f'(x)-1\\right]^{2}dx\\ge0$, 即 $\\int_0^{1}\\left[f'(x)\\right]^{2}dx-2\\int_0^{1}f'(x)dx+\\int_0^{1}dx\\ge0$, 得 $\\int_0^{1}\\left[f'(x)\\right]^{2}dx\\ge2\\int_0^{1}f'(x)dx-1=2\\left[f(1)-f(0)\\right]-1=1$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设 $f(x)$ 在区间 $[a,b]$ 上有二阶连续导数, $f''(x)\\le0\\ (a<b)$, 证明：$\\displaystyle\\int_a^{b}f(x)dx\\le(b-a)f\\left(\\dfrac{a+b}{2}\\right)$。",
+          "options": {},
+          "answer": "",
+          "explanation": "对任意 $x\\in[a,b]$, 把 $f(x)$ 在 $x_0=\\dfrac{a+b}{2}$ 处展开：$f(x)=f\\left(\\dfrac{a+b}{2}\\right)+f'\\left(\\dfrac{a+b}{2}\\right)\\left(x-\\dfrac{a+b}{2}\\right)+\\dfrac{f''(\\xi)}{2}\\left(x-\\dfrac{a+b}{2}\\right)^{2}$。因 $f''(\\xi)\\le0$ 得 $f(x)\\le f\\left(\\dfrac{a+b}{2}\\right)+f'\\left(\\dfrac{a+b}{2}\\right)\\left(x-\\dfrac{a+b}{2}\\right)$。两边在 $[a,b]$ 上积分, 一次项积分为零, 故 $\\int_a^{b}f(x)dx\\le f\\left(\\dfrac{a+b}{2}\\right)(b-a)$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "曲线 $y=\\dfrac{2x-1}{(x-1)^{2}}$ 的垂直渐近线是 ________。",
+          "options": {},
+          "answer": "",
+          "explanation": "答案：$x=1$。当 $x\\to1$ 时 $y\\to\\infty$, 故 $x=1$ 为垂直渐近线。",
+          "src": "szu-ocr-gs-c"
+        },
+        {
+          "type": "solve",
+          "q": "利用拉格朗日中值定理证明不等式 $\\dfrac{x}{1+x}<\\ln(1+x)<x$ 对一切 $x>0$ 成立。",
+          "options": {},
+          "answer": "",
+          "explanation": "设 $f(x)=\\ln(1+x)$, 则 $f'(x)=\\dfrac{1}{1+x}$。显然对一切 $x>0$, $f(x)$ 在 $[0,1]$ 上满足拉格朗日中值定理的所有条件, 故存在 $\\xi\\in(0,1)$, 使得 $\\dfrac{\\ln(1+x)-\\ln(1+0)}{x-0}=f'(\\xi)=\\dfrac{1}{1+\\xi}$。由 $0<\\xi<x$ 得 $\\dfrac{1}{1+x}<\\dfrac{1}{1+\\xi}<1$, 即有 $\\dfrac{x}{1+x}<\\ln(1+x)<x$ 成立。",
+          "src": "szu-ocr-gs-c"
+        },
+        {
+          "type": "solve",
+          "q": "判定曲线 $y=xe^{-x}$ 的单调性、极值、凹向及拐点。",
+          "options": {},
+          "answer": "",
+          "explanation": "定义域 $(-\\infty,+\\infty)$。$y'=e^{-x}-xe^{-x}=e^{-x}(1-x)$, 令 $y'=0$ 得 $x=1$；$y''=-2e^{-x}+xe^{-x}=e^{-x}(x-2)$, 令 $y''=0$ 得 $x=2$。当 $x<1$ 时 $y'>0$ 递增, $x>1$ 时 $y'<0$ 递减, 故 $x=1$ 处取极大值 $f(1)=e^{-1}$；$x<2$ 时 $y''<0$（凸）, $x>2$ 时 $y''>0$（凹）, 故 $x=2$ 处为拐点, 拐点 $(2,2e^{-2})$。",
+          "src": "szu-ocr-gs-c"
+        },
+        {
+          "type": "solve",
+          "q": "某厂每批生产某种商品 $x$ 单位的费用为 $C(x)=5x+200$（元）, 得到的收益是 $R(x)=10x-0.01x^{2}$（元）。求：(1) 生产 10 个单位该商品的边际成本和边际收益；(2) 每批应生产多少单位时才能使利润最大。",
+          "options": {},
+          "answer": "",
+          "explanation": "(1) $C'(x)=5$, $R'(x)=10-0.02x$。生产 10 个单位时, 边际成本 $C'(10)=5$, 边际收益 $R'(10)=10-0.02\\times10=9.8$。(2) 利润 $L(x)=10x-0.01x^{2}-5x-200=5x-0.01x^{2}-200$, $L'(x)=5-0.02x$, 令 $L'(x)=0$ 得 $x=250$, 故每批生产 250 个单位时利润最大。",
+          "src": "szu-ocr-gs-c"
+        },
+        {
+          "type": "solve",
+          "q": "求 $1,\\sqrt2,\\sqrt[3]{3},\\cdots,\\sqrt[n]{n},\\cdots$ 中的最大值。",
+          "options": {},
+          "answer": "",
+          "explanation": "设 $f(x)=x^{\\frac1x}\\ (x\\ge1)$, 则 $f'(x)=x^{\\frac1x}\\cdot\\dfrac{1-\\ln x}{x^{2}}$, 令 $f'(x)=0$ 得唯一驻点 $x=e$, 且 $1\\le x\\le e$ 时 $f'(x)>0$, $x>e$ 时 $f'(x)<0$, 故 $f_{max}=f(e)=\\sqrt[e]{e}$。最大值只可能在 $\\sqrt2$ 或 $\\sqrt[3]{3}$ 中取到, 由于 $2^{3}<3^{2}\\Rightarrow2<3^{\\frac23}\\Rightarrow2^{\\frac12}<3^{\\frac13}$, 所以最大值为 $\\sqrt[3]{3}$。",
+          "src": "szu-ocr-gs-c"
+        }
+      ]
+    },
+    {
+      "id": "gs_deriv",
+      "name": "导数与微分",
+      "questions": [
+        {
+          "type": "single",
+          "q": "y=-x+1 (CE y=x+1 _(D) y=x-1 14. 设川 %)#0,/ ( 史任点 x=x 处许统 , 则八习在为处可导是 |/(x 在为处 of 导的oat. (A) 充分非必女 (B8) 光妇 (C) 乃妓非充分 D) 非充分干此罗 15. 函数 = nx (1- 义的双分加 ( (",
+          "options": {
+            "A": "ATCyz /(n) (",
+            "B": "f(x) S() <!-- footer",
+            "D": "S()s S(4) ( 高等数学 A (17〉期中考试试卷 A 卷第 3 页共 6 页 -->",
+            "C": "S(x)2 S%) ("
+          },
+          "answer": "C",
+          "explanation": "",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设 $y=e^{x}\\sin x+\\tan x$, 求 $\\dfrac{dy}{dx}$。",
+          "options": {},
+          "answer": "",
+          "explanation": "$y'=e^{x}\\sin x+e^{x}\\cos x+\\sec^{2}x$。",
+          "src": "szu-ocr-gs-c"
+        },
+        {
+          "type": "solve",
+          "q": "设 $xy=e^{x+y}$, $y$ 是 $x$ 的函数, 求 $y'$。",
+          "options": {},
+          "answer": "",
+          "explanation": "两边求导：$y+xy'=e^{x+y}\\left(1+y'\\right)$, 整理得 $y'=\\dfrac{e^{x+y}-y}{x-e^{x+y}}$。",
+          "src": "szu-ocr-gs-c"
+        },
+        {
+          "type": "solve",
+          "q": "设 $y=e^{f(x)}$, 求 $y''$。",
+          "options": {},
+          "answer": "",
+          "explanation": "$y'=e^{f(x)}f'(x)$；$y''=e^{f(x)}\\left[f'^{2}(x)+f''(x)\\right]$。",
+          "src": "szu-ocr-gs-c"
+        },
+        {
+          "type": "solve",
+          "q": "设 $y=2^{3x}\\sin^{2}x$, 求 $dy$。",
+          "options": {},
+          "answer": "",
+          "explanation": "$y'=\\left(2^{3x}\\right)'\\sin^{2}x+2^{3x}\\left(\\sin^{2}x\\right)'$, 故 $dy=2^{3x}\\left(3\\ln2\\sin^{2}x+2\\sin x\\cos x\\right)dx$。",
+          "src": "szu-ocr-gs-c"
+        }
+      ]
+    },
+    {
+      "id": "gs_continuity",
+      "name": "无穷小与连续性",
+      "questions": [
+        {
+          "type": "solve",
           "q": "设 $f_n(x)=1+x+\\dfrac{x^{2}}{2!}+\\cdots+\\dfrac{x^{n}}{n!}$, $n$ 为任意自然数, 求证方程 $f_n(x)f_{n+1}(x)=0$ 在实数范围内有唯一实根。",
           "options": {},
           "answer": "",
@@ -1357,6 +1701,28 @@ var BANK_EXTRA_SZU = {
         },
         {
           "type": "solve",
+          "q": "设函数 $f(x)$ 在 $[0,1]$ 上连续, 在 $(0,1)$ 内可微, 且 $f(0)=f(1)=0$, $f\\left(\\dfrac12\\right)=1$。证明：(1) 存在 $\\xi\\in\\left(\\dfrac12,1\\right)$ 使得 $f(\\xi)=\\xi$；(2) 存在 $\\eta\\in(0,\\xi)$ 使得 $f'(\\eta)=f(\\eta)-\\eta+1$。",
+          "options": {},
+          "answer": "",
+          "explanation": "(1) 设 $F(x)=f(x)-x$, 则 $F(x)$ 在 $[0,1]$ 上连续, 且 $F(1)=0-1<0$, $F\\left(\\dfrac12\\right)=1-\\dfrac12>0$, 由零点定理, 存在 $\\xi\\in\\left(\\dfrac12,1\\right)$ 使得 $f(\\xi)=\\xi$。(2) 设 $G(x)=\\left[f(x)-x\\right]e^{-x}$, 则 $G(x)$ 在 $[0,1]$ 上连续, 在 $(0,1)$ 内可微, 且 $G'(x)=\\left[f'(x)-1-f(x)+x\\right]e^{-x}$, $G(0)=G(\\xi)=0$, 由罗尔定理, 存在 $\\eta\\in(0,\\xi)$ 使得 $G'(\\eta)=0$, 即 $f'(\\eta)=f(\\eta)-\\eta+1$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设 $f(x)=\\begin{cases}\\dfrac1x\\sin x,& x<0\\\\ k\\ (\\text{常数}),& x=0\\\\ x\\sin\\dfrac1x+1,& x>0\\end{cases}$, 问当 $k$ 为何值时, 函数在其定义域内连续？",
+          "options": {},
+          "answer": "",
+          "explanation": "$\\because\\lim\\limits_{x\\to0^{-}}f(x)=\\lim\\limits_{x\\to0^{-}}\\dfrac1x\\sin x=1$, $\\lim\\limits_{x\\to0^{+}}f(x)=\\lim\\limits_{x\\to0^{+}}\\left(x\\sin\\dfrac1x+1\\right)=1$, $\\therefore\\lim\\limits_{x\\to0^{-}}f(x)=\\lim\\limits_{x\\to0^{+}}f(x)=1=\\lim\\limits_{x\\to0}f(x)$。当 $\\lim\\limits_{x\\to0}f(x)=f(0)=k$ 时函数连续, 即 $k=1$ 时, $f(x)$ 在 $x=0$ 处连续。",
+          "src": "szu-ocr-gs-c"
+        }
+      ]
+    },
+    {
+      "id": "gs_def",
+      "name": "定积分与反常积分",
+      "questions": [
+        {
+          "type": "solve",
           "q": "若 $f(x)=\\begin{cases}\\dfrac{\\int_0^{x}(e^{t^{2}}-1)\\,dt}{x^{2}},& x\\ne0\\\\ 0,& x=0\\end{cases}$, 求 $f'(0)$ 之值。",
           "options": {},
           "answer": "",
@@ -1365,34 +1731,10 @@ var BANK_EXTRA_SZU = {
         },
         {
           "type": "solve",
-          "q": "设 $f(x)$ 在 $x=1$ 点附近有定义, 且在 $x=1$ 点可导, $f(1)=0$, $f'(1)=2$, 求 $\\lim\\limits_{x\\to0}\\dfrac{f(\\sin^{2}x+\\cos x)}{x^{2}+x\\tan x}$。",
+          "q": "设函数 $f(x)$ 连续, $g(x)=\\int_0^{1}f(xt)\\,dt$, 且 $\\lim\\limits_{x\\to0}\\dfrac{f(x)}{x}=A$, $A$ 为常数。求 $g'(x)$ 并讨论 $g'(x)$ 在 $x=0$ 处的连续性。",
           "options": {},
           "answer": "",
-          "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{f(\\sin^{2}x+\\cos x)-f(1)}{\\sin^{2}x+\\cos x-1}\\cdot\\dfrac{\\sin^{2}x+\\cos x-1}{x^{2}+x\\tan x}=f'(1)\\cdot\\lim\\limits_{x\\to0}\\dfrac{\\frac{\\sin^{2}x}{x^{2}}+\\frac{\\cos x-1}{x^{2}}}{1+\\frac{\\tan x}{x}}=\\dfrac12$。",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "solve",
-          "q": "设 $f(x)=e^{x}$。(1) 求满足 $f(x+h)-f(x)=hf'(x+\\theta h)\\ (0<\\theta<1)$ 的 $\\theta$（用 $x,h$ 表示）；(2) 求 $\\lim\\limits_{h\\to0}\\theta$。",
-          "options": {},
-          "answer": "",
-          "explanation": "(1) $e^{x+h}-e^{x}=he^{x+\\theta h}$, 所以 $\\theta=\\dfrac1h\\ln\\dfrac{e^{h}-1}{h}$。(2) $\\lim\\limits_{h\\to0}\\theta=\\lim\\limits_{h\\to0}\\dfrac{\\ln|e^{h}-1|-\\ln|h|}{h}=\\lim\\limits_{h\\to0}\\dfrac{he^{h}-e^{h}+1}{h\\left(e^{h}-1\\right)}=\\lim\\limits_{h\\to0}\\dfrac{he^{h}-e^{h}+1}{h^{2}}=\\lim\\limits_{h\\to0}\\dfrac{he^{h}}{2h}=\\dfrac12$。",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "solve",
-          "q": "设 $\\lim\\limits_{x\\to0}\\dfrac{f(x)-f(0)}{x^{2}}=-1$, 则 $f(x)$ 在 $x=0$ 取得极大值还是极小值？说明原因。",
-          "options": {},
-          "answer": "",
-          "explanation": "$\\because\\lim\\limits_{x\\to0}\\dfrac{f(x)-f(0)}{x^{2}}=-1$, 由极限的保号性有 $\\dfrac{f(x)-f(0)}{x^{2}}<0$, 故 $f(x)-f(0)<0$ 在 $x=0$ 的某邻域内成立, 由极值定义知 $x=0$ 是极大值点。",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "solve",
-          "q": "设 $f(x)$ 有二阶连续导数, 当 $x\\to0$ 时, $F(x)=\\displaystyle\\int_0^{x}(x^{2}-t^{2})f''(t)\\,dt$ 的导数是 $x^{2}$ 的等价无穷小, 求 $f''(0)$。",
-          "options": {},
-          "answer": "",
-          "explanation": "$F'(x)=\\left[x^{2}\\int_0^{x}f''(t)dt-\\int_0^{x}t^{2}f''(t)dt\\right]'=2x\\int_0^{x}f''(t)dt$。由 $\\lim\\limits_{x\\to0}\\dfrac{F'(x)}{x^{2}}=\\lim\\limits_{x\\to0}\\dfrac{2x\\int_0^{x}f''(t)dt}{x^{2}}=\\lim\\limits_{x\\to0}\\dfrac{2\\int_0^{x}f''(t)dt}{x}=\\lim\\limits_{x\\to0}\\dfrac{2f''(x)}{1}=1$, 又 $f$ 有二阶连续导数, 得 $f''(0)=\\lim\\limits_{x\\to0}f''(x)=\\dfrac12$。",
+          "explanation": "由 $f(0)=0$ 知 $g(0)=0$。$x\\ne0$ 时作代换 $u=xt$：$g(x)=\\dfrac{\\int_0^{x}f(u)du}{x}$, 故 $g'(x)=\\dfrac{xf(x)-\\int_0^{x}f(u)du}{x^{2}}\\ (x\\ne0)$；$g'(0)=\\lim\\limits_{x\\to0}\\dfrac{\\int_0^{x}f(u)du}{x^{2}}=\\lim\\limits_{x\\to0}\\dfrac{f(x)}{2x}=\\dfrac A2$。又 $\\lim\\limits_{x\\to0}g'(x)=\\lim\\limits_{x\\to0}\\dfrac{xf(x)-\\int_0^{x}f(u)du}{x^{2}}=A-\\dfrac A2=\\dfrac A2=g'(0)$, 故 $g'(x)$ 在 $x=0$ 处连续。",
           "src": "szu-ocr-gs-a"
         },
         {
@@ -1426,217 +1768,10 @@ var BANK_EXTRA_SZU = {
         },
         {
           "type": "solve",
-          "q": "已知 $f(x)$ 在 $(0,+\\infty)$ 内有定义, 对一切正实数 $x,y$ 有 $f(xy)=yf(x)+xf(y)$, 且 $f(x)$ 在 $x=1$ 处可导, $f'(1)=1$。(1) 证明 $f(x)$ 在 $(0,+\\infty)$ 内任一点处可导；(2) 求出 $f(x)$ 的解析式。",
+          "q": "设 $f(x)=\\displaystyle\\int_0^{x}\\dfrac{\\sin t}{\\pi-t}dt$, 计算 $\\displaystyle\\int_0^{\\pi}f(x)dx$。",
           "options": {},
           "answer": "",
-          "explanation": "令 $x=y=1$ 得 $f(1)=0$, $f'(1)=\\lim\\limits_{\\Delta x\\to0}\\dfrac{f(1+\\Delta x)}{\\Delta x}=1$。取 $y=1+\\dfrac{\\Delta x}{x}$, 由函数方程有 $f(x+\\Delta x)=\\left(1+\\dfrac{\\Delta x}{x}\\right)f(x)+xf\\left(1+\\dfrac{\\Delta x}{x}\\right)$, 故 $f'(x)=\\lim\\limits_{\\Delta x\\to0}\\dfrac{f(x+\\Delta x)-f(x)}{\\Delta x}=\\dfrac{f(x)}{x}+1$, 即 $f(x)$ 在 $(0,+\\infty)$ 内任一点可导。解初值问题 $\\begin{cases}f'(x)-\\dfrac{f(x)}{x}=1\\\\ f(1)=0\\end{cases}$ 得 $f(x)=e^{\\int\\frac{dx}{x}}\\left[\\int 1\\cdot e^{-\\int\\frac{dx}{x}}dx+c\\right]=x(\\ln x+c)$, 由 $0=f(1)=c$ 得 $f(x)=x\\ln x$。",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "solve",
-          "q": "已知 $f(x)=\\displaystyle\\int_x^{x+1}\\sin\\left(e^{t}\\right)dt$, 证明：$e^{x}\\left|f(x)\\right|\\le2$。",
-          "options": {},
-          "answer": "",
-          "explanation": "令 $u=e^{t}$, 则 $t=\\ln u$, $dt=\\dfrac1u du$, 所以 $f(x)=\\int_{e^{x}}^{e^{x+1}}\\dfrac{\\sin u}{u}du=-\\int_{e^{x}}^{e^{x+1}}\\dfrac1u d\\cos u=-\\left.\\dfrac{\\cos u}{u}\\right|_{e^{x}}^{e^{x+1}}-\\int_{e^{x}}^{e^{x+1}}\\dfrac{\\cos u}{u^{2}}du$。于是 $|f(x)|\\le\\dfrac{1}{e^{x+1}}+\\dfrac{1}{e^{x}}+\\int_{e^{x}}^{e^{x+1}}\\dfrac{1}{u^{2}}du=\\dfrac{2}{e^{x}}$, 即 $e^{x}|f(x)|\\le2$。",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "solve",
-          "q": "求极限 $\\lim\\limits_{n\\to\\infty}\\displaystyle\\int_0^{1}\\dfrac{x^{n}e^{x}}{e^{x}+1}dx$。",
-          "options": {},
-          "answer": "",
-          "explanation": "由于 $0\\le\\dfrac{x^{n}e^{x}}{e^{x}+1}\\le x^{n}$, $x\\in[0,1]$, 故 $0\\le\\lim\\limits_{n\\to\\infty}\\int_0^{1}\\dfrac{x^{n}e^{x}}{e^{x}+1}dx\\le\\lim\\limits_{n\\to\\infty}\\int_0^{1}x^{n}dx=\\lim\\limits_{n\\to\\infty}\\dfrac{1}{n+1}=0$, 由夹逼准则原极限 $=0$。",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "solve",
-          "q": "求极限 $\\lim\\limits_{x\\to+\\infty}\\dfrac1x\\displaystyle\\int_0^{x}\\left(t-[t]\\right)dt$, 其中 $[t]$ 为不超过 $t$ 的最大整数。",
-          "options": {},
-          "answer": "",
-          "explanation": "由 $0\\le t-[t]<1$ 得 $\\dfrac{1}{[x]+1}\\cdot\\dfrac{[x]}{2}=\\dfrac{\\int_0^{[x]}(t-[t])dt}{[x]+1}\\le\\dfrac{\\int_0^{x}(t-[t])dt}{x}\\le\\dfrac{\\int_0^{[x]+1}(t-[t])dt}{[x]}=\\dfrac{1}{[x]}\\cdot\\dfrac{[x]+1}{2}$, 两端极限均为 $\\dfrac12$, 故由夹逼准则原极限 $=\\dfrac12$。",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "当 $x\\to0$ 时, $x(x+\\sin x)$ 与 $x^{2}$ 比较是（　）。",
-          "options": {
-            "A": "同阶但不等价无穷小",
-            "B": "等价无穷小",
-            "C": "高阶无穷小",
-            "D": "低阶无穷小"
-          },
-          "answer": "A",
-          "explanation": "$\\lim\\limits_{x\\to0}\\dfrac{x(x+\\sin x)}{x^{2}}=\\lim\\limits_{x\\to0}\\left(1+\\dfrac{\\sin x}{x}\\right)=2$, 极限为非零常数且不为 1, 故为同阶但不等价无穷小。",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "single",
-          "q": "若 $\\displaystyle\\int f(x)dx=x^{2}e^{-x}+c$, 则 $f(x)=$（　）。",
-          "options": {
-            "A": "$xe^{x}$",
-            "B": "$x^{2}e^{x}$",
-            "C": "$2xe^{x}$",
-            "D": "$e^{-x}\\left(2x-x^{2}\\right)$"
-          },
-          "answer": "D",
-          "explanation": "$f(x)=\\left(x^{2}e^{-x}\\right)'=2xe^{-x}-x^{2}e^{-x}=e^{-x}\\left(2x-x^{2}\\right)$。",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "solve",
-          "q": "求极限 $\\lim\\limits_{x\\to\\infty}\\left(\\dfrac{x+3}{x-1}\\right)^{x}=$ ________。",
-          "options": {},
-          "answer": "",
-          "explanation": "答案：$e^{4}$。因为 $\\dfrac{x+3}{x-1}=1+\\dfrac{4}{x-1}$, 故原式 $=\\lim\\limits_{x\\to\\infty}\\left[\\left(1+\\dfrac{4}{x-1}\\right)^{\\frac{x-1}{4}}\\right]^{\\frac{4x}{x-1}}=e^{4}$。",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "solve",
-          "q": "求极限 $\\lim\\limits_{x\\to2}\\dfrac{x^{2}-3x+2}{x^{2}-4}$。",
-          "options": {},
-          "answer": "",
-          "explanation": "$\\dfrac00$ 型, 用洛必达法则：原式 $=\\lim\\limits_{x\\to2}\\dfrac{2x-3}{2x}=\\dfrac14$。",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "solve",
-          "q": "求极限 $\\lim\\limits_{x\\to0}\\left(\\dfrac{1}{\\sin x}-\\dfrac1x\\right)$。",
-          "options": {},
-          "answer": "",
-          "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{x-\\sin x}{x\\sin x}=\\lim\\limits_{x\\to0}\\dfrac{1-\\cos x}{\\sin x+x\\cos x}=\\lim\\limits_{x\\to0}\\dfrac{\\sin x}{2\\cos x-x\\sin x}=0$。",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "solve",
-          "q": "设 $y=e^{x}\\sin x+\\tan x$, 求 $\\dfrac{dy}{dx}$。",
-          "options": {},
-          "answer": "",
-          "explanation": "$y'=e^{x}\\sin x+e^{x}\\cos x+\\sec^{2}x$。",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "solve",
-          "q": "设 $y=e^{f(x)}$, 求 $y''$。",
-          "options": {},
-          "answer": "",
-          "explanation": "$y'=e^{f(x)}f'(x)$；$y''=e^{f(x)}\\left[f'^{2}(x)+f''(x)\\right]$。",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "solve",
-          "q": "设 $y=2^{3x}\\sin^{2}x$, 求 $dy$。",
-          "options": {},
-          "answer": "",
-          "explanation": "$y'=\\left(2^{3x}\\right)'\\sin^{2}x+2^{3x}\\left(\\sin^{2}x\\right)'$, 故 $dy=2^{3x}\\left(3\\ln2\\sin^{2}x+2\\sin x\\cos x\\right)dx$。",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "solve",
-          "q": "设 $f(x)=\\begin{cases}\\dfrac1x\\sin x,& x<0\\\\ k\\ (\\text{常数}),& x=0\\\\ x\\sin\\dfrac1x+1,& x>0\\end{cases}$, 问当 $k$ 为何值时, 函数在其定义域内连续？",
-          "options": {},
-          "answer": "",
-          "explanation": "$\\because\\lim\\limits_{x\\to0^{-}}f(x)=\\lim\\limits_{x\\to0^{-}}\\dfrac1x\\sin x=1$, $\\lim\\limits_{x\\to0^{+}}f(x)=\\lim\\limits_{x\\to0^{+}}\\left(x\\sin\\dfrac1x+1\\right)=1$, $\\therefore\\lim\\limits_{x\\to0^{-}}f(x)=\\lim\\limits_{x\\to0^{+}}f(x)=1=\\lim\\limits_{x\\to0}f(x)$。当 $\\lim\\limits_{x\\to0}f(x)=f(0)=k$ 时函数连续, 即 $k=1$ 时, $f(x)$ 在 $x=0$ 处连续。",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "solve",
-          "q": "某厂每批生产某种商品 $x$ 单位的费用为 $C(x)=5x+200$（元）, 得到的收益是 $R(x)=10x-0.01x^{2}$（元）。求：(1) 生产 10 个单位该商品的边际成本和边际收益；(2) 每批应生产多少单位时才能使利润最大。",
-          "options": {},
-          "answer": "",
-          "explanation": "(1) $C'(x)=5$, $R'(x)=10-0.02x$。生产 10 个单位时, 边际成本 $C'(10)=5$, 边际收益 $R'(10)=10-0.02\\times10=9.8$。(2) 利润 $L(x)=10x-0.01x^{2}-5x-200=5x-0.01x^{2}-200$, $L'(x)=5-0.02x$, 令 $L'(x)=0$ 得 $x=250$, 故每批生产 250 个单位时利润最大。",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "solve",
-          "q": "求极限 $\\lim\\limits_{x\\to+\\infty}\\dfrac{e^{x}}{\\left(1+\\frac1x\\right)^{x^{2}}}$。",
-          "options": {},
-          "answer": "",
-          "explanation": "原式 $=\\lim\\limits_{x\\to+\\infty}e^{x-x^{2}\\ln\\left(1+\\frac1x\\right)}=\\lim\\limits_{x\\to+\\infty}e^{x\\left[1-x\\ln\\left(1+\\frac1x\\right)\\right]}$。令 $t=\\dfrac1x\\to0^{+}$, 则 $\\lim\\limits_{t\\to0^{+}}\\dfrac{1-\\frac{\\ln(1+t)}{t}}{t}=\\lim\\limits_{t\\to0^{+}}\\dfrac{t-\\ln(1+t)}{t^{2}}=\\lim\\limits_{t\\to0^{+}}\\dfrac{1-\\frac{1}{1+t}}{2t}=\\lim\\limits_{t\\to0^{+}}\\dfrac{t}{2t(1+t)}=\\dfrac12$, 所以原式 $=e^{\\frac12}$。",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "solve",
-          "q": "求 $1,\\sqrt2,\\sqrt[3]{3},\\cdots,\\sqrt[n]{n},\\cdots$ 中的最大值。",
-          "options": {},
-          "answer": "",
-          "explanation": "设 $f(x)=x^{\\frac1x}\\ (x\\ge1)$, 则 $f'(x)=x^{\\frac1x}\\cdot\\dfrac{1-\\ln x}{x^{2}}$, 令 $f'(x)=0$ 得唯一驻点 $x=e$, 且 $1\\le x\\le e$ 时 $f'(x)>0$, $x>e$ 时 $f'(x)<0$, 故 $f_{max}=f(e)=\\sqrt[e]{e}$。最大值只可能在 $\\sqrt2$ 或 $\\sqrt[3]{3}$ 中取到, 由于 $2^{3}<3^{2}\\Rightarrow2<3^{\\frac23}\\Rightarrow2^{\\frac12}<3^{\\frac13}$, 所以最大值为 $\\sqrt[3]{3}$。",
-          "src": "szu-ocr-gs-c"
-        }
-      ]
-    },
-    {
-      "id": "gs_mvt",
-      "name": "中值定理与导数应用",
-      "questions": [
-        {
-          "type": "single",
-          "q": "两条水平渐近线 , 两条饭广添近经。 7. R 园 [ 子) rere 23 (",
-          "options": {
-            "A": "polis x#-} (buy (8) / = - 仪胡的0, 工二一 | vitx-1 oo eed () /=1 vz x7 dy",
-            "B": "- (",
-            "C": "0",
-            "D": "f(x)= fF an 0, xs0 11. 设 / = 乙 +4 -3x-1, WHR SC 〔《 ) . ("
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "设 $f(x)$ 为定义在 $(-l,l)$ 内的奇函数, 若 $f(x)$ 在 $(0,l)$ 内单调增加, 则 $f(x)$ 在 $(-l,0)$ 内（　）。",
-          "options": {
-            "A": "单调增加",
-            "B": "单调递减",
-            "C": "先增加后递减",
-            "D": "先递减后增加"
-          },
-          "answer": "A",
-          "explanation": "任取 $x_1,x_2\\in(-l,0)$, $x_1<x_2$, 则 $-x_1,-x_2\\in(0,l)$ 且 $-x_2<-x_1$, 由奇函数得 $f(x_1)<f(x_2)$, 故也单调增加。",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "函数 $f(x)=e^{-x}\\cos x$ 在 $[0,\\infty)$ 内是（　）。",
-          "options": {
-            "A": "奇函数",
-            "B": "偶函数",
-            "C": "单调函数",
-            "D": "有界函数"
-          },
-          "answer": "D",
-          "explanation": "$f(-x)=e^{x}\\cos x\\ne\\pm f(x)$, 故非奇非偶；由图像知无单调性；$|f(x)|\\le e^{-x}\\le1$, 故有界。",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "solve",
-          "q": "证明题：设 $f(x)$ 可导, 试证 $f(x)$ 的两个零点之间一定有 $f(x)+f'(x)$ 的零点。",
-          "options": {},
-          "answer": "",
-          "explanation": "设 $x_1,x_2$ 为 $f(x)$ 的两个零点, 构造辅助函数 $g(x)=e^{x}f(x)$, 则 $g(x_1)=g(x_2)=0$。从而可以对 $g(x)$ 在 $x_1,x_2$ 之间使用罗尔定理, 所以存在 $\\xi$ 在 $x_1,x_2$ 之间, 使得 $g'(\\xi)=0$, 也即 $e^{\\xi}\\left[f(\\xi)+f'(\\xi)\\right]=0$, 故 $f(\\xi)+f'(\\xi)=0$。",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "solve",
-          "q": "设 $f(x)$ 在 $(a,b)$ 内的点 $x_0$ 处取得最大值, 且 $|f''(x)|\\le K\\ (a\\le x\\le b)$。证明：$|f'(a)|+|f'(b)|\\le K(b-a)$。",
-          "options": {},
-          "answer": "",
-          "explanation": "因 $x_0$ 是最大值点, $f'(x_0)=0$。在 $[a,x_0]$ 上对 $f'$ 应用拉格朗日定理：$f'(x_0)-f'(a)=f''(\\xi_1)(x_0-a)\\ (a<\\xi_1<x_0)$, 即 $f'(a)=f''(\\xi_1)(a-x_0)$, 故 $|f'(a)|\\le K(x_0-a)$；同样在 $[x_0,b]$ 上 $f'(b)=f''(\\xi_2)(b-x_0)\\ (x_0<\\xi_2<b)$, 故 $|f'(b)|\\le K(b-x_0)$。两式相加即得结论。",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "solve",
-          "q": "在原点附近, 试用一个二次多项式近似代替函数 $f(x)=3+\\displaystyle\\int_0^{x}\\dfrac{1+\\sin t}{2+t^{2}}\\,dt$。",
-          "options": {},
-          "answer": "",
-          "explanation": "$f(0)=3$；$f'(x)=\\dfrac{1+\\sin x}{2+x^{2}}$, $f'(0)=\\dfrac12$；$f''(x)=\\dfrac{(2+x^{2})\\cos x-2x(1+\\sin x)}{(2+x^{2})^{2}}$, $f''(0)=\\dfrac12$。故泰勒多项式近似为 $f(x)\\approx f(0)+\\dfrac{f'(0)}{1!}x+\\dfrac{f''(0)}{2!}x^{2}=3+\\dfrac12x+\\dfrac14x^{2}$。",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "solve",
-          "q": "讨论函数 $f(x)=\\dfrac{\\ln x}{x}$ 的单调性, 并证明 $e^{\\pi}>\\pi^{e}$。",
-          "options": {},
-          "answer": "",
-          "explanation": "令 $f'(x)=\\dfrac{1-\\ln x}{x^{2}}=0$ 得 $x=e$。当 $x\\in(0,e)$ 时 $f'(x)>0$, $f(x)$ 单调增；当 $x\\in(e,+\\infty)$ 时 $f'(x)<0$, $f(x)$ 单调减。又 $\\pi>e$, 所以 $f(\\pi)<f(e)$, 即 $\\dfrac{\\ln\\pi}{\\pi}<\\dfrac{\\ln e}{e}$, 即 $e\\ln\\pi<\\pi\\ln e$, 故 $e^{\\pi}>\\pi^{e}$。",
+          "explanation": "分部积分：$\\int_0^{\\pi}f(x)dx=\\left[xf(x)\\right]_0^{\\pi}-\\int_0^{\\pi}xf'(x)dx=\\pi\\int_0^{\\pi}\\dfrac{\\sin t}{\\pi-t}dt-\\int_0^{\\pi}\\dfrac{x\\sin x}{\\pi-x}dx=\\int_0^{\\pi}\\dfrac{(\\pi-x)\\sin x}{\\pi-x}dx=\\int_0^{\\pi}\\sin x\\,dx=2$。",
           "src": "szu-ocr-gs-a"
         },
         {
@@ -1649,160 +1784,38 @@ var BANK_EXTRA_SZU = {
         },
         {
           "type": "solve",
-          "q": "曲线 $y=\\dfrac{2x-1}{(x-1)^{2}}$ 的垂直渐近线是 ________。",
+          "q": "已知 $f(x)=\\displaystyle\\int_x^{x+1}\\sin\\left(e^{t}\\right)dt$, 证明：$e^{x}\\left|f(x)\\right|\\le2$。",
           "options": {},
           "answer": "",
-          "explanation": "答案：$x=1$。当 $x\\to1$ 时 $y\\to\\infty$, 故 $x=1$ 为垂直渐近线。",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "solve",
-          "q": "利用拉格朗日中值定理证明不等式 $\\dfrac{x}{1+x}<\\ln(1+x)<x$ 对一切 $x>0$ 成立。",
-          "options": {},
-          "answer": "",
-          "explanation": "设 $f(x)=\\ln(1+x)$, 则 $f'(x)=\\dfrac{1}{1+x}$。显然对一切 $x>0$, $f(x)$ 在 $[0,1]$ 上满足拉格朗日中值定理的所有条件, 故存在 $\\xi\\in(0,1)$, 使得 $\\dfrac{\\ln(1+x)-\\ln(1+0)}{x-0}=f'(\\xi)=\\dfrac{1}{1+\\xi}$。由 $0<\\xi<x$ 得 $\\dfrac{1}{1+x}<\\dfrac{1}{1+\\xi}<1$, 即有 $\\dfrac{x}{1+x}<\\ln(1+x)<x$ 成立。",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "solve",
-          "q": "判定曲线 $y=xe^{-x}$ 的单调性、极值、凹向及拐点。",
-          "options": {},
-          "answer": "",
-          "explanation": "定义域 $(-\\infty,+\\infty)$。$y'=e^{-x}-xe^{-x}=e^{-x}(1-x)$, 令 $y'=0$ 得 $x=1$；$y''=-2e^{-x}+xe^{-x}=e^{-x}(x-2)$, 令 $y''=0$ 得 $x=2$。当 $x<1$ 时 $y'>0$ 递增, $x>1$ 时 $y'<0$ 递减, 故 $x=1$ 处取极大值 $f(1)=e^{-1}$；$x<2$ 时 $y''<0$（凸）, $x>2$ 时 $y''>0$（凹）, 故 $x=2$ 处为拐点, 拐点 $(2,2e^{-2})$。",
-          "src": "szu-ocr-gs-c"
+          "explanation": "令 $u=e^{t}$, 则 $t=\\ln u$, $dt=\\dfrac1u du$, 所以 $f(x)=\\int_{e^{x}}^{e^{x+1}}\\dfrac{\\sin u}{u}du=-\\int_{e^{x}}^{e^{x+1}}\\dfrac1u d\\cos u=-\\left.\\dfrac{\\cos u}{u}\\right|_{e^{x}}^{e^{x+1}}-\\int_{e^{x}}^{e^{x+1}}\\dfrac{\\cos u}{u^{2}}du$。于是 $|f(x)|\\le\\dfrac{1}{e^{x+1}}+\\dfrac{1}{e^{x}}+\\int_{e^{x}}^{e^{x+1}}\\dfrac{1}{u^{2}}du=\\dfrac{2}{e^{x}}$, 即 $e^{x}|f(x)|\\le2$。",
+          "src": "szu-ocr-gs-a"
         }
       ]
     },
     {
-      "id": "gs_deriv",
-      "name": "导数与微分",
+      "id": "gs_ode",
+      "name": "常微分方程",
       "questions": [
         {
-          "type": "single",
-          "q": "y=-x+1 (CE y=x+1 _(D) y=x-1 14. 设川 %)#0,/ ( 史任点 x=x 处许统 , 则八习在为处可导是 |/(x 在为处 of 导的oat. (A) 充分非必女 (B8) 光妇 (C) 乃妓非充分 D) 非充分干此罗 15. 函数 = nx (1- 义的双分加 ( (",
-          "options": {
-            "A": "ATCyz /(n) (",
-            "B": "f(x) S() <!-- footer",
-            "D": "S()s S(4) ( 高等数学 A (17〉期中考试试卷 A 卷第 3 页共 6 页 -->",
-            "C": "S(x)2 S%) ("
-          },
-          "answer": "C",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "若 $F(x)=\\displaystyle\\int_0^{x}(2t-x)f(t)\\,dt$, 其中 $f(x)$ 在区间 $(-1,1)$ 二阶可导且 $f'(x)>0$, 则（　）。",
-          "options": {
-            "A": "函数 $F(x)$ 必在 $x=0$ 处取得极大值",
-            "B": "函数 $F(x)$ 必在 $x=0$ 处取得极小值",
-            "C": "函数 $F(x)$ 在 $x=0$ 处没有极值, 但点 $(0,F(0))$ 为曲线 $y=F(x)$ 的拐点",
-            "D": "函数 $F(x)$ 在 $x=0$ 处没有极值, 点 $(0,F(0))$ 也不是曲线 $y=F(x)$ 的拐点"
-          },
-          "answer": "C",
-          "explanation": "把 $x$ 提出积分号：$F(x)=2\\int_0^{x}tf(t)dt-x\\int_0^{x}f(t)dt$, 求导得 $F'(x)=2xf(x)-\\int_0^{x}f(t)dt-xf(x)=xf(x)-\\int_0^{x}f(t)dt$, 且 $F'(0)=0$；再求导 $F''(x)=f(x)+xf'(x)-f(x)=xf'(x)$。因 $f'(x)>0$, $F''(x)$ 在 $x=0$ 两侧变号, 故 $(0,F(0))$ 是拐点；又 $F''$ 在 $0$ 两侧异号、$F'$ 不取极值, 所以 $F$ 在 $x=0$ 无极值。",
-          "src": "szu-ocr-gs-a"
-        },
-        {
           "type": "solve",
-          "q": "设 $xy=e^{x+y}$, $y$ 是 $x$ 的函数, 求 $y'$。",
+          "q": "已知 $f(x)$ 在 $(0,+\\infty)$ 内有定义, 对一切正实数 $x,y$ 有 $f(xy)=yf(x)+xf(y)$, 且 $f(x)$ 在 $x=1$ 处可导, $f'(1)=1$。(1) 证明 $f(x)$ 在 $(0,+\\infty)$ 内任一点处可导；(2) 求出 $f(x)$ 的解析式。",
           "options": {},
           "answer": "",
-          "explanation": "两边求导：$y+xy'=e^{x+y}\\left(1+y'\\right)$, 整理得 $y'=\\dfrac{e^{x+y}-y}{x-e^{x+y}}$。",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "solve",
-          "q": "求 $\\displaystyle\\int x^{2}e^{-x^{3}}dx$。",
-          "options": {},
-          "answer": "",
-          "explanation": "凑微分：原式 $=\\dfrac13\\int e^{-x^{3}}d\\left(x^{3}\\right)=-\\dfrac13e^{-x^{3}}+C$。",
-          "src": "szu-ocr-gs-c"
+          "explanation": "令 $x=y=1$ 得 $f(1)=0$, $f'(1)=\\lim\\limits_{\\Delta x\\to0}\\dfrac{f(1+\\Delta x)}{\\Delta x}=1$。取 $y=1+\\dfrac{\\Delta x}{x}$, 由函数方程有 $f(x+\\Delta x)=\\left(1+\\dfrac{\\Delta x}{x}\\right)f(x)+xf\\left(1+\\dfrac{\\Delta x}{x}\\right)$, 故 $f'(x)=\\lim\\limits_{\\Delta x\\to0}\\dfrac{f(x+\\Delta x)-f(x)}{\\Delta x}=\\dfrac{f(x)}{x}+1$, 即 $f(x)$ 在 $(0,+\\infty)$ 内任一点可导。解初值问题 $\\begin{cases}f'(x)-\\dfrac{f(x)}{x}=1\\\\ f(1)=0\\end{cases}$ 得 $f(x)=e^{\\int\\frac{dx}{x}}\\left[\\int 1\\cdot e^{-\\int\\frac{dx}{x}}dx+c\\right]=x(\\ln x+c)$, 由 $0=f(1)=c$ 得 $f(x)=x\\ln x$。",
+          "src": "szu-ocr-gs-a"
         }
       ]
     },
     {
-      "id": "gs_continuity",
-      "name": "无穷小与连续性",
+      "id": "gs_app",
+      "name": "定积分的几何应用",
       "questions": [
         {
           "type": "solve",
-          "q": "设函数 $f(x)$ 连续, $g(x)=\\int_0^{1}f(xt)\\,dt$, 且 $\\lim\\limits_{x\\to0}\\dfrac{f(x)}{x}=A$, $A$ 为常数。求 $g'(x)$ 并讨论 $g'(x)$ 在 $x=0$ 处的连续性。",
+          "q": "设函数 $f(x)$ 在闭区间 $[0,1]$ 上连续, 在开区间 $(0,1)$ 上 $f(x)>0$, 且满足 $xf'(x)=f(x)+\\dfrac{3a}{2}x^{2}$（$a$ 为常数）, 又曲线 $y=f(x)$ 与 $x=1$ 及坐标轴 $y=0$ 所围图形 $S$ 的面积为 $2$。(1) 求函数 $f(x)$ 的表达式；(2) $a$ 为何值时, 图形 $S$ 绕 $x$ 轴旋转一周所得旋转体体积最小？",
           "options": {},
           "answer": "",
-          "explanation": "由 $f(0)=0$ 知 $g(0)=0$。$x\\ne0$ 时作代换 $u=xt$：$g(x)=\\dfrac{\\int_0^{x}f(u)du}{x}$, 故 $g'(x)=\\dfrac{xf(x)-\\int_0^{x}f(u)du}{x^{2}}\\ (x\\ne0)$；$g'(0)=\\lim\\limits_{x\\to0}\\dfrac{\\int_0^{x}f(u)du}{x^{2}}=\\lim\\limits_{x\\to0}\\dfrac{f(x)}{2x}=\\dfrac A2$。又 $\\lim\\limits_{x\\to0}g'(x)=\\lim\\limits_{x\\to0}\\dfrac{xf(x)-\\int_0^{x}f(u)du}{x^{2}}=A-\\dfrac A2=\\dfrac A2=g'(0)$, 故 $g'(x)$ 在 $x=0$ 处连续。",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "solve",
-          "q": "设 $f(x),g(x)$ 都在 $[a,b]$ 上连续, 且在 $(a,b)$ 内可微, 对于 $(a,b)$ 内的 $x$ 有 $g'(x)\\ne0$, 则在 $(a,b)$ 内至少存在一点 $\\xi$, 使 $\\dfrac{f'(\\xi)}{g'(\\xi)}=\\dfrac{f(\\xi)-f(a)}{g(b)-g(\\xi)}$。",
-          "options": {},
-          "answer": "",
-          "explanation": "令 $\\varphi(x)=\\left[f(a)-f(x)\\right]\\left[g(b)-g(x)\\right]$。由已知 $\\varphi(x)$ 在 $[a,b]$ 上连续, 在 $(a,b)$ 内可微, 且 $\\varphi(a)=\\varphi(b)=0$, 由罗尔定理, 存在 $\\xi\\in(a,b)$ 使 $\\varphi'(\\xi)=0$, 即 $-f'(\\xi)\\left[g(b)-g(\\xi)\\right]+\\left[f(a)-f(\\xi)\\right]\\left[-g'(\\xi)\\right]=0$。由于对 $(a,b)$ 内的 $x$ 有 $g'(x)\\ne0$, 从而 $g(b)-g(\\xi)=g'(\\xi_1)(b-\\xi)\\ne0,\\ \\xi_1\\in(\\xi,b)$, 因而原式成立。",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "solve",
-          "q": "设函数 $f(x)$ 在 $[0,1]$ 上连续, 在 $(0,1)$ 内可微, 且 $f(0)=f(1)=0$, $f\\left(\\dfrac12\\right)=1$。证明：(1) 存在 $\\xi\\in\\left(\\dfrac12,1\\right)$ 使得 $f(\\xi)=\\xi$；(2) 存在 $\\eta\\in(0,\\xi)$ 使得 $f'(\\eta)=f(\\eta)-\\eta+1$。",
-          "options": {},
-          "answer": "",
-          "explanation": "(1) 设 $F(x)=f(x)-x$, 则 $F(x)$ 在 $[0,1]$ 上连续, 且 $F(1)=0-1<0$, $F\\left(\\dfrac12\\right)=1-\\dfrac12>0$, 由零点定理, 存在 $\\xi\\in\\left(\\dfrac12,1\\right)$ 使得 $f(\\xi)=\\xi$。(2) 设 $G(x)=\\left[f(x)-x\\right]e^{-x}$, 则 $G(x)$ 在 $[0,1]$ 上连续, 在 $(0,1)$ 内可微, 且 $G'(x)=\\left[f'(x)-1-f(x)+x\\right]e^{-x}$, $G(0)=G(\\xi)=0$, 由罗尔定理, 存在 $\\eta\\in(0,\\xi)$ 使得 $G'(\\eta)=0$, 即 $f'(\\eta)=f(\\eta)-\\eta+1$。",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "solve",
-          "q": "设 $y=f(x)$ 是区间 $[0,1]$ 上任一非负连续函数。(1) 证明存在 $x_0\\in(0,1)$, 使得在 $[0,x_0]$ 上以 $f(x_0)$ 为高的矩形面积等于在区间 $[x_0,1]$ 上以 $y=f(x)$ 为曲边的曲边梯形面积。(2) 设 $f(x)$ 在 $(0,1)$ 可导, 且 $f'(x)>-\\dfrac{2f(x)}{x}$, 证明 (1) 中的 $x_0$ 是唯一的。",
-          "options": {},
-          "answer": "",
-          "explanation": "(1) 令 $g(x)=x\\int_x^{1}f(t)dt$, 因 $g(0)=0$, $g(1)=0$, 且 $g(x)$ 在 $[0,1]$ 上连续、在 $(0,1)$ 内可导, 由罗尔定理存在 $x_0\\in(0,1)$ 使 $g'(x_0)=\\int_{x_0}^{1}f(t)dt-x_0f(x_0)=0$, 即 $\\int_{x_0}^{1}f(t)dt=x_0f(x_0)$, 结论成立。(2) 由 $f'(x)>-\\dfrac{2f(x)}{x}$ 得 $2f(x)+xf'(x)>0$；而 $g'(x)=\\int_x^{1}f(t)dt-xf(x)$, 故 $g''(x)=-f(x)-f(x)-xf'(x)=-\\left[2f(x)+xf'(x)\\right]<0$, 即 $g'(x)$ 严格单调递减, 故零点唯一。",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "solve",
-          "q": "设函数 $f(x)$ 在 $[0,1]$ 上有二阶连续导数, 且 $f(0)=f(1)=0$, 而 $f(x)\\ne0,\\ x\\in(0,1)$, 求证：$\\displaystyle\\int_0^{1}\\left|\\dfrac{f''(x)}{f(x)}\\right|dx\\ge4$。",
-          "options": {},
-          "answer": "",
-          "explanation": "由已知存在 $c\\in(0,1)$ 使 $|f(c)|=\\max|f(x)|=M>0$, 故 $\\int_0^{1}\\left|\\dfrac{f''(x)}{f(x)}\\right|dx\\ge\\dfrac1M\\int_0^{1}|f''(x)|dx$。$f(x)$ 在 $[0,c]$ 上满足拉格朗日条件, 故 $f(c)-f(0)=f'(\\xi_1)c\\ (\\xi_1\\in(0,c))$, 即 $f'(\\xi_1)=\\dfrac Mc$；同理 $-f(c)=f(1)-f(c)=f'(\\xi_2)(1-c)\\ (\\xi_2\\in(c,1))$, 即 $f'(\\xi_2)=\\dfrac{-M}{1-c}$。于是 $\\int_0^{1}\\left|\\dfrac{f''(x)}{f(x)}\\right|dx\\ge\\dfrac1M\\left|\\int_{\\xi_1}^{\\xi_2}f''(x)dx\\right|=\\dfrac1M|f'(\\xi_2)-f'(\\xi_1)|=\\dfrac1M\\left|\\dfrac{-M}{1-c}-\\dfrac Mc\\right|=\\dfrac{1}{c(1-c)}\\ge4$。",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "solve",
-          "q": "设 $f(x)$ 在 $[0,1]$ 上有二阶连续导数, 且 $f(1)=f(0)$, $|f''(x)|\\le A$, 证明对一切 $x\\in[0,1]$, 有 $|f'(x)|\\le\\dfrac A2$。",
-          "options": {},
-          "answer": "",
-          "explanation": "对一切 $x\\in(0,1)$ 分别在 $1$ 与 $0$ 处展开：$f(1)=f(x)+f'(x)(1-x)+\\dfrac{f''(\\xi_1)}{2}(1-x)^{2}\\ (x<\\xi_1<1)$；$f(0)=f(x)+f'(x)(0-x)+\\dfrac{f''(\\xi_2)}{2}(0-x)^{2}\\ (0<\\xi_2<x)$。由 $f(1)=f(0)$ 两式相减得 $f'(x)+\\dfrac{f''(\\xi_1)}{2}(1-x)^{2}-\\dfrac{f''(\\xi_2)}{2}x^{2}=0$, 即 $f'(x)=\\dfrac{f''(\\xi_2)}{2}x^{2}-\\dfrac{f''(\\xi_1)}{2}(1-x)^{2}$。由 $|f''(x)|\\le A$ 得 $|f'(x)|\\le\\dfrac A2\\left[x^{2}+(1-x)^{2}\\right]$, 而 $x^{2}+(1-x)^{2}=1-2x(1-x)\\le1$, 故 $|f'(x)|\\le\\dfrac A2\\ (x\\in(0,1))$, 端点处由连续性同样成立。",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "solve",
-          "q": "设 $f''(x)$ 在 $[0,1]$ 上连续, 且 $f'(0)=f'(1)=0$。证明：存在 $\\xi\\in(0,1)$ 使得 $\\displaystyle\\int_0^{1}f(x)dx=\\dfrac12\\left[f(0)+f(1)\\right]+\\dfrac16f''(\\xi)$。",
-          "options": {},
-          "answer": "",
-          "explanation": "将 $f(x)$ 分别在 $x_1=0$, $x_2=1$ 处展开：$f(x)=f(0)+\\dfrac12f''(\\xi_1)x^{2}\\ (0<\\xi_1<x)$ 与 $f(x)=f(1)+\\dfrac12f''(\\xi_2)(1-x)^{2}\\ (x<\\xi_2<1)$。两式分别积分后相加得 $\\int_0^{1}f(x)dx=\\dfrac12\\left[f(0)+f(1)\\right]+\\dfrac14\\int_0^{1}\\left[f''(\\xi_1)x^{2}+f''(\\xi_2)(x-1)^{2}\\right]dx$。由 $f''$ 连续存在最小值 $m$、最大值 $M$, 得 $\\dfrac32m\\le\\int_0^{1}\\left[f''(\\xi_1)x^{2}+f''(\\xi_2)(x-1)^{2}\\right]dx\\le\\dfrac32M$, 由介值定理存在 $\\xi$ 使 $f''(\\xi)=\\dfrac23\\int_0^{1}\\left[\\cdots\\right]dx$, 代回即得结论。",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "solve",
-          "q": "设 $f(x)$ 在区间 $[-a,a]\\ (a>0)$ 上有二阶连续导数, 且 $f(0)=0$, 证明至少有一个 $\\eta\\in[-a,a]$, 使 $a^{3}f''(\\eta)=3\\displaystyle\\int_{-a}^{a}f(x)dx$。",
-          "options": {},
-          "answer": "",
-          "explanation": "对任意 $x\\in[-a,a]$, $f(x)=f(0)+f'(0)x+\\dfrac{f''(\\xi)}{2!}x^{2}=f'(0)x+\\dfrac{f''(\\xi)}{2}x^{2}$（$\\xi$ 介于 $0$ 与 $x$ 之间）。积分得 $\\int_{-a}^{a}f(x)dx=\\int_{-a}^{a}\\left[f'(0)x+\\dfrac{f''(\\xi)}{2}x^{2}\\right]dx$, 其中 $\\int_{-a}^{a}f'(0)x\\,dx=0$, 故 $\\int_{-a}^{a}f(x)dx=\\dfrac12\\int_{-a}^{a}f''(\\xi)x^{2}dx$。因 $f''$ 连续, 设其最小、最大值分别为 $m,M$, 则 $\\dfrac13ma^{3}\\le\\dfrac12\\int_{-a}^{a}f''(\\xi)x^{2}dx\\le\\dfrac13Ma^{3}$, 即 $m\\le\\dfrac{3}{a^{3}}\\int_{-a}^{a}f(x)dx\\le M$, 由介值定理存在 $\\eta\\in[-a,a]$ 使 $f''(\\eta)=\\dfrac{3}{a^{3}}\\int_{-a}^{a}f(x)dx$, 即 $a^{3}f''(\\eta)=3\\int_{-a}^{a}f(x)dx$。",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "solve",
-          "q": "设 $f(x)$ 在 $[0,1]$ 上有连续导数, 且 $f(1)-f(0)=1$, 证明 $\\displaystyle\\int_0^{1}\\left[f'(x)\\right]^{2}dx\\ge1$。",
-          "options": {},
-          "answer": "",
-          "explanation": "因为 $\\int_0^{1}\\left[f'(x)-1\\right]^{2}dx\\ge0$, 即 $\\int_0^{1}\\left[f'(x)\\right]^{2}dx-2\\int_0^{1}f'(x)dx+\\int_0^{1}dx\\ge0$, 得 $\\int_0^{1}\\left[f'(x)\\right]^{2}dx\\ge2\\int_0^{1}f'(x)dx-1=2\\left[f(1)-f(0)\\right]-1=1$。",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "solve",
-          "q": "设 $f(x)$ 在区间 $[a,b]$ 上有二阶连续导数, $f''(x)\\le0\\ (a<b)$, 证明：$\\displaystyle\\int_a^{b}f(x)dx\\le(b-a)f\\left(\\dfrac{a+b}{2}\\right)$。",
-          "options": {},
-          "answer": "",
-          "explanation": "对任意 $x\\in[a,b]$, 把 $f(x)$ 在 $x_0=\\dfrac{a+b}{2}$ 处展开：$f(x)=f\\left(\\dfrac{a+b}{2}\\right)+f'\\left(\\dfrac{a+b}{2}\\right)\\left(x-\\dfrac{a+b}{2}\\right)+\\dfrac{f''(\\xi)}{2}\\left(x-\\dfrac{a+b}{2}\\right)^{2}$。因 $f''(\\xi)\\le0$ 得 $f(x)\\le f\\left(\\dfrac{a+b}{2}\\right)+f'\\left(\\dfrac{a+b}{2}\\right)\\left(x-\\dfrac{a+b}{2}\\right)$。两边在 $[a,b]$ 上积分, 一次项积分为零, 故 $\\int_a^{b}f(x)dx\\le f\\left(\\dfrac{a+b}{2}\\right)(b-a)$。",
+          "explanation": "(1) 当 $x\\ne0$ 时, 由 $\\dfrac{xf'(x)-f(x)}{x^{2}}=\\dfrac{3a}{2}$ 得 $\\left[\\dfrac{f(x)}{x}\\right]'=\\dfrac{3a}{2}$, 故 $\\dfrac{f(x)}{x}=\\dfrac{3a}{2}x+c$, 即 $f(x)=\\dfrac{3a}{2}x^{2}+cx$；当 $x=0$ 时由连续性 $f(0)=\\lim\\limits_{x\\to0}\\left(\\dfrac{3a}{2}x^{2}+cx\\right)=0$ 也满足上式。又图形 $S$ 的面积为 2, 故 $\\int_0^{1}f(x)dx=\\int_0^{1}\\left(\\dfrac{3a}{2}x^{2}+cx\\right)dx=\\dfrac a2+\\dfrac c2=2$, 解得 $c=4-a$, 因此 $f(x)=\\dfrac{3a}{2}x^{2}+(4-a)x$。(2) $V=\\pi\\int_0^{1}f^{2}(x)dx=\\pi\\int_0^{1}\\left[\\dfrac{3a}{2}x^{2}+(4-a)x\\right]^{2}dx=\\left(\\dfrac{1}{30}a^{2}+\\dfrac13a+\\dfrac{16}{3}\\right)\\pi$；令 $V'(a)=\\left(\\dfrac{1}{15}a+\\dfrac13\\right)\\pi=0$ 得 $a=-5$, 又 $V''(a)=\\dfrac{\\pi}{15}$, $V''(-5)>0$, 故 $a=-5$ 时 $V$ 取极小值, 也是最小值。",
           "src": "szu-ocr-gs-a"
         }
       ]
@@ -1812,12 +1825,17 @@ var BANK_EXTRA_SZU = {
       "name": "不定积分",
       "questions": [
         {
-          "type": "solve",
-          "q": "设 $f(x)=\\displaystyle\\int_0^{x}\\dfrac{\\sin t}{\\pi-t}dt$, 计算 $\\displaystyle\\int_0^{\\pi}f(x)dx$。",
-          "options": {},
-          "answer": "",
-          "explanation": "分部积分：$\\int_0^{\\pi}f(x)dx=\\left[xf(x)\\right]_0^{\\pi}-\\int_0^{\\pi}xf'(x)dx=\\pi\\int_0^{\\pi}\\dfrac{\\sin t}{\\pi-t}dt-\\int_0^{\\pi}\\dfrac{x\\sin x}{\\pi-x}dx=\\int_0^{\\pi}\\dfrac{(\\pi-x)\\sin x}{\\pi-x}dx=\\int_0^{\\pi}\\sin x\\,dx=2$。",
-          "src": "szu-ocr-gs-a"
+          "type": "single",
+          "q": "若 $\\displaystyle\\int f(x)dx=x^{2}e^{-x}+c$, 则 $f(x)=$（　）。",
+          "options": {
+            "A": "$xe^{x}$",
+            "B": "$x^{2}e^{x}$",
+            "C": "$2xe^{x}$",
+            "D": "$e^{-x}\\left(2x-x^{2}\\right)$"
+          },
+          "answer": "D",
+          "explanation": "$f(x)=\\left(x^{2}e^{-x}\\right)'=2xe^{-x}-x^{2}e^{-x}=e^{-x}\\left(2x-x^{2}\\right)$。",
+          "src": "szu-ocr-gs-c"
         },
         {
           "type": "solve",
@@ -1837,25 +1855,19 @@ var BANK_EXTRA_SZU = {
         },
         {
           "type": "solve",
+          "q": "求 $\\displaystyle\\int x^{2}e^{-x^{3}}dx$。",
+          "options": {},
+          "answer": "",
+          "explanation": "凑微分：原式 $=\\dfrac13\\int e^{-x^{3}}d\\left(x^{3}\\right)=-\\dfrac13e^{-x^{3}}+C$。",
+          "src": "szu-ocr-gs-c"
+        },
+        {
+          "type": "solve",
           "q": "若 $f(x)$ 的一个原函数是 $\\ln\\left(x+\\sqrt{x^{2}+1}\\right)$, 求 $\\displaystyle\\int xf''(x)dx$。",
           "options": {},
           "answer": "",
           "explanation": "$\\int xf''(x)dx=\\int x\\,df'(x)=xf'(x)-\\int f'(x)dx=xf'(x)-f(x)+C$。由题意 $f(x)=\\left[\\ln\\left(x+\\sqrt{x^{2}+1}\\right)\\right]'=\\dfrac{1}{\\sqrt{x^{2}+1}}$, 故 $f'(x)=\\dfrac{-x}{\\left(\\sqrt{x^{2}+1}\\right)^{3}}$, 代入得 $\\int xf''(x)dx=-\\dfrac{x^{2}}{\\left(\\sqrt{x^{2}+1}\\right)^{3}}-\\dfrac{1}{\\sqrt{x^{2}+1}}+C=-\\dfrac{2x^{2}+1}{\\left(\\sqrt{x^{2}+1}\\right)^{3}}+C$。",
           "src": "szu-ocr-gs-c"
-        }
-      ]
-    },
-    {
-      "id": "gs_app",
-      "name": "定积分的几何应用",
-      "questions": [
-        {
-          "type": "solve",
-          "q": "设函数 $f(x)$ 在闭区间 $[0,1]$ 上连续, 在开区间 $(0,1)$ 上 $f(x)>0$, 且满足 $xf'(x)=f(x)+\\dfrac{3a}{2}x^{2}$（$a$ 为常数）, 又曲线 $y=f(x)$ 与 $x=1$ 及坐标轴 $y=0$ 所围图形 $S$ 的面积为 $2$。(1) 求函数 $f(x)$ 的表达式；(2) $a$ 为何值时, 图形 $S$ 绕 $x$ 轴旋转一周所得旋转体体积最小？",
-          "options": {},
-          "answer": "",
-          "explanation": "(1) 当 $x\\ne0$ 时, 由 $\\dfrac{xf'(x)-f(x)}{x^{2}}=\\dfrac{3a}{2}$ 得 $\\left[\\dfrac{f(x)}{x}\\right]'=\\dfrac{3a}{2}$, 故 $\\dfrac{f(x)}{x}=\\dfrac{3a}{2}x+c$, 即 $f(x)=\\dfrac{3a}{2}x^{2}+cx$；当 $x=0$ 时由连续性 $f(0)=\\lim\\limits_{x\\to0}\\left(\\dfrac{3a}{2}x^{2}+cx\\right)=0$ 也满足上式。又图形 $S$ 的面积为 2, 故 $\\int_0^{1}f(x)dx=\\int_0^{1}\\left(\\dfrac{3a}{2}x^{2}+cx\\right)dx=\\dfrac a2+\\dfrac c2=2$, 解得 $c=4-a$, 因此 $f(x)=\\dfrac{3a}{2}x^{2}+(4-a)x$。(2) $V=\\pi\\int_0^{1}f^{2}(x)dx=\\pi\\int_0^{1}\\left[\\dfrac{3a}{2}x^{2}+(4-a)x\\right]^{2}dx=\\left(\\dfrac{1}{30}a^{2}+\\dfrac13a+\\dfrac{16}{3}\\right)\\pi$；令 $V'(a)=\\left(\\dfrac{1}{15}a+\\dfrac13\\right)\\pi=0$ 得 $a=-5$, 又 $V''(a)=\\dfrac{\\pi}{15}$, $V''(-5)>0$, 故 $a=-5$ 时 $V$ 取极小值, 也是最小值。",
-          "src": "szu-ocr-gs-a"
         }
       ]
     }

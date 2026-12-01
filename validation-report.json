@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T03:32:55.370Z",
+  "generatedAt": "2026-12-01T05:04:30.678Z",
   "root": "作品",
   "strict": false,
   "config": {
@@ -103,42 +103,6 @@
       "rule": "answers.options",
       "severity": "info",
       "bucket": "unverifiable",
-      "where": "gs_limit_q576",
-      "detail": "options 为空（OCR 导入题，待补）",
-      "id": "gs_limit_q576",
-      "count": 1
-    },
-    {
-      "rule": "answers.present",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q576",
-      "detail": "缺 answer（OCR 导入题，待补）",
-      "id": "gs_limit_q576",
-      "count": 1
-    },
-    {
-      "rule": "answers.options",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q577",
-      "detail": "options 为空（OCR 导入题，待补）",
-      "id": "gs_limit_q577",
-      "count": 1
-    },
-    {
-      "rule": "answers.present",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q577",
-      "detail": "缺 answer（OCR 导入题，待补）",
-      "id": "gs_limit_q577",
-      "count": 1
-    },
-    {
-      "rule": "answers.options",
-      "severity": "info",
-      "bucket": "unverifiable",
       "where": "gs_limit_q578",
       "detail": "options 为空（OCR 导入题，待补）",
       "id": "gs_limit_q578",
@@ -211,18 +175,18 @@
       "rule": "answers.options",
       "severity": "info",
       "bucket": "unverifiable",
-      "where": "gs_limit_q582",
+      "where": "gs_limit_q583",
       "detail": "options 为空（OCR 导入题，待补）",
-      "id": "gs_limit_q582",
+      "id": "gs_limit_q583",
       "count": 1
     },
     {
       "rule": "answers.present",
       "severity": "info",
       "bucket": "unverifiable",
-      "where": "gs_limit_q582",
+      "where": "gs_limit_q583",
       "detail": "缺 answer（OCR 导入题，待补）",
-      "id": "gs_limit_q582",
+      "id": "gs_limit_q583",
       "count": 1
     },
     {
@@ -277,240 +241,6 @@
       "where": "gs_limit_q586",
       "detail": "缺 answer（OCR 导入题，待补）",
       "id": "gs_limit_q586",
-      "count": 1
-    },
-    {
-      "rule": "answers.options",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q587",
-      "detail": "options 为空（OCR 导入题，待补）",
-      "id": "gs_limit_q587",
-      "count": 1
-    },
-    {
-      "rule": "answers.present",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q587",
-      "detail": "缺 answer（OCR 导入题，待补）",
-      "id": "gs_limit_q587",
-      "count": 1
-    },
-    {
-      "rule": "answers.options",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q588",
-      "detail": "options 为空（OCR 导入题，待补）",
-      "id": "gs_limit_q588",
-      "count": 1
-    },
-    {
-      "rule": "answers.present",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q588",
-      "detail": "缺 answer（OCR 导入题，待补）",
-      "id": "gs_limit_q588",
-      "count": 1
-    },
-    {
-      "rule": "answers.options",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q589",
-      "detail": "options 为空（OCR 导入题，待补）",
-      "id": "gs_limit_q589",
-      "count": 1
-    },
-    {
-      "rule": "answers.present",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q589",
-      "detail": "缺 answer（OCR 导入题，待补）",
-      "id": "gs_limit_q589",
-      "count": 1
-    },
-    {
-      "rule": "answers.options",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q592",
-      "detail": "options 为空（OCR 导入题，待补）",
-      "id": "gs_limit_q592",
-      "count": 1
-    },
-    {
-      "rule": "answers.present",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q592",
-      "detail": "缺 answer（OCR 导入题，待补）",
-      "id": "gs_limit_q592",
-      "count": 1
-    },
-    {
-      "rule": "answers.options",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q593",
-      "detail": "options 为空（OCR 导入题，待补）",
-      "id": "gs_limit_q593",
-      "count": 1
-    },
-    {
-      "rule": "answers.present",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q593",
-      "detail": "缺 answer（OCR 导入题，待补）",
-      "id": "gs_limit_q593",
-      "count": 1
-    },
-    {
-      "rule": "answers.options",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q594",
-      "detail": "options 为空（OCR 导入题，待补）",
-      "id": "gs_limit_q594",
-      "count": 1
-    },
-    {
-      "rule": "answers.present",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q594",
-      "detail": "缺 answer（OCR 导入题，待补）",
-      "id": "gs_limit_q594",
-      "count": 1
-    },
-    {
-      "rule": "answers.options",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q595",
-      "detail": "options 为空（OCR 导入题，待补）",
-      "id": "gs_limit_q595",
-      "count": 1
-    },
-    {
-      "rule": "answers.present",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q595",
-      "detail": "缺 answer（OCR 导入题，待补）",
-      "id": "gs_limit_q595",
-      "count": 1
-    },
-    {
-      "rule": "answers.options",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q596",
-      "detail": "options 为空（OCR 导入题，待补）",
-      "id": "gs_limit_q596",
-      "count": 1
-    },
-    {
-      "rule": "answers.present",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q596",
-      "detail": "缺 answer（OCR 导入题，待补）",
-      "id": "gs_limit_q596",
-      "count": 1
-    },
-    {
-      "rule": "answers.options",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q597",
-      "detail": "options 为空（OCR 导入题，待补）",
-      "id": "gs_limit_q597",
-      "count": 1
-    },
-    {
-      "rule": "answers.present",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q597",
-      "detail": "缺 answer（OCR 导入题，待补）",
-      "id": "gs_limit_q597",
-      "count": 1
-    },
-    {
-      "rule": "answers.options",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q598",
-      "detail": "options 为空（OCR 导入题，待补）",
-      "id": "gs_limit_q598",
-      "count": 1
-    },
-    {
-      "rule": "answers.present",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q598",
-      "detail": "缺 answer（OCR 导入题，待补）",
-      "id": "gs_limit_q598",
-      "count": 1
-    },
-    {
-      "rule": "answers.options",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q599",
-      "detail": "options 为空（OCR 导入题，待补）",
-      "id": "gs_limit_q599",
-      "count": 1
-    },
-    {
-      "rule": "answers.present",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q599",
-      "detail": "缺 answer（OCR 导入题，待补）",
-      "id": "gs_limit_q599",
-      "count": 1
-    },
-    {
-      "rule": "answers.options",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q600",
-      "detail": "options 为空（OCR 导入题，待补）",
-      "id": "gs_limit_q600",
-      "count": 1
-    },
-    {
-      "rule": "answers.present",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q600",
-      "detail": "缺 answer（OCR 导入题，待补）",
-      "id": "gs_limit_q600",
-      "count": 1
-    },
-    {
-      "rule": "answers.options",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q601",
-      "detail": "options 为空（OCR 导入题，待补）",
-      "id": "gs_limit_q601",
-      "count": 1
-    },
-    {
-      "rule": "answers.present",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_limit_q601",
-      "detail": "缺 answer（OCR 导入题，待补）",
-      "id": "gs_limit_q601",
       "count": 1
     },
     {
@@ -583,114 +313,6 @@
       "where": "gs_continuity_q213",
       "detail": "缺 answer（OCR 导入题，待补）",
       "id": "gs_continuity_q213",
-      "count": 1
-    },
-    {
-      "rule": "answers.options",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_continuity_q214",
-      "detail": "options 为空（OCR 导入题，待补）",
-      "id": "gs_continuity_q214",
-      "count": 1
-    },
-    {
-      "rule": "answers.present",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_continuity_q214",
-      "detail": "缺 answer（OCR 导入题，待补）",
-      "id": "gs_continuity_q214",
-      "count": 1
-    },
-    {
-      "rule": "answers.options",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_continuity_q215",
-      "detail": "options 为空（OCR 导入题，待补）",
-      "id": "gs_continuity_q215",
-      "count": 1
-    },
-    {
-      "rule": "answers.present",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_continuity_q215",
-      "detail": "缺 answer（OCR 导入题，待补）",
-      "id": "gs_continuity_q215",
-      "count": 1
-    },
-    {
-      "rule": "answers.options",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_continuity_q216",
-      "detail": "options 为空（OCR 导入题，待补）",
-      "id": "gs_continuity_q216",
-      "count": 1
-    },
-    {
-      "rule": "answers.present",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_continuity_q216",
-      "detail": "缺 answer（OCR 导入题，待补）",
-      "id": "gs_continuity_q216",
-      "count": 1
-    },
-    {
-      "rule": "answers.options",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_continuity_q217",
-      "detail": "options 为空（OCR 导入题，待补）",
-      "id": "gs_continuity_q217",
-      "count": 1
-    },
-    {
-      "rule": "answers.present",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_continuity_q217",
-      "detail": "缺 answer（OCR 导入题，待补）",
-      "id": "gs_continuity_q217",
-      "count": 1
-    },
-    {
-      "rule": "answers.options",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_continuity_q218",
-      "detail": "options 为空（OCR 导入题，待补）",
-      "id": "gs_continuity_q218",
-      "count": 1
-    },
-    {
-      "rule": "answers.present",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_continuity_q218",
-      "detail": "缺 answer（OCR 导入题，待补）",
-      "id": "gs_continuity_q218",
-      "count": 1
-    },
-    {
-      "rule": "answers.options",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_continuity_q219",
-      "detail": "options 为空（OCR 导入题，待补）",
-      "id": "gs_continuity_q219",
-      "count": 1
-    },
-    {
-      "rule": "answers.present",
-      "severity": "info",
-      "bucket": "unverifiable",
-      "where": "gs_continuity_q219",
-      "detail": "缺 answer（OCR 导入题，待补）",
-      "id": "gs_continuity_q219",
       "count": 1
     },
     {
@@ -705,6 +327,24 @@
       "rule": "answers.options",
       "severity": "info",
       "bucket": "unverifiable",
+      "where": "gs_deriv_q396",
+      "detail": "options 为空（OCR 导入题，待补）",
+      "id": "gs_deriv_q396",
+      "count": 1
+    },
+    {
+      "rule": "answers.present",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_deriv_q396",
+      "detail": "缺 answer（OCR 导入题，待补）",
+      "id": "gs_deriv_q396",
+      "count": 1
+    },
+    {
+      "rule": "answers.options",
+      "severity": "info",
+      "bucket": "unverifiable",
       "where": "gs_deriv_q397",
       "detail": "options 为空（OCR 导入题，待补）",
       "id": "gs_deriv_q397",
@@ -735,6 +375,24 @@
       "where": "gs_deriv_q398",
       "detail": "缺 answer（OCR 导入题，待补）",
       "id": "gs_deriv_q398",
+      "count": 1
+    },
+    {
+      "rule": "answers.options",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_deriv_q399",
+      "detail": "options 为空（OCR 导入题，待补）",
+      "id": "gs_deriv_q399",
+      "count": 1
+    },
+    {
+      "rule": "answers.present",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_deriv_q399",
+      "detail": "缺 answer（OCR 导入题，待补）",
+      "id": "gs_deriv_q399",
       "count": 1
     },
     {
@@ -758,6 +416,42 @@
       "rule": "answers.options",
       "severity": "info",
       "bucket": "unverifiable",
+      "where": "gs_mvt_q222",
+      "detail": "options 为空（OCR 导入题，待补）",
+      "id": "gs_mvt_q222",
+      "count": 1
+    },
+    {
+      "rule": "answers.present",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_mvt_q222",
+      "detail": "缺 answer（OCR 导入题，待补）",
+      "id": "gs_mvt_q222",
+      "count": 1
+    },
+    {
+      "rule": "answers.options",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_mvt_q223",
+      "detail": "options 为空（OCR 导入题，待补）",
+      "id": "gs_mvt_q223",
+      "count": 1
+    },
+    {
+      "rule": "answers.present",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_mvt_q223",
+      "detail": "缺 answer（OCR 导入题，待补）",
+      "id": "gs_mvt_q223",
+      "count": 1
+    },
+    {
+      "rule": "answers.options",
+      "severity": "info",
+      "bucket": "unverifiable",
       "where": "gs_mvt_q224",
       "detail": "options 为空（OCR 导入题，待补）",
       "id": "gs_mvt_q224",
@@ -902,18 +596,162 @@
       "rule": "answers.options",
       "severity": "info",
       "bucket": "unverifiable",
-      "where": "gs_indef_q328",
+      "where": "gs_mvt_q233",
       "detail": "options 为空（OCR 导入题，待补）",
-      "id": "gs_indef_q328",
+      "id": "gs_mvt_q233",
       "count": 1
     },
     {
       "rule": "answers.present",
       "severity": "info",
       "bucket": "unverifiable",
-      "where": "gs_indef_q328",
+      "where": "gs_mvt_q233",
       "detail": "缺 answer（OCR 导入题，待补）",
-      "id": "gs_indef_q328",
+      "id": "gs_mvt_q233",
+      "count": 1
+    },
+    {
+      "rule": "answers.options",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_mvt_q234",
+      "detail": "options 为空（OCR 导入题，待补）",
+      "id": "gs_mvt_q234",
+      "count": 1
+    },
+    {
+      "rule": "answers.present",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_mvt_q234",
+      "detail": "缺 answer（OCR 导入题，待补）",
+      "id": "gs_mvt_q234",
+      "count": 1
+    },
+    {
+      "rule": "answers.options",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_mvt_q235",
+      "detail": "options 为空（OCR 导入题，待补）",
+      "id": "gs_mvt_q235",
+      "count": 1
+    },
+    {
+      "rule": "answers.present",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_mvt_q235",
+      "detail": "缺 answer（OCR 导入题，待补）",
+      "id": "gs_mvt_q235",
+      "count": 1
+    },
+    {
+      "rule": "answers.options",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_mvt_q236",
+      "detail": "options 为空（OCR 导入题，待补）",
+      "id": "gs_mvt_q236",
+      "count": 1
+    },
+    {
+      "rule": "answers.present",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_mvt_q236",
+      "detail": "缺 answer（OCR 导入题，待补）",
+      "id": "gs_mvt_q236",
+      "count": 1
+    },
+    {
+      "rule": "answers.options",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_mvt_q237",
+      "detail": "options 为空（OCR 导入题，待补）",
+      "id": "gs_mvt_q237",
+      "count": 1
+    },
+    {
+      "rule": "answers.present",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_mvt_q237",
+      "detail": "缺 answer（OCR 导入题，待补）",
+      "id": "gs_mvt_q237",
+      "count": 1
+    },
+    {
+      "rule": "answers.options",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_mvt_q238",
+      "detail": "options 为空（OCR 导入题，待补）",
+      "id": "gs_mvt_q238",
+      "count": 1
+    },
+    {
+      "rule": "answers.present",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_mvt_q238",
+      "detail": "缺 answer（OCR 导入题，待补）",
+      "id": "gs_mvt_q238",
+      "count": 1
+    },
+    {
+      "rule": "answers.options",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_mvt_q239",
+      "detail": "options 为空（OCR 导入题，待补）",
+      "id": "gs_mvt_q239",
+      "count": 1
+    },
+    {
+      "rule": "answers.present",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_mvt_q239",
+      "detail": "缺 answer（OCR 导入题，待补）",
+      "id": "gs_mvt_q239",
+      "count": 1
+    },
+    {
+      "rule": "answers.options",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_mvt_q240",
+      "detail": "options 为空（OCR 导入题，待补）",
+      "id": "gs_mvt_q240",
+      "count": 1
+    },
+    {
+      "rule": "answers.present",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_mvt_q240",
+      "detail": "缺 answer（OCR 导入题，待补）",
+      "id": "gs_mvt_q240",
+      "count": 1
+    },
+    {
+      "rule": "answers.options",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_mvt_q241",
+      "detail": "options 为空（OCR 导入题，待补）",
+      "id": "gs_mvt_q241",
+      "count": 1
+    },
+    {
+      "rule": "answers.present",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_mvt_q241",
+      "detail": "缺 answer（OCR 导入题，待补）",
+      "id": "gs_mvt_q241",
       "count": 1
     },
     {
@@ -974,6 +812,150 @@
       "rule": "answers.options",
       "severity": "info",
       "bucket": "unverifiable",
+      "where": "gs_indef_q332",
+      "detail": "options 为空（OCR 导入题，待补）",
+      "id": "gs_indef_q332",
+      "count": 1
+    },
+    {
+      "rule": "answers.present",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_indef_q332",
+      "detail": "缺 answer（OCR 导入题，待补）",
+      "id": "gs_indef_q332",
+      "count": 1
+    },
+    {
+      "rule": "answers.options",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_def_q267",
+      "detail": "options 为空（OCR 导入题，待补）",
+      "id": "gs_def_q267",
+      "count": 1
+    },
+    {
+      "rule": "answers.present",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_def_q267",
+      "detail": "缺 answer（OCR 导入题，待补）",
+      "id": "gs_def_q267",
+      "count": 1
+    },
+    {
+      "rule": "answers.options",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_def_q268",
+      "detail": "options 为空（OCR 导入题，待补）",
+      "id": "gs_def_q268",
+      "count": 1
+    },
+    {
+      "rule": "answers.present",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_def_q268",
+      "detail": "缺 answer（OCR 导入题，待补）",
+      "id": "gs_def_q268",
+      "count": 1
+    },
+    {
+      "rule": "answers.options",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_def_q270",
+      "detail": "options 为空（OCR 导入题，待补）",
+      "id": "gs_def_q270",
+      "count": 1
+    },
+    {
+      "rule": "answers.present",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_def_q270",
+      "detail": "缺 answer（OCR 导入题，待补）",
+      "id": "gs_def_q270",
+      "count": 1
+    },
+    {
+      "rule": "answers.options",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_def_q271",
+      "detail": "options 为空（OCR 导入题，待补）",
+      "id": "gs_def_q271",
+      "count": 1
+    },
+    {
+      "rule": "answers.present",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_def_q271",
+      "detail": "缺 answer（OCR 导入题，待补）",
+      "id": "gs_def_q271",
+      "count": 1
+    },
+    {
+      "rule": "answers.options",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_def_q272",
+      "detail": "options 为空（OCR 导入题，待补）",
+      "id": "gs_def_q272",
+      "count": 1
+    },
+    {
+      "rule": "answers.present",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_def_q272",
+      "detail": "缺 answer（OCR 导入题，待补）",
+      "id": "gs_def_q272",
+      "count": 1
+    },
+    {
+      "rule": "answers.options",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_def_q273",
+      "detail": "options 为空（OCR 导入题，待补）",
+      "id": "gs_def_q273",
+      "count": 1
+    },
+    {
+      "rule": "answers.present",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_def_q273",
+      "detail": "缺 answer（OCR 导入题，待补）",
+      "id": "gs_def_q273",
+      "count": 1
+    },
+    {
+      "rule": "answers.options",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_def_q274",
+      "detail": "options 为空（OCR 导入题，待补）",
+      "id": "gs_def_q274",
+      "count": 1
+    },
+    {
+      "rule": "answers.present",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_def_q274",
+      "detail": "缺 answer（OCR 导入题，待补）",
+      "id": "gs_def_q274",
+      "count": 1
+    },
+    {
+      "rule": "answers.options",
+      "severity": "info",
+      "bucket": "unverifiable",
       "where": "gs_app_q135",
       "detail": "options 为空（OCR 导入题，待补）",
       "id": "gs_app_q135",
@@ -986,6 +968,24 @@
       "where": "gs_app_q135",
       "detail": "缺 answer（OCR 导入题，待补）",
       "id": "gs_app_q135",
+      "count": 1
+    },
+    {
+      "rule": "answers.options",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_ode_q257",
+      "detail": "options 为空（OCR 导入题，待补）",
+      "id": "gs_ode_q257",
+      "count": 1
+    },
+    {
+      "rule": "answers.present",
+      "severity": "info",
+      "bucket": "unverifiable",
+      "where": "gs_ode_q257",
+      "detail": "缺 answer（OCR 导入题，待补）",
+      "id": "gs_ode_q257",
       "count": 1
     },
     {
@@ -1029,7 +1029,7 @@
       "severity": "info",
       "bucket": "unverifiable",
       "where": "version.json",
-      "detail": "清单记的是上一版 sd-math-pwa-v61，本版是 sd-math-pwa-v62，发布收尾会自动回写",
+      "detail": "清单记的是上一版 sd-math-pwa-v62，本版是 sd-math-pwa-v63，发布收尾会自动回写",
       "id": null,
       "count": 1
     }
@@ -1047,14 +1047,14 @@
     "questions": 8769,
     "noSourceTag": 2143,
     "questionsWithFormula": 139,
-    "bankHash": "dd321c61",
+    "bankHash": "56436188",
     "reportAgeDays": 0,
-    "swCache": "sd-math-pwa-v62",
+    "swCache": "sd-math-pwa-v63",
     "swAssets": 22,
-    "swAssetsHash": "76f2b598"
+    "swAssetsHash": "7135cdff"
   },
-  "appVersion": "2026.12.01-1145",
-  "contentVersion": "2026.12.01-1145",
-  "swCache": "sd-math-pwa-v62",
+  "appVersion": "2026.12.01-1305",
+  "contentVersion": "2026.12.01-1305",
+  "swCache": "sd-math-pwa-v63",
   "manifestFile": "version.json"
 }

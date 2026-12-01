@@ -18,7 +18,8 @@
         "D": "$\\frac{3}{8}\\,,\\ 1$"
       },
       "answer": "C",
-      "explanation": "$f[\\varphi(\\frac{\\pi}{12})]=\\varphi(\\frac{\\pi}{12})^3-\\varphi(\\frac{\\pi}{12})=(\\frac12)^3-\\frac12=-\\frac38$；$f\\{f[f(1)]\\}=f\\{f[0]\\}=f(0)=0$。"
+      "explanation": "$f[\\varphi(\\frac{\\pi}{12})]=\\varphi(\\frac{\\pi}{12})^3-\\varphi(\\frac{\\pi}{12})=(\\frac12)^3-\\frac12=-\\frac38$；$f\\{f[f(1)]\\}=f\\{f[0]\\}=f(0)=0$。",
+      "atom": "domain"
     },
     {
       "no": 2,
@@ -30,14 +31,21 @@
         "D": "$\\frac14\\,,\\ 1\\,,\\ 4$"
       },
       "answer": "B",
-      "explanation": "$f(-2)=1+(-2)=-1$；$f(0)=1+0=1$；$f(2)=2^2=4$。"
+      "explanation": "$f(-2)=1+(-2)=-1$；$f(0)=1+0=1$；$f(2)=2^2=4$。",
+      "atom": "domain"
     },
     {
       "no": 3,
       "q": "已知 $f(x)$ 是线性函数, 且 $f(-1)=2$, $f(1)=-2$, 则 $f(x)=$（　）。",
-      "options": { "A": "$-2x$", "B": "$2x$", "C": "$x-3$", "D": "$x+3$" },
+      "options": {
+        "A": "$-2x$",
+        "B": "$2x$",
+        "C": "$x-3$",
+        "D": "$x+3$"
+      },
       "answer": "A",
-      "explanation": "设 $f(x)=kx+b$, 由 $f(-1)=2$, $f(1)=-2$ 得 $\\begin{cases}k+b=-2\\\\-k+b=2\\end{cases}$, 解得 $k=-2$, $b=0$, 故 $f(x)=-2x$。"
+      "explanation": "设 $f(x)=kx+b$, 由 $f(-1)=2$, $f(1)=-2$ 得 $\\begin{cases}k+b=-2\\\\-k+b=2\\end{cases}$, 解得 $k=-2$, $b=0$, 故 $f(x)=-2x$。",
+      "atom": "domain"
     },
     {
       "no": 4,
@@ -49,7 +57,8 @@
         "D": "$8q\\cos2+5$"
       },
       "answer": "B",
-      "explanation": "由 $f(2)=p\\sin2+4q\\cos2+4=3$ 得 $p\\sin2+4q\\cos2=-1$, 故 $f(-2)=-(p\\sin2+4q\\cos2)+4=5$。"
+      "explanation": "由 $f(2)=p\\sin2+4q\\cos2+4=3$ 得 $p\\sin2+4q\\cos2=-1$, 故 $f(-2)=-(p\\sin2+4q\\cos2)+4=5$。",
+      "atom": "parity"
     },
     {
       "no": 5,
@@ -61,25 +70,34 @@
         "D": "$3x-|x|$"
       },
       "answer": "A",
-      "explanation": "当 $x\\le0$ 时 $|x|=-x$, 此时 $x=\\frac12(3x+|x|)$；当 $x>0$ 时 $|x|=x$, 此时 $x=\\frac12(3x+|x|)$, 故 $f(x)=\\frac12(3x+|x|)$。"
+      "explanation": "当 $x\\le0$ 时 $|x|=-x$, 此时 $x=\\frac12(3x+|x|)$；当 $x>0$ 时 $|x|=x$, 此时 $x=\\frac12(3x+|x|)$, 故 $f(x)=\\frac12(3x+|x|)$。",
+      "atom": "domain"
     },
     {
       "no": 6,
       "q": "设 $f(x)=\\arcsin\\sqrt{2-x}$, 则 $f(x)$ 的定义域用区间表示为（　）。",
       "options": {
-        "A": "$[1,2]$", "B": "$(1,2)$", "C": "$[1,5]$", "D": "$[0,2]$"
+        "A": "$[1,2]$",
+        "B": "$(1,2)$",
+        "C": "$[1,5]$",
+        "D": "$[0,2]$"
       },
       "answer": "A",
-      "explanation": "由 $\\begin{cases}2-x\\ge0\\\\ \\sqrt{2-x}\\le1\\end{cases}$ 解得 $1\\le x\\le 2$, 故定义域为 $[1,2]$。"
+      "explanation": "由 $\\begin{cases}2-x\\ge0\\\\ \\sqrt{2-x}\\le1\\end{cases}$ 解得 $1\\le x\\le 2$, 故定义域为 $[1,2]$。",
+      "atom": "domain"
     },
     {
       "no": 7,
       "q": "若函数 $f(x)=\\sqrt{mx^2+mx+1}$ 的定义域为 $R$, 则实数 $m$ 的取值范围是（　）。",
       "options": {
-        "A": "$0<m<4$", "B": "$0\\le m\\le 4$", "C": "$m\\ge4$", "D": "$0<m\\le4$"
+        "A": "$0<m<4$",
+        "B": "$0\\le m\\le 4$",
+        "C": "$m\\ge4$",
+        "D": "$0<m\\le4$"
       },
       "answer": "B",
-      "explanation": "当 $m=0$ 时 $f(x)=1$, 定义域为 $R$；当 $m>0$ 且 $\\Delta=m^2-4m\\le0$ 时 $0<m\\le4$。综合得 $0\\le m\\le4$。"
+      "explanation": "当 $m=0$ 时 $f(x)=1$, 定义域为 $R$；当 $m>0$ 且 $\\Delta=m^2-4m\\le0$ 时 $0<m\\le4$。综合得 $0\\le m\\le4$。",
+      "atom": "domain"
     },
     {
       "no": 8,
@@ -91,26 +109,34 @@
         "D": "$(-1,1)\\cup(1,3)$"
       },
       "answer": "A",
-      "explanation": "由 $3-x>0$ 且 $|x|-1>0$ 得定义域为 $1<x<3$ 或 $x<-1$。"
+      "explanation": "由 $3-x>0$ 且 $|x|-1>0$ 得定义域为 $1<x<3$ 或 $x<-1$。",
+      "atom": "domain"
     },
     {
       "no": 9,
       "q": "设 $f(x)=2\\ln x$, $\\varphi(x)=\\arcsin x$, 则 $f[\\varphi(x)]$ 的定义域是（　）。",
       "options": {
-        "A": "$(0,1]$", "B": "$(-1,1]$", "C": "$[0,1]$", "D": "$(-1,0)$"
+        "A": "$(0,1]$",
+        "B": "$(-1,1]$",
+        "C": "$[0,1]$",
+        "D": "$(-1,0)$"
       },
       "answer": "A",
-      "explanation": "$f[\\varphi(x)]=2\\ln(\\arcsin x)$, 需 $\\arcsin x>0$ 且 $-1\\le x\\le1$, 解得 $0<x\\le1$。"
+      "explanation": "$f[\\varphi(x)]=2\\ln(\\arcsin x)$, 需 $\\arcsin x>0$ 且 $-1\\le x\\le1$, 解得 $0<x\\le1$。",
+      "atom": "domain"
     },
     {
       "no": 10,
       "q": "函数 $y=\\sqrt{3-x}+\\arcsin\\frac{3-2x}{5}$ 的定义域为（　）。",
       "options": {
-        "A": "$x\\in[-1,3]$", "B": "$x\\in[1,3]$",
-        "C": "$x>3$ 或 $x<-1$", "D": "$x>3$ 或 $x<1$"
+        "A": "$x\\in[-1,3]$",
+        "B": "$x\\in[1,3]$",
+        "C": "$x>3$ 或 $x<-1$",
+        "D": "$x>3$ 或 $x<1$"
       },
       "answer": "A",
-      "explanation": "由 $3-x\\ge0$ 且 $\\left|\\frac{3-2x}{5}\\right|\\le1$ 得 $x\\le3$ 且 $-1\\le x\\le4$, 故 $D=[-1,3]$。"
+      "explanation": "由 $3-x\\ge0$ 且 $\\left|\\frac{3-2x}{5}\\right|\\le1$ 得 $x\\le3$ 且 $-1\\le x\\le4$, 故 $D=[-1,3]$。",
+      "atom": "domain"
     },
     {
       "no": 11,
@@ -122,7 +148,8 @@
         "D": "$y=x+\\frac1x\\ (x>0)$"
       },
       "answer": "B",
-      "explanation": "$y=x^{1/2}$ 值域 $[0,+\\infty)$；$y=(\\frac15)^{1-x}$ 值域 $(0,+\\infty)$；$y=\\sqrt{1-x^2}$ 值域 $[0,1]$；$y=x+\\frac1x(x>0)$ 值域 $[2,+\\infty)$。"
+      "explanation": "$y=x^{1/2}$ 值域 $[0,+\\infty)$；$y=(\\frac15)^{1-x}$ 值域 $(0,+\\infty)$；$y=\\sqrt{1-x^2}$ 值域 $[0,1]$；$y=x+\\frac1x(x>0)$ 值域 $[2,+\\infty)$。",
+      "atom": "domain"
     },
     {
       "no": 12,
@@ -134,14 +161,21 @@
         "D": "定义域 $(-\\infty,1)\\cup(1,+\\infty)$, 值域 $(-\\infty,+\\infty)$"
       },
       "answer": "A",
-      "explanation": "当 $x\\ne1$ 时有定义, 定义域为 $(-\\infty,1)\\cup(1,+\\infty)$；又 $y=\\frac{2}{1-x}-1$, 故 $y\\ne-1$, 值域为 $(-\\infty,-1)\\cup(-1,+\\infty)$。"
+      "explanation": "当 $x\\ne1$ 时有定义, 定义域为 $(-\\infty,1)\\cup(1,+\\infty)$；又 $y=\\frac{2}{1-x}-1$, 故 $y\\ne-1$, 值域为 $(-\\infty,-1)\\cup(-1,+\\infty)$。",
+      "atom": "domain"
     },
     {
       "no": 13,
       "q": "设 $f(x)=\\begin{cases}-x^3,& -3\\le x\\le0\\\\ x^3,& 0<x\\le2\\end{cases}$, 则此函数是（　）。",
-      "options": { "A": "奇函数", "B": "偶函数", "C": "有界函数", "D": "周期函数" },
+      "options": {
+        "A": "奇函数",
+        "B": "偶函数",
+        "C": "有界函数",
+        "D": "周期函数"
+      },
       "answer": "C",
-      "explanation": "定义域关于原点不对称, 故非奇非偶；$x\\in[-3,0]$ 时 $f(x)\\in[-27,0]$, $x\\in(0,2]$ 时 $f(x)\\in(0,4]$, 故在定义域内有界；显然不是周期函数。"
+      "explanation": "定义域关于原点不对称, 故非奇非偶；$x\\in[-3,0]$ 时 $f(x)\\in[-27,0]$, $x\\in(0,2]$ 时 $f(x)\\in(0,4]$, 故在定义域内有界；显然不是周期函数。",
+      "atom": "parity"
     },
     {
       "no": 14,
@@ -153,35 +187,60 @@
         "D": "当 $x\\to\\infty$ 时极限存在"
       },
       "answer": "A",
-      "explanation": "取 $x=k\\pi$ 时 $f(x)=0$, 取 $x=2k\\pi+\\frac{\\pi}{2}$ 时 $f\\to\\infty$, 故无界；但 $x\\to\\infty$ 时既非无穷大, 极限也不存在。"
+      "explanation": "取 $x=k\\pi$ 时 $f(x)=0$, 取 $x=2k\\pi+\\frac{\\pi}{2}$ 时 $f\\to\\infty$, 故无界；但 $x\\to\\infty$ 时既非无穷大, 极限也不存在。",
+      "atom": "parity"
     },
     {
       "no": 15,
       "q": "设 $f(x)$ 为定义在 $(-l,l)$ 内的奇函数, 若 $f(x)$ 在 $(0,l)$ 内单调增加, 则 $f(x)$ 在 $(-l,0)$ 内（　）。",
-      "options": { "A": "单调增加", "B": "单调递减", "C": "先增加后递减", "D": "先递减后增加" },
+      "options": {
+        "A": "单调增加",
+        "B": "单调递减",
+        "C": "先增加后递减",
+        "D": "先递减后增加"
+      },
       "answer": "A",
-      "explanation": "任取 $x_1,x_2\\in(-l,0)$, $x_1<x_2$, 则 $-x_1,-x_2\\in(0,l)$ 且 $-x_2<-x_1$, 由奇函数得 $f(x_1)<f(x_2)$, 故也单调增加。"
+      "explanation": "任取 $x_1,x_2\\in(-l,0)$, $x_1<x_2$, 则 $-x_1,-x_2\\in(0,l)$ 且 $-x_2<-x_1$, 由奇函数得 $f(x_1)<f(x_2)$, 故也单调增加。",
+      "atom": "parity"
     },
     {
       "no": 16,
       "q": "函数 $f(x)=\\frac{\\sqrt{1+x^2}+x-1}{\\sqrt{1+x^2}+x+1}$ $(x\\in R)$ 为（　）。",
-      "options": { "A": "奇函数", "B": "偶函数", "C": "非奇非偶函数", "D": "无法确定" },
+      "options": {
+        "A": "奇函数",
+        "B": "偶函数",
+        "C": "非奇非偶函数",
+        "D": "无法确定"
+      },
       "answer": "A",
-      "explanation": "计算 $f(-x)+f(x)$ 得 0, 故 $f(-x)=-f(x)$, $f(x)$ 是奇函数。"
+      "explanation": "计算 $f(-x)+f(x)$ 得 0, 故 $f(-x)=-f(x)$, $f(x)$ 是奇函数。",
+      "atom": "parity"
     },
     {
       "no": 17,
       "q": "函数 $f(x)=e^{-x}\\cos x$ 在 $[0,\\infty)$ 内是（　）。",
-      "options": { "A": "奇函数", "B": "偶函数", "C": "单调函数", "D": "有界函数" },
+      "options": {
+        "A": "奇函数",
+        "B": "偶函数",
+        "C": "单调函数",
+        "D": "有界函数"
+      },
       "answer": "D",
-      "explanation": "$f(-x)=e^{x}\\cos x\\ne\\pm f(x)$, 故非奇非偶；由图像知无单调性；$|f(x)|\\le e^{-x}\\le1$, 故有界。"
+      "explanation": "$f(-x)=e^{x}\\cos x\\ne\\pm f(x)$, 故非奇非偶；由图像知无单调性；$|f(x)|\\le e^{-x}\\le1$, 故有界。",
+      "atom": "parity"
     },
     {
       "no": 18,
       "q": "若下面命题中函数的定义域关于原点对称, 则正确的有（　）。(1) 两个偶函数的和是偶函数；(2) 两个奇函数的是奇函数；(3) 两个偶函数的乘积是偶函数；(4) 两个奇函数的乘积是奇函数；(5) 偶函数与奇函数的乘积是奇函数。",
-      "options": { "A": "2 个", "B": "3 个", "C": "4 个", "D": "5 个" },
+      "options": {
+        "A": "2 个",
+        "B": "3 个",
+        "C": "4 个",
+        "D": "5 个"
+      },
       "answer": "C",
-      "explanation": "(1)(2)(3)(5) 正确；(4) 两个奇函数的乘积是偶函数, 不是奇函数。共 4 个。"
+      "explanation": "(1)(2)(3)(5) 正确；(4) 两个奇函数的乘积是偶函数, 不是奇函数。共 4 个。",
+      "atom": "parity"
     },
     {
       "no": 20,
@@ -193,7 +252,8 @@
         "D": "$y=\\sqrt{2^x}$"
       },
       "answer": "A",
-      "explanation": "$f(-x)=(-x)^2\\tan(\\sin(-x))=-x^2\\tan(\\sin x)=-f(x)$, 故为奇函数。"
+      "explanation": "$f(-x)=(-x)^2\\tan(\\sin(-x))=-x^2\\tan(\\sin x)=-f(x)$, 故为奇函数。",
+      "atom": "parity"
     },
     {
       "no": 21,
@@ -205,7 +265,8 @@
         "D": "$f(x)=2x-\\frac{1}{1-x}$, $x\\ne1$"
       },
       "answer": "A",
-      "explanation": "$f(\\sin^2x)=1-2\\sin^2x+\\frac{1}{\\cos^2x}-1=1-2\\sin^2x+\\frac{1}{1-\\sin^2x}-1$, 令 $t=\\sin^2x\\in(0,1)$, 得 $f(x)=-2x+\\frac{1}{1-x}$。"
+      "explanation": "$f(\\sin^2x)=1-2\\sin^2x+\\frac{1}{\\cos^2x}-1=1-2\\sin^2x+\\frac{1}{1-\\sin^2x}-1$, 令 $t=\\sin^2x\\in(0,1)$, 得 $f(x)=-2x+\\frac{1}{1-x}$。",
+      "atom": "domain"
     },
     {
       "no": 22,
@@ -217,7 +278,8 @@
         "D": "$\\arccos(1-x^2)$，$[-1,1]$"
       },
       "answer": "A",
-      "explanation": "$f[\\varphi(x)]=1-x^2=\\sin\\varphi(x)$, 故 $\\varphi(x)=\\arcsin(1-x^2)$, 由 $|1-x^2|\\le1$ 得定义域 $[-\\sqrt2,\\sqrt2]$。"
+      "explanation": "$f[\\varphi(x)]=1-x^2=\\sin\\varphi(x)$, 故 $\\varphi(x)=\\arcsin(1-x^2)$, 由 $|1-x^2|\\le1$ 得定义域 $[-\\sqrt2,\\sqrt2]$。",
+      "atom": "domain"
     },
     {
       "no": 23,
@@ -229,17 +291,21 @@
         "D": "$\\begin{cases}x-1,& x<2\\\\ \\sqrt{x+1},& x\\ge2\\end{cases}$"
       },
       "answer": "B",
-      "explanation": "当 $x<2$ 时由 $y=1+x$ 得 $x=y-1$, 其中 $y<3$；当 $x\\ge2$ 时由 $y=x^2-1$ 得 $x=\\sqrt{y+1}$, 其中 $y\\ge3$。故 $f^{-1}(x)=\\begin{cases}x-1,&x<3\\\\\\sqrt{x+1},&x\\ge3\\end{cases}$。"
+      "explanation": "当 $x<2$ 时由 $y=1+x$ 得 $x=y-1$, 其中 $y<3$；当 $x\\ge2$ 时由 $y=x^2-1$ 得 $x=\\sqrt{y+1}$, 其中 $y\\ge3$。故 $f^{-1}(x)=\\begin{cases}x-1,&x<3\\\\\\sqrt{x+1},&x\\ge3\\end{cases}$。",
+      "atom": "domain"
     },
     {
       "no": 24,
       "q": "函数 $y=10^{x-1}-2$ 的反函数是（　）。",
       "options": {
-        "A": "$y=1+\\lg(x+2)$", "B": "$y=1+\\lg(x-2)$",
-        "C": "$y=1-\\ln(x+2)$", "D": "$y=1-\\lg(x+2)$"
+        "A": "$y=1+\\lg(x+2)$",
+        "B": "$y=1+\\lg(x-2)$",
+        "C": "$y=1-\\ln(x+2)$",
+        "D": "$y=1-\\lg(x+2)$"
       },
       "answer": "A",
-      "explanation": "由 $y=10^{x-1}-2$ 求得 $x=1+\\lg(y+2)$, 故反函数为 $y=1+\\lg(x+2)$。"
+      "explanation": "由 $y=10^{x-1}-2$ 求得 $x=1+\\lg(y+2)$, 故反函数为 $y=1+\\lg(x+2)$。",
+      "atom": "domain"
     },
     {
       "_dup": "卷面第 19 题与第 16 题完全相同（同一卷内重复排版），此处不重复收录",

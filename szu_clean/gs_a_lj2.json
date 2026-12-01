@@ -11,118 +11,184 @@
       "no": 1,
       "q": "求极限 $\\lim\\limits_{n\\to\\infty}\\dfrac{1+2+3+\\cdots+(n-1)}{n^{2}}=$（　）。",
       "options": {
-        "A": "$\\dfrac12$", "B": "$0$", "C": "$\\dfrac{\\pi}{6}$", "D": "$\\dfrac{\\pi^{2}}{8}$"
+        "A": "$\\dfrac12$",
+        "B": "$0$",
+        "C": "$\\dfrac{\\pi}{6}$",
+        "D": "$\\dfrac{\\pi^{2}}{8}$"
       },
       "answer": "A",
-      "explanation": "$\\lim\\limits_{n\\to\\infty}\\dfrac{1+2+\\cdots+(n-1)}{n^{2}}=\\lim\\limits_{n\\to\\infty}\\dfrac{\\frac{(n-1)n}{2}}{n^{2}}=\\dfrac12$。"
+      "explanation": "$\\lim\\limits_{n\\to\\infty}\\dfrac{1+2+\\cdots+(n-1)}{n^{2}}=\\lim\\limits_{n\\to\\infty}\\dfrac{\\frac{(n-1)n}{2}}{n^{2}}=\\dfrac12$。",
+      "atom": "seq_limit"
     },
     {
       "no": 2,
       "q": "求极限 $\\lim\\limits_{n\\to\\infty}\\dfrac{(n+1)(n+2)(n+3)}{5n^{3}}=$（　）。",
       "options": {
-        "A": "$\\dfrac15$", "B": "$0$", "C": "$\\dfrac65$", "D": "$\\dfrac35$"
+        "A": "$\\dfrac15$",
+        "B": "$0$",
+        "C": "$\\dfrac65$",
+        "D": "$\\dfrac35$"
       },
       "answer": "A",
-      "explanation": "$\\lim\\limits_{n\\to\\infty}\\dfrac{(n+1)(n+2)(n+3)}{5n^{3}}=\\dfrac15\\lim\\limits_{n\\to\\infty}\\left(1+\\dfrac1n\\right)\\left(1+\\dfrac2n\\right)\\left(1+\\dfrac3n\\right)=\\dfrac15$。"
+      "explanation": "$\\lim\\limits_{n\\to\\infty}\\dfrac{(n+1)(n+2)(n+3)}{5n^{3}}=\\dfrac15\\lim\\limits_{n\\to\\infty}\\left(1+\\dfrac1n\\right)\\left(1+\\dfrac2n\\right)\\left(1+\\dfrac3n\\right)=\\dfrac15$。",
+      "atom": "seq_limit"
     },
     {
       "no": 3,
       "q": "$\\lim\\limits_{n\\to\\infty}\\left(1+\\dfrac12+\\dfrac{1}{2^{2}}+\\cdots+\\dfrac{1}{2^{n}}\\right)=$（　）。",
       "options": {
-        "A": "$\\dfrac52$", "B": "$\\infty$", "C": "$2\\sqrt2$", "D": "$2$"
+        "A": "$\\dfrac52$",
+        "B": "$\\infty$",
+        "C": "$2\\sqrt2$",
+        "D": "$2$"
       },
       "answer": "D",
-      "explanation": "$\\lim\\limits_{n\\to\\infty}\\left(1+\\dfrac12+\\cdots+\\dfrac{1}{2^{n}}\\right)=\\lim\\limits_{n\\to\\infty}\\dfrac{1-\\frac{1}{2^{n+1}}}{1-\\frac12}=2$。"
+      "explanation": "$\\lim\\limits_{n\\to\\infty}\\left(1+\\dfrac12+\\cdots+\\dfrac{1}{2^{n}}\\right)=\\lim\\limits_{n\\to\\infty}\\dfrac{1-\\frac{1}{2^{n+1}}}{1-\\frac12}=2$。",
+      "atom": "seq_limit"
     },
     {
       "no": 4,
       "q": "极限 $\\lim\\limits_{n\\to\\infty}\\left(\\dfrac{1}{n^{2}}+\\dfrac{2}{n^{2}}+\\cdots+\\dfrac{n}{n^{2}}\\right)=$（　）。",
       "options": {
-        "A": "$0$", "B": "$2$", "C": "$1$", "D": "$\\dfrac12$"
+        "A": "$0$",
+        "B": "$2$",
+        "C": "$1$",
+        "D": "$\\dfrac12$"
       },
       "answer": "D",
-      "explanation": "无穷多个小之和, 先变形再求极限：$\\lim\\limits_{n\\to\\infty}\\dfrac{1+2+\\cdots+n}{n^{2}}=\\lim\\limits_{n\\to\\infty}\\dfrac{\\frac12 n(n+1)}{n^{2}}=\\lim\\limits_{n\\to\\infty}\\dfrac12\\left(1+\\dfrac1n\\right)=\\dfrac12$。"
+      "explanation": "无穷多个小之和, 先变形再求极限：$\\lim\\limits_{n\\to\\infty}\\dfrac{1+2+\\cdots+n}{n^{2}}=\\lim\\limits_{n\\to\\infty}\\dfrac{\\frac12 n(n+1)}{n^{2}}=\\lim\\limits_{n\\to\\infty}\\dfrac12\\left(1+\\dfrac1n\\right)=\\dfrac12$。",
+      "atom": "seq_limit"
     },
     {
       "no": 5,
       "q": "数列极限 $\\lim\\limits_{n\\to\\infty}\\left(\\sqrt{n^{2}+n}-n\\right)$ 的值为（　）。",
       "options": {
-        "A": "$0$", "B": "$\\dfrac12$", "C": "$1$", "D": "不存在"
+        "A": "$0$",
+        "B": "$\\dfrac12$",
+        "C": "$1$",
+        "D": "不存在"
       },
       "answer": "B",
-      "explanation": "$\\lim\\limits_{n\\to\\infty}\\left(\\sqrt{n^{2}+n}-n\\right)=\\lim\\limits_{n\\to\\infty}\\dfrac{n}{\\sqrt{n^{2}+n}+n}=\\dfrac12$。"
+      "explanation": "$\\lim\\limits_{n\\to\\infty}\\left(\\sqrt{n^{2}+n}-n\\right)=\\lim\\limits_{n\\to\\infty}\\dfrac{n}{\\sqrt{n^{2}+n}+n}=\\dfrac12$。",
+      "atom": "seq_limit"
     },
     {
       "no": 6,
       "q": "$\\lim\\limits_{n\\to\\infty}\\left[\\dfrac{3}{1^{2}\\cdot2^{2}}+\\dfrac{5}{2^{2}\\cdot3^{2}}+\\cdots+\\dfrac{2n-1}{n^{2}(n-1)^{2}}\\right]=$（　）。",
       "options": {
-        "A": "$0$", "B": "$1$", "C": "$2$", "D": "$\\infty$"
+        "A": "$0$",
+        "B": "$1$",
+        "C": "$2$",
+        "D": "$\\infty$"
       },
       "answer": "B",
       "explanation": "裂项相消：$\\dfrac{2n-1}{n^{2}(n-1)^{2}}=\\dfrac{1}{(n-1)^{2}}-\\dfrac{1}{n^{2}}$, 故原式 $=\\lim\\limits_{n\\to\\infty}\\left[1-\\dfrac{1}{(n+1)^{2}}\\right]=1$。",
-      "_note": "原件该行 5/(2²3²) 前的符号看着像减号，但试题解答按全加做裂项相消，故按解答处理。"
+      "_note": "原件该行 5/(2²3²) 前的符号看着像减号，但试题解答按全加做裂项相消，故按解答处理。",
+      "atom": "seq_limit"
     },
     {
       "no": 7,
       "q": "$\\lim\\limits_{n\\to\\infty}n\\left(\\dfrac{1}{n^{2}+\\pi}+\\dfrac{1}{n^{2}+2\\pi}+\\cdots+\\dfrac{1}{n^{2}+n\\pi}\\right)=$（　）。",
       "options": {
-        "A": "$0$", "B": "$1$", "C": "$2$", "D": "不确定"
+        "A": "$0$",
+        "B": "$1$",
+        "C": "$2$",
+        "D": "不确定"
       },
       "answer": "B",
-      "explanation": "由 $n\\cdot\\dfrac{n}{n^{2}+n\\pi}<n\\sum\\limits_{k=1}^{n}\\dfrac{1}{n^{2}+k\\pi}<n\\cdot\\dfrac{n}{n^{2}+\\pi}$ 及夹逼准则即得。"
+      "explanation": "由 $n\\cdot\\dfrac{n}{n^{2}+n\\pi}<n\\sum\\limits_{k=1}^{n}\\dfrac{1}{n^{2}+k\\pi}<n\\cdot\\dfrac{n}{n^{2}+\\pi}$ 及夹逼准则即得。",
+      "atom": "squeeze"
     },
     {
       "no": 8,
       "q": "$\\lim\\limits_{n\\to\\infty}\\sqrt[n]{e^{\\frac1n}\\cdot e^{\\frac2n}\\cdots e^{\\frac{n-1}{n}}\\cdot e}=$（　）。",
       "options": {
-        "A": "$1$", "B": "$\\sqrt{e}$", "C": "$e$", "D": "$e^{2}$"
+        "A": "$1$",
+        "B": "$\\sqrt{e}$",
+        "C": "$e$",
+        "D": "$e^{2}$"
       },
       "answer": "B",
-      "explanation": "原式 $=\\lim\\limits_{n\\to\\infty}e^{\\frac{\\frac1n+\\frac2n+\\cdots+\\frac{n-1}{n}+1}{n}}=e^{\\lim\\limits_{n\\to\\infty}\\frac{1+2+\\cdots+n}{n^{2}}}=e^{\\frac12}=\\sqrt e$。"
+      "explanation": "原式 $=\\lim\\limits_{n\\to\\infty}e^{\\frac{\\frac1n+\\frac2n+\\cdots+\\frac{n-1}{n}+1}{n}}=e^{\\lim\\limits_{n\\to\\infty}\\frac{1+2+\\cdots+n}{n^{2}}}=e^{\\frac12}=\\sqrt e$。",
+      "atom": "seq_limit"
     },
     {
       "no": 9,
       "q": "$\\lim\\limits_{n\\to\\infty}\\dfrac{(n+2)^{3}+(2n+3)^{3}}{(n-1)(2n-1)(3n-2)}=$（　）。",
       "options": {
-        "A": "$\\dfrac32$", "B": "$\\infty$", "C": "$\\dfrac43$", "D": "$1$"
+        "A": "$\\dfrac32$",
+        "B": "$\\infty$",
+        "C": "$\\dfrac43$",
+        "D": "$1$"
       },
       "answer": "A",
-      "explanation": "原式 $=\\lim\\limits_{n\\to\\infty}\\dfrac{\\left(1+\\frac2n\\right)^{3}+\\left(2+\\frac3n\\right)^{3}}{\\left(1-\\frac1n\\right)\\left(2-\\frac1n\\right)\\left(3-\\frac2n\\right)}=\\dfrac{1+8}{1\\cdot2\\cdot3}=\\dfrac32$。"
+      "explanation": "原式 $=\\lim\\limits_{n\\to\\infty}\\dfrac{\\left(1+\\frac2n\\right)^{3}+\\left(2+\\frac3n\\right)^{3}}{\\left(1-\\frac1n\\right)\\left(2-\\frac1n\\right)\\left(3-\\frac2n\\right)}=\\dfrac{1+8}{1\\cdot2\\cdot3}=\\dfrac32$。",
+      "atom": "seq_limit"
     },
     {
       "no": 10,
       "q": "$\\lim\\limits_{x\\to\\infty}\\dfrac{x^{2}+x}{x^{4}-3x^{2}+1}=$（　）。",
-      "options": { "A": "$0$", "B": "$\\infty$", "C": "$\\dfrac12$", "D": "$\\sqrt2$" },
+      "options": {
+        "A": "$0$",
+        "B": "$\\infty$",
+        "C": "$\\dfrac12$",
+        "D": "$\\sqrt2$"
+      },
       "answer": "A",
-      "explanation": "分子分母同除以 $x^{4}$：$\\lim\\limits_{x\\to\\infty}\\dfrac{\\frac{1}{x^{2}}+\\frac{1}{x^{3}}}{1-\\frac{3}{x^{2}}+\\frac{1}{x^{4}}}=\\dfrac01=0$。"
+      "explanation": "分子分母同除以 $x^{4}$：$\\lim\\limits_{x\\to\\infty}\\dfrac{\\frac{1}{x^{2}}+\\frac{1}{x^{3}}}{1-\\frac{3}{x^{2}}+\\frac{1}{x^{4}}}=\\dfrac01=0$。",
+      "atom": "limit_direct"
     },
     {
       "no": 11,
       "q": "$\\lim\\limits_{h\\to0}\\dfrac{(x+h)^{2}-x^{2}}{h}=$（　）。",
-      "options": { "A": "$2x$", "B": "$0$", "C": "$x$", "D": "不存在" },
+      "options": {
+        "A": "$2x$",
+        "B": "$0$",
+        "C": "$x$",
+        "D": "不存在"
+      },
       "answer": "A",
-      "explanation": "$\\lim\\limits_{h\\to0}\\dfrac{(x+h)^{2}-x^{2}}{h}=\\lim\\limits_{h\\to0}\\dfrac{2hx+h^{2}}{h}=\\lim\\limits_{h\\to0}(2x+h)=2x$。"
+      "explanation": "$\\lim\\limits_{h\\to0}\\dfrac{(x+h)^{2}-x^{2}}{h}=\\lim\\limits_{h\\to0}\\dfrac{2hx+h^{2}}{h}=\\lim\\limits_{h\\to0}(2x+h)=2x$。",
+      "atom": "deriv_def"
     },
     {
       "no": 12,
       "q": "极限 $\\lim\\limits_{x\\to2}\\dfrac{x^{2}-6x+8}{x^{2}-8x+12}$ 的值为（　）。",
-      "options": { "A": "$0$", "B": "$1$", "C": "$\\dfrac12$", "D": "$2$" },
+      "options": {
+        "A": "$0$",
+        "B": "$1$",
+        "C": "$\\dfrac12$",
+        "D": "$2$"
+      },
       "answer": "C",
-      "explanation": "$\\lim\\limits_{x\\to2}\\dfrac{(x-2)(x-4)}{(x-2)(x-6)}=\\lim\\limits_{x\\to2}\\dfrac{x-4}{x-6}=\\dfrac{2-4}{2-6}=\\dfrac12$。"
+      "explanation": "$\\lim\\limits_{x\\to2}\\dfrac{(x-2)(x-4)}{(x-2)(x-6)}=\\lim\\limits_{x\\to2}\\dfrac{x-4}{x-6}=\\dfrac{2-4}{2-6}=\\dfrac12$。",
+      "atom": "limit_direct"
     },
     {
       "no": 13,
       "q": "极限 $\\lim\\limits_{x\\to1}(x^{3}-6x^{2}+2x+1)=$（　）。",
-      "options": { "A": "$-2$", "B": "$0$", "C": "$-1$", "D": "$-3$" },
+      "options": {
+        "A": "$-2$",
+        "B": "$0$",
+        "C": "$-1$",
+        "D": "$-3$"
+      },
       "answer": "A",
-      "explanation": "$=(\\lim x)^{3}-6(\\lim x)^{2}+2\\lim x+1=1-6+2+1=-2$。"
+      "explanation": "$=(\\lim x)^{3}-6(\\lim x)^{2}+2\\lim x+1=1-6+2+1=-2$。",
+      "atom": "limit_direct"
     },
     {
       "no": 14,
       "q": "极限 $\\lim\\limits_{x\\to1}\\dfrac{4x-1}{x^{2}+2x-3}=$（　）。",
-      "options": { "A": "$\\infty$", "B": "$0$", "C": "$1$", "D": "$-1$" },
+      "options": {
+        "A": "$\\infty$",
+        "B": "$0$",
+        "C": "$1$",
+        "D": "$-1$"
+      },
       "answer": "A",
-      "explanation": "$\\lim\\limits_{x\\to1}(x^{2}+2x-3)=0$, 商的法则不能用；又 $\\lim\\limits_{x\\to1}(4x-1)=3\\ne0$, 而 $\\lim\\limits_{x\\to1}\\dfrac{x^{2}+2x-3}{4x-1}=\\dfrac03=0$, 由无穷小与无穷大的关系得原式 $=\\infty$。"
+      "explanation": "$\\lim\\limits_{x\\to1}(x^{2}+2x-3)=0$, 商的法则不能用；又 $\\lim\\limits_{x\\to1}(4x-1)=3\\ne0$, 而 $\\lim\\limits_{x\\to1}\\dfrac{x^{2}+2x-3}{4x-1}=\\dfrac03=0$, 由无穷小与无穷大的关系得原式 $=\\infty$。",
+      "atom": "limit_direct"
     },
     {
       "_dup": "卷面第 15 题与第 14 题完全相同（同一卷内重复排版），此处不重复收录",
@@ -132,33 +198,54 @@
     {
       "no": 16,
       "q": "极限 $\\lim\\limits_{x\\to\\infty}\\dfrac{2x^{3}+3x^{2}+5}{7x^{3}+4x^{2}-1}=$（　）。",
-      "options": { "A": "$\\dfrac27$", "B": "$\\dfrac17$", "C": "$\\dfrac72$", "D": "$7$" },
+      "options": {
+        "A": "$\\dfrac27$",
+        "B": "$\\dfrac17$",
+        "C": "$\\dfrac72$",
+        "D": "$7$"
+      },
       "answer": "A",
-      "explanation": "$x\\to\\infty$ 时为 $\\dfrac{\\infty}{\\infty}$ 型, 用 $x^{3}$ 除分子分母：$\\lim\\limits_{x\\to\\infty}\\dfrac{2+\\frac3x+\\frac{5}{x^{3}}}{7+\\frac4x-\\frac{1}{x^{3}}}=\\dfrac27$。"
+      "explanation": "$x\\to\\infty$ 时为 $\\dfrac{\\infty}{\\infty}$ 型, 用 $x^{3}$ 除分子分母：$\\lim\\limits_{x\\to\\infty}\\dfrac{2+\\frac3x+\\frac{5}{x^{3}}}{7+\\frac4x-\\frac{1}{x^{3}}}=\\dfrac27$。",
+      "atom": "limit_direct"
     },
     {
       "no": 17,
       "q": "$\\lim\\limits_{x\\to2}\\dfrac{x^{3}+2x^{2}}{(x-2)^{2}}=$（　）。",
-      "options": { "A": "$\\infty$", "B": "$0$", "C": "$1$", "D": "$-1$" },
+      "options": {
+        "A": "$\\infty$",
+        "B": "$0$",
+        "C": "$1$",
+        "D": "$-1$"
+      },
       "answer": "A",
-      "explanation": "$\\lim\\limits_{x\\to2}\\dfrac{(x-2)^{2}}{x^{3}+2x^{2}}=\\dfrac0{16}=0$, 故原式 $=\\infty$。"
+      "explanation": "$\\lim\\limits_{x\\to2}\\dfrac{(x-2)^{2}}{x^{3}+2x^{2}}=\\dfrac0{16}=0$, 故原式 $=\\infty$。",
+      "atom": "limit_direct"
     },
     {
       "no": 18,
       "q": "$\\lim\\limits_{x\\to1}\\left(\\dfrac{1}{1-x}-\\dfrac{3}{1-x^{3}}\\right)=$（　）。",
-      "options": { "A": "$-1$", "B": "$0$", "C": "$1$", "D": "$\\infty$" },
+      "options": {
+        "A": "$-1$",
+        "B": "$0$",
+        "C": "$1$",
+        "D": "$\\infty$"
+      },
       "answer": "A",
-      "explanation": "通分得 $\\dfrac{1+x+x^{2}-3}{1-x^{3}}=\\dfrac{(x-1)(x+2)}{(1-x)(1+x+x^{2})}=-\\dfrac{x+2}{1+x+x^{2}}$, 取极限得 $-\\dfrac{3}{3}=-1$。"
+      "explanation": "通分得 $\\dfrac{1+x+x^{2}-3}{1-x^{3}}=\\dfrac{(x-1)(x+2)}{(1-x)(1+x+x^{2})}=-\\dfrac{x+2}{1+x+x^{2}}$, 取极限得 $-\\dfrac{3}{3}=-1$。",
+      "atom": "limit_direct"
     },
     {
       "no": 19,
       "q": "在某极限过程中, 若 $f(x)$ 有极限, $g(x)$ 无极限, 下列关于 $f(x)g(x)$ 说法正确的是（　）。",
       "options": {
-        "A": "一定存在极限", "B": "一定不存在极限",
-        "C": "不一定存在极限", "D": "无意义"
+        "A": "一定存在极限",
+        "B": "一定不存在极限",
+        "C": "不一定存在极限",
+        "D": "无意义"
       },
       "answer": "C",
-      "explanation": "不一定存在, 例如 $\\lim\\limits_{x\\to+\\infty}x$ 不存在而 $\\lim\\limits_{x\\to+\\infty}\\dfrac{1}{x^{2}}$ 存在。"
+      "explanation": "不一定存在, 例如 $\\lim\\limits_{x\\to+\\infty}x$ 不存在而 $\\lim\\limits_{x\\to+\\infty}\\dfrac{1}{x^{2}}$ 存在。",
+      "atom": "limit_concept"
     },
     {
       "no": 20,
@@ -170,120 +257,190 @@
         "D": "$\\lim\\limits_{x\\to x_0}f(x)^{g(x)}=\\infty$"
       },
       "answer": "A",
-      "explanation": "若 $A=0$ 则 B、C、D 都不成立；$g(x)$ 为无穷大量, $\\dfrac{1}{g(x)}$ 为无穷小量, $f(x)$ 有界, 有界量与无穷小量之积仍是无穷小量, 故 $\\lim\\dfrac{f(x)}{g(x)}=0$。"
+      "explanation": "若 $A=0$ 则 B、C、D 都不成立；$g(x)$ 为无穷大量, $\\dfrac{1}{g(x)}$ 为无穷小量, $f(x)$ 有界, 有界量与无穷小量之积仍是无穷小量, 故 $\\lim\\dfrac{f(x)}{g(x)}=0$。",
+      "atom": "limit_concept"
     },
     {
       "no": 21,
       "q": "$\\lim\\limits_{x\\to1}\\left[\\ln(1+x)\\right]^{\\frac{1}{(x-1)^{2}}}=$（　）。",
-      "options": { "A": "$\\infty$", "B": "$1$", "C": "$0$", "D": "$\\ln2$" },
+      "options": {
+        "A": "$\\infty$",
+        "B": "$1$",
+        "C": "$0$",
+        "D": "$\\ln2$"
+      },
       "answer": "C",
-      "explanation": "$\\lim\\limits_{x\\to1}\\dfrac{1}{(x-1)^{2}}=\\infty$, 而 $\\lim\\limits_{x\\to1}\\ln(1+x)=\\ln2<1$, 由指数函数性质得原式 $=0$。"
+      "explanation": "$\\lim\\limits_{x\\to1}\\dfrac{1}{(x-1)^{2}}=\\infty$, 而 $\\lim\\limits_{x\\to1}\\ln(1+x)=\\ln2<1$, 由指数函数性质得原式 $=0$。",
+      "atom": "imp_limit_e"
     },
     {
       "no": 22,
       "q": "$\\lim\\limits_{x\\to\\infty}\\dfrac{(2-x)^{3}(3+x)^{5}}{(6-x)^{8}}=$（　）。",
       "options": {
-        "A": "$-1$", "B": "$1$", "C": "$\\dfrac{1}{2^{5}\\times3^{3}}$", "D": "不存在"
+        "A": "$-1$",
+        "B": "$1$",
+        "C": "$\\dfrac{1}{2^{5}\\times3^{3}}$",
+        "D": "不存在"
       },
       "answer": "A",
-      "explanation": "分子分母同除 $x^{8}$：$\\lim\\limits_{x\\to\\infty}\\dfrac{\\left(\\frac2x-1\\right)^{3}\\left(\\frac3x+1\\right)^{5}}{\\left(\\frac6x-1\\right)^{8}}=\\dfrac{(-1)^{3}\\cdot1^{5}}{(-1)^{8}}=-1$。"
+      "explanation": "分子分母同除 $x^{8}$：$\\lim\\limits_{x\\to\\infty}\\dfrac{\\left(\\frac2x-1\\right)^{3}\\left(\\frac3x+1\\right)^{5}}{\\left(\\frac6x-1\\right)^{8}}=\\dfrac{(-1)^{3}\\cdot1^{5}}{(-1)^{8}}=-1$。",
+      "atom": "limit_direct"
     },
     {
       "no": 23,
       "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{x-\\sin2x}{x+\\sin2x}=$（　）。",
-      "options": { "A": "$-\\dfrac13$", "B": "$3$", "C": "$1$", "D": "不存在" },
+      "options": {
+        "A": "$-\\dfrac13$",
+        "B": "$3$",
+        "C": "$1$",
+        "D": "不存在"
+      },
       "answer": "A",
-      "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{1-\\frac{\\sin2x}{x}}{1+\\frac{\\sin2x}{x}}=\\lim\\limits_{x\\to0}\\dfrac{1-2\\frac{\\sin2x}{2x}}{1+2\\frac{\\sin2x}{2x}}=\\dfrac{1-2}{1+2}=-\\dfrac13$。"
+      "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{1-\\frac{\\sin2x}{x}}{1+\\frac{\\sin2x}{x}}=\\lim\\limits_{x\\to0}\\dfrac{1-2\\frac{\\sin2x}{2x}}{1+2\\frac{\\sin2x}{2x}}=\\dfrac{1-2}{1+2}=-\\dfrac13$。",
+      "atom": "imp_limit_sin"
     },
     {
       "no": 24,
       "q": "$\\lim\\limits_{x\\to0}\\dfrac{5x+\\sin^{2}x-2x^{3}}{\\tan x+4x^{2}}=$（　）。",
-      "options": { "A": "$5$", "B": "$\\dfrac54$", "C": "$0$", "D": "$1$" },
+      "options": {
+        "A": "$5$",
+        "B": "$\\dfrac54$",
+        "C": "$0$",
+        "D": "$1$"
+      },
       "answer": "A",
-      "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{5+\\frac{\\sin^{2}x}{x}-2x^{2}}{\\frac{\\tan x}{x}+4x}=\\dfrac{5+0-0}{1+0}=5$。"
+      "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{5+\\frac{\\sin^{2}x}{x}-2x^{2}}{\\frac{\\tan x}{x}+4x}=\\dfrac{5+0-0}{1+0}=5$。",
+      "atom": "imp_limit_sin"
     },
     {
       "no": 25,
       "q": "极限 $\\lim\\limits_{x\\to+\\infty}\\left[\\cos\\sqrt{x+1}-\\cos\\sqrt{x}\\right]$ 的结果是（　）。",
       "options": {
-        "A": "无穷大", "B": "$0$", "C": "$\\dfrac12$", "D": "不存在, 也不是无穷大"
+        "A": "无穷大",
+        "B": "$0$",
+        "C": "$\\dfrac12$",
+        "D": "不存在, 也不是无穷大"
       },
       "answer": "B",
-      "explanation": "和差化积：$\\lim\\limits_{x\\to+\\infty}\\left(-2\\sin\\dfrac{\\sqrt{x+1}-\\sqrt x}{2}\\sin\\dfrac{\\sqrt{x+1}+\\sqrt x}{2}\\right)=0$（前者趋于 0, 后者有界）。"
+      "explanation": "和差化积：$\\lim\\limits_{x\\to+\\infty}\\left(-2\\sin\\dfrac{\\sqrt{x+1}-\\sqrt x}{2}\\sin\\dfrac{\\sqrt{x+1}+\\sqrt x}{2}\\right)=0$（前者趋于 0, 后者有界）。",
+      "atom": "limit_concept"
     },
     {
       "no": 26,
       "q": "当 $c\\ne0$ 时, $\\lim\\limits_{x\\to0}\\dfrac{\\sin(ax)-\\sin(bx)}{\\sin(cx)}=$（　）。",
       "options": {
-        "A": "$\\dfrac{a-b}{c}$", "B": "$\\dfrac{b-a}{c}$",
-        "C": "$\\dfrac{c-b}{a}$", "D": "$\\dfrac{a+b}{c}$"
+        "A": "$\\dfrac{a-b}{c}$",
+        "B": "$\\dfrac{b-a}{c}$",
+        "C": "$\\dfrac{c-b}{a}$",
+        "D": "$\\dfrac{a+b}{c}$"
       },
       "answer": "A",
-      "explanation": "分子分母同乘 $abcx$ 并用 $\\lim\\limits_{x\\to0}\\dfrac{\\sin x}{x}=1$：$\\dfrac{\\frac{1}{bc}-\\frac{1}{ac}}{\\frac{1}{ab}}=\\dfrac{a-b}{c}$。"
+      "explanation": "分子分母同乘 $abcx$ 并用 $\\lim\\limits_{x\\to0}\\dfrac{\\sin x}{x}=1$：$\\dfrac{\\frac{1}{bc}-\\frac{1}{ac}}{\\frac{1}{ab}}=\\dfrac{a-b}{c}$。",
+      "atom": "imp_limit_sin"
     },
     {
       "no": 27,
       "q": "$\\lim\\limits_{x\\to0}\\left(x\\sin x+2\\cos x\\right)=$（　）。",
-      "options": { "A": "$0$", "B": "$1$", "C": "$2$", "D": "不确定" },
+      "options": {
+        "A": "$0$",
+        "B": "$1$",
+        "C": "$2$",
+        "D": "不确定"
+      },
       "answer": "C",
-      "explanation": "$\\lim\\limits_{x\\to0}(x\\sin x+2\\cos x)=\\lim\\limits_{x\\to0}x\\sin x+2\\lim\\limits_{x\\to0}\\cos x=2$。"
+      "explanation": "$\\lim\\limits_{x\\to0}(x\\sin x+2\\cos x)=\\lim\\limits_{x\\to0}x\\sin x+2\\lim\\limits_{x\\to0}\\cos x=2$。",
+      "atom": "limit_direct"
     },
     {
       "no": 28,
       "q": "$\\lim\\limits_{x\\to0}\\dfrac{\\tan x-\\sin x}{x^{3}}=$（　）。",
-      "options": { "A": "$0$", "B": "$1$", "C": "$2$", "D": "$\\dfrac12$" },
+      "options": {
+        "A": "$0$",
+        "B": "$1$",
+        "C": "$2$",
+        "D": "$\\dfrac12$"
+      },
       "answer": "D",
-      "explanation": "$\\lim\\limits_{x\\to0}\\dfrac{\\tan x-\\sin x}{x^{3}}=\\lim\\limits_{x\\to0}\\dfrac{1-\\cos x}{\\cos x\\cdot x^{2}}\\cdot\\dfrac{\\sin x}{x}=\\lim\\limits_{x\\to0}\\dfrac{\\frac12 x^{2}}{x^{2}}=\\dfrac12$。"
+      "explanation": "$\\lim\\limits_{x\\to0}\\dfrac{\\tan x-\\sin x}{x^{3}}=\\lim\\limits_{x\\to0}\\dfrac{1-\\cos x}{\\cos x\\cdot x^{2}}\\cdot\\dfrac{\\sin x}{x}=\\lim\\limits_{x\\to0}\\dfrac{\\frac12 x^{2}}{x^{2}}=\\dfrac12$。",
+      "atom": "equiv_inf"
     },
     {
       "no": 29,
       "q": "极限 $\\lim\\limits_{x\\to+\\infty}\\left(\\sqrt{(x+p)(x+q)}-x\\right)=$（　）。",
       "options": {
-        "A": "$\\dfrac{p+q}{2}$", "B": "$\\dfrac{p}{2}$",
-        "C": "$\\dfrac{q}{2}$", "D": "$p+q$"
+        "A": "$\\dfrac{p+q}{2}$",
+        "B": "$\\dfrac{p}{2}$",
+        "C": "$\\dfrac{q}{2}$",
+        "D": "$p+q$"
       },
       "answer": "A",
-      "explanation": "分子有理化：$\\lim\\limits_{x\\to+\\infty}\\dfrac{(x+p)(x+q)-x^{2}}{\\sqrt{(x+p)(x+q)}+x}=\\dfrac{p+q}{2}$。"
+      "explanation": "分子有理化：$\\lim\\limits_{x\\to+\\infty}\\dfrac{(x+p)(x+q)-x^{2}}{\\sqrt{(x+p)(x+q)}+x}=\\dfrac{p+q}{2}$。",
+      "atom": "limit_direct"
     },
     {
       "no": 30,
       "q": "极限 $\\lim\\limits_{x\\to\\infty}\\dfrac{\\sqrt[3]{8x^{3}+6x^{2}+5x+1}}{3x-2}=$（　）。",
       "options": {
-        "A": "$\\dfrac23$", "B": "$\\dfrac32$", "C": "$1$", "D": "$-1$"
+        "A": "$\\dfrac23$",
+        "B": "$\\dfrac32$",
+        "C": "$1$",
+        "D": "$-1$"
       },
       "answer": "A",
-      "explanation": "分子分母同除以绝对值最大项 $x$：$\\lim\\limits_{x\\to\\infty}\\dfrac{\\sqrt[3]{8+\\frac6x+\\frac{5}{x^{2}}+\\frac{1}{x^{3}}}}{3-\\frac2x}=\\dfrac{2}{3}$。"
+      "explanation": "分子分母同除以绝对值最大项 $x$：$\\lim\\limits_{x\\to\\infty}\\dfrac{\\sqrt[3]{8+\\frac6x+\\frac{5}{x^{2}}+\\frac{1}{x^{3}}}}{3-\\frac2x}=\\dfrac{2}{3}$。",
+      "atom": "limit_direct"
     },
     {
       "no": 31,
       "q": "极限 $\\lim\\limits_{x\\to4}\\dfrac{\\sqrt{2x+1}-3}{\\sqrt{x-2}-\\sqrt2}=$（　）。",
       "options": {
-        "A": "$\\dfrac{2\\sqrt2}{3}$", "B": "$\\dfrac{\\sqrt2}{3}$",
-        "C": "$\\dfrac{4\\sqrt2}{3}$", "D": "$\\sqrt2$"
+        "A": "$\\dfrac{2\\sqrt2}{3}$",
+        "B": "$\\dfrac{\\sqrt2}{3}$",
+        "C": "$\\dfrac{4\\sqrt2}{3}$",
+        "D": "$\\sqrt2$"
       },
       "answer": "A",
-      "explanation": "分子分母分别有理化：$\\lim\\limits_{x\\to4}\\dfrac{(2x+1-9)(\\sqrt{x-2}+\\sqrt2)}{(x-2-2)(\\sqrt{2x+1}+3)}=2\\lim\\limits_{x\\to4}\\dfrac{\\sqrt{x-2}+\\sqrt2}{\\sqrt{2x+1}+3}=\\dfrac{2\\sqrt2}{3}$。"
+      "explanation": "分子分母分别有理化：$\\lim\\limits_{x\\to4}\\dfrac{(2x+1-9)(\\sqrt{x-2}+\\sqrt2)}{(x-2-2)(\\sqrt{2x+1}+3)}=2\\lim\\limits_{x\\to4}\\dfrac{\\sqrt{x-2}+\\sqrt2}{\\sqrt{2x+1}+3}=\\dfrac{2\\sqrt2}{3}$。",
+      "atom": "limit_direct"
     },
     {
       "no": 32,
       "q": "$\\lim\\limits_{x\\to0}\\dfrac{\\sqrt{1+\\tan x}-\\sqrt{1-\\tan x}}{e^{x}-1}=$（　）。",
-      "options": { "A": "$1$", "B": "$\\infty$", "C": "$0$", "D": "不存在" },
+      "options": {
+        "A": "$1$",
+        "B": "$\\infty$",
+        "C": "$0$",
+        "D": "不存在"
+      },
       "answer": "A",
-      "explanation": "原极限 $=\\lim\\limits_{x\\to0}\\dfrac{2\\tan x}{(e^{x}-1)(\\sqrt{1+\\tan x}+\\sqrt{1-\\tan x})}$, 用等价无穷小 $\\tan x\\sim x$, $e^{x}-1\\sim x$ 得 $\\lim\\limits_{x\\to0}\\dfrac{2x}{x(\\sqrt{1+\\tan x}+\\sqrt{1-\\tan x})}=1$。"
+      "explanation": "原极限 $=\\lim\\limits_{x\\to0}\\dfrac{2\\tan x}{(e^{x}-1)(\\sqrt{1+\\tan x}+\\sqrt{1-\\tan x})}$, 用等价无穷小 $\\tan x\\sim x$, $e^{x}-1\\sim x$ 得 $\\lim\\limits_{x\\to0}\\dfrac{2x}{x(\\sqrt{1+\\tan x}+\\sqrt{1-\\tan x})}=1$。",
+      "atom": "equiv_inf"
     },
     {
       "no": 33,
       "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{\\tan x}{x}=$（　）。",
-      "options": { "A": "$1$", "B": "$-1$", "C": "$0$", "D": "不存在" },
+      "options": {
+        "A": "$1$",
+        "B": "$-1$",
+        "C": "$0$",
+        "D": "不存在"
+      },
       "answer": "A",
-      "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{\\sin x}{x}\\cdot\\dfrac{1}{\\cos x}=1\\cdot1=1$。"
+      "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{\\sin x}{x}\\cdot\\dfrac{1}{\\cos x}=1\\cdot1=1$。",
+      "atom": "imp_limit_sin"
     },
     {
       "no": 34,
       "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{\\tan5x}{x}=$（　）。",
-      "options": { "A": "$5$", "B": "$\\dfrac15$", "C": "$1$", "D": "$-1$" },
+      "options": {
+        "A": "$5$",
+        "B": "$\\dfrac15$",
+        "C": "$1$",
+        "D": "$-1$"
+      },
       "answer": "A",
-      "explanation": "$\\lim\\limits_{x\\to0}\\dfrac{\\tan5x}{x}=\\lim\\limits_{x\\to0}\\dfrac{\\sin5x}{5x}\\cdot\\dfrac{5}{\\cos5x}=1\\cdot\\dfrac51=5$。"
+      "explanation": "$\\lim\\limits_{x\\to0}\\dfrac{\\tan5x}{x}=\\lim\\limits_{x\\to0}\\dfrac{\\sin5x}{5x}\\cdot\\dfrac{5}{\\cos5x}=1\\cdot\\dfrac51=5$。",
+      "atom": "imp_limit_sin"
     },
     {
       "_dup": "卷面第 35 题与第 23 题完全相同（同一卷内重复排版），此处不重复收录",
@@ -293,58 +450,106 @@
     {
       "no": 36,
       "q": "极限 $\\lim\\limits_{x\\to0}x\\cot x=$（　）。",
-      "options": { "A": "$1$", "B": "$0$", "C": "$e$", "D": "不存在" },
+      "options": {
+        "A": "$1$",
+        "B": "$0$",
+        "C": "$e$",
+        "D": "不存在"
+      },
       "answer": "A",
-      "explanation": "$\\lim\\limits_{x\\to0}x\\cot x=\\lim\\limits_{x\\to0}\\dfrac{x}{\\sin x}\\cos x=\\dfrac11\\cdot1=1$。"
+      "explanation": "$\\lim\\limits_{x\\to0}x\\cot x=\\lim\\limits_{x\\to0}\\dfrac{x}{\\sin x}\\cos x=\\dfrac11\\cdot1=1$。",
+      "atom": "imp_limit_sin"
     },
     {
       "no": 37,
       "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{x-\\sin x}{x+\\sin x}=$（　）。",
-      "options": { "A": "$0$", "B": "$1$", "C": "$-1$", "D": "无法确定" },
+      "options": {
+        "A": "$0$",
+        "B": "$1$",
+        "C": "$-1$",
+        "D": "无法确定"
+      },
       "answer": "A",
-      "explanation": "$\\lim\\limits_{x\\to0}\\dfrac{1-\\frac{\\sin x}{x}}{1+\\frac{\\sin x}{x}}=\\dfrac{1-1}{1+1}=0$。"
+      "explanation": "$\\lim\\limits_{x\\to0}\\dfrac{1-\\frac{\\sin x}{x}}{1+\\frac{\\sin x}{x}}=\\dfrac{1-1}{1+1}=0$。",
+      "atom": "imp_limit_sin"
     },
     {
       "no": 38,
       "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{1-\\cos x}{x^{2}}=$（　）。",
-      "options": { "A": "$\\dfrac12$", "B": "$1$", "C": "$2$", "D": "不存在" },
+      "options": {
+        "A": "$\\dfrac12$",
+        "B": "$1$",
+        "C": "$2$",
+        "D": "不存在"
+      },
       "answer": "A",
-      "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{2\\sin^{2}\\frac x2}{x^{2}}=\\dfrac12\\left(\\lim\\limits_{x\\to0}\\dfrac{\\sin\\frac x2}{\\frac x2}\\right)^{2}=\\dfrac12$。"
+      "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{2\\sin^{2}\\frac x2}{x^{2}}=\\dfrac12\\left(\\lim\\limits_{x\\to0}\\dfrac{\\sin\\frac x2}{\\frac x2}\\right)^{2}=\\dfrac12$。",
+      "atom": "equiv_inf"
     },
     {
       "no": 39,
       "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{1-\\cos2x}{x\\sin x}=$（　）。",
-      "options": { "A": "$2$", "B": "$1$", "C": "$\\dfrac12$", "D": "不存在" },
+      "options": {
+        "A": "$2$",
+        "B": "$1$",
+        "C": "$\\dfrac12$",
+        "D": "不存在"
+      },
       "answer": "A",
-      "explanation": "$\\lim\\limits_{x\\to0}\\dfrac{2\\sin^{2}x}{x\\sin x}=2\\lim\\limits_{x\\to0}\\dfrac{\\sin x}{x}=2$。"
+      "explanation": "$\\lim\\limits_{x\\to0}\\dfrac{2\\sin^{2}x}{x\\sin x}=2\\lim\\limits_{x\\to0}\\dfrac{\\sin x}{x}=2$。",
+      "atom": "equiv_inf"
     },
     {
       "no": 40,
       "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{2\\arcsin x}{3x}=$（　）。",
-      "options": { "A": "$\\dfrac32$", "B": "$\\dfrac23$", "C": "$2$", "D": "$3$" },
+      "options": {
+        "A": "$\\dfrac32$",
+        "B": "$\\dfrac23$",
+        "C": "$2$",
+        "D": "$3$"
+      },
       "answer": "B",
-      "explanation": "令 $t=\\arcsin x$, 则 $x=\\sin t$, $\\lim\\limits_{x\\to0}\\dfrac{2\\arcsin x}{3x}=\\dfrac23\\lim\\limits_{t\\to0}\\dfrac{t}{\\sin t}=\\dfrac23\\cdot1=\\dfrac23$。"
+      "explanation": "令 $t=\\arcsin x$, 则 $x=\\sin t$, $\\lim\\limits_{x\\to0}\\dfrac{2\\arcsin x}{3x}=\\dfrac23\\lim\\limits_{t\\to0}\\dfrac{t}{\\sin t}=\\dfrac23\\cdot1=\\dfrac23$。",
+      "atom": "imp_limit_sin"
     },
     {
       "no": 41,
       "q": "极限 $\\lim\\limits_{x\\to\\pi}\\dfrac{\\sin x}{x-\\pi}=$（　）。",
-      "options": { "A": "$1$", "B": "$0$", "C": "$-1$", "D": "$\\infty$" },
+      "options": {
+        "A": "$1$",
+        "B": "$0$",
+        "C": "$-1$",
+        "D": "$\\infty$"
+      },
       "answer": "C",
-      "explanation": "$\\lim\\limits_{x\\to\\pi}\\dfrac{\\sin x}{x-\\pi}=-\\lim\\limits_{x\\to\\pi}\\dfrac{\\sin(x-\\pi)}{x-\\pi}=-1$。"
+      "explanation": "$\\lim\\limits_{x\\to\\pi}\\dfrac{\\sin x}{x-\\pi}=-\\lim\\limits_{x\\to\\pi}\\dfrac{\\sin(x-\\pi)}{x-\\pi}=-1$。",
+      "atom": "imp_limit_sin"
     },
     {
       "no": 42,
       "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{\\tan x-\\sin x}{x}=$（　）。",
-      "options": { "A": "$-1$", "B": "$1$", "C": "$0$", "D": "不存在" },
+      "options": {
+        "A": "$-1$",
+        "B": "$1$",
+        "C": "$0$",
+        "D": "不存在"
+      },
       "answer": "C",
-      "explanation": "$\\lim\\limits_{x\\to0}\\dfrac{\\tan x-\\sin x}{x}=\\lim\\limits_{x\\to0}\\dfrac{\\sin x}{x}\\left(\\dfrac{1}{\\cos x}-1\\right)=0$。"
+      "explanation": "$\\lim\\limits_{x\\to0}\\dfrac{\\tan x-\\sin x}{x}=\\lim\\limits_{x\\to0}\\dfrac{\\sin x}{x}\\left(\\dfrac{1}{\\cos x}-1\\right)=0$。",
+      "atom": "imp_limit_sin"
     },
     {
       "no": 43,
       "q": "$\\lim\\limits_{x\\to0}\\dfrac{x^{2}\\sin\\frac2x}{\\tan x}$ 的值是（　）。",
-      "options": { "A": "$1$", "B": "$2$", "C": "$0$", "D": "不存在" },
+      "options": {
+        "A": "$1$",
+        "B": "$2$",
+        "C": "$0$",
+        "D": "不存在"
+      },
       "answer": "C",
-      "explanation": "$\\left|\\sin\\frac2x\\right|\\le1$ 有界, 而 $\\dfrac{x^{2}}{\\tan x}\\to0$, 故极限为 0（无穷小乘有界量）。"
+      "explanation": "$\\left|\\sin\\frac2x\\right|\\le1$ 有界, 而 $\\dfrac{x^{2}}{\\tan x}\\to0$, 故极限为 0（无穷小乘有界量）。",
+      "atom": "squeeze"
     },
     {
       "no": 44,
@@ -356,37 +561,60 @@
         "D": "$\\lim\\limits_{x\\to\\infty}\\left(1+\\dfrac1x\\right)^{x}=-e$"
       },
       "answer": "B",
-      "explanation": "$\\lim\\dfrac{\\sin x}{x}=0$；$\\lim\\limits_{x\\to\\infty}x\\sin\\dfrac1x=\\lim\\dfrac{\\sin(1/x)}{1/x}=1$；$\\lim\\left(1-\\frac1x\\right)^{x}=e^{-1}$；$\\lim\\left(1+\\frac1x\\right)^{x}=e$。"
+      "explanation": "$\\lim\\dfrac{\\sin x}{x}=0$；$\\lim\\limits_{x\\to\\infty}x\\sin\\dfrac1x=\\lim\\dfrac{\\sin(1/x)}{1/x}=1$；$\\lim\\left(1-\\frac1x\\right)^{x}=e^{-1}$；$\\lim\\left(1+\\frac1x\\right)^{x}=e$。",
+      "atom": "limit_concept"
     },
     {
       "no": 45,
       "q": "$\\lim\\limits_{n\\to\\infty}2^{n}\\sin\\dfrac{x}{2^{n}}=$（　）$(x\\ne0)$。",
-      "options": { "A": "$x$", "B": "$1$", "C": "$0$", "D": "$\\dfrac x2$" },
+      "options": {
+        "A": "$x$",
+        "B": "$1$",
+        "C": "$0$",
+        "D": "$\\dfrac x2$"
+      },
       "answer": "A",
-      "explanation": "$\\lim\\limits_{n\\to\\infty}2^{n}\\sin\\dfrac{x}{2^{n}}=\\lim\\limits_{n\\to\\infty}\\dfrac{\\sin\\left(x/2^{n}\\right)}{x/2^{n}}\\cdot x=1\\cdot x=x$。"
+      "explanation": "$\\lim\\limits_{n\\to\\infty}2^{n}\\sin\\dfrac{x}{2^{n}}=\\lim\\limits_{n\\to\\infty}\\dfrac{\\sin\\left(x/2^{n}\\right)}{x/2^{n}}\\cdot x=1\\cdot x=x$。",
+      "atom": "imp_limit_sin"
     },
     {
       "no": 46,
       "q": "极限 $\\lim\\limits_{x\\to0}\\left(1+\\dfrac{x}{a}\\right)^{\\frac bx}$ $(a\\ne0,\\ b\\ne0)$ 的值为（　）。",
       "options": {
-        "A": "$1$", "B": "$\\ln\\dfrac ba$", "C": "$e^{\\frac ba}$", "D": "$\\dfrac{be}{a}$"
+        "A": "$1$",
+        "B": "$\\ln\\dfrac ba$",
+        "C": "$e^{\\frac ba}$",
+        "D": "$\\dfrac{be}{a}$"
       },
       "answer": "C",
-      "explanation": "$\\lim\\limits_{x\\to0}\\left(1+\\dfrac xa\\right)^{\\frac bx}=\\lim\\limits_{x\\to0}\\left[\\left(1+\\dfrac xa\\right)^{\\frac ax}\\right]^{\\frac ba}=e^{\\frac ba}$。"
+      "explanation": "$\\lim\\limits_{x\\to0}\\left(1+\\dfrac xa\\right)^{\\frac bx}=\\lim\\limits_{x\\to0}\\left[\\left(1+\\dfrac xa\\right)^{\\frac ax}\\right]^{\\frac ba}=e^{\\frac ba}$。",
+      "atom": "imp_limit_e"
     },
     {
       "no": 47,
       "q": "极限 $\\lim\\limits_{x\\to\\infty}\\left(1-\\dfrac{1}{2x}\\right)^{\\frac x2}$ 的值为（　）。",
-      "options": { "A": "$e$", "B": "$e^{-1}$", "C": "$e^{4}$", "D": "$e^{-\\frac14}$" },
+      "options": {
+        "A": "$e$",
+        "B": "$e^{-1}$",
+        "C": "$e^{4}$",
+        "D": "$e^{-\\frac14}$"
+      },
       "answer": "D",
-      "explanation": "$\\lim\\limits_{x\\to\\infty}\\left(1-\\dfrac1{2x}\\right)^{\\frac x2}=\\lim\\limits_{x\\to\\infty}\\left(1-\\dfrac1{2x}\\right)^{-2x\\cdot\\left(-\\frac14\\right)}=e^{-\\frac14}$。"
+      "explanation": "$\\lim\\limits_{x\\to\\infty}\\left(1-\\dfrac1{2x}\\right)^{\\frac x2}=\\lim\\limits_{x\\to\\infty}\\left(1-\\dfrac1{2x}\\right)^{-2x\\cdot\\left(-\\frac14\\right)}=e^{-\\frac14}$。",
+      "atom": "imp_limit_e"
     },
     {
       "no": 48,
       "q": "极限 $\\lim\\limits_{x\\to0}(1-2x)^{\\frac1x}=$（　）。",
-      "options": { "A": "$e^{-2}$", "B": "$e$", "C": "$e^{-1}$", "D": "不存在" },
+      "options": {
+        "A": "$e^{-2}$",
+        "B": "$e$",
+        "C": "$e^{-1}$",
+        "D": "不存在"
+      },
       "answer": "A",
-      "explanation": "$\\lim\\limits_{x\\to0}(1-2x)^{\\frac1x}=\\lim\\limits_{x\\to0}\\left[(1-2x)^{\\frac{1}{-2x}}\\right]^{-2}=e^{-2}$。"
+      "explanation": "$\\lim\\limits_{x\\to0}(1-2x)^{\\frac1x}=\\lim\\limits_{x\\to0}\\left[(1-2x)^{\\frac{1}{-2x}}\\right]^{-2}=e^{-2}$。",
+      "atom": "imp_limit_e"
     },
     {
       "_dup": "卷面第 49 题与第 48 题题干完全相同（只调换了选项顺序），此处不重复收录",
@@ -396,9 +624,15 @@
     {
       "no": 50,
       "q": "已知 $\\lim\\limits_{x\\to0}(1+kx)^{\\frac1x}=\\sqrt{e}$, 则 $k$ 的值为（　）。",
-      "options": { "A": "$1$", "B": "$-1$", "C": "$\\dfrac12$", "D": "$2$" },
+      "options": {
+        "A": "$1$",
+        "B": "$-1$",
+        "C": "$\\dfrac12$",
+        "D": "$2$"
+      },
       "answer": "C",
-      "explanation": "$\\lim\\limits_{x\\to0}(1+kx)^{\\frac1x}=\\lim\\limits_{x\\to0}(1+kx)^{\\frac{1}{kx}\\cdot k}=e^{k}=e^{\\frac12}$, 故 $k=\\dfrac12$。"
+      "explanation": "$\\lim\\limits_{x\\to0}(1+kx)^{\\frac1x}=\\lim\\limits_{x\\to0}(1+kx)^{\\frac{1}{kx}\\cdot k}=e^{k}=e^{\\frac12}$, 故 $k=\\dfrac12$。",
+      "atom": "imp_limit_e"
     },
     {
       "no": 51,
@@ -410,14 +644,21 @@
         "D": "$\\lim\\limits_{x\\to0}(1-x)^{-\\frac1x}$"
       },
       "answer": "D",
-      "explanation": "A $=e^{-1}$；B $=e^{-1}$；C $=e^{-2}$；D $=e$。"
+      "explanation": "A $=e^{-1}$；B $=e^{-1}$；C $=e^{-2}$；D $=e$。",
+      "atom": "imp_limit_e"
     },
     {
       "no": 52,
       "q": "极限 $\\lim\\limits_{x\\to0}\\dfrac{\\ln(x+a)-\\ln a}{x}$ $(a>0)$ 的值为（　）。",
-      "options": { "A": "$0$", "B": "$1$", "C": "$a$", "D": "$\\dfrac1a$" },
+      "options": {
+        "A": "$0$",
+        "B": "$1$",
+        "C": "$a$",
+        "D": "$\\dfrac1a$"
+      },
       "answer": "D",
-      "explanation": "原式 $=\\lim\\limits_{x\\to0}\\ln\\left(1+\\dfrac xa\\right)^{\\frac1x}=\\ln e^{\\frac1a}=\\dfrac1a$。"
+      "explanation": "原式 $=\\lim\\limits_{x\\to0}\\ln\\left(1+\\dfrac xa\\right)^{\\frac1x}=\\ln e^{\\frac1a}=\\dfrac1a$。",
+      "atom": "imp_limit_e"
     },
     {
       "_dup": "卷面第 53 题与第 44 题完全相同（同一卷内重复排版），此处不重复收录",
@@ -428,18 +669,27 @@
       "no": 54,
       "q": "$\\lim\\limits_{x\\to0}\\dfrac{\\ln(a+x)+\\ln(a-x)-2\\ln a}{x^{2}}=$（　）。",
       "options": {
-        "A": "$-\\dfrac{1}{a^{2}}$", "B": "$-\\dfrac1a$",
-        "C": "$\\dfrac{1}{a^{2}}$", "D": "$0$"
+        "A": "$-\\dfrac{1}{a^{2}}$",
+        "B": "$-\\dfrac1a$",
+        "C": "$\\dfrac{1}{a^{2}}$",
+        "D": "$0$"
       },
       "answer": "A",
-      "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{\\ln\\left(1-\\frac{x^{2}}{a^{2}}\\right)}{x^{2}}=\\lim\\limits_{x\\to0}\\dfrac{-\\frac{x^{2}}{a^{2}}}{x^{2}}=-\\dfrac{1}{a^{2}}$。"
+      "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{\\ln\\left(1-\\frac{x^{2}}{a^{2}}\\right)}{x^{2}}=\\lim\\limits_{x\\to0}\\dfrac{-\\frac{x^{2}}{a^{2}}}{x^{2}}=-\\dfrac{1}{a^{2}}$。",
+      "atom": "lhopital"
     },
     {
       "no": 55,
       "q": "$\\lim\\limits_{n\\to\\infty}\\left(\\dfrac{n-2}{n+1}\\right)^{n}=$（　）。",
-      "options": { "A": "$e^{-3}$", "B": "$e^{3}$", "C": "$e^{-1}$", "D": "$e$" },
+      "options": {
+        "A": "$e^{-3}$",
+        "B": "$e^{3}$",
+        "C": "$e^{-1}$",
+        "D": "$e$"
+      },
       "answer": "A",
-      "explanation": "$\\lim\\limits_{n\\to\\infty}\\left(1-\\dfrac{3}{n+1}\\right)^{n}=\\lim\\limits_{n\\to\\infty}\\left(1-\\dfrac{3}{n+1}\\right)^{-\\frac{n+1}{3}\\cdot\\left(-\\frac{3n}{n+1}\\right)}=e^{-3}$。"
+      "explanation": "$\\lim\\limits_{n\\to\\infty}\\left(1-\\dfrac{3}{n+1}\\right)^{n}=\\lim\\limits_{n\\to\\infty}\\left(1-\\dfrac{3}{n+1}\\right)^{-\\frac{n+1}{3}\\cdot\\left(-\\frac{3n}{n+1}\\right)}=e^{-3}$。",
+      "atom": "imp_limit_e"
     }
   ]
 }

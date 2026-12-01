@@ -4,62 +4,62 @@
     "由 scripts/build-diagnostic.js 生成，不要手改。"
   ],
   "version": 1,
-  "generatedAt": "2026-12-01T03:14:13.808Z",
+  "generatedAt": "2026-12-01T05:04:17.907Z",
   "picks": {
     "domain": {
       "code": "B_gs_limit",
-      "num": 544,
-      "qid": "gs_limit_q544"
+      "num": 512,
+      "qid": "gs_limit_q512"
     },
     "parity": {
       "code": "B_gs_limit",
-      "num": 354,
-      "qid": "gs_limit_q354"
+      "num": 507,
+      "qid": "gs_limit_q507"
     },
     "seq_limit": {
       "code": "B_gs_limit",
-      "num": 178,
-      "qid": "gs_limit_q178"
+      "num": 527,
+      "qid": "gs_limit_q527"
     },
     "squeeze": {
       "code": "B_gs_limit",
-      "num": 450,
-      "qid": "gs_limit_q450"
+      "num": 567,
+      "qid": "gs_limit_q567"
     },
     "inf_order": {
-      "code": "B_gs_continuity",
-      "num": 5,
-      "qid": "gs_continuity_q5"
+      "code": "B_gs_limit",
+      "num": 582,
+      "qid": "gs_limit_q582"
     },
     "equiv_inf": {
       "code": "B_gs_limit",
-      "num": 373,
-      "qid": "gs_limit_q373"
+      "num": 557,
+      "qid": "gs_limit_q557"
     },
     "imp_limit_e": {
       "code": "B_gs_limit",
-      "num": 206,
-      "qid": "gs_limit_q206"
+      "num": 546,
+      "qid": "gs_limit_q546"
     },
     "imp_limit_sin": {
       "code": "B_gs_limit",
-      "num": 437,
-      "qid": "gs_limit_q437"
+      "num": 549,
+      "qid": "gs_limit_q549"
     },
     "lhopital": {
-      "code": "B_gs_mvt",
-      "num": 17,
-      "qid": "gs_mvt_q17"
+      "code": "B_gs_limit",
+      "num": 576,
+      "qid": "gs_limit_q576"
     },
     "deriv_def": {
-      "code": "B_gs_deriv",
-      "num": 26,
-      "qid": "gs_deriv_q26"
+      "code": "B_gs_limit",
+      "num": 537,
+      "qid": "gs_limit_q537"
     },
     "limit_direct": {
       "code": "B_gs_limit",
-      "num": 322,
-      "qid": "gs_limit_q322"
+      "num": 556,
+      "qid": "gs_limit_q556"
     },
     "limit_concept": {
       "code": "B_gs_limit",
@@ -98,8 +98,8 @@
     },
     "deriv_geo": {
       "code": "B_gs_deriv",
-      "num": 396,
-      "qid": "gs_deriv_q396"
+      "num": 192,
+      "qid": "gs_deriv_q192"
     },
     "log_deriv": {
       "code": "B_gs_deriv",
@@ -178,8 +178,8 @@
     },
     "int_concept": {
       "code": "B_gs_indef",
-      "num": 91,
-      "qid": "gs_indef_q91"
+      "num": 328,
+      "qid": "gs_indef_q328"
     },
     "int_part": {
       "code": "B_gs_indef",
@@ -458,13 +458,13 @@
     },
     "fric_weight": {
       "code": "B_phy_friction",
-      "num": 113,
-      "qid": "phy_friction_q113"
+      "num": 80,
+      "qid": "phy_friction_q80"
     },
     "fric_static": {
       "code": "B_phy_friction",
-      "num": 14,
-      "qid": "phy_friction_q14"
+      "num": 112,
+      "qid": "phy_friction_q112"
     },
     "fric_slide": {
       "code": "B_phy_friction",
