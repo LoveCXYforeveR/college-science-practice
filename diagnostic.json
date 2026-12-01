@@ -4,7 +4,7 @@
     "由 scripts/build-diagnostic.js 生成，不要手改。"
   ],
   "version": 1,
-  "generatedAt": "2026-12-01T03:09:02.336Z",
+  "generatedAt": "2026-12-01T03:12:11.567Z",
   "picks": {
     "domain": {
       "code": "B_gs_limit",

@@ -1503,92 +1503,108 @@ var BANK_EXTRA_SZU = {
         },
         {
           "type": "single",
-          "q": "高等数学 C(1)例 5 设 /f(x) 在 (-co,+co) 上有定义 , 证明 : (1) #y=f(x) 的图形关于直线 x =a (a>0) 对称 , 则 f(x+a) = f(a-x) ; (2) 若 = /f(x) 的图形关于直线 x=1,x=2 对称 , 则 f(x) 是周期的偶函数。分析 (1) 若 y= f(x) 的图形关于直线 x=d4 对称点为 (x,“) 与 (x。y) , 则X 三 2Q~XxX , Y=y > f(x)=f(2a-x)反之 , 若 f(2a-x)= f(x), Wy= fx) 关于直线 x=a 对称证 (1) 必要性 : VxeR, Fi f(x)=f(2a-x), I f(x+a)= f [2a-(x+a)] = f(a-x)充分性 : 若 VxeR, A f(xt+a)=f(a-x), , 则f(x) = flat(x-a)|= f[a-(x-",
+          "q": "当 $x\\to0$ 时, $x(x+\\sin x)$ 与 $x^{2}$ 比较是（　）。",
           "options": {
-            "A": "] = f(2a-x) (2) RRB f(x+ = f(—-x), f(x+2)=f2-x), , 刑f(x)=f[l+@-D] = f[I-@-D] = f(2-x) = f(x +2) f-x)= f[l-@tD] = f [I+ @ 4D] = £24) = fo) HA f(x) 是以 2 为周期的偶函数Y+ 一 - 丁的有界性例 6 判断函政 y解由 as+5 >2a5 , 有 x +2x+2=(x+1)“+1>2(x+1) , 则2x+2 |_|_2x+2 | _|2Cr+D| _ +2x+2| [(x+1? 41] |2(x4+1) 3. 2x+2 11 2x+2 刹 3 2 x°+2x42 2 2 x +2x4+2 2| 2例 7 设 2+L =1 (A>0,u>0), , 证明 : (1) A f(x) 是 [0,+oo) 的单减函数 , 则 (x)SAXf(ax)+ LAf(Lx) ; (2) 若 L 是 (0,+co) 的单减函数 , 则 (x)< f(Ax)+ f(x) ; (3) f(a+",
-            "B": "< f("
+            "A": "同阶但不等价无穷小",
+            "B": "等价无穷小",
+            "C": "高阶无穷小",
+            "D": "低阶无穷小"
           },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "solve",
-          "q": "高等数学 C(1)例 5 设 /f(x) 在 (-co,+co) 上有定义 ,",
-          "options": {},
-          "answer": "",
-          "explanation": "(1) #y=f(x) 的图形关于直线 x =a (a>0) 对称 , 则 f(x+a) = f(a-x) ; (2) 若 = /f(x) 的图形关于直线 x=1,x=2 对称 , 则 f(x) 是周期的偶函数。分析 (1) 若 y= f(x) 的图形关于直线 x=d4 对称点为 (x,“) 与 (x。y) , 则X 三 2Q~XxX , Y=y > f(x)=f(2a-x)反之 , 若 f(2a-x)= f(x), Wy= fx) 关于直线 x=a 对称证 (1) 必要性 : VxeR, Fi f(x)=f(2a-x), I f(x+a)= f [2a-(x+a)] = f(a-x)充分性 : 若 VxeR, A f(xt+a)=f(a-x), , 则f(x) = flat(x-a)|= f[a-(x-",
+          "answer": "A",
+          "explanation": "$\\lim\\limits_{x\\to0}\\dfrac{x(x+\\sin x)}{x^{2}}=\\lim\\limits_{x\\to0}\\left(1+\\dfrac{\\sin x}{x}\\right)=2$, 极限为非零常数且不为 1, 故为同阶但不等价无穷小。",
           "src": "szu-ocr-gs-c"
         },
         {
           "type": "single",
-          "q": "高等数学 C(1) (3) 4x=a+b, a=“, p=, il at+b a+b f(",
+          "q": "若 $\\displaystyle\\int f(x)dx=x^{2}e^{-x}+c$, 则 $f(x)=$（　）。",
           "options": {
-            "A": "+0)= 4极限存在的充要条件 : lim ( = A= lim f(x) (4) 极限的性质唯一性 : 若 lim f(x)= 4, Sl Ame保号性 : 若 lim f(x) =A, WUAE x, 的某邻域内A>0(A<0) > f(x)>0(f(x) <0): f(x) 20(f(x) <0) 二 4>0(450)有界性 : Fi lim f(x)= , 则在 x 的棠邻域内 ,/(x) 有界 2. 无穷小与无穷大C1) 定义 : 以 0 为极限的变量称无穷小量 ; 以 o 为极限的变量称无穷大量 ;同一极限",
-            "B": "2 flat)第 2 章极限与连续$ 2.1 _ 极限 1. 极限的概念(1) 数列的极限 : Ys >0 ,3N ( 正整数 ) , 当 p> N 时 , 恒有 [r, - 刊 <8 limx,=4 “ 或 x 一 4 ( 一 oo)几何意义 : 在 (4-s, Ate) Zh, {x} ES AAD x ay (2) 函数的极限x 一吊的极限 : Vs >0,3X >0, 当门 > 爻时 , 恒有 |f(x) - 才 <s lim f(x)=A Kf (x) > A (x9)几何意义 : 在 (AX <x <X) ZH, f("
+            "A": "$xe^{x}$",
+            "B": "$x^{2}e^{x}$",
+            "C": "$2xe^{x}$",
+            "D": "$e^{-x}\\left(2x-x^{2}\\right)$"
           },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "single",
-          "q": "高等数学 C(1)若 lim f(",
-          "options": {
-            "A": "= f(0), a~a', J fal) ~ f(a’) 4, RRS EIEN ( 设 lim f(x)= 4, limg(x)=",
-            "B": "\" lim(1+ - 一厂lim(1+—\") [oo]公式 3: lim(L+aQ)“ =elme“ , 一般地 ,lim(1+Q)7 = elms 0 n<m公式 4: lim GAS 土一十 Gb _ |im 0X”) yy eb x\" 4b x beth eh x” |b OO n>m 6. 几个常用极限 (a > 0,a#<1) (1) lim¥a=1, lim¥Vn=1; (3) lime? =+o0, lime*=0; x 30* x30\". 1 “ 工lim arctan — = — C55 一 2. 1 兀lim arctan 一 = 一一x 2 x30\" (2) limx*=1, lim x = +oo ; x>0* X 一 +oo (4) lim In x = -oo ; x >0* 0 |gl<l 1 (6) lmg =) ‘Fl? es 1 g =1不存在 g = -1",
-            "C": "_ 4 (B20) g(x) limg(x) B 5. 准则与公式 Cima=0, limB=0)准则 1: ( 夹逼定理 ) 若 p(x) < f(x) < y(x) , 则limg(x)=limy(x)=A 二 lim f(x) =4准则 2:, ( 单调有界数列必有极限 )若 (x,} 单调 , Alx|<M (〈《M >0 ) , 则 limx, 存在 ( {(x,} 收敛 )准则 3: ( 主部原则〉lim 24°) - lim Q ; lim 22L+0Ol200 - lim O11) +o()) B ©, +0,(%,) 0,(%,)公式 1: lim=2%=21 3 tim 59 图 ] _1 x30 xX 园0 lim(l+xJ P lim(1+ [ 目公式 2: es 1 二 > 1 =e lim( +"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "single",
-          "q": "高等数学 C(1) 2x+Inx lim 22410, lim 22219 a广二 er x = err x = e解法 1 lim(l+ 与 + 一力 = lim (1+ nao n n 弋一 > 十 0解法 2 lim(l+ 与 + 不加 = him] 1+2-+0(29] = lim(1+2)\" _ e nn n n 历一 00 n n n->0 n例 9 求下列极限式的常数 a, 5,c 的值2",
-          "options": {
-            "A": "lim (1+ x) ~(ax + bx ) _ X 一 0 Vx‘ +3-[a+b(x-1)+e(x-1) | _0 2 (2) lim j xl (x-1) In(L+.x)—(ax+hx*) _ (1) lim 2 _ 2 C _ 2解 lim N+) (a+ bx\") _ ig! a—(a+2",
-            "B": "x—2bx a= par x x90 2x(1+x) = Jim 1+25+25x _ 1 py = pe? x90 2 42x 2 2 ©) lim Vx LotecD+ce - ] _ x>l 尤一解设 f(r)J=vx*+3-[a+D(x-D+c(x-D2]|, 则tim AC9 tim LO) jim£@ _0 二 ty z ( z rt -0 m > = lim =lim xol(x-] -12%(x-1l) 1 2 => a=2, b=l, c=2 4 5. 利用拉格朗日中值定理求极限解题思路 _ 设 Co) 在 [x「,x] 上可导 , 则在变量 x 同一极限过程中F(%) =~ FDP - HH < 卡 < 吊例 10 求下列极限(1) lim 一一 (2) lim (sinyXYT_sinvX) x30 x-SINX 弋一 > 十 00 (1) lim “ —£_, x>0 八一 SIh 弋解法 1 UE f()=e', Wl f(t) Ze [sinx, x] 或 [x,sinx] 满足拉氏条件 , sinx lim - 一 = lime* =lime* =1 €&€(sinx, x) x>0 x-—siInx x0 < 一 0、、 65 一 e5nx “E* 一 e5nx cosX ,。 e* 一 eynx cos x解法 2 lim — = lim ———_—— = lim ——_.——— x90 X 一 SInX *°0 1|-—cosx x0 x /2 <!-- footer 28 -->"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "single",
-          "q": "高等数学 C(1) -e\"+C, x<0解得 CL-1=1+C:,C,=CL-2, 故 jedx = er+CL-2 x20 Part 2 模拟试题高等数学 C(U 模拟试题 一、选择与填空题 ( 每题 3 分 , 共 18 分 ) 1. 当 x 一 0 时 ,x(x+sinx) 与 x 比较是 ( ) A . 同阶但不等价无穷小 B . 等价无穷小C . 高阶无穷小 D . 低阶无穷小 2. 曲线 y =x? -3x 上切线平行于 x 轴的点有 ( ) A.(0.0) B12) “C.CL2) D .(L-2) 3. 若 | f(x)dx=x’e*+e 则 f(x) = ( )",
-          "options": {
-            "A": "xe®",
-            "B": "x2e*",
-            "C": "2xe*",
-            "D": "e*(2x-x’) 4 求极限 ]im C2 3)s= X 一 1 TO 5. 设 e 是 f(xo0 的原函数 , 则「xfCodx = 6 曲线 ye 的垂直渐近线是_ = 计算题 : ( 每题 6 分 , 共 48 分 ) 2 一 1. 求极限 lim 2 <3X+2 x3>2 XK2 一小 2. 求极限 lim(_1 _ - 4) x>0 sinx x 44"
-          },
-          "answer": "",
-          "explanation": "",
+          "answer": "D",
+          "explanation": "$f(x)=\\left(x^{2}e^{-x}\\right)'=2xe^{-x}-x^{2}e^{-x}=e^{-x}\\left(2x-x^{2}\\right)$。",
           "src": "szu-ocr-gs-c"
         },
         {
           "type": "solve",
-          "q": "高等数学 C(1)高等数学 C(U 模拟试题答案 一、选择与填空题 ( 每题 3 分 , 共 18 分 ) 1.A 2D 3.D 4.e4 5.xe*-e*+C 6.x=1 = 计算题 : 〔每题 6 分 , 共 48 分 ) 1. 求极限 lim 23 *2 m2? 4",
+          "q": "求极限 $\\lim\\limits_{x\\to\\infty}\\left(\\dfrac{x+3}{x-1}\\right)^{x}=$ ________。",
           "options": {},
           "answer": "",
-          "explanation": "原式 =lim 22-3 x2 2x 1二一 (6 分 )] 分(4 分 )、 . 1 1 2. 求极限 lim( 一一 - 一 ) x>0 sInx Xx",
+          "explanation": "答案：$e^{4}$。因为 $\\dfrac{x+3}{x-1}=1+\\dfrac{4}{x-1}$, 故原式 $=\\lim\\limits_{x\\to\\infty}\\left[\\left(1+\\dfrac{4}{x-1}\\right)^{\\frac{x-1}{4}}\\right]^{\\frac{4x}{x-1}}=e^{4}$。",
           "src": "szu-ocr-gs-c"
         },
         {
           "type": "solve",
-          "q": "高等数学 C(1)一 ey -y = (6 分 )式一 C 一 5. 设 y =e/“ , 求",
+          "q": "求极限 $\\lim\\limits_{x\\to2}\\dfrac{x^{2}-3x+2}{x^{2}-4}$。",
           "options": {},
           "answer": "",
-          "explanation": "y' =e! f(x) C2 分 ) yal OF (r+ 丫 (x)) 〈6 分 ) 6.1 y=2* sin’ x, dy",
+          "explanation": "$\\dfrac00$ 型, 用洛必达法则：原式 $=\\lim\\limits_{x\\to2}\\dfrac{2x-3}{2x}=\\dfrac14$。",
           "src": "szu-ocr-gs-c"
         },
         {
           "type": "solve",
-          "q": "高等数学 C(L) 1 求极限 lim 一一一 . (10 分 )一广弋=x? nist x[ILLxIn(+ 上",
+          "q": "求极限 $\\lim\\limits_{x\\to0}\\left(\\dfrac{1}{\\sin x}-\\dfrac1x\\right)$。",
           "options": {},
           "answer": "",
-          "explanation": "lim =lime mc Y= lime. me x (4 分 )弋一 > 十 0 ( + 一厂飞一十 00 弋一 > 十 0因为I_1L-In0+0 1 lim x{1—xIn(1+4)} = lim C 工 = lim aaa —1+t _ jim “ 工二一xt x 0 t 10\" him 24 10° 2(1+t) 2 (9 分 ) x !所以 lim —“— =e? (10 分 )弋一 > 十 0 1 x (1+—) x 2. 求孕 , 订 ,... Abn. . 中的最大值 .(10 分",
+          "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{x-\\sin x}{x\\sin x}=\\lim\\limits_{x\\to0}\\dfrac{1-\\cos x}{\\sin x+x\\cos x}=\\lim\\limits_{x\\to0}\\dfrac{\\sin x}{2\\cos x-x\\sin x}=0$。",
+          "src": "szu-ocr-gs-c"
+        },
+        {
+          "type": "solve",
+          "q": "设 $y=e^{x}\\sin x+\\tan x$, 求 $\\dfrac{dy}{dx}$。",
+          "options": {},
+          "answer": "",
+          "explanation": "$y'=e^{x}\\sin x+e^{x}\\cos x+\\sec^{2}x$。",
+          "src": "szu-ocr-gs-c"
+        },
+        {
+          "type": "solve",
+          "q": "设 $y=e^{f(x)}$, 求 $y''$。",
+          "options": {},
+          "answer": "",
+          "explanation": "$y'=e^{f(x)}f'(x)$；$y''=e^{f(x)}\\left[f'^{2}(x)+f''(x)\\right]$。",
+          "src": "szu-ocr-gs-c"
+        },
+        {
+          "type": "solve",
+          "q": "设 $y=2^{3x}\\sin^{2}x$, 求 $dy$。",
+          "options": {},
+          "answer": "",
+          "explanation": "$y'=\\left(2^{3x}\\right)'\\sin^{2}x+2^{3x}\\left(\\sin^{2}x\\right)'$, 故 $dy=2^{3x}\\left(3\\ln2\\sin^{2}x+2\\sin x\\cos x\\right)dx$。",
+          "src": "szu-ocr-gs-c"
+        },
+        {
+          "type": "solve",
+          "q": "设 $f(x)=\\begin{cases}\\dfrac1x\\sin x,& x<0\\\\ k\\ (\\text{常数}),& x=0\\\\ x\\sin\\dfrac1x+1,& x>0\\end{cases}$, 问当 $k$ 为何值时, 函数在其定义域内连续？",
+          "options": {},
+          "answer": "",
+          "explanation": "$\\because\\lim\\limits_{x\\to0^{-}}f(x)=\\lim\\limits_{x\\to0^{-}}\\dfrac1x\\sin x=1$, $\\lim\\limits_{x\\to0^{+}}f(x)=\\lim\\limits_{x\\to0^{+}}\\left(x\\sin\\dfrac1x+1\\right)=1$, $\\therefore\\lim\\limits_{x\\to0^{-}}f(x)=\\lim\\limits_{x\\to0^{+}}f(x)=1=\\lim\\limits_{x\\to0}f(x)$。当 $\\lim\\limits_{x\\to0}f(x)=f(0)=k$ 时函数连续, 即 $k=1$ 时, $f(x)$ 在 $x=0$ 处连续。",
+          "src": "szu-ocr-gs-c"
+        },
+        {
+          "type": "solve",
+          "q": "某厂每批生产某种商品 $x$ 单位的费用为 $C(x)=5x+200$（元）, 得到的收益是 $R(x)=10x-0.01x^{2}$（元）。求：(1) 生产 10 个单位该商品的边际成本和边际收益；(2) 每批应生产多少单位时才能使利润最大。",
+          "options": {},
+          "answer": "",
+          "explanation": "(1) $C'(x)=5$, $R'(x)=10-0.02x$。生产 10 个单位时, 边际成本 $C'(10)=5$, 边际收益 $R'(10)=10-0.02\\times10=9.8$。(2) 利润 $L(x)=10x-0.01x^{2}-5x-200=5x-0.01x^{2}-200$, $L'(x)=5-0.02x$, 令 $L'(x)=0$ 得 $x=250$, 故每批生产 250 个单位时利润最大。",
+          "src": "szu-ocr-gs-c"
+        },
+        {
+          "type": "solve",
+          "q": "求极限 $\\lim\\limits_{x\\to+\\infty}\\dfrac{e^{x}}{\\left(1+\\frac1x\\right)^{x^{2}}}$。",
+          "options": {},
+          "answer": "",
+          "explanation": "原式 $=\\lim\\limits_{x\\to+\\infty}e^{x-x^{2}\\ln\\left(1+\\frac1x\\right)}=\\lim\\limits_{x\\to+\\infty}e^{x\\left[1-x\\ln\\left(1+\\frac1x\\right)\\right]}$。令 $t=\\dfrac1x\\to0^{+}$, 则 $\\lim\\limits_{t\\to0^{+}}\\dfrac{1-\\frac{\\ln(1+t)}{t}}{t}=\\lim\\limits_{t\\to0^{+}}\\dfrac{t-\\ln(1+t)}{t^{2}}=\\lim\\limits_{t\\to0^{+}}\\dfrac{1-\\frac{1}{1+t}}{2t}=\\lim\\limits_{t\\to0^{+}}\\dfrac{t}{2t(1+t)}=\\dfrac12$, 所以原式 $=e^{\\frac12}$。",
+          "src": "szu-ocr-gs-c"
+        },
+        {
+          "type": "solve",
+          "q": "求 $1,\\sqrt2,\\sqrt[3]{3},\\cdots,\\sqrt[n]{n},\\cdots$ 中的最大值。",
+          "options": {},
+          "answer": "",
+          "explanation": "设 $f(x)=x^{\\frac1x}\\ (x\\ge1)$, 则 $f'(x)=x^{\\frac1x}\\cdot\\dfrac{1-\\ln x}{x^{2}}$, 令 $f'(x)=0$ 得唯一驻点 $x=e$, 且 $1\\le x\\le e$ 时 $f'(x)>0$, $x>e$ 时 $f'(x)<0$, 故 $f_{max}=f(e)=\\sqrt[e]{e}$。最大值只可能在 $\\sqrt2$ 或 $\\sqrt[3]{3}$ 中取到, 由于 $2^{3}<3^{2}\\Rightarrow2<3^{\\frac23}\\Rightarrow2^{\\frac12}<3^{\\frac13}$, 所以最大值为 $\\sqrt[3]{3}$。",
           "src": "szu-ocr-gs-c"
         }
       ]
@@ -1677,98 +1693,27 @@ var BANK_EXTRA_SZU = {
           "src": "szu-ocr-gs-a"
         },
         {
-          "type": "single",
-          "q": "高等数学 C(1) CD 若 g(7) = 广 (7)), 将和题改写为广 ($) =[ 广 (),C] 的形式 , 先证广 (5) = 茂中值定理代数式 , 并化为某中值定理的标准形式 , 从而引入辅助函数求解 : (2) 若命题可改写为广 ($)/8g「() =C 的形式 , 分别验证 f(x). g(x) 满足拉格朗日中值定理或柯西中值定理条件 , 比较两结论求解 : (3) 将等式中含 5 的因子与含 7 的因子分别移至等式两边 , 根据题意确定区间内点 x e(a, 5) , 分别对相应函数在 [a,x,] , [x,, 切上应用拉格朗日中值定理或柯西中值定理列方程 , 再将相应结论联立求解 GER, €e(a,x,), 7€(xb)) 。例 4 设 /(x) 在 [a, D] 上可导 , 且 /(a) = /(0) =1, 证明eLin+f'Ml=1. 7e(a.0)证即证 e’f(m)+e\"f'(n)= [e 一 (x)] 善 =e UE F(x) =e\" f(x)» WU F(x) tela, 5] 上满足拉格朗日中值定理的所有条件 , 37 (a, ) , 使得ZQJ-A0)-Fo 二 LQJ-eAX00 _ or prep) b-a b-a HF f(",
-          "options": {
-            "A": "= f(",
-            "B": "=1, i <=\" er fl) +e\"f') Ht o(x)=e\", tela, ] 上运用拉格朗日中值定理有 one We, Ee("
-          },
+          "type": "solve",
+          "q": "曲线 $y=\\dfrac{2x-1}{(x-1)^{2}}$ 的垂直渐近线是 ________。",
+          "options": {},
           "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "single",
-          "q": "=1, i <=\" er fl) +e\"f') Ht o(x)=e\", tela, ] 上运用拉格朗日中值定理有 one We, Ee(",
-          "options": {
-            "A": "_at+b , f()- LM _ 丨 07) 5-a 27 in = b-a 2n Weg(x)=x°, HRS (x). g(x) 在 [a,5] 上可导 , 且 g「(x) 40, BMP理有至少存在一点 ] s(a, ) , 使得A(0)J-A(",
-            "B": "— f("
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "single",
-          "q": "故 e\"f(mte'f(m=e > e[f(n)+ f=! PS “ 设函数 /(x) 在 [a, D] 上连续 , 在 (a, 5) 内可导 (a > 0), 证明 : 存在at+b 7 E(a, ) , 使得丫 (5) = “an 707证由拉格朗日中值定理知乙一 = f(€), e(a, ) , 再证f(b)— f(a) _at+b , f()- LM _ 丨 07) 5-a 27 in = b-a 2n Weg(x)=x°, HRS (x). g(x) 在 [a,5] 上可导 , 且 g「(x) 40, BMP理有至少存在一点 ] s(a, ) , 使得A(0)J-A(",
-          "options": {
-            "A": "f'n) _, £(",
-            "B": "- f("
-          },
-          "answer": "",
-          "explanation": "",
+          "explanation": "答案：$x=1$。当 $x\\to1$ 时 $y\\to\\infty$, 故 $x=1$ 为垂直渐近线。",
           "src": "szu-ocr-gs-c"
         },
         {
           "type": "solve",
-          "q": "高等数学 C(1) CD 若 g(7) = 广 (7)), 将和题改写为广 ($) =[ 广 (),C] 的形式 , 先证广 (5) = 茂中值定理代数式 , 并化为某中值定理的标准形式 , 从而引入辅助函数求",
+          "q": "利用拉格朗日中值定理证明不等式 $\\dfrac{x}{1+x}<\\ln(1+x)<x$ 对一切 $x>0$ 成立。",
           "options": {},
           "answer": "",
-          "explanation": "(2) 若命题可改写为广 ($)/8g「() =C 的形式 , 分别验证 f(x). g(x) 满足拉格朗日中值定理或柯西中值定理条件 , 比较两结论求",
+          "explanation": "设 $f(x)=\\ln(1+x)$, 则 $f'(x)=\\dfrac{1}{1+x}$。显然对一切 $x>0$, $f(x)$ 在 $[0,1]$ 上满足拉格朗日中值定理的所有条件, 故存在 $\\xi\\in(0,1)$, 使得 $\\dfrac{\\ln(1+x)-\\ln(1+0)}{x-0}=f'(\\xi)=\\dfrac{1}{1+\\xi}$。由 $0<\\xi<x$ 得 $\\dfrac{1}{1+x}<\\dfrac{1}{1+\\xi}<1$, 即有 $\\dfrac{x}{1+x}<\\ln(1+x)<x$ 成立。",
           "src": "szu-ocr-gs-c"
         },
         {
           "type": "solve",
-          "q": "故 e\"f(mte'f(m=e > e[f(n)+ f=! PS “ 设函数 /(x) 在 [a, D] 上连续 , 在 (a, 5) 内可导 (a > 0),",
+          "q": "判定曲线 $y=xe^{-x}$ 的单调性、极值、凹向及拐点。",
           "options": {},
           "answer": "",
-          "explanation": "存在at+b 7 E(a, ) , 使得丫 (5) = “an 707证由拉格朗日中值定理知乙一 = f(€), e(a, ) , 再证f(b)— f(a) _at+b , f()- LM _ 丨 07) 5-a 27 in = b-a 2n Weg(x)=x°, HRS (x). g(x) 在 [a,5] 上可导 , 且 g「(x) 40, BMP理有至少存在一点 ] s(a, ) , 使得A(0)J-A(",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "single",
-          "q": "高等数学 C(1) C1) 将不等式移项使不为零的一边设为辅助函数 , 或恒等变形引出辅助函数 , 利用函数的单调性求证 , 当一阶导数不能判别时 , 可用二阶或更高阶导数判别 ; C2) 利用闭区间连续函数的有界和最值定理证明不等式 ; C3) 利用函数曲线的凹凸性的定义证明不等式C4) 将不等式的代数式部分写成某中值定理的标准形式 , 由此引出辅助函数并验证其满足相应中值定理 , 利用 a < & < 的恒等变形求解 ;例 6 _ 证明 : aq「 >b*, b>a>e分析 : 若由 a -5“ >0 作辅助函数 a -x“ > 0 , 证日芒年调伯有图难将不等式变形为 5lIna>alIn5 > 白问题归结为求 2 的单调性。Ina Inb证后 /Gg - 八 , f=! = “<0 (x>e), ww ood > > 一例 7 “ 证明 mbm as 46-2 (e<a<b<e’) e证法 1 即证 In’ b-In?a~(b-",
-          "options": {
-            "A": "证法 2 即证 e nt, 2 五 , 设 /(x) =In「 x 在 [a,D] 上应用拉格朗日中值定理得In? b-In?a _2Ing “(b-",
-            "B": ">¢ ("
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "single",
-          "q": ">¢ (a) I 5 一公 5> In?a-a 二 In? b-In?a>— (ba)证法 2 即证 e nt, 2 五 , 设 /(x) =In「 x 在 [a,D] 上应用拉格朗日中值定理得In? b-In?a _2Ing “(b-",
-          "options": {
-            "A": "26",
-            "B": "2 In x _ 20 mx) <9 (x>e), ox) > p(x) >p(e2) , 则X设 g(x) = 一 0 (x) = one Zine’ = 丈 , $e(a,5)C (e,e“) é e In25-In:a 4 (b-"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "solve",
-          "q": "高等数学 C(1) C1) 将不等式移项使不为零的一边设为辅助函数 , 或恒等变形引出辅助函数 , 利用函数的单调性求证 , 当一阶导数不能判别时 , 可用二阶或更高阶导数判别 ; C2) 利用闭区间连续函数的有界和最值定理证明不等式 ; C3) 利用函数曲线的凹凸性的定义证明不等式C4) 将不等式的代数式部分写成某中值定理的标准形式 , 由此引出辅助函数并验证其满足相应中值定理 , 利用 a < & < 的恒等变形求解 ;例 6 _",
-          "options": {},
-          "answer": "",
-          "explanation": "aq「 >b*, b>a>e分析 : 若由 a -5“ >0 作辅助函数 a -x“ > 0 , 证日芒年调伯有图难将不等式变形为 5lIna>alIn5 > 白问题归结为求 2 的单调性。Ina Inb证后 /Gg - 八 , f=! = “<0 (x>e), ww ood > > 一例 7 “ 证明 mbm as 46-2 (e<a<b<e’) e证法 1 即证 In’ b-In?a~(b-",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "solve",
-          "q": "高等数学 C(1) lim e —e\"\"* cos’ x—e\"\"* sinx x0 x = lim(e* —e\"™ cos’ x +3e\"™ sin xcos x +e\" cos x) = 1 (2) lim (sinvx+1 ~sin Vx)解法 1 BE f(t) =sinVt , 显然当 x> 0 时 , +(0 在 [r,x+] 可导 , fim (sinvx+1 ~sinVx) - 势驿取 - & €(x,x+1)解法 2 lim (sinvx +1 ~sin Vx) = lim 20s VALVE 5 VR = lim 2cosYX+1+VXsin Eg x 一 +oo 2 2(vX 十 1 +x) 6. 利用导数证明恒等式解题思路 CL) Armee f(x) 在区间上的导数恒为零 , 则丫 (x) 必为常数 ; C2) 利用拉格朗日中值定理的推论求证。例 11",
-          "options": {},
-          "answer": "",
-          "explanation": "“4x21, 2aretan x +aresin \"> =十弋式井 1 , 则2x +x? 1, 2 2x ] 2(1+ )-4x2 2 1+xX2 2(L-x2) x)=——4|1- (yp | OE 二一十一工一 < 一丨心十 B ca | (+x) + |l-x*] (4x)证 4 f(x) =2arctan x +arcsin 0 PUA f(x)=C, x21, Mf(v3)=2, i 2arctan x-+-aresin z - 7. 利用导数讨论方程的根及参数的范围解题思路(1) 将方程移项使右端为零 , 左端不为零部分设为辅助函数 , 再由参数的取值范围分别确定辅助函数的零点及个数 ; (2) 将方程移项使右端为常数 , 分别设左右两边为辅助函数 , 结合函数的性态讨论两曲线交点的个数及对应参数的取值范围。例 12 若 G 在 [0.l] 上可导 , 且 0<7(<1l, 在 (0.0 内广 ( BRA sel, iEW: f(x) =x 在 (0.1) 内有且仅有一实数。证存在性 : 设 pCr) = (x)-x, 则 p(x) 在 [0.l] 上可导 , 必连续 , 昆(0)=f(0)>0; g()=f()-1<0由零点定理有 0%) =f(%)—%) =O 力 (0.0)唯一性 : 分别用三种方法证明(1) f()4l1 > g(x)= 丫 (x)-1#0 => g(x) 在 (0,1) 内单调二 Xo 唯一。 <!-- footer 29 -->",
-          "src": "szu-ocr-gs-c"
-        },
-        {
-          "type": "solve",
-          "q": "高等数学 C(1) … 存在 5e(0,D) , 使得 Q+ 马 zint+0) - rye (4 分 ) x-0 1+é 0<E<x 1 1火一一人一一 < 1 1+x 1+é即有一一 <In(l+x) <x 成立 (7 分 ) x | | | | | --- | --- | --- | | | | | | | | | | | | | | | | | | | | | 五、判定曲线 y =xe“ 的单调性、极值、凹向及拐点 .(10 分 )",
-          "options": {},
-          "answer": "",
-          "explanation": ")=xe“ 的定义域为 (-oo0,+oo) (1 分 ) y' =e *-xe* =e *(1-x)后丫 =0, 得 x=1 G3 分 )] =-2e*+xe* 二 e“(X 一 2) (5 分 ) (8 分 )当 x=1 时 , 有极大值 /(0=e“ (9 分 )当 x=2 时 ,(2,2e“) , 拐点为 x = 2 (10 分 ) 六、某厂每批生产某种商品 x 单位的费用为 C(x) =5x+200 〔( 元 ), 得到的收益是R(x) =10x-0.01x? ( 元 ) 2: (10 分 ) ( 生产 10 个单位该商品的边际成本和边际收益 ; (2) 每批应生产多少单位时才能使利润最大 .",
+          "explanation": "定义域 $(-\\infty,+\\infty)$。$y'=e^{-x}-xe^{-x}=e^{-x}(1-x)$, 令 $y'=0$ 得 $x=1$；$y''=-2e^{-x}+xe^{-x}=e^{-x}(x-2)$, 令 $y''=0$ 得 $x=2$。当 $x<1$ 时 $y'>0$ 递增, $x>1$ 时 $y'<0$ 递减, 故 $x=1$ 处取极大值 $f(1)=e^{-1}$；$x<2$ 时 $y''<0$（凸）, $x>2$ 时 $y''>0$（凹）, 故 $x=2$ 处为拐点, 拐点 $(2,2e^{-2})$。",
           "src": "szu-ocr-gs-c"
         }
       ]
@@ -1804,14 +1749,19 @@ var BANK_EXTRA_SZU = {
           "src": "szu-ocr-gs-a"
         },
         {
-          "type": "single",
-          "q": "高等数学 C(1) (2) 三角函数的高阶导数 : 利用三角积化和差与倍角公式降低函数的次数 , FRAN (sinkx)’”, ,(cos)“ 的公式求解。例 13 求下列函数的 p 阶导数(1) y (c #0)解法 1 户英式陈法御a be-ad 1 4 be-ad一十一一二一十一一C C X+9Q/1C c C (n) y= 气不【目 4 厂 _ 0c-ad CDC2)..(C1Ln+DG+5J7 y = 2 C _be- =a vn “cn 7 qyn (bo—ad)c\"\"'n! (—I)\"nl(x+ 6 =(-l) ea解法 2 HAY” =Cy, (yr = 2 x x ab yay 86-ad V8 yn (yy Demad Jen C C cx+d (cx+d)\"\" (2) y=sinxsin2xsin3x解 y= = (cos 2x—cos4x)sin2x = (sin 2x+sin 4x —sin6x) 1 . X . X . na =_| 2” sin(2x +) + 4” sin(4x +) —6” sin cr 不 ) “ il EIEIO SIONS)第 4 章中值定理与导数的应用$ 4.1 微分中值定理 1. 罗尔定理 _ 若 ( tla ] 连续 , 在 (a, ) 内可导 , 且 /(",
-          "options": {
-            "A": "= f(",
-            "B": ""
-          },
+          "type": "solve",
+          "q": "设 $xy=e^{x+y}$, $y$ 是 $x$ 的函数, 求 $y'$。",
+          "options": {},
           "answer": "",
-          "explanation": "",
+          "explanation": "两边求导：$y+xy'=e^{x+y}\\left(1+y'\\right)$, 整理得 $y'=\\dfrac{e^{x+y}-y}{x-e^{x+y}}$。",
+          "src": "szu-ocr-gs-c"
+        },
+        {
+          "type": "solve",
+          "q": "求 $\\displaystyle\\int x^{2}e^{-x^{3}}dx$。",
+          "options": {},
+          "answer": "",
+          "explanation": "凑微分：原式 $=\\dfrac13\\int e^{-x^{3}}d\\left(x^{3}\\right)=-\\dfrac13e^{-x^{3}}+C$。",
           "src": "szu-ocr-gs-c"
         }
       ]
@@ -1899,17 +1849,6 @@ var BANK_EXTRA_SZU = {
           "answer": "",
           "explanation": "对任意 $x\\in[a,b]$, 把 $f(x)$ 在 $x_0=\\dfrac{a+b}{2}$ 处展开：$f(x)=f\\left(\\dfrac{a+b}{2}\\right)+f'\\left(\\dfrac{a+b}{2}\\right)\\left(x-\\dfrac{a+b}{2}\\right)+\\dfrac{f''(\\xi)}{2}\\left(x-\\dfrac{a+b}{2}\\right)^{2}$。因 $f''(\\xi)\\le0$ 得 $f(x)\\le f\\left(\\dfrac{a+b}{2}\\right)+f'\\left(\\dfrac{a+b}{2}\\right)\\left(x-\\dfrac{a+b}{2}\\right)$。两边在 $[a,b]$ 上积分, 一次项积分为零, 故 $\\int_a^{b}f(x)dx\\le f\\left(\\dfrac{a+b}{2}\\right)(b-a)$。",
           "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "高等数学 C(1) $ 2.2 函数的连续与间断 1. 连续的概念 ( 设 f(x) 在 U(x) 有定义 ) (1) 4i lim Ay =0, WU RR f (x) FE x = m 处连续(2) 若 lim f(x)= f(%) , 则称广 x) 在 x = x 处连续连续的三条件 : (xo) 由定义 ; lim XG =4= lim f(x): A= FO) (3) 若 lim f(x) = f(x) , 则称 /(x) 在 x= 处左连续 ; 若 lim f(x) = f(%)> NWR f(x) 在 x = x 处右连续 ; 若 f(x) 在 (a, 0) 内连续 , 在 x = a 处右连续 , 在 x = 0处左连续 , 则称 Cr) 在 [z, b] 上连续。 2. 间断点及其分类CD # f(x) 在 x 处不连续 , 则称点 x, If Co) 的间断点。 (2) 左右极限都存在的间断点称为第一类间断点 ( 跳跃间断和可去闭断 ;左右极限至少有一个不存在的间断点称为第二类间断点 ( 无穷间断和振荡闽断 ) 。 3. 初等函数的连续性(1) # f(x), g(x) 均在 x 处连续 , 则 (r)+g(x); f(r)g() ; a (e(x)#0) , 在 x 处也连续。 (2) 若 lim f(w)= f(a)» lim g(0 =a, 则 lim 广 [g(]=/(ao, 东lim 7[g]- 厂 Imgt| ( 交换符号次序 ) ; lim f[g(x)]= lim fw) ( 变量代换 )特别地 , 若 lim f(w) = fla), lim g(x)= g(%))=a> 则 lim /[g@)]= f[g)] (3) 若函数 = f(x) 在某区间上单值、单调、连续 , 则其反函数 = f(a) 4相应区间上也单值、单调、连续。4, 闭区间上连续函数的性质有界与最值定理 : f(x) tela, ] 上连续 , 则 f(a) tela, ] 上有界 , 旦必有最大值 ( 人 , = M ) 与最小值 ( 人 = 力。介值定理 : 若 Cr) 在 [z. ] 上连续 , 则对介于两端点之间的任意实数 c , 至少有一点 Ee[a,)], 使得 /($) =c, 或 vee[m M], 至少有一点 Ee[a, ], 使得f=零点定理 : 若 (r) 在 [z. b] ES, Af(",
-          "options": {
-            "A": "f(",
-            "B": ", (84/6) =0。注意 : 基本初等函数在其定义区间内连续 ; 一切初等函数在其定义区间内连续。"
-          },
-          "answer": "A",
-          "explanation": "",
-          "src": "szu-ocr-gs-c"
         }
       ]
     },
@@ -1924,6 +1863,30 @@ var BANK_EXTRA_SZU = {
           "answer": "",
           "explanation": "分部积分：$\\int_0^{\\pi}f(x)dx=\\left[xf(x)\\right]_0^{\\pi}-\\int_0^{\\pi}xf'(x)dx=\\pi\\int_0^{\\pi}\\dfrac{\\sin t}{\\pi-t}dt-\\int_0^{\\pi}\\dfrac{x\\sin x}{\\pi-x}dx=\\int_0^{\\pi}\\dfrac{(\\pi-x)\\sin x}{\\pi-x}dx=\\int_0^{\\pi}\\sin x\\,dx=2$。",
           "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设 $e^{x}$ 是 $f(x)$ 的原函数, 则 $\\displaystyle\\int xf(x)dx=$ ________。",
+          "options": {},
+          "answer": "",
+          "explanation": "答案：$xe^{x}-e^{x}+C$。由题意 $f(x)=\\left(e^{x}\\right)'=e^{x}$, 故 $\\int xe^{x}dx=xe^{x}-\\int e^{x}dx=xe^{x}-e^{x}+C$。",
+          "src": "szu-ocr-gs-c"
+        },
+        {
+          "type": "solve",
+          "q": "求 $\\displaystyle\\int\\ln\\left(x^{2}+1\\right)dx$。",
+          "options": {},
+          "answer": "",
+          "explanation": "分部积分：原式 $=x\\ln\\left(1+x^{2}\\right)-\\int x\\,d\\ln\\left(1+x^{2}\\right)=x\\ln\\left(1+x^{2}\\right)-\\int\\dfrac{2x^{2}}{1+x^{2}}dx=x\\ln\\left(1+x^{2}\\right)-2x+2\\arctan x+C$。",
+          "src": "szu-ocr-gs-c"
+        },
+        {
+          "type": "solve",
+          "q": "若 $f(x)$ 的一个原函数是 $\\ln\\left(x+\\sqrt{x^{2}+1}\\right)$, 求 $\\displaystyle\\int xf''(x)dx$。",
+          "options": {},
+          "answer": "",
+          "explanation": "$\\int xf''(x)dx=\\int x\\,df'(x)=xf'(x)-\\int f'(x)dx=xf'(x)-f(x)+C$。由题意 $f(x)=\\left[\\ln\\left(x+\\sqrt{x^{2}+1}\\right)\\right]'=\\dfrac{1}{\\sqrt{x^{2}+1}}$, 故 $f'(x)=\\dfrac{-x}{\\left(\\sqrt{x^{2}+1}\\right)^{3}}$, 代入得 $\\int xf''(x)dx=-\\dfrac{x^{2}}{\\left(\\sqrt{x^{2}+1}\\right)^{3}}-\\dfrac{1}{\\sqrt{x^{2}+1}}+C=-\\dfrac{2x^{2}+1}{\\left(\\sqrt{x^{2}+1}\\right)^{3}}+C$。",
+          "src": "szu-ocr-gs-c"
         }
       ]
     },
