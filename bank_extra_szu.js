@@ -1385,23 +1385,120 @@ var BANK_EXTRA_SZU = {
           "src": "szu-ocr-gs-a"
         },
         {
-          "type": "single",
-          "q": "姓名序号证 : 后 p(xa)=[/(",
-          "options": {
-            "A": "+af'\"(x) < 0 3",
-            "B": "-8(¢) 8. 设函数广 (x) 在 [0,1] 上连续 , 在 (0.1) 内可微 . 且一 (0) = 一 ( =0, y 口 - . 证明 : cites e{ 5.1使得一 ) = 不 : 2) 存在 ] e (0,2) 使得广 (7) = 一 (0)-7+1证 ( 设 (x) = f(x) —x SUF (x) 在 [0.1] 上连续 , 1 F(I)=0-1<0,F(3]- 15> 0 sAmit eA tte &e[ >.1] 使得丨 ( = 万 : G) 设 G(x) =[/(x) -x]e“: 则 C(x) 在 [0.1] 上连续 , 在 (0.1) 内可微HG'(x)=[f'(x)-1- F(x) +2 Je,G(0) = Ge) =0由罗尔定理 , 存在 ] € (0,€) 184 G' (7) =0. 即广 (7) =f (n)-n+1 9. By =f(x) 是区间 [0,1] 上任一非负连续函数。C1) 证明存在 x s (0.1) , 使得在 [0, x ] 上以 f(xy) 为高的矩形面积等于在区间 [x,,1] 上以 y= f(x) 为曲边的曲边梯形面积。 (2) BE f(x) 在区间 (0.1) 可导 , 且广 (x) >-2XCD , 证明 Cy shay x, 是唯一的。x iE: (1) & g(x) =x] (dt , 4 g(0)=0. g(l)=0 A g(x) [0,1] 上连续 , 在 (0,1) 内可导 , 所以由罗尔定理 , 存在 x e (0,1), , 使得g(x) = 【 +(Oat -xf(xo) =0, 即【 f(Odt = xo/(xo ) , 结论成立。 (2) ays fx) >=) , 所以 2f(Cr)+ 矿 ) >0 ,由 (1) 知 g「(x) = [ f (dt — xf (x) MUA g(x) =—f (x)— f(",
-            "D": "一 ( 旦 _ (= f(@)因而在 (a,5) 内至少存在一点 & , 使一一 = 一一一一一0 * gs) g("
-          },
+          "type": "solve",
+          "q": "设 $f_n(x)=1+x+\\dfrac{x^{2}}{2!}+\\cdots+\\dfrac{x^{n}}{n!}$, $n$ 为任意自然数, 求证方程 $f_n(x)f_{n+1}(x)=0$ 在实数范围内有唯一实根。",
+          "options": {},
           "answer": "",
-          "explanation": "",
+          "explanation": "当 $n=1$ 时 $f_1(x)=1+x$, 令 $f_1(x)=0$ 即 $1+x=0$ 有唯一实根 $x=-1$。只需证明 $f_{2k}(x)=0$ 无实根, $f_{2k+1}(x)=0$ 有唯一实根 $(k=1,2,\\cdots)$。(1) 当 $x\\ge0$ 时 $f_{2k}(x)=1+x+\\dfrac{x^{2}}{2!}+\\cdots+\\dfrac{x^{2k}}{2k!}\\ge1>0$；当 $x<0$ 时 $f_{2k}(x)=e^{x}-\\dfrac{e^{\\xi}}{(2k+1)!}x^{2k+1}>e^{x}>0\\ (x<\\xi<0)$, 所以 $f_{2k}(x)=0$ 无实根。(2) $f'_{2k+1}(x)=f_{2k}(x)>0$, 故在 $(-\\infty,+\\infty)$ 内 $f_{2k+1}(x)$ 单调增。又 $\\lim\\limits_{x\\to-\\infty}\\dfrac{f_{2k+1}(x)}{x^{2k+1}}=\\dfrac{1}{(2k+1)!}>0$, $\\lim\\limits_{x\\to-\\infty}x^{2k+1}=-\\infty$, 故 $\\lim\\limits_{x\\to-\\infty}f_{2k+1}(x)=-\\infty$；而 $\\lim\\limits_{x\\to+\\infty}x^{2k+1}=+\\infty$, 故 $\\lim\\limits_{x\\to+\\infty}f_{2k+1}(x)=+\\infty$, 所以 $f_{2k+1}(x)=0$ 在 $(-\\infty,+\\infty)$ 有唯一实根。从而得证。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "solve",
-          "q": "f(x) = M> )+ 丨 ( 一 5 2 5 5 a+b因为习 ($)<0, 所以 f(x) < f(— +7(2 Y - >? a+b wna [) Fedde < [EO ON + pre x -ya eat by ath 2 2 2 = (> 2(- a)+ (> =f yb-a) +0 = f(y6-a) 29. ERI f(x) = [since yar , HEA: e*|f(x)|<2. “sinu 4",
+          "q": "设函数 $F(x)=\\begin{cases}\\dfrac{f(x)}{x},& x\\ne0\\\\ f(0),& x=0\\end{cases}$, 其中 $f(x)$ 在 $x=0$ 处可导, $f'(0)\\ne0$, $f(0)=0$, 则 $x=0$ 是 $F(x)$ 的 ________ 间断点。",
           "options": {},
           "answer": "",
-          "explanation": "use’, , 则 f=Inz , 4 - “du, 所以 f(x) = 广 'sin(e)dt = 广 Xa ew COSU j cose™ cose” e cosu = eosu eosu op ey 一 P 只 -| 史C C Z",
+          "explanation": "第一类可去间断点。因为 $\\lim\\limits_{x\\to0}F(x)=\\lim\\limits_{x\\to0}\\dfrac{f(x)-f(0)}{x-0}=f'(0)$ 存在, 而 $F(0)=f(0)=0\\ne f'(0)$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "若 $f(x)=\\begin{cases}\\dfrac{\\int_0^{x}(e^{t^{2}}-1)\\,dt}{x^{2}},& x\\ne0\\\\ 0,& x=0\\end{cases}$, 求 $f'(0)$ 之值。",
+          "options": {},
+          "answer": "",
+          "explanation": "$f'(0)=\\lim\\limits_{x\\to0}\\dfrac{f(x)-f(0)}{x-0}=\\lim\\limits_{x\\to0}\\dfrac{\\int_0^{x}(e^{t^{2}}-1)dt}{x^{3}}=\\lim\\limits_{x\\to0}\\dfrac{e^{x^{2}}-1}{3x^{2}}=\\dfrac13$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设 $f(x)$ 在 $x=1$ 点附近有定义, 且在 $x=1$ 点可导, $f(1)=0$, $f'(1)=2$, 求 $\\lim\\limits_{x\\to0}\\dfrac{f(\\sin^{2}x+\\cos x)}{x^{2}+x\\tan x}$。",
+          "options": {},
+          "answer": "",
+          "explanation": "原式 $=\\lim\\limits_{x\\to0}\\dfrac{f(\\sin^{2}x+\\cos x)-f(1)}{\\sin^{2}x+\\cos x-1}\\cdot\\dfrac{\\sin^{2}x+\\cos x-1}{x^{2}+x\\tan x}=f'(1)\\cdot\\lim\\limits_{x\\to0}\\dfrac{\\frac{\\sin^{2}x}{x^{2}}+\\frac{\\cos x-1}{x^{2}}}{1+\\frac{\\tan x}{x}}=\\dfrac12$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设 $f(x)=e^{x}$。(1) 求满足 $f(x+h)-f(x)=hf'(x+\\theta h)\\ (0<\\theta<1)$ 的 $\\theta$（用 $x,h$ 表示）；(2) 求 $\\lim\\limits_{h\\to0}\\theta$。",
+          "options": {},
+          "answer": "",
+          "explanation": "(1) $e^{x+h}-e^{x}=he^{x+\\theta h}$, 所以 $\\theta=\\dfrac1h\\ln\\dfrac{e^{h}-1}{h}$。(2) $\\lim\\limits_{h\\to0}\\theta=\\lim\\limits_{h\\to0}\\dfrac{\\ln|e^{h}-1|-\\ln|h|}{h}=\\lim\\limits_{h\\to0}\\dfrac{he^{h}-e^{h}+1}{h\\left(e^{h}-1\\right)}=\\lim\\limits_{h\\to0}\\dfrac{he^{h}-e^{h}+1}{h^{2}}=\\lim\\limits_{h\\to0}\\dfrac{he^{h}}{2h}=\\dfrac12$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设 $\\lim\\limits_{x\\to0}\\dfrac{f(x)-f(0)}{x^{2}}=-1$, 则 $f(x)$ 在 $x=0$ 取得极大值还是极小值？说明原因。",
+          "options": {},
+          "answer": "",
+          "explanation": "$\\because\\lim\\limits_{x\\to0}\\dfrac{f(x)-f(0)}{x^{2}}=-1$, 由极限的保号性有 $\\dfrac{f(x)-f(0)}{x^{2}}<0$, 故 $f(x)-f(0)<0$ 在 $x=0$ 的某邻域内成立, 由极值定义知 $x=0$ 是极大值点。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设 $f(x)$ 有二阶连续导数, 当 $x\\to0$ 时, $F(x)=\\displaystyle\\int_0^{x}(x^{2}-t^{2})f''(t)\\,dt$ 的导数是 $x^{2}$ 的等价无穷小, 求 $f''(0)$。",
+          "options": {},
+          "answer": "",
+          "explanation": "$F'(x)=\\left[x^{2}\\int_0^{x}f''(t)dt-\\int_0^{x}t^{2}f''(t)dt\\right]'=2x\\int_0^{x}f''(t)dt$。由 $\\lim\\limits_{x\\to0}\\dfrac{F'(x)}{x^{2}}=\\lim\\limits_{x\\to0}\\dfrac{2x\\int_0^{x}f''(t)dt}{x^{2}}=\\lim\\limits_{x\\to0}\\dfrac{2\\int_0^{x}f''(t)dt}{x}=\\lim\\limits_{x\\to0}\\dfrac{2f''(x)}{1}=1$, 又 $f$ 有二阶连续导数, 得 $f''(0)=\\lim\\limits_{x\\to0}f''(x)=\\dfrac12$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "single",
+          "q": "设 $M=\\displaystyle\\int_{-\\frac{\\pi}{2}}^{\\frac{\\pi}{2}}\\dfrac{\\sin x\\cos^{4}x}{1+x^{2}}dx$, $N=\\displaystyle\\int_{-\\frac{\\pi}{2}}^{\\frac{\\pi}{2}}\\left(\\sin^{3}x+\\cos^{4}x\\right)dx$, $P=\\displaystyle\\int_{-\\frac{\\pi}{2}}^{\\frac{\\pi}{2}}\\left(x^{2}\\sin^{3}x-\\cos^{4}x\\right)dx$, 则（　）。",
+          "options": {
+            "A": "$M<N<P$",
+            "B": "$P<N<M$",
+            "C": "$P<M<N$",
+            "D": "$N<M<P$"
+          },
+          "answer": "C",
+          "explanation": "$M$ 的被积函数为奇函数, 故 $M=0$；$N$ 中 $\\sin^{3}x$ 为奇函数积分零, $N=\\int_{-\\pi/2}^{\\pi/2}\\cos^{4}x\\,dx=\\dfrac{3\\pi}{16}>0$；$P$ 中 $x^{2}\\sin^{3}x$ 为奇函数积零, $P=-\\int_{-\\pi/2}^{\\pi/2}\\cos^{4}x\\,dx=-\\dfrac{3\\pi}{16}<0$。故 $P<M<N$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "试证：$F(t)=\\displaystyle\\int_0^{\\pi}\\ln\\left(t^{2}+2t\\cos x+1\\right)dx$ 为偶函数。",
+          "options": {},
+          "answer": "",
+          "explanation": "$F(-t)=\\int_0^{\\pi}\\ln\\left(t^{2}-2t\\cos x+1\\right)dx$, 令 $x=\\pi-u$, 则 $F(-t)=-\\int_{\\pi}^{0}\\ln\\left(t^{2}+2t\\cos u+1\\right)du=\\int_0^{\\pi}\\ln\\left(t^{2}+2t\\cos x+1\\right)dx=F(t)$, 故为偶函数。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "计算 $\\displaystyle\\int_{-\\frac{\\pi}{2}}^{\\frac{\\pi}{2}}\\dfrac{\\cos^{4}x}{1+e^{-x}}dx$。",
+          "options": {},
+          "answer": "",
+          "explanation": "由 $\\int_{-a}^{a}f(x)dx=\\int_0^{a}\\left[f(x)+f(-x)\\right]dx$ 可得 $\\int_{-\\pi/2}^{\\pi/2}\\dfrac{\\cos^{4}x}{1+e^{-x}}dx=\\int_0^{\\pi/2}\\cos^{4}x\\,dx=\\dfrac34\\cdot\\dfrac12\\cdot\\dfrac{\\pi}{2}=\\dfrac{3\\pi}{16}$（其中 $\\frac{1}{1+e^{-x}}+\\frac{1}{1+e^{x}}=1$）。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "已知 $f(x)$ 在 $(0,+\\infty)$ 内有定义, 对一切正实数 $x,y$ 有 $f(xy)=yf(x)+xf(y)$, 且 $f(x)$ 在 $x=1$ 处可导, $f'(1)=1$。(1) 证明 $f(x)$ 在 $(0,+\\infty)$ 内任一点处可导；(2) 求出 $f(x)$ 的解析式。",
+          "options": {},
+          "answer": "",
+          "explanation": "令 $x=y=1$ 得 $f(1)=0$, $f'(1)=\\lim\\limits_{\\Delta x\\to0}\\dfrac{f(1+\\Delta x)}{\\Delta x}=1$。取 $y=1+\\dfrac{\\Delta x}{x}$, 由函数方程有 $f(x+\\Delta x)=\\left(1+\\dfrac{\\Delta x}{x}\\right)f(x)+xf\\left(1+\\dfrac{\\Delta x}{x}\\right)$, 故 $f'(x)=\\lim\\limits_{\\Delta x\\to0}\\dfrac{f(x+\\Delta x)-f(x)}{\\Delta x}=\\dfrac{f(x)}{x}+1$, 即 $f(x)$ 在 $(0,+\\infty)$ 内任一点可导。解初值问题 $\\begin{cases}f'(x)-\\dfrac{f(x)}{x}=1\\\\ f(1)=0\\end{cases}$ 得 $f(x)=e^{\\int\\frac{dx}{x}}\\left[\\int 1\\cdot e^{-\\int\\frac{dx}{x}}dx+c\\right]=x(\\ln x+c)$, 由 $0=f(1)=c$ 得 $f(x)=x\\ln x$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "已知 $f(x)=\\displaystyle\\int_x^{x+1}\\sin\\left(e^{t}\\right)dt$, 证明：$e^{x}\\left|f(x)\\right|\\le2$。",
+          "options": {},
+          "answer": "",
+          "explanation": "令 $u=e^{t}$, 则 $t=\\ln u$, $dt=\\dfrac1u du$, 所以 $f(x)=\\int_{e^{x}}^{e^{x+1}}\\dfrac{\\sin u}{u}du=-\\int_{e^{x}}^{e^{x+1}}\\dfrac1u d\\cos u=-\\left.\\dfrac{\\cos u}{u}\\right|_{e^{x}}^{e^{x+1}}-\\int_{e^{x}}^{e^{x+1}}\\dfrac{\\cos u}{u^{2}}du$。于是 $|f(x)|\\le\\dfrac{1}{e^{x+1}}+\\dfrac{1}{e^{x}}+\\int_{e^{x}}^{e^{x+1}}\\dfrac{1}{u^{2}}du=\\dfrac{2}{e^{x}}$, 即 $e^{x}|f(x)|\\le2$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "求极限 $\\lim\\limits_{n\\to\\infty}\\displaystyle\\int_0^{1}\\dfrac{x^{n}e^{x}}{e^{x}+1}dx$。",
+          "options": {},
+          "answer": "",
+          "explanation": "由于 $0\\le\\dfrac{x^{n}e^{x}}{e^{x}+1}\\le x^{n}$, $x\\in[0,1]$, 故 $0\\le\\lim\\limits_{n\\to\\infty}\\int_0^{1}\\dfrac{x^{n}e^{x}}{e^{x}+1}dx\\le\\lim\\limits_{n\\to\\infty}\\int_0^{1}x^{n}dx=\\lim\\limits_{n\\to\\infty}\\dfrac{1}{n+1}=0$, 由夹逼准则原极限 $=0$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "求极限 $\\lim\\limits_{x\\to+\\infty}\\dfrac1x\\displaystyle\\int_0^{x}\\left(t-[t]\\right)dt$, 其中 $[t]$ 为不超过 $t$ 的最大整数。",
+          "options": {},
+          "answer": "",
+          "explanation": "由 $0\\le t-[t]<1$ 得 $\\dfrac{1}{[x]+1}\\cdot\\dfrac{[x]}{2}=\\dfrac{\\int_0^{[x]}(t-[t])dt}{[x]+1}\\le\\dfrac{\\int_0^{x}(t-[t])dt}{x}\\le\\dfrac{\\int_0^{[x]+1}(t-[t])dt}{[x]}=\\dfrac{1}{[x]}\\cdot\\dfrac{[x]+1}{2}$, 两端极限均为 $\\dfrac12$, 故由夹逼准则原极限 $=\\dfrac12$。",
           "src": "szu-ocr-gs-a"
         },
         {
@@ -1541,52 +1638,42 @@ var BANK_EXTRA_SZU = {
         },
         {
           "type": "solve",
-          "q": "RAMEE回陈防弛回2 CU ep. ie姓名序号 en ae一 Oe高等数学上综合 ee一 . 零点问题1 证明题 : 设 /(x) 可导 , 试证 f(x) 的两个零点之间一定有广 Cx) + 广 (x) 的零点 .证 : 设 , 为为 f(x) 的两个零点 , 构造辅助函数 g(x) =erf(x), 则 g(xr) = g(x,) =0从而可以对 g (x) 46 x, x, 之间使用罗尔定理 , 所以存在 < 在 x,x 之间 , 使得 g「(5) = wee’ [f(2)+f'(2)]=0> £(O)+F'(2)=0.2 历2 设户 GD=1+x+ 切 + 心切 , n 为任意的自然数 , 求证方程广 (x) 广 .,(x) = 0 在实数范围内有唯一实根。",
+          "q": "证明题：设 $f(x)$ 可导, 试证 $f(x)$ 的两个零点之间一定有 $f(x)+f'(x)$ 的零点。",
           "options": {},
           "answer": "",
-          "explanation": "“n=l, f(x)=l+x, 4 f(x) =0 即 1+x=0 有唯一实根 x = -1只需证明尸 .(x)= 0 无实根 , 了 (x) =0 有唯一实根 (K=1 2,..) x? x7*: 二 0 斤二一一一一一一一CD Mx20M, fy@altxtT tet 2150当 x<0 时 , fale - >er>0, (x<5 <0)所以亿 ,(x) = 0 无实根 2) 亿 u(x)5puL(x) > 0 , 故在 (-oo, +00) 内人 (X) 单调增。1 . + . Fi = Seyi? Oe Klima = a0 EA Lim Jana 2 =而 lim x2 = +oo , 所以 lim 尸 wl() =+oo, 所以人 (x) =0 在 (oo, +00) 有唯一实根。从而得证方 (x)7A,,(x) = 0 在实数范围内有唯一实根。二 . 导数定义IO) 、xz0 3. mM (x)=) x , “ Step f(x) 在 x = 0 处可导 ,丫 0), x=0,丨 (0)<0,/(0)=0, 则 x=0 是 F(x) 的间断点 ;",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "《高等数学》上综合题 4. 若丨 (x) = “ 一 ,X 大 0 , 求广 (0) 之值 . 0 ,x=0 we o LOLOL Ig lim —— 5 一二万x90 3x 3 5. 设丨 (x) 在 x=1 点附近有定义 , 且在 x=1 点可导 , 个 ( =0. 广 (0 = 2 lim [Sit #6084) x0 x°+xtanx解 : 原式, 2 in COSX 一 1 i f (sin x+cosx)- (1) sin’ x+cosx—1 + x? 1 = Lima SAT: = f'(1)- lim __*_ = — x0 sin’ x+cosx-l x 十 X tan X * 一 0 iat tan x 2弋1 a(x)=[S(xodt jj SOD - 4 ; 6. 设函数个 ) 连续 , 0 , 且 *20 x , 目为常数 . 求 8(X) 并讨论 8 (XJ)在 x = 0 处的连续性 .解 : 由 /(0)J=0, 知 8(0) =0。唐 J Sf (u)du g(x) = Sf (xt)dt = 一一x (x# 0 xf(x)-[ fdu g'(x)=——_1\\——_ (x#0) x J fd 8'0)= lim - 园 2 -2 GJ fwdu 8 0 团一 xr 一一 47 于 ,gC) 在 x = 0 处连续。三 . 中值定理( 一 ) BR 7. 设丨 r),g(x) 都在 [a,5] 上连续 , 日在 (a,5) 内可微 , 对于 (a.0) 内的 x 有 g「(x) 一 0, 则在 (",
-          "options": {
-            "A": "5) 内至少存在一点 & , 使土 ( _ (6) - 丨 (Q) 8 ( g(",
-            "B": "— 8(¢)"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "《高等数学》上综合题故 g「(x) 严格单调递减 , 从而 CL) 中的 x 是唯一的。( 二 ) 拉格朗日 10. SOD 在 (",
-          "options": {
-            "A": "(a < 时 <xo) f(a=S\"ENa-%). 厄 (oKKCo-",
-            "B": ",证明 : \\@I+ SOs Kb-"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": ",证明 : \\@I+ SOs Kb-a)证明 , 了 Co) -0在 [a,x] 对广 0 应用拉格朗日定理乙 )-(aJ= ($)CGro-a) (a < 时 <xo) f(a=S\"ENa-%). 厄 (oKKCo-",
-          "options": {
-            "A": ", (2) Rima 。",
-            "B": "= FE Nb-%). 厂 (0)E K(5-x) (2)综合 (1) (2) 知结论成立。 11. 设函数丨 (x) 在 [0.1] 有二阶连续导数 , 且丨 (0)=7(0=0, 而广 ()x0.xe(0.〗 , 求证 : AG",
-            "C": "12. # f(x) =e\". CD 求满足 /x+ 刀 -/(x)= 矿 (x+01) (0< <1 MO. Sx, h"
-          },
-          "answer": "",
-          "explanation": "",
+          "explanation": "设 $x_1,x_2$ 为 $f(x)$ 的两个零点, 构造辅助函数 $g(x)=e^{x}f(x)$, 则 $g(x_1)=g(x_2)=0$。从而可以对 $g(x)$ 在 $x_1,x_2$ 之间使用罗尔定理, 所以存在 $\\xi$ 在 $x_1,x_2$ 之间, 使得 $g'(\\xi)=0$, 也即 $e^{\\xi}\\left[f(\\xi)+f'(\\xi)\\right]=0$, 故 $f(\\xi)+f'(\\xi)=0$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "solve",
-          "q": "= FE Nb-%). 厂 (0)E K(5-x) (2)综合 (1) (2) 知结论成立。 11. 设函数丨 (x) 在 [0.1] 有二阶连续导数 , 且丨 (0)=7(0=0, 而广 ()x0.xe(0.〗 , 求证 : AGa) 、I 一",
+          "q": "设 $f(x)$ 在 $(a,b)$ 内的点 $x_0$ 处取得最大值, 且 $|f''(x)|\\le K\\ (a\\le x\\le b)$。证明：$|f'(a)|+|f'(b)|\\le K(b-a)$。",
           "options": {},
           "answer": "",
-          "explanation": "由已知 , 存在 cs(0.0 使 | (c)|=max|f (x)|=M>0 wll Lica Ay f(x) 在 [0.c] 上满足拉格朗日定理条件 , FLL L()=S(c)-F(0)=F(E)(e-0).4, €0.0)+ 即 “() = = 万C C类似地 , 因为 C0 在 [c,1] 上满足拉格朗日定理条件 , BL-L(c)=F()-F()=S' (E\\(I=e)- ele)» 即广 ) = elles! tl pre ee Lee血 , 1 , ,] ol (2) M M = 一 [-X 1 M\\l-c ec = 24 ~ e(1-c) 12. # f(x) =e\". CD 求满足 /x+ 刀 -/(x)= 矿 (x+01) (0< <1 MO. Sx, ha), (2) Rima 。",
+          "explanation": "因 $x_0$ 是最大值点, $f'(x_0)=0$。在 $[a,x_0]$ 上对 $f'$ 应用拉格朗日定理：$f'(x_0)-f'(a)=f''(\\xi_1)(x_0-a)\\ (a<\\xi_1<x_0)$, 即 $f'(a)=f''(\\xi_1)(a-x_0)$, 故 $|f'(a)|\\le K(x_0-a)$；同样在 $[x_0,b]$ 上 $f'(b)=f''(\\xi_2)(b-x_0)\\ (x_0<\\xi_2<b)$, 故 $|f'(b)|\\le K(b-x_0)$。两式相加即得结论。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "在原点附近, 试用一个二次多项式近似代替函数 $f(x)=3+\\displaystyle\\int_0^{x}\\dfrac{1+\\sin t}{2+t^{2}}\\,dt$。",
+          "options": {},
+          "answer": "",
+          "explanation": "$f(0)=3$；$f'(x)=\\dfrac{1+\\sin x}{2+x^{2}}$, $f'(0)=\\dfrac12$；$f''(x)=\\dfrac{(2+x^{2})\\cos x-2x(1+\\sin x)}{(2+x^{2})^{2}}$, $f''(0)=\\dfrac12$。故泰勒多项式近似为 $f(x)\\approx f(0)+\\dfrac{f'(0)}{1!}x+\\dfrac{f''(0)}{2!}x^{2}=3+\\dfrac12x+\\dfrac14x^{2}$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "讨论函数 $f(x)=\\dfrac{\\ln x}{x}$ 的单调性, 并证明 $e^{\\pi}>\\pi^{e}$。",
+          "options": {},
+          "answer": "",
+          "explanation": "令 $f'(x)=\\dfrac{1-\\ln x}{x^{2}}=0$ 得 $x=e$。当 $x\\in(0,e)$ 时 $f'(x)>0$, $f(x)$ 单调增；当 $x\\in(e,+\\infty)$ 时 $f'(x)<0$, $f(x)$ 单调减。又 $\\pi>e$, 所以 $f(\\pi)<f(e)$, 即 $\\dfrac{\\ln\\pi}{\\pi}<\\dfrac{\\ln e}{e}$, 即 $e\\ln\\pi<\\pi\\ln e$, 故 $e^{\\pi}>\\pi^{e}$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设函数 $f(x)$ 在 $[0,1]$ 上连续且单调递减, 证明对任意的 $q\\in[0,1]$, 有 $\\displaystyle\\int_0^{q}f(x)dx\\ge q\\int_0^{1}f(x)dx$。",
+          "options": {},
+          "answer": "",
+          "explanation": "$\\int_0^{q}f(x)dx-q\\int_0^{1}f(x)dx=\\int_0^{q}f(x)dx-q\\left[\\int_0^{q}f(x)dx+\\int_q^{1}f(x)dx\\right]=(1-q)\\int_0^{q}f(x)dx-q\\int_q^{1}f(x)dx$。由积分中值定理 $=q(1-q)f(\\xi_1)-q(1-q)f(\\xi_2)$, 其中 $\\xi_1\\in[0,q]$, $\\xi_2\\in[q,1]$；因 $f$ 单调递减有 $f(\\xi_1)\\ge f(\\xi_2)$, 故上式 $\\ge0$。",
           "src": "szu-ocr-gs-a"
         },
         {
@@ -1704,19 +1791,16 @@ var BANK_EXTRA_SZU = {
           "src": "szu-ocr-gs-a"
         },
         {
-          "type": "solve",
-          "q": "姓名序号 24. 已知厂 (x) 在 (0.+co) 内有定义 , 对一切正实数 xy 有广 () = wf (x) 49 (9) ELS (x) 在 x=1处可导 , 广 ( =1 (1)",
-          "options": {},
-          "answer": "",
-          "explanation": "f(x) 在 (0,+oo) 内任一点处可导 ; (2) 求出一 (x) 的解析式。f (1+ Ax) Ax",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "solve",
-          "q": "《高等数学》上综3a > - 一 X2 4(4-5 (4 一 Q)x 4-_a, 因此广 )另",
-          "options": {},
-          "answer": "",
-          "explanation": "由方程右边可导推出左边可导 , 方程两边求导得解得 c 3Q )一 X 十 CIX 十 C,, 2 1 2解得丨 (x)二 3Q ,广 C0+3ax , 所以当 x 子 0 时 , 广 “(x) f(x) +3f\"(x) 3a >一 - 飞2 2 +Cc , 以下略。0. f(x)=打以 c =0, fi由已知 £(0)园日左3十一 Q 十2 a -[3 30 dx +(4-ox 2 E一2 1) | t =z) (2) V &V\"(a) 15,(-5)>0 , 故 4=-5 时 , 一有极小值 , 也是最小值。= 一15 MV\"(a) 12大帮帮君S 命/ 木",
+          "type": "single",
+          "q": "若 $F(x)=\\displaystyle\\int_0^{x}(2t-x)f(t)\\,dt$, 其中 $f(x)$ 在区间 $(-1,1)$ 二阶可导且 $f'(x)>0$, 则（　）。",
+          "options": {
+            "A": "函数 $F(x)$ 必在 $x=0$ 处取得极大值",
+            "B": "函数 $F(x)$ 必在 $x=0$ 处取得极小值",
+            "C": "函数 $F(x)$ 在 $x=0$ 处没有极值, 但点 $(0,F(0))$ 为曲线 $y=F(x)$ 的拐点",
+            "D": "函数 $F(x)$ 在 $x=0$ 处没有极值, 点 $(0,F(0))$ 也不是曲线 $y=F(x)$ 的拐点"
+          },
+          "answer": "C",
+          "explanation": "把 $x$ 提出积分号：$F(x)=2\\int_0^{x}tf(t)dt-x\\int_0^{x}f(t)dt$, 求导得 $F'(x)=2xf(x)-\\int_0^{x}f(t)dt-xf(x)=xf(x)-\\int_0^{x}f(t)dt$, 且 $F'(0)=0$；再求导 $F''(x)=f(x)+xf'(x)-f(x)=xf'(x)$。因 $f'(x)>0$, $F''(x)$ 在 $x=0$ 两侧变号, 故 $(0,F(0))$ 是拐点；又 $F''$ 在 $0$ 两侧异号、$F'$ 不取极值, 所以 $F$ 在 $x=0$ 无极值。",
           "src": "szu-ocr-gs-a"
         },
         {
@@ -1738,58 +1822,82 @@ var BANK_EXTRA_SZU = {
       "questions": [
         {
           "type": "solve",
-          "q": "《高等数学》上综合题 4. 若丨 (x) = “ 一 ,X 大 0 , 求广 (0) 之值 . 0 ,x=0 we o LOLOL Ig lim —— 5 一二万x90 3x 3 5. 设丨 (x) 在 x=1 点附近有定义 , 且在 x=1 点可导 , 个 ( =0. 广 (0 = 2 lim [Sit #6084) x0 x°+xtanx",
+          "q": "设函数 $f(x)$ 连续, $g(x)=\\int_0^{1}f(xt)\\,dt$, 且 $\\lim\\limits_{x\\to0}\\dfrac{f(x)}{x}=A$, $A$ 为常数。求 $g'(x)$ 并讨论 $g'(x)$ 在 $x=0$ 处的连续性。",
           "options": {},
           "answer": "",
-          "explanation": "原式, 2 in COSX 一 1 i f (sin x+cosx)- (1) sin’ x+cosx—1 + x? 1 = Lima SAT: = f'(1)- lim __*_ = — x0 sin’ x+cosx-l x 十 X tan X * 一 0 iat tan x 2弋1 a(x)=[S(xodt jj SOD - 4 ; 6. 设函数个 ) 连续 , 0 , 且 *20 x , 目为常数 . 求 8(X) 并讨论 8 (XJ)在 x = 0 处的连续性 .",
+          "explanation": "由 $f(0)=0$ 知 $g(0)=0$。$x\\ne0$ 时作代换 $u=xt$：$g(x)=\\dfrac{\\int_0^{x}f(u)du}{x}$, 故 $g'(x)=\\dfrac{xf(x)-\\int_0^{x}f(u)du}{x^{2}}\\ (x\\ne0)$；$g'(0)=\\lim\\limits_{x\\to0}\\dfrac{\\int_0^{x}f(u)du}{x^{2}}=\\lim\\limits_{x\\to0}\\dfrac{f(x)}{2x}=\\dfrac A2$。又 $\\lim\\limits_{x\\to0}g'(x)=\\lim\\limits_{x\\to0}\\dfrac{xf(x)-\\int_0^{x}f(u)du}{x^{2}}=A-\\dfrac A2=\\dfrac A2=g'(0)$, 故 $g'(x)$ 在 $x=0$ 处连续。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "solve",
-          "q": "Witix Hi g(x)40, Mili g(b)-—g(€)=2'(&)(b-€) 40. € (Ed)一 ( 旦 _ (= f(@)因而在 (a,5) 内至少存在一点 & , 使一一 = 一一一一一0 * gs) g(b)-8(¢) 8. 设函数广 (x) 在 [0,1] 上连续 , 在 (0.1) 内可微 . 且一 (0) = 一 ( =0, y 口 - .",
+          "q": "设 $f(x),g(x)$ 都在 $[a,b]$ 上连续, 且在 $(a,b)$ 内可微, 对于 $(a,b)$ 内的 $x$ 有 $g'(x)\\ne0$, 则在 $(a,b)$ 内至少存在一点 $\\xi$, 使 $\\dfrac{f'(\\xi)}{g'(\\xi)}=\\dfrac{f(\\xi)-f(a)}{g(b)-g(\\xi)}$。",
           "options": {},
           "answer": "",
-          "explanation": "cites e{ 5.1使得一 ) = 不 : 2) 存在 ] e (0,2) 使得广 (7) = 一 (0)-7+1证 ( 设 (x) = f(x) —x SUF (x) 在 [0.1] 上连续 , 1 F(I)=0-1<0,F(3]- 15> 0 sAmit eA tte &e[ >.1] 使得丨 ( = 万 : G) 设 G(x) =[/(x) -x]e“: 则 C(x) 在 [0.1] 上连续 , 在 (0.1) 内可微HG'(x)=[f'(x)-1- F(x) +2 Je,G(0) = Ge) =0由罗尔定理 , 存在 ] € (0,€) 184 G' (7) =0. 即广 (7) =f (n)-n+1 9. By =f(x) 是区间 [0,1] 上任一非负连续函数。C1) 证明存在 x s (0.1) , 使得在 [0, x ] 上以 f(xy) 为高的矩形面积等于在区间 [x,,1] 上以 y= f(x) 为曲边的曲边梯形面积。 (2) BE f(x) 在区间 (0.1) 可导 , 且广 (x) >-2XCD , 证明 Cy shay x, 是唯一的。x iE: (1) & g(x) =x] (dt , 4 g(0)=0. g(l)=0 A g(x) [0,1] 上连续 , 在 (0,1) 内可导 , 所以由罗尔定理 , 存在 x e (0,1), , 使得g(x) = 【 +(Oat -xf(xo) =0, 即【 f(Odt = xo/(xo ) , 结论成立。 (2) ays fx) >=) , 所以 2f(Cr)+ 矿 ) >0 ,由 (1) 知 g「(x) = [ f (dt — xf (x) MUA g(x) =—f (x)— f(a) - af (a) = -(2 f(a) +af'\"(x) < 0 3",
+          "explanation": "令 $\\varphi(x)=\\left[f(a)-f(x)\\right]\\left[g(b)-g(x)\\right]$。由已知 $\\varphi(x)$ 在 $[a,b]$ 上连续, 在 $(a,b)$ 内可微, 且 $\\varphi(a)=\\varphi(b)=0$, 由罗尔定理, 存在 $\\xi\\in(a,b)$ 使 $\\varphi'(\\xi)=0$, 即 $-f'(\\xi)\\left[g(b)-g(\\xi)\\right]+\\left[f(a)-f(\\xi)\\right]\\left[-g'(\\xi)\\right]=0$。由于对 $(a,b)$ 内的 $x$ 有 $g'(x)\\ne0$, 从而 $g(b)-g(\\xi)=g'(\\xi_1)(b-\\xi)\\ne0,\\ \\xi_1\\in(\\xi,b)$, 因而原式成立。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "solve",
-          "q": "《高等数学》上综合题wo _ A , lrol - <4 f fet f(0)= f+ LYO-N+ == (0-1), 0<E, <1 日 = 工 , ocean 综上 , 对一切 xe [0,1] , fills? 1s. 设丫 () 在 [01] 上连续 , 东丨 (0) = 丨 ()=0 。",
+          "q": "设函数 $f(x)$ 在 $[0,1]$ 上连续, 在 $(0,1)$ 内可微, 且 $f(0)=f(1)=0$, $f\\left(\\dfrac12\\right)=1$。证明：(1) 存在 $\\xi\\in\\left(\\dfrac12,1\\right)$ 使得 $f(\\xi)=\\xi$；(2) 存在 $\\eta\\in(0,\\xi)$ 使得 $f'(\\eta)=f(\\eta)-\\eta+1$。",
           "options": {},
           "answer": "",
-          "explanation": "存在 e(0.1) 使得 Jrta=3[r(+r(+irr(a",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "姓名序号v0)=3 Saar.证 : yxe[-aal, fOx)= 0+ Ose 52 so)= fOr Ge其中 6 介于 0 与 x 之间Q Q 厂 1 Q 2 7 = [ Lowe ) “ fa (A) T(rt又因为丨 ( 在 [-a,a] 上连续 , 所以 Vxe[-a,a], 有 m< f\"(x)<M seem, MW f\"(x) 在 [-a,a] 上的最小 , 最大值。aed 3 mea lea M [。 |所以有于 ma「 =\" de <5\" 厂 (SJrdr< 刀厂 ede = Mar即由 CA) 得于 a 一 P(x) <= Mat mss\" f(x)dx <M所以由介值定理知至少有一个 ] E[-a.a] , 使得厂 7) =—>[\" TCnax , a “ -Q即 a/)=3 fonds五 . 导数的应用 17. 若 FCo | (24 一气 A ( 心其中个 Ce) 在区间上 (-11) 二阶可导且丨 (x<)>0, 则 ( C >. (",
-          "options": {
-            "A": "函数 7(x) 必在 x = 0 处取得极大值 ; C",
-            "B": "函数 7(x) 必在 x = 0 处取得极小值 ; (",
-            "C": "函数 (x) 在 x = 0 处没有极值 , 但点 (0:7(0)) 为曲线 7= (x) 的拐点 ; (",
-            "D": "函数 ( 在 x = 0 处没有极值 , 点 (0.(0)) 也不是曲线 = (x) 的拐点。Bim JT6) 18. tat x? \"TY flxy#E x=0 取得极大值还是极小值 ? 说明原因ty ZF) 5 pment sta 2) LO) 20,47 #(0)-£(0)<0即在 x = _ MARAE le) c 76) 由极值定友妞 c -0 是极大值店 19. 设丨 C 有二阶连续导数 , 当 x 一 0 时 ,F(x) = 广 Cr2 -P) (\"Ode 的导数是 x 的等价无穷小 , 求丨 (0) 。"
-          },
-          "answer": "",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
-          "type": "single",
-          "q": "《高等数学》上综合题i [ fe) dx—al fads =f fey a x—a(f fo) dx+ | ode) =(1-9)| fo) dx—af flayas $1 €10.9]¢2€L9.1] F(G)2F (42) = q1-gf(s)-Idd-Df() 2 “0故有 : jr) dx =a| Fs 27. Be f(x) 在 [0.1] LAG, HC) fO)=1, iE fF L/\"@)Pade 21.解 : 因为 ]I7G0-IPt>0, 即 LG -2[ f'(xdx+ 【 dx>0 @[ L@oPar=2f s@dr- [dx =2[f0)-f(O)]-1=1 28. Bk f(x) 在区间 [a,5] 上有二阶连续导数 , 厂 (x)<0(a <) , 证明 : 『 Crtr<( - w 马 |证 : Vxe[",
-          "options": {
-            "A": "29. ERI f(x) = [since yar , HEA: e*|f(x)|<2. “sinu 4解 : use’, , 则 f=Inz , 4 - “du, 所以 f(x) = 广 'sin(e)dt = 广 Xa ew COSU j cose™ cose” e cosu = eosu eosu op ey 一 P 只 -| 史C C Z",
-            "B": "f(x) = M> )+ 丨 ( 一 5 2 5 5 a+b因为习 ($)<0, 所以 f(x) < f(— +7(2 Y - >? a+b wna [) Fedde < [EO ON + pre x -ya eat by ath 2 2 2 = (> 2(-"
-          },
-          "answer": "",
-          "explanation": "",
+          "explanation": "(1) 设 $F(x)=f(x)-x$, 则 $F(x)$ 在 $[0,1]$ 上连续, 且 $F(1)=0-1<0$, $F\\left(\\dfrac12\\right)=1-\\dfrac12>0$, 由零点定理, 存在 $\\xi\\in\\left(\\dfrac12,1\\right)$ 使得 $f(\\xi)=\\xi$。(2) 设 $G(x)=\\left[f(x)-x\\right]e^{-x}$, 则 $G(x)$ 在 $[0,1]$ 上连续, 在 $(0,1)$ 内可微, 且 $G'(x)=\\left[f'(x)-1-f(x)+x\\right]e^{-x}$, $G(0)=G(\\xi)=0$, 由罗尔定理, 存在 $\\eta\\in(0,\\xi)$ 使得 $G'(\\eta)=0$, 即 $f'(\\eta)=f(\\eta)-\\eta+1$。",
           "src": "szu-ocr-gs-a"
         },
         {
           "type": "solve",
-          "q": "《高等数学》上综合题i [ fe) dx—al fads =f fey a x—a(f fo) dx+ | ode) =(1-9)| fo) dx—af flayas $1 €10.9]¢2€L9.1] F(G)2F (42) = q1-gf(s)-Idd-Df() 2 “0故有 : jr) dx =a| Fs 27. Be f(x) 在 [0.1] LAG, HC) fO)=1, iE fF L/\"@)Pade 21.",
+          "q": "设 $y=f(x)$ 是区间 $[0,1]$ 上任一非负连续函数。(1) 证明存在 $x_0\\in(0,1)$, 使得在 $[0,x_0]$ 上以 $f(x_0)$ 为高的矩形面积等于在区间 $[x_0,1]$ 上以 $y=f(x)$ 为曲边的曲边梯形面积。(2) 设 $f(x)$ 在 $(0,1)$ 可导, 且 $f'(x)>-\\dfrac{2f(x)}{x}$, 证明 (1) 中的 $x_0$ 是唯一的。",
           "options": {},
           "answer": "",
-          "explanation": "因为 ]I7G0-IPt>0, 即 LG -2[ f'(xdx+ 【 dx>0 @[ L@oPar=2f s@dr- [dx =2[f0)-f(O)]-1=1 28. Bk f(x) 在区间 [a,5] 上有二阶连续导数 , 厂 (x)<0(a <) ,",
+          "explanation": "(1) 令 $g(x)=x\\int_x^{1}f(t)dt$, 因 $g(0)=0$, $g(1)=0$, 且 $g(x)$ 在 $[0,1]$ 上连续、在 $(0,1)$ 内可导, 由罗尔定理存在 $x_0\\in(0,1)$ 使 $g'(x_0)=\\int_{x_0}^{1}f(t)dt-x_0f(x_0)=0$, 即 $\\int_{x_0}^{1}f(t)dt=x_0f(x_0)$, 结论成立。(2) 由 $f'(x)>-\\dfrac{2f(x)}{x}$ 得 $2f(x)+xf'(x)>0$；而 $g'(x)=\\int_x^{1}f(t)dt-xf(x)$, 故 $g''(x)=-f(x)-f(x)-xf'(x)=-\\left[2f(x)+xf'(x)\\right]<0$, 即 $g'(x)$ 严格单调递减, 故零点唯一。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设函数 $f(x)$ 在 $[0,1]$ 上有二阶连续导数, 且 $f(0)=f(1)=0$, 而 $f(x)\\ne0,\\ x\\in(0,1)$, 求证：$\\displaystyle\\int_0^{1}\\left|\\dfrac{f''(x)}{f(x)}\\right|dx\\ge4$。",
+          "options": {},
+          "answer": "",
+          "explanation": "由已知存在 $c\\in(0,1)$ 使 $|f(c)|=\\max|f(x)|=M>0$, 故 $\\int_0^{1}\\left|\\dfrac{f''(x)}{f(x)}\\right|dx\\ge\\dfrac1M\\int_0^{1}|f''(x)|dx$。$f(x)$ 在 $[0,c]$ 上满足拉格朗日条件, 故 $f(c)-f(0)=f'(\\xi_1)c\\ (\\xi_1\\in(0,c))$, 即 $f'(\\xi_1)=\\dfrac Mc$；同理 $-f(c)=f(1)-f(c)=f'(\\xi_2)(1-c)\\ (\\xi_2\\in(c,1))$, 即 $f'(\\xi_2)=\\dfrac{-M}{1-c}$。于是 $\\int_0^{1}\\left|\\dfrac{f''(x)}{f(x)}\\right|dx\\ge\\dfrac1M\\left|\\int_{\\xi_1}^{\\xi_2}f''(x)dx\\right|=\\dfrac1M|f'(\\xi_2)-f'(\\xi_1)|=\\dfrac1M\\left|\\dfrac{-M}{1-c}-\\dfrac Mc\\right|=\\dfrac{1}{c(1-c)}\\ge4$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设 $f(x)$ 在 $[0,1]$ 上有二阶连续导数, 且 $f(1)=f(0)$, $|f''(x)|\\le A$, 证明对一切 $x\\in[0,1]$, 有 $|f'(x)|\\le\\dfrac A2$。",
+          "options": {},
+          "answer": "",
+          "explanation": "对一切 $x\\in(0,1)$ 分别在 $1$ 与 $0$ 处展开：$f(1)=f(x)+f'(x)(1-x)+\\dfrac{f''(\\xi_1)}{2}(1-x)^{2}\\ (x<\\xi_1<1)$；$f(0)=f(x)+f'(x)(0-x)+\\dfrac{f''(\\xi_2)}{2}(0-x)^{2}\\ (0<\\xi_2<x)$。由 $f(1)=f(0)$ 两式相减得 $f'(x)+\\dfrac{f''(\\xi_1)}{2}(1-x)^{2}-\\dfrac{f''(\\xi_2)}{2}x^{2}=0$, 即 $f'(x)=\\dfrac{f''(\\xi_2)}{2}x^{2}-\\dfrac{f''(\\xi_1)}{2}(1-x)^{2}$。由 $|f''(x)|\\le A$ 得 $|f'(x)|\\le\\dfrac A2\\left[x^{2}+(1-x)^{2}\\right]$, 而 $x^{2}+(1-x)^{2}=1-2x(1-x)\\le1$, 故 $|f'(x)|\\le\\dfrac A2\\ (x\\in(0,1))$, 端点处由连续性同样成立。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设 $f''(x)$ 在 $[0,1]$ 上连续, 且 $f'(0)=f'(1)=0$。证明：存在 $\\xi\\in(0,1)$ 使得 $\\displaystyle\\int_0^{1}f(x)dx=\\dfrac12\\left[f(0)+f(1)\\right]+\\dfrac16f''(\\xi)$。",
+          "options": {},
+          "answer": "",
+          "explanation": "将 $f(x)$ 分别在 $x_1=0$, $x_2=1$ 处展开：$f(x)=f(0)+\\dfrac12f''(\\xi_1)x^{2}\\ (0<\\xi_1<x)$ 与 $f(x)=f(1)+\\dfrac12f''(\\xi_2)(1-x)^{2}\\ (x<\\xi_2<1)$。两式分别积分后相加得 $\\int_0^{1}f(x)dx=\\dfrac12\\left[f(0)+f(1)\\right]+\\dfrac14\\int_0^{1}\\left[f''(\\xi_1)x^{2}+f''(\\xi_2)(x-1)^{2}\\right]dx$。由 $f''$ 连续存在最小值 $m$、最大值 $M$, 得 $\\dfrac32m\\le\\int_0^{1}\\left[f''(\\xi_1)x^{2}+f''(\\xi_2)(x-1)^{2}\\right]dx\\le\\dfrac32M$, 由介值定理存在 $\\xi$ 使 $f''(\\xi)=\\dfrac23\\int_0^{1}\\left[\\cdots\\right]dx$, 代回即得结论。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设 $f(x)$ 在区间 $[-a,a]\\ (a>0)$ 上有二阶连续导数, 且 $f(0)=0$, 证明至少有一个 $\\eta\\in[-a,a]$, 使 $a^{3}f''(\\eta)=3\\displaystyle\\int_{-a}^{a}f(x)dx$。",
+          "options": {},
+          "answer": "",
+          "explanation": "对任意 $x\\in[-a,a]$, $f(x)=f(0)+f'(0)x+\\dfrac{f''(\\xi)}{2!}x^{2}=f'(0)x+\\dfrac{f''(\\xi)}{2}x^{2}$（$\\xi$ 介于 $0$ 与 $x$ 之间）。积分得 $\\int_{-a}^{a}f(x)dx=\\int_{-a}^{a}\\left[f'(0)x+\\dfrac{f''(\\xi)}{2}x^{2}\\right]dx$, 其中 $\\int_{-a}^{a}f'(0)x\\,dx=0$, 故 $\\int_{-a}^{a}f(x)dx=\\dfrac12\\int_{-a}^{a}f''(\\xi)x^{2}dx$。因 $f''$ 连续, 设其最小、最大值分别为 $m,M$, 则 $\\dfrac13ma^{3}\\le\\dfrac12\\int_{-a}^{a}f''(\\xi)x^{2}dx\\le\\dfrac13Ma^{3}$, 即 $m\\le\\dfrac{3}{a^{3}}\\int_{-a}^{a}f(x)dx\\le M$, 由介值定理存在 $\\eta\\in[-a,a]$ 使 $f''(\\eta)=\\dfrac{3}{a^{3}}\\int_{-a}^{a}f(x)dx$, 即 $a^{3}f''(\\eta)=3\\int_{-a}^{a}f(x)dx$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设 $f(x)$ 在 $[0,1]$ 上有连续导数, 且 $f(1)-f(0)=1$, 证明 $\\displaystyle\\int_0^{1}\\left[f'(x)\\right]^{2}dx\\ge1$。",
+          "options": {},
+          "answer": "",
+          "explanation": "因为 $\\int_0^{1}\\left[f'(x)-1\\right]^{2}dx\\ge0$, 即 $\\int_0^{1}\\left[f'(x)\\right]^{2}dx-2\\int_0^{1}f'(x)dx+\\int_0^{1}dx\\ge0$, 得 $\\int_0^{1}\\left[f'(x)\\right]^{2}dx\\ge2\\int_0^{1}f'(x)dx-1=2\\left[f(1)-f(0)\\right]-1=1$。",
+          "src": "szu-ocr-gs-a"
+        },
+        {
+          "type": "solve",
+          "q": "设 $f(x)$ 在区间 $[a,b]$ 上有二阶连续导数, $f''(x)\\le0\\ (a<b)$, 证明：$\\displaystyle\\int_a^{b}f(x)dx\\le(b-a)f\\left(\\dfrac{a+b}{2}\\right)$。",
+          "options": {},
+          "answer": "",
+          "explanation": "对任意 $x\\in[a,b]$, 把 $f(x)$ 在 $x_0=\\dfrac{a+b}{2}$ 处展开：$f(x)=f\\left(\\dfrac{a+b}{2}\\right)+f'\\left(\\dfrac{a+b}{2}\\right)\\left(x-\\dfrac{a+b}{2}\\right)+\\dfrac{f''(\\xi)}{2}\\left(x-\\dfrac{a+b}{2}\\right)^{2}$。因 $f''(\\xi)\\le0$ 得 $f(x)\\le f\\left(\\dfrac{a+b}{2}\\right)+f'\\left(\\dfrac{a+b}{2}\\right)\\left(x-\\dfrac{a+b}{2}\\right)$。两边在 $[a,b]$ 上积分, 一次项积分为零, 故 $\\int_a^{b}f(x)dx\\le f\\left(\\dfrac{a+b}{2}\\right)(b-a)$。",
           "src": "szu-ocr-gs-a"
         },
         {
@@ -1806,28 +1914,29 @@ var BANK_EXTRA_SZU = {
       ]
     },
     {
-      "id": "gs_def",
-      "name": "定积分与反常积分",
+      "id": "gs_indef",
+      "name": "不定积分",
       "questions": [
         {
-          "type": "single",
-          "q": "万高等数学》上综合题解 : F\"(x)= E 『 r'@ae-[°e oa =2xj, f\"(Odt+x°f\"(x)— x\" f\"(x) =2x|, \"(Ode 1 2 * 历 d 2 广口 d a tg OD jg MELO AL IOM 27 x0 x x0 x x0 x x =1 以及丫 (x) 有二阶连续导数 ,得广 (0) =lim f\"(a) =>.六 . 定积分计算20 ® sin xcos4 x FY M= 1 一 z 4 N = [(sin® x+cos* x)dx P= jo sin’ x—cos* x)dx元十弋元2 2 2 则 CC ) (",
-          "options": {
-            "A": "M<N<P (",
-            "B": "P<N<M (",
-            "C": "P<M<N (",
-            "D": "N<M<P 21.试证 : F() = n +2tcosx+UQx 为偶函数 .证 : F(-t)= 用 In(t? -21cosx+ Idx 0 A x=n-u F(-t)= = ince? +2tcosu+ l)du =|, In(t\" +2tcosx+l)dx = F(1) cos* x一工心 22. ine解 “juin rea dx = [ cos! xd = >.> = =可得匹 205 x sint 23. # f(x) =| 二 d , 计算『 fCodr . we [pee [oneal laf 0 _ 元一弋一 {\" sinx *xsinx *(a—x)sinx 3 dx— | 0 元一弋dx = sin xdx =2 0 兀一弋兀一弋七 . 微分方程"
-          },
-          "answer": "A",
-          "explanation": "",
-          "src": "szu-ocr-gs-a"
-        },
-        {
           "type": "solve",
-          "q": "万高等数学》上综合题",
+          "q": "设 $f(x)=\\displaystyle\\int_0^{x}\\dfrac{\\sin t}{\\pi-t}dt$, 计算 $\\displaystyle\\int_0^{\\pi}f(x)dx$。",
           "options": {},
           "answer": "",
-          "explanation": "F\"(x)= E 『 r'@ae-[°e oa =2xj, f\"(Odt+x°f\"(x)— x\" f\"(x) =2x|, \"(Ode 1 2 * 历 d 2 广口 d a tg OD jg MELO AL IOM 27 x0 x x0 x x0 x x =1 以及丫 (x) 有二阶连续导数 ,得广 (0) =lim f\"(a) =>.六 . 定积分计算20 ® sin xcos4 x FY M= 1 一 z 4 N = [(sin® x+cos* x)dx P= jo sin’ x—cos* x)dx元十弋元2 2 2 则 CC ) (",
+          "explanation": "分部积分：$\\int_0^{\\pi}f(x)dx=\\left[xf(x)\\right]_0^{\\pi}-\\int_0^{\\pi}xf'(x)dx=\\pi\\int_0^{\\pi}\\dfrac{\\sin t}{\\pi-t}dt-\\int_0^{\\pi}\\dfrac{x\\sin x}{\\pi-x}dx=\\int_0^{\\pi}\\dfrac{(\\pi-x)\\sin x}{\\pi-x}dx=\\int_0^{\\pi}\\sin x\\,dx=2$。",
+          "src": "szu-ocr-gs-a"
+        }
+      ]
+    },
+    {
+      "id": "gs_app",
+      "name": "定积分的几何应用",
+      "questions": [
+        {
+          "type": "solve",
+          "q": "设函数 $f(x)$ 在闭区间 $[0,1]$ 上连续, 在开区间 $(0,1)$ 上 $f(x)>0$, 且满足 $xf'(x)=f(x)+\\dfrac{3a}{2}x^{2}$（$a$ 为常数）, 又曲线 $y=f(x)$ 与 $x=1$ 及坐标轴 $y=0$ 所围图形 $S$ 的面积为 $2$。(1) 求函数 $f(x)$ 的表达式；(2) $a$ 为何值时, 图形 $S$ 绕 $x$ 轴旋转一周所得旋转体体积最小？",
+          "options": {},
+          "answer": "",
+          "explanation": "(1) 当 $x\\ne0$ 时, 由 $\\dfrac{xf'(x)-f(x)}{x^{2}}=\\dfrac{3a}{2}$ 得 $\\left[\\dfrac{f(x)}{x}\\right]'=\\dfrac{3a}{2}$, 故 $\\dfrac{f(x)}{x}=\\dfrac{3a}{2}x+c$, 即 $f(x)=\\dfrac{3a}{2}x^{2}+cx$；当 $x=0$ 时由连续性 $f(0)=\\lim\\limits_{x\\to0}\\left(\\dfrac{3a}{2}x^{2}+cx\\right)=0$ 也满足上式。又图形 $S$ 的面积为 2, 故 $\\int_0^{1}f(x)dx=\\int_0^{1}\\left(\\dfrac{3a}{2}x^{2}+cx\\right)dx=\\dfrac a2+\\dfrac c2=2$, 解得 $c=4-a$, 因此 $f(x)=\\dfrac{3a}{2}x^{2}+(4-a)x$。(2) $V=\\pi\\int_0^{1}f^{2}(x)dx=\\pi\\int_0^{1}\\left[\\dfrac{3a}{2}x^{2}+(4-a)x\\right]^{2}dx=\\left(\\dfrac{1}{30}a^{2}+\\dfrac13a+\\dfrac{16}{3}\\right)\\pi$；令 $V'(a)=\\left(\\dfrac{1}{15}a+\\dfrac13\\right)\\pi=0$ 得 $a=-5$, 又 $V''(a)=\\dfrac{\\pi}{15}$, $V''(-5)>0$, 故 $a=-5$ 时 $V$ 取极小值, 也是最小值。",
           "src": "szu-ocr-gs-a"
         }
       ]

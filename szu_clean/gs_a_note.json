@@ -186,6 +186,30 @@
       "type": "solve",
       "q": "设 $f(x)$ 在区间 $[a,b]$ 上有二阶连续导数, $f''(x)\\le0\\ (a<b)$, 证明：$\\displaystyle\\int_a^{b}f(x)dx\\le(b-a)f\\left(\\dfrac{a+b}{2}\\right)$。",
       "explanation": "对任意 $x\\in[a,b]$, 把 $f(x)$ 在 $x_0=\\dfrac{a+b}{2}$ 处展开：$f(x)=f\\left(\\dfrac{a+b}{2}\\right)+f'\\left(\\dfrac{a+b}{2}\\right)\\left(x-\\dfrac{a+b}{2}\\right)+\\dfrac{f''(\\xi)}{2}\\left(x-\\dfrac{a+b}{2}\\right)^{2}$。因 $f''(\\xi)\\le0$ 得 $f(x)\\le f\\left(\\dfrac{a+b}{2}\\right)+f'\\left(\\dfrac{a+b}{2}\\right)\\left(x-\\dfrac{a+b}{2}\\right)$。两边在 $[a,b]$ 上积分, 一次项积分为零, 故 $\\int_a^{b}f(x)dx\\le f\\left(\\dfrac{a+b}{2}\\right)(b-a)$。"
+    },
+    {
+      "no": 29,
+      "type": "solve",
+      "q": "已知 $f(x)=\\displaystyle\\int_x^{x+1}\\sin\\left(e^{t}\\right)dt$, 证明：$e^{x}\\left|f(x)\\right|\\le2$。",
+      "explanation": "令 $u=e^{t}$, 则 $t=\\ln u$, $dt=\\dfrac1u du$, 所以 $f(x)=\\int_{e^{x}}^{e^{x+1}}\\dfrac{\\sin u}{u}du=-\\int_{e^{x}}^{e^{x+1}}\\dfrac1u d\\cos u=-\\left.\\dfrac{\\cos u}{u}\\right|_{e^{x}}^{e^{x+1}}-\\int_{e^{x}}^{e^{x+1}}\\dfrac{\\cos u}{u^{2}}du$。于是 $|f(x)|\\le\\dfrac{1}{e^{x+1}}+\\dfrac{1}{e^{x}}+\\int_{e^{x}}^{e^{x+1}}\\dfrac{1}{u^{2}}du=\\dfrac{2}{e^{x}}$, 即 $e^{x}|f(x)|\\le2$。"
+    },
+    {
+      "no": 30,
+      "type": "solve",
+      "q": "求极限 $\\lim\\limits_{n\\to\\infty}\\displaystyle\\int_0^{1}\\dfrac{x^{n}e^{x}}{e^{x}+1}dx$。",
+      "explanation": "由于 $0\\le\\dfrac{x^{n}e^{x}}{e^{x}+1}\\le x^{n}$, $x\\in[0,1]$, 故 $0\\le\\lim\\limits_{n\\to\\infty}\\int_0^{1}\\dfrac{x^{n}e^{x}}{e^{x}+1}dx\\le\\lim\\limits_{n\\to\\infty}\\int_0^{1}x^{n}dx=\\lim\\limits_{n\\to\\infty}\\dfrac{1}{n+1}=0$, 由夹逼准则原极限 $=0$。"
+    },
+    {
+      "no": 31,
+      "type": "solve",
+      "q": "求极限 $\\lim\\limits_{x\\to+\\infty}\\dfrac1x\\displaystyle\\int_0^{x}\\left(t-[t]\\right)dt$, 其中 $[t]$ 为不超过 $t$ 的最大整数。",
+      "explanation": "由 $0\\le t-[t]<1$ 得 $\\dfrac{1}{[x]+1}\\cdot\\dfrac{[x]}{2}=\\dfrac{\\int_0^{[x]}(t-[t])dt}{[x]+1}\\le\\dfrac{\\int_0^{x}(t-[t])dt}{x}\\le\\dfrac{\\int_0^{[x]+1}(t-[t])dt}{[x]}=\\dfrac{1}{[x]}\\cdot\\dfrac{[x]+1}{2}$, 两端极限均为 $\\dfrac12$, 故由夹逼准则原极限 $=\\dfrac12$。"
+    },
+    {
+      "no": 32,
+      "type": "solve",
+      "q": "设函数 $f(x)$ 在闭区间 $[0,1]$ 上连续, 在开区间 $(0,1)$ 上 $f(x)>0$, 且满足 $xf'(x)=f(x)+\\dfrac{3a}{2}x^{2}$（$a$ 为常数）, 又曲线 $y=f(x)$ 与 $x=1$ 及坐标轴 $y=0$ 所围图形 $S$ 的面积为 $2$。(1) 求函数 $f(x)$ 的表达式；(2) $a$ 为何值时, 图形 $S$ 绕 $x$ 轴旋转一周所得旋转体体积最小？",
+      "explanation": "(1) 当 $x\\ne0$ 时, 由 $\\dfrac{xf'(x)-f(x)}{x^{2}}=\\dfrac{3a}{2}$ 得 $\\left[\\dfrac{f(x)}{x}\\right]'=\\dfrac{3a}{2}$, 故 $\\dfrac{f(x)}{x}=\\dfrac{3a}{2}x+c$, 即 $f(x)=\\dfrac{3a}{2}x^{2}+cx$；当 $x=0$ 时由连续性 $f(0)=\\lim\\limits_{x\\to0}\\left(\\dfrac{3a}{2}x^{2}+cx\\right)=0$ 也满足上式。又图形 $S$ 的面积为 2, 故 $\\int_0^{1}f(x)dx=\\int_0^{1}\\left(\\dfrac{3a}{2}x^{2}+cx\\right)dx=\\dfrac a2+\\dfrac c2=2$, 解得 $c=4-a$, 因此 $f(x)=\\dfrac{3a}{2}x^{2}+(4-a)x$。(2) $V=\\pi\\int_0^{1}f^{2}(x)dx=\\pi\\int_0^{1}\\left[\\dfrac{3a}{2}x^{2}+(4-a)x\\right]^{2}dx=\\left(\\dfrac{1}{30}a^{2}+\\dfrac13a+\\dfrac{16}{3}\\right)\\pi$；令 $V'(a)=\\left(\\dfrac{1}{15}a+\\dfrac13\\right)\\pi=0$ 得 $a=-5$, 又 $V''(a)=\\dfrac{\\pi}{15}$, $V''(-5)>0$, 故 $a=-5$ 时 $V$ 取极小值, 也是最小值。"
     }
   ]
 }
