@@ -1,59 +1,64 @@
 /* ================================================================
-   作品 · 界面样式（S2 结构 × S4 数据语言 / 浅色·深色双主题）
-   蓝色 = 可操作　青色 = 数据
+   作品 · 界面样式（纸与墨 / 浅色·深色双主题）
+   砖红 = 可操作　墨青 = 数据　暖纸底 + 细线 + 小圆角
    ================================================================ */
 
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 
 :root{
-  --bg:#F2F2F7; --surface:#FFFFFF; --surface2:#FAFAFD; --surface3:#F0F0F5;
-  --tour-muted:#5A5A66;
-  --line:#E4E4EA; --line2:#EEEEF3;
-  --t1:#0B0B10; --t2:#84848E; --t3:#AEAEB8;
+  --bg:#F5F1E8; --surface:#FFFDF9; --surface2:#FAF6ED; --surface3:#EFE9DC;
+  --tour-muted:#6E6558;
+  --line:#E3DACB; --line2:#EDE6D9;
+  --t1:#211C16; --t2:#6E6558; --t3:#9A9083;
 
-  --act:#0A7CFF; --act-h:#0063DB; --act-soft:rgba(10,124,255,.10); --act-line:rgba(10,124,255,.34);
-  --data:#00B3A4; --data-soft:rgba(0,179,164,.12); --data-line:rgba(0,179,164,.34);
+  --act:#9C3B2C; --act-h:#7E2D21; --act-soft:rgba(156,59,44,.10); --act-line:rgba(156,59,44,.32);
+  --data:#3D5A6C; --data-soft:rgba(61,90,108,.12); --data-line:rgba(61,90,108,.32);
 
   /* 可交互背景：跟手柔光 / 点击涟漪（纯装饰色） */
-  --cursor-c:rgba(96,168,255,.10); --cursor-core:rgba(168,214,255,.15);
-  --trail-rgb:38,112,238;
-  --ripple-c:rgba(10,124,255,.62); --ripple-fill:rgba(10,124,255,.18);
+  --cursor-c:rgba(156,59,44,.06); --cursor-core:rgba(196,120,90,.10);
+  --trail-rgb:156,59,44;
+  --ripple-c:rgba(156,59,44,.50); --ripple-fill:rgba(156,59,44,.14);
 
-  --ok:#2FB85C; --ok-soft:#EAF7F0; --ok-line:#BFE6CE;
-  --bad:#E5484D; --bad-soft:#FDEEEE; --bad-line:#F6C8C8;
-  --warn-bg:#FFFBF0; --warn-line:#F0DEB4; --warn-t:#7A5F14;
+  --ok:#2E7D53; --ok-soft:#EAF3ED; --ok-line:#C4DED0;
+  --bad:#B3261E; --bad-soft:#FBEAE8; --bad-line:#EFC9C4;
+  --warn-bg:#FCF4E2; --warn-line:#EADAB6; --warn-t:#7A5A18;
 
-  --sh:0 1px 2px rgba(16,24,40,.04), 0 8px 22px -16px rgba(16,24,40,.16);
-  --sh2:0 12px 34px -14px rgba(16,24,40,.22);
-  --r-s:9px; --r-m:12px; --r-l:16px; --r-xl:20px;
+  --sh:0 1px 0 rgba(33,28,22,.03), 0 6px 18px -14px rgba(33,28,22,.28);
+  --sh2:0 14px 36px -18px rgba(33,28,22,.32);
+  --r-s:6px; --r-m:8px; --r-l:12px; --r-xl:14px;
   --w:760px;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --bar-bg:rgba(242,242,247,.86);
-  --tabbar-bg:rgba(247,247,250,.98);
-  --overlay:rgba(11,11,16,.38);
-  --toast-bg:rgba(11,11,16,.92);
-  --toast-t:#fff;
+  --kai:"Kaiti SC","STKaiti",KaiTi,"楷体","Songti SC",serif;
+  --bar-bg:rgba(245,241,232,.92);
+  --tabbar-bg:rgba(250,247,240,.98);
+  --overlay:rgba(28,24,19,.42);
+  --toast-bg:rgba(28,24,19,.94);
+  --toast-t:#FBF7EF;
 }
 html[data-theme="dark"]{
-  --bg:#0B0F15; --surface:#161A22; --surface2:#12161D; --surface3:#1D232C;
-  --tabbar-bg:rgba(14,18,25,.98);
-  --tour-muted:#A9B2C2;
-  --line:#262C36; --line2:#1E232C;
-  --t1:#E9EEF6; --t2:#8B95A5; --t3:#6B7481;
+  --bg:#14120F; --surface:#1D1A16; --surface2:#181512; --surface3:#24201B;
+  --tabbar-bg:rgba(22,19,16,.98);
+  --tour-muted:#A69C8C;
+  --line:#332D26; --line2:#28231D;
+  --t1:#EFE8DC; --t2:#A69C8C; --t3:#7B7364;
 
-  --act:#3B9DFF; --act-h:#5CB0FF; --act-soft:rgba(59,157,255,.14); --act-line:rgba(59,157,255,.40);
-  --data:#2EE6C5; --data-soft:rgba(46,230,197,.13); --data-line:rgba(46,230,197,.38);
+  --act:#D4675A; --act-h:#E48A7E; --act-soft:rgba(212,103,90,.16); --act-line:rgba(212,103,90,.36);
+  --data:#7FA3B8; --data-soft:rgba(127,163,184,.14); --data-line:rgba(127,163,184,.34);
 
-  --ok:#3FD07A; --ok-soft:rgba(63,208,122,.12); --ok-line:rgba(63,208,122,.32);
-  --bad:#FF6B6B; --bad-soft:rgba(255,107,107,.12); --bad-line:rgba(255,107,107,.32);
-  --warn-bg:rgba(245,196,90,.08); --warn-line:rgba(245,196,90,.24); --warn-t:#D9BA6B;
+  --cursor-c:rgba(212,103,90,.08); --cursor-core:rgba(240,170,150,.08);
+  --trail-rgb:212,103,90;
+  --ripple-c:rgba(212,103,90,.55); --ripple-fill:rgba(212,103,90,.16);
 
-  --sh:0 1px 0 rgba(255,255,255,.03), 0 10px 30px -20px #000;
-  --sh2:0 18px 44px -18px #000;
-  --bar-bg:rgba(11,15,21,.86);
-  --overlay:rgba(0,0,0,.58);
-  --toast-bg:rgba(233,238,246,.95);
-  --toast-t:#0B0F15;
+  --ok:#5FBF8B; --ok-soft:rgba(95,191,139,.12); --ok-line:rgba(95,191,139,.28);
+  --bad:#E57368; --bad-soft:rgba(229,115,104,.12); --bad-line:rgba(229,115,104,.30);
+  --warn-bg:rgba(214,178,94,.10); --warn-line:rgba(214,178,94,.26); --warn-t:#D9BC7A;
+
+  --sh:0 1px 0 rgba(255,255,255,.03), 0 10px 26px -18px #000;
+  --sh2:0 16px 40px -18px #000;
+  --bar-bg:rgba(20,18,15,.90);
+  --overlay:rgba(0,0,0,.60);
+  --toast-bg:rgba(239,232,220,.95);
+  --toast-t:#14120F;
 }
 
 /* 横向溢出只在 html 上拦一次。
@@ -1329,7 +1334,11 @@ body.in-quiz .install-btn{display:none}
   background:var(--surface2); color:var(--t2);
 }
 .pm-chips button:hover{border-color:var(--act-line); color:var(--act)}
-.pm-chips button.on{border-color:var(--act); background:var(--act-soft); color:var(--act)}
+.pm-chips button.on{border-color:var(--act-line); background:var(--act-soft); color:var(--act)}
+/* 「全部学科」是唯一的实心重音；单个学科选中只用浅底，避免整片砖红 */
+.pm-subj-chips [data-subject="__all__"].on{
+  background:var(--act); border-color:var(--act); color:#fff;
+}
 .pm-subj-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pm-subj-chips [data-subject="__all__"]{grid-column:1 / -1}
 .pm-custom{display:flex; align-items:center; gap:8px; margin-top:10px; font-size:12px; color:var(--t2)}
@@ -1807,11 +1816,11 @@ html[data-theme="dark"] .rs-ic{background:rgba(175,169,236,.16);color:#AFA9EC}
 .tour-mask{position:fixed;background:rgba(8,10,16,.72);transition:all .5s cubic-bezier(.2,.7,.3,1)}
 .tour-ring{position:fixed;border:3px solid var(--act);border-radius:14px;pointer-events:none;transition:all .45s cubic-bezier(.2,.7,.3,1);animation:tourPulse 2.4s ease-in-out infinite}
 @keyframes tourPulse{
-  0%,100%{box-shadow:0 0 0 3px rgba(10,124,255,.35),0 0 22px rgba(10,124,255,.55),inset 0 0 0 1px rgba(255,255,255,.30)}
-  50%{box-shadow:0 0 0 12px rgba(10,124,255,.16),0 0 44px rgba(10,124,255,.75),inset 0 0 0 1px rgba(255,255,255,.55)}
+  0%,100%{box-shadow:0 0 0 3px rgba(156,59,44,.30),0 0 20px rgba(156,59,44,.42),inset 0 0 0 1px rgba(255,255,255,.28)}
+  50%{box-shadow:0 0 0 11px rgba(156,59,44,.13),0 0 40px rgba(156,59,44,.55),inset 0 0 0 1px rgba(255,255,255,.5)}
 }
 /* 高亮框内整块可点：点框边、点偏一点都算，不用非要点中元素本身 */
-.tour-hot{position:fixed;z-index:9991;border-radius:14px;cursor:pointer;background:rgba(10,124,255,.07)}
+.tour-hot{position:fixed;z-index:9991;border-radius:12px;cursor:pointer;background:rgba(156,59,44,.07)}
 .tour-tip{position:fixed;z-index:9992;max-width:300px;background:var(--surface);color:var(--t1);border:1px solid var(--line);border-radius:14px;padding:14px 16px 12px;box-shadow:0 18px 44px rgba(8,12,24,.3);transition:left .5s cubic-bezier(.2,.7,.3,1),top .5s cubic-bezier(.2,.7,.3,1),opacity .3s,transform .3s}
 .tour-tip.center{left:50%!important;top:50%!important;transform:translate(-50%,-50%);max-width:340px}
 .tour-step{font-size:11px;color:var(--tour-muted);font-weight:500;letter-spacing:.05em}
@@ -1833,7 +1842,7 @@ html[data-theme="dark"] .rs-ic{background:rgba(175,169,236,.16);color:#AFA9EC}
 .tour-progress i{display:block;height:100%;width:0;background:var(--act);border-radius:2px}
 .tour-progress.run i{animation:tourBar 1.3s linear forwards}
 @keyframes tourBar{from{width:0}to{width:100%}}
-.tour-ring.done{animation:none;border-width:4px;box-shadow:0 0 0 5px rgba(10,124,255,.22)}
+.tour-ring.done{animation:none;border-width:2px;box-shadow:0 0 0 4px rgba(156,59,44,.20)}
 .tour-tip.busy .tour-hint i{animation:none;opacity:1}
 .tour-skip.confirm{color:var(--act);text-decoration:none;font-weight:600}
 .tour-tip.shake{animation:tourShake .5s}
@@ -2298,3 +2307,117 @@ html[data-theme="dark"] .hc-concept{--hc:#F27BA9;--hc-soft:rgba(242,123,169,.15)
 .cc-go:hover{filter:brightness(1.06)}
 .cc-go.ghost{background:var(--surface);color:var(--act)}
 .cc-go.ghost:hover{background:var(--act-soft);filter:none}
+
+/* ================================================================
+   纸与墨 · 视觉覆盖层
+   原则：细线代替阴影；小圆角；楷体只做标题；砖红只留给「可操作」。
+   这里是整站的最终裁决层，改风格优先动这一块，别去翻前面 2000 行。
+   ================================================================ */
+
+/* ---------- 1. 字体：标题用楷体，正文留系统无衬线 ---------- */h1,h2,h3{font-family:var(--kai); font-weight:600; letter-spacing:.01em}
+.home-sec-title,.home-smart-title,.pm-group-title,.pm-label,.ph-lab,
+.kp-summary-title,.upd-card-t,.tour-title,.upd-src-k,.wk-title{
+  font-family:var(--kai); font-weight:600; letter-spacing:.02em;
+}
+/* 题号、版本号这类「档案感」的标签用等宽 */
+.q-line u,.pm-ver b,#pmVerText{font-family:var(--mono); letter-spacing:.02em}
+
+/* ---------- 2. 卡片：纸面 + 发丝线，不再浮起来 ---------- */
+.home-card,.question-card,.pm-card,.upd-card,.sol-card,.kp-summary,.mst-grp{
+  box-shadow:none; border-color:var(--line);
+}
+.home-card{border-radius:var(--r-m); background:var(--surface)}
+.question-card{border-radius:var(--r-m); background:var(--surface)}
+
+/* 主卡（今日推荐）加一道砖红竖脊，全站唯一的重音 */
+.home-smart{
+  position:relative; border-radius:var(--r-m);
+  border:1px solid var(--line); border-left:3px solid var(--act);
+  background:var(--surface); box-shadow:none;
+}
+
+/* ---------- 3. 控件：收圆角、加重描边，像盖了戳的纸签 ---------- */
+.btn{border-radius:var(--r-s); font-weight:600; letter-spacing:.02em}
+.btn-primary{background:var(--act); border-color:var(--act); box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.btn-primary:hover{background:var(--act-h); border-color:var(--act-h)}
+.btn-outline{background:var(--surface)}
+.btn-xs{border-radius:5px}
+
+.chip{border-radius:var(--r-s); height:27px}
+.chip.active{background:var(--act-soft); border-color:var(--act); color:var(--act)}
+
+.option{border-radius:var(--r-s)}
+.option .opt-letter{border-radius:4px}
+
+.seg-tabs{border-radius:var(--r-m); padding:2px}
+.seg-tab{border-radius:var(--r-s)}
+
+/* 输入框：下划线留白感，不用大方框 */
+.pm-input{border-radius:var(--r-s)}
+
+/* ---------- 4. 底栏与顶栏：发丝线，实色，不用毛玻璃 ---------- */
+html.is-mobile .tabbar{border-top:1px solid var(--line)}
+.tb-item.on{color:var(--act)}
+.tb-item.on svg{stroke-width:2.1}
+
+/* ---------- 5. 新手教程：从「聚光灯」改成「纸签指引」 ---------- */
+.tour-tip{
+  border-radius:var(--r-m); border:1px solid var(--line);
+  box-shadow:0 18px 40px -22px rgba(33,28,22,.55);
+  padding:15px 17px 13px;
+}
+.tour-step{
+  font:600 10.5px/1 var(--mono); letter-spacing:.12em; color:var(--act);
+  text-transform:uppercase;
+}
+.tour-title{font-family:var(--kai); font-size:16.5px; line-height:1.4; margin:7px 0 6px}
+.tour-desc{font-size:12.8px; line-height:1.75; color:var(--t2)}
+.tour-hint{color:var(--t2); font-size:11px}
+.tour-hint i{background:var(--act)}
+.tour-next{border-radius:var(--r-s); font-weight:600; letter-spacing:.02em}
+.tour-skip{color:var(--t3)}
+
+/* ---------- 6. 背景：从流体渐变改成纸面 ----------
+   原来的彩色流体（canvas + 光斑 + 跟随光标）是上一版的签名，和「纸与墨」冲突。
+   这里只保留元素本身（JS 仍会拿到它），把绘制层全部藏掉，换成静态纸色。
+   点击涟漪 .fluid-ripple 保留 —— 它是操作反馈，不是装饰。 */
+.fluid-bg{
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(255,255,255,.92), rgba(255,255,255,0) 62%),
+    radial-gradient(90% 55% at 50% 108%, rgba(227,218,203,.55), rgba(227,218,203,0) 70%),
+    var(--bg);
+}
+.fluid-bg .fluid-canvas,
+.fluid-bg .fluid-cursor,
+.fluid-bg .fluid-ghost,
+.fluid-bg .fluid-trail{display:none!important}
+html[data-theme="dark"] .fluid-bg{
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(58,48,38,.55), rgba(58,48,38,0) 62%),
+    radial-gradient(90% 55% at 50% 108%, rgba(0,0,0,.45), rgba(0,0,0,0) 70%),
+    var(--bg);
+}
+
+/* ---------- 7. 快捷入口：把彩虹图标收成墨色，只留主入口用砖红 ----------
+   原来六个入口各用一个高饱和色（紫/橙/绿/粉/青），在纸底上像贴纸；
+   统一成墨色之后，整页只剩「开始练习」一处重音。 */
+.home-card.hc-wrong,
+.home-card.hc-upload,
+.home-card.hc-photo,
+.home-card.hc-mastery,
+.home-card.hc-weekly,
+.home-card.hc-concept{
+  --hc:#433B31; --hc-soft:rgba(67,59,49,.07); --hc-line:rgba(67,59,49,.18);
+}
+html[data-theme="dark"] .home-card.hc-wrong,
+html[data-theme="dark"] .home-card.hc-upload,
+html[data-theme="dark"] .home-card.hc-photo,
+html[data-theme="dark"] .home-card.hc-mastery,
+html[data-theme="dark"] .home-card.hc-weekly,
+html[data-theme="dark"] .home-card.hc-concept{
+  --hc:#CDBFA9; --hc-soft:rgba(205,191,169,.10); --hc-line:rgba(205,191,169,.22);
+}
+.home-card.hc-practice{--hc:var(--act); --hc-soft:var(--act-soft); --hc-line:var(--act-line)}
+/* 墨色图标块不要投影光晕，纸面不需要发光 */
+.home-card .hc-icon{box-shadow:none}
+.home-card::before{animation:none}

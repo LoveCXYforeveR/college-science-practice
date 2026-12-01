@@ -7339,8 +7339,8 @@ function tourWaitFor(sel, tries, gap, pick){
 }
 
 var TOUR_STEPS = [
-  { center: true, title: "先花一分钟熟悉一下", desc: "下面会依次高亮每个关键按钮，你亲手点一下才会继续。点完后不需要再点「下一步」。" },
-  { sel: "#homeSmart", title: "① 今日推荐", desc: "点这里开始今天的学习：系统会按你的错题和薄弱考点自动挑题。中途退出也没关系 —— 做到第几题、选过哪些答案都会记住，下次这里会变成「继续」。也可以在「我的」里指定只出哪几个学科。" },
+  { center: true, title: "先认一遍界面", desc: "接下来只带你看五处：开始、作答、错题、存档、大题。高亮框内点一下就能继续，随时可以退出。" },
+  { sel: "#homeSmart", title: "① 今日推荐", desc: "不用挑题。点这里，系统按你的错题和薄弱考点排好今天的顺序；中途退出会记住做到哪，下次这里变成「继续」。也可以在「我的」里限定只出哪几门。" },
   { sel: "#questionsContainer .option", pick: function(){
       /* 单选模式下只有当前题卡显示，其它题卡的选项都是 0×0，
          直接取第一个会拿到隐藏的那个 —— 这里取第一个可见的。 */
@@ -7352,8 +7352,6 @@ var TOUR_STEPS = [
          选项会是 0×0。这里兜底打开一份有题的卷子。 */
       function openOne(){
         try {
-          /* 一定要判「可见」而不是「存在」：题卡一直在 DOM 里，
-             未进入答题时全是 0×0，用存在判断会永远不打开卷子。 */
           if (tourSizeOf(document.querySelector("#questionsContainer .option"))) return;
           var keys = Object.keys(PAPERS || {}), code = null;
           for (var k = 0; k < keys.length; k++) {
@@ -7370,42 +7368,11 @@ var TOUR_STEPS = [
       openOne();
       if (typeof ensureBank === "function") { try { ensureBank(openOne); } catch (e) {} }
       setTimeout(openOne, 900);
-    }, title: "② 选择答案", desc: "点任意一个选项作答，即时反馈会立刻告诉你对错，并给出解析。" },
-  { sel: "#qzCard", title: "③ 检查与交卷", desc: "点「答题卡」能看整卷作答情况、随时交卷；做过的题会进错题本和知识点掌握度。" },
-  { sel: "#homePractice", prep: function(){ showView("home"); }, title: "④ 开始练习", desc: "想自己挑章节就从这里进题库；手机也可以点底部的「练习」标签。" },
-  { sel: '#practiceSwitch [data-mode="bank"]', prep: function(){
-      showView("practice");
-      /* 上一段在答题态（in-quiz）时题库切换控件是隐藏的，必须先退出答题态，
-         否则这一步永远找不到目标、只能被跳过。 */
-      bankView = "grid";
-      if (typeof syncQuizMode === "function") { try { syncQuizMode(); } catch (e) {} }
-      function reshown(){ try { if (typeof updatePracticeMode === "function") updatePracticeMode(); } catch (e) {} }
-      if (typeof ensureBank === "function") ensureBank(reshown);
-      setTimeout(reshown, 1200);
-      setTimeout(reshown, 2600);
-    }, title: "⑤ 切到知识点题库", desc: "点这里把「套卷模式」换成按知识点分类的题库。" },
-  { sel: "#bankGrid .bank-cat", prep: function(){
-      showView("practice");
-      /* 第 ⑥ 步可能被跳过或页面重渲染过，这里直接把状态设成「知识点题库」模式 */
-      try { practiceMode = "bank"; } catch (e) {}
-      bankView = "grid";
-      if (typeof syncQuizMode === "function") { try { syncQuizMode(); } catch (e) {} }
-      function draw(){
-        try { if (typeof updatePracticeMode === "function") updatePracticeMode(); } catch (e) {}
-        try { if (typeof renderBankGrid === "function") renderBankGrid(); } catch (e) {}
-      }
-      if (typeof ensureBank === "function") ensureBank(draw);
-      draw();
-      setTimeout(draw, 1200);
-    }, title: "⑥ 选一个知识点大类", desc: "题库按大类分卷，点一张卡片就开始做这一类的全部题目。" },
-  { sel: "#solEntry", prep: function(){ showView("home"); }, title: "⑦ 解答题", desc: "这里是大题专区：完整的分布解法，还能自己评掌握程度。" },
-  { sel: '.sol-card [data-sol="toggle"]', prep: function(){ showView("solution"); }, title: "⑧ 展开解法", desc: "点开看完整推导；卡住时可以让 AI 换种讲法，或出一道同类题。" },
-  { sel: "#homePhoto", prep: function(){ showView("home"); }, title: "⑨ 拍照解题", desc: "纸上的题直接拍，AI 识别后给详解，不用手打公式。需要先在「我的」里填一次 API Key。" },
-  { sel: "#homeWrong", prep: function(){ showView("home"); }, title: "⑩ 错题本", desc: "做错的题都在这里，标注错因后会按遗忘曲线安排复习；手机也可以直接点底部「错题」。" },
-  { sel: "#saveBar", prep: function(){ showView("home"); }, title: "⑪ 记录自动保存", desc: "这里显示现在存了多少题、上次什么时候存的。答一题就存一次，不用点保存、也不用备份；关掉 App 再打开会自动恢复。" },
-  { sel: "#homeWeekly", prep: function(){ showView("home"); }, title: "⑫ 周报与画像", desc: "学习周报和六维能力画像都在这里，可以导出成图片。" },
-  { mobileOnly: true, center: true, title: "⑬ 底部标签栏", desc: "屏幕底部这四个入口 —— 首页 / 练习 / 错题 / 我的 —— 随时切换栏目。进入答题时会自动隐藏，把屏幕整个让给题目，退出后自动回来。" },
-  { center: true, last: true, title: "教程完成 🎉", desc: "你已经会用了。想重看教程：「我的」→「看新手教程」。祝刷题顺利！" }
+    }, title: "② 点选项即判分", desc: "选完立刻给对错和解析，同时记进当天正确率与错题本。答错的题会提高这个考点在今日推荐里的优先级。" },
+  { sel: "#homeWrong", prep: function(){ showView("home"); }, title: "③ 错题本", desc: "做错的题都在这里。给每题标一次错因（概念不清 / 计算失误 / 审题错…），复习就会按遗忘曲线排；手机也可以直接点底部「错题」。" },
+  { sel: "#saveBar", prep: function(){ showView("home"); }, title: "④ 记录自动保存", desc: "这里显示已经存了多少题、上次什么时候存的。答一题存一次，不用点保存、也不用备份；关掉再开会自动恢复。换设备到「我的」导出记录文件即可。" },
+  { sel: "#solEntry", prep: function(){ showView("home"); }, title: "⑤ 解答题", desc: "大题专区：完整分步解法，可以自评掌握程度；卡住时让 AI 换种讲法，或出一道同类题。" },
+  { center: true, last: true, title: "就这些", desc: "剩下的边用边看。想重看这份教程：「我的」→「看新手教程」。" }
 ];
 
 /* 桌面没有底部标签栏，把只讲标签栏的那一步剔掉，免得讲一个不存在的界面 */
