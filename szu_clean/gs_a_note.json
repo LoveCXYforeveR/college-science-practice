@@ -91,6 +91,37 @@
       "type": "solve",
       "q": "设 $f(x)$ 在 $[0,1]$ 上有二阶连续导数, 且 $f(1)=f(0)$, $|f''(x)|\\le A$, 证明对一切 $x\\in[0,1]$, 有 $|f'(x)|\\le\\dfrac A2$。",
       "explanation": "对一切 $x\\in(0,1)$ 分别在 $1$ 与 $0$ 处展开：$f(1)=f(x)+f'(x)(1-x)+\\dfrac{f''(\\xi_1)}{2}(1-x)^{2}\\ (x<\\xi_1<1)$；$f(0)=f(x)+f'(x)(0-x)+\\dfrac{f''(\\xi_2)}{2}(0-x)^{2}\\ (0<\\xi_2<x)$。由 $f(1)=f(0)$ 两式相减得 $f'(x)+\\dfrac{f''(\\xi_1)}{2}(1-x)^{2}-\\dfrac{f''(\\xi_2)}{2}x^{2}=0$, 即 $f'(x)=\\dfrac{f''(\\xi_2)}{2}x^{2}-\\dfrac{f''(\\xi_1)}{2}(1-x)^{2}$。由 $|f''(x)|\\le A$ 得 $|f'(x)|\\le\\dfrac A2\\left[x^{2}+(1-x)^{2}\\right]$, 而 $x^{2}+(1-x)^{2}=1-2x(1-x)\\le1$, 故 $|f'(x)|\\le\\dfrac A2\\ (x\\in(0,1))$, 端点处由连续性同样成立。"
+    },
+    {
+      "no": 15,
+      "type": "solve",
+      "q": "设 $f''(x)$ 在 $[0,1]$ 上连续, 且 $f'(0)=f'(1)=0$。证明：存在 $\\xi\\in(0,1)$ 使得 $\\displaystyle\\int_0^{1}f(x)dx=\\dfrac12\\left[f(0)+f(1)\\right]+\\dfrac16f''(\\xi)$。",
+      "explanation": "将 $f(x)$ 分别在 $x_1=0$, $x_2=1$ 处展开：$f(x)=f(0)+\\dfrac12f''(\\xi_1)x^{2}\\ (0<\\xi_1<x)$ 与 $f(x)=f(1)+\\dfrac12f''(\\xi_2)(1-x)^{2}\\ (x<\\xi_2<1)$。两式分别积分后相加得 $\\int_0^{1}f(x)dx=\\dfrac12\\left[f(0)+f(1)\\right]+\\dfrac14\\int_0^{1}\\left[f''(\\xi_1)x^{2}+f''(\\xi_2)(x-1)^{2}\\right]dx$。由 $f''$ 连续存在最小值 $m$、最大值 $M$, 得 $\\dfrac32m\\le\\int_0^{1}\\left[f''(\\xi_1)x^{2}+f''(\\xi_2)(x-1)^{2}\\right]dx\\le\\dfrac32M$, 由介值定理存在 $\\xi$ 使 $f''(\\xi)=\\dfrac23\\int_0^{1}\\left[\\cdots\\right]dx$, 代回即得结论。"
+    },
+    {
+      "no": 16,
+      "type": "solve",
+      "q": "设 $f(x)$ 在区间 $[-a,a]\\ (a>0)$ 上有二阶连续导数, 且 $f(0)=0$, 证明至少有一个 $\\eta\\in[-a,a]$, 使 $a^{3}f''(\\eta)=3\\displaystyle\\int_{-a}^{a}f(x)dx$。",
+      "explanation": "对任意 $x\\in[-a,a]$, $f(x)=f(0)+f'(0)x+\\dfrac{f''(\\xi)}{2!}x^{2}=f'(0)x+\\dfrac{f''(\\xi)}{2}x^{2}$（$\\xi$ 介于 $0$ 与 $x$ 之间）。积分得 $\\int_{-a}^{a}f(x)dx=\\int_{-a}^{a}\\left[f'(0)x+\\dfrac{f''(\\xi)}{2}x^{2}\\right]dx$, 其中 $\\int_{-a}^{a}f'(0)x\\,dx=0$, 故 $\\int_{-a}^{a}f(x)dx=\\dfrac12\\int_{-a}^{a}f''(\\xi)x^{2}dx$。因 $f''$ 连续, 设其最小、最大值分别为 $m,M$, 则 $\\dfrac13ma^{3}\\le\\dfrac12\\int_{-a}^{a}f''(\\xi)x^{2}dx\\le\\dfrac13Ma^{3}$, 即 $m\\le\\dfrac{3}{a^{3}}\\int_{-a}^{a}f(x)dx\\le M$, 由介值定理存在 $\\eta\\in[-a,a]$ 使 $f''(\\eta)=\\dfrac{3}{a^{3}}\\int_{-a}^{a}f(x)dx$, 即 $a^{3}f''(\\eta)=3\\int_{-a}^{a}f(x)dx$。"
+    },
+    {
+      "no": 17,
+      "type": "single",
+      "q": "若 $F(x)=\\displaystyle\\int_0^{x}(2t-x)f(t)\\,dt$, 其中 $f(x)$ 在区间 $(-1,1)$ 二阶可导且 $f'(x)>0$, 则（　）。",
+      "options": {
+        "A": "函数 $F(x)$ 必在 $x=0$ 处取得极大值",
+        "B": "函数 $F(x)$ 必在 $x=0$ 处取得极小值",
+        "C": "函数 $F(x)$ 在 $x=0$ 处没有极值, 但点 $(0,F(0))$ 为曲线 $y=F(x)$ 的拐点",
+        "D": "函数 $F(x)$ 在 $x=0$ 处没有极值, 点 $(0,F(0))$ 也不是曲线 $y=F(x)$ 的拐点"
+      },
+      "answer": "C",
+      "explanation": "把 $x$ 提出积分号：$F(x)=2\\int_0^{x}tf(t)dt-x\\int_0^{x}f(t)dt$, 求导得 $F'(x)=2xf(x)-\\int_0^{x}f(t)dt-xf(x)=xf(x)-\\int_0^{x}f(t)dt$, 且 $F'(0)=0$；再求导 $F''(x)=f(x)+xf'(x)-f(x)=xf'(x)$。因 $f'(x)>0$, $F''(x)$ 在 $x=0$ 两侧变号, 故 $(0,F(0))$ 是拐点；又 $F''$ 在 $0$ 两侧异号、$F'$ 不取极值, 所以 $F$ 在 $x=0$ 无极值。"
+    },
+    {
+      "no": 18,
+      "type": "solve",
+      "q": "设 $\\lim\\limits_{x\\to0}\\dfrac{f(x)-f(0)}{x^{2}}=-1$, 则 $f(x)$ 在 $x=0$ 取得极大值还是极小值？说明原因。",
+      "explanation": "$\\because\\lim\\limits_{x\\to0}\\dfrac{f(x)-f(0)}{x^{2}}=-1$, 由极限的保号性有 $\\dfrac{f(x)-f(0)}{x^{2}}<0$, 故 $f(x)-f(0)<0$ 在 $x=0$ 的某邻域内成立, 由极值定义知 $x=0$ 是极大值点。"
     }
   ]
 }
