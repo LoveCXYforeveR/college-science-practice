@@ -4,7 +4,7 @@
     "由 scripts/build-diagnostic.js 生成，不要手改。"
   ],
   "version": 1,
-  "generatedAt": "2026-12-01T03:12:11.567Z",
+  "generatedAt": "2026-12-01T03:14:13.808Z",
   "picks": {
     "domain": {
       "code": "B_gs_limit",
@@ -458,8 +458,8 @@
     },
     "fric_weight": {
       "code": "B_phy_friction",
-      "num": 112,
-      "qid": "phy_friction_q112"
+      "num": 113,
+      "qid": "phy_friction_q113"
     },
     "fric_static": {
       "code": "B_phy_friction",

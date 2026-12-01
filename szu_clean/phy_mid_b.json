@@ -1,0 +1,108 @@
+{
+  "_说明": [
+    "《23大学物理A1期中考试真题》（深圳大学 大学物理A(1) 2023年4月5日）按原卷重录。",
+    "这份卷子是**实拍照片、卷面没有答案**，下列答案是逐题按物理原理求解的（不是照抄答案页），",
+    "每条 explanation 都写了理由，可核。",
+    "未收：判断题第 6 题（原件被蓝色笔涂掉）、单选题第 5 题（选项细节读不准，按 F=bt i+ct j 推得 (b²+c²)t³/2，四个选项都对不上）。"
+  ],
+  "paper": "23大学物理A1期中考试真题",
+  "course": "大学物理",
+  "questions": [
+    {
+      "no": 1, "type": "judge", "answer": "A",
+      "q": "设质点 $t$ 时刻的位矢为 $\\vec r=x\\vec i+y\\vec j$, 此时该质点的速率为 $\\sqrt{\\left(\\dfrac{dx}{dt}\\right)^{2}+\\left(\\dfrac{dy}{dt}\\right)^{2}}$。",
+      "explanation": "正确。速率即速度矢量的大小, $\\vec v=\\dfrac{d\\vec r}{dt}=\\dfrac{dx}{dt}\\vec i+\\dfrac{dy}{dt}\\vec j$, 故 $|\\vec v|=\\sqrt{\\dot x^{2}+\\dot y^{2}}$。"
+    },
+    {
+      "no": 2, "type": "judge", "answer": "B",
+      "q": "质点做圆周运动时, 它的加速度方向一定指向圆心。",
+      "explanation": "错误。只有匀速圆周运动加速度才指向圆心；一般圆周运动还有切向加速度, 合加速度不指向圆心。"
+    },
+    {
+      "no": 3, "type": "judge", "answer": "A",
+      "q": "质点系机械能的改变与保守内力无关。",
+      "explanation": "正确。保守内力的功已计入势能变化, 机械能的改变只取决于非保守力（外力与非保守内力）做的功。"
+    },
+    {
+      "no": 4, "type": "judge", "answer": "B",
+      "q": "角速度的量纲为 $LT^{-1}$。",
+      "explanation": "错误。角速度 $\\omega=\\dfrac{d\\theta}{dt}$ 的量纲为 $T^{-1}$；$LT^{-1}$ 是速度的量纲。"
+    },
+    {
+      "no": 5, "type": "judge", "answer": "A",
+      "q": "保守力做功只与受力物体的始末位置有关, 而与其运动的路径无关。",
+      "explanation": "正确。这正是保守力（重力、弹力、万有引力、静电力）的定义性性质。"
+    },
+    {
+      "no": 7, "type": "judge", "answer": "A",
+      "q": "质点所受合外力的冲量方向与质点动量变化的方向相同。",
+      "explanation": "正确。由动量定理 $\\vec I=\\int\\vec F\\,dt=\\Delta\\vec p$, 冲量方向即动量变化的方向。"
+    },
+    {
+      "no": 8, "type": "judge", "answer": "B",
+      "q": "一对作用力和反作用力所做功的代数和一定为零。",
+      "explanation": "错误。作用力与反作用力大小相等方向相反, 但两个力的作用点位移一般不同, 做功之和不必为零（例如摩擦力对相对滑动的两物体做的功之和为负）。"
+    },
+    {
+      "no": 9, "type": "judge", "answer": "A",
+      "q": "对某个定轴转动刚体而言, 内力矩不改变刚体的角速度。",
+      "explanation": "正确。内力矩总是成对出现、对同一轴的力矩之和为零, 不影响刚体的角加速度。"
+    },
+    {
+      "no": 10, "type": "judge", "answer": "A",
+      "q": "做定轴转动的刚体, 除转轴外, 其上各点的角速度都是相同的。",
+      "explanation": "正确。定轴转动时角速度是刚体的整体量, 各点角速度相同（线速度 $v=\\omega r$ 才随到轴距离不同）。"
+    },
+    {
+      "no": 11, "type": "single", "answer": "C",
+      "q": "一质点在平面上做圆周运动, 其瞬时速度为 $\\vec v$, 瞬时速率为 $v$, 某时间段内的平均速度为 $\\bar{\\vec v}$, 平均速率为 $\\bar v$, 它们之间的关系是（　）。",
+      "options": {
+        "A": "$|\\bar{\\vec v}|=v,\\ |\\vec v|=\\bar v$",
+        "B": "$|\\bar{\\vec v}|\\ne v,\\ |\\bar{\\vec v}|=\\bar v$",
+        "C": "$|\\bar{\\vec v}|\\ne v,\\ |\\bar{\\vec v}|\\ne\\bar v$",
+        "D": "$|\\bar{\\vec v}|=v,\\ |\\vec v|\\ne\\bar v$"
+      },
+      "explanation": "$|\\vec v|=v$ 是瞬时量间的关系, 与平均量无关；平均速度的大小 $|\\bar{\\vec v}|=|\\Delta\\vec r|/\\Delta t$ 用的是位移, 平均速率 $\\bar v=\\Delta s/\\Delta t$ 用的是路程, $|\\Delta\\vec r|<\\Delta s$, 故 $|\\bar{\\vec v}|\\ne\\bar v$；且 $|\\bar{\\vec v}|$ 与瞬时速率 $v$ 一般也不等。"
+    },
+    {
+      "no": 12, "type": "single", "answer": "C",
+      "q": "一质点沿 $x$ 轴运动, 其速度与时间的关系为 $v=4+t^{2}$（$v$ 的单位为 m/s, $t$ 的单位为 s）, 当 $t=0$ 时, 质点位于 $x=12$ m 处, 则质点的运动方程为（　）。",
+      "options": {
+        "A": "$x=4t+\\dfrac13t^{3}-12$", "B": "$x=2t$",
+        "C": "$x=4t+\\dfrac13t^{3}+12$", "D": "$x=4t+\\dfrac12t^{2}$"
+      },
+      "explanation": "$x=12+\\int_0^{t}\\left(4+\\tau^{2}\\right)d\\tau=12+4t+\\dfrac13t^{3}$。"
+    },
+    {
+      "no": 13, "type": "single", "answer": "B",
+      "q": "一段路面水平的公路, 转弯处轨道半径为 $R$, 汽车轮胎与路面间的摩擦因数为 $\\mu$, 要使汽车不至于发生侧向打滑, 汽车在该处的行驶速率（　）。",
+      "options": {
+        "A": "不得小于 $\\sqrt{\\mu gR}$", "B": "不得大于 $\\sqrt{\\mu gR}$",
+        "C": "必须等于 $\\sqrt{\\mu gR}$", "D": "由汽车的质量决定"
+      },
+      "explanation": "转弯所需向心力由静摩擦力提供：$\\dfrac{mv^{2}}{R}\\le\\mu mg$, 得 $v\\le\\sqrt{\\mu gR}$, 与质量无关。"
+    },
+    {
+      "no": 14, "type": "single", "answer": "D",
+      "q": "对一质点施以恒定合外力, 则该质点（　）。",
+      "options": {
+        "A": "沿着恒定合外力的方向运动",
+        "B": "速率变得越来越大",
+        "C": "一定做匀变速直线运动",
+        "D": "速度变化的方向与恒定合外力的方向相同"
+      },
+      "explanation": "恒定合外力 → 加速度恒定且与力同向, 由 $\\Delta\\vec v=\\vec a\\,t$ 知速度变化方向与力同向。但初速度可以不沿力方向（如抛体运动）, 故 A、C 不一定成立；速率也可能先减小后增大, B 不一定。"
+    },
+    {
+      "no": 15, "type": "single", "answer": "B",
+      "q": "若质量分别为 $m_1$ 和 $m_2$ 的两质点间的距离由 $r_1$ 变为 $r_2$, 已知引力常数为 $G$, 则万有引力所作的功为（　）。",
+      "options": {
+        "A": "$Gm_1m_2\\left(\\dfrac{1}{r_2}-\\dfrac{1}{r_1}\\right)$",
+        "B": "$Gm_1m_2\\left(\\dfrac{1}{r_1}-\\dfrac{1}{r_2}\\right)$",
+        "C": "$Gm_1m_2\\left(\\dfrac{1}{r_2^{2}}-\\dfrac{1}{r_1^{2}}\\right)$",
+        "D": "$Gm_1m_2\\left(\\dfrac{1}{r_1^{2}}-\\dfrac{1}{r_2^{2}}\\right)$"
+      },
+      "explanation": "$W=\\int_{r_1}^{r_2}\\dfrac{Gm_1m_2}{r^{2}}dr=Gm_1m_2\\left(\\dfrac{1}{r_1}-\\dfrac{1}{r_2}\\right)$, 也等于引力势能减少量 $-\\Delta E_p$。"
+    }
+  ]
+}
