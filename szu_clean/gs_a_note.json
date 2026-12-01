@@ -60,7 +60,37 @@
       "no": 9,
       "type": "solve",
       "q": "设 $y=f(x)$ 是区间 $[0,1]$ 上任一非负连续函数。(1) 证明存在 $x_0\\in(0,1)$, 使得在 $[0,x_0]$ 上以 $f(x_0)$ 为高的矩形面积等于在区间 $[x_0,1]$ 上以 $y=f(x)$ 为曲边的曲边梯形面积。(2) 设 $f(x)$ 在 $(0,1)$ 可导, 且 $f'(x)>-\\dfrac{2f(x)}{x}$, 证明 (1) 中的 $x_0$ 是唯一的。",
-      "explanation": "(1) 令 $g(x)=x\\int_x^{1}f(t)dt$, 因 $g(0)=0$, $g(1)=0$, 且 $g(x)$ 在 $[0,1]$ 上连续、在 $(0,1)$ 内可导, 由罗尔定理存在 $x_0\\in(0,1)$ 使 $g'(x_0)=\\int_{x_0}^{1}f(t)dt-x_0f(x_0)=0$, 即 $\\int_{x_0}^{1}f(t)dt=x_0f(x_0)$, 结论成立。(2) 由 $f'(x)>-\\dfrac{2f(x)}{x}$ 得 $2f(x)+xf'(x)>0$；而 $g'(x)=\\int_x^{1}f(t)dt-xf(x)$, 故 $g''(x)=-f(x)-f(x)-xf'(x)=-\\left[2f(x)+xf'(x)\\right]<0$, 即 $g'(x)$ 单调递减, 故零点唯一。"
+      "explanation": "(1) 令 $g(x)=x\\int_x^{1}f(t)dt$, 因 $g(0)=0$, $g(1)=0$, 且 $g(x)$ 在 $[0,1]$ 上连续、在 $(0,1)$ 内可导, 由罗尔定理存在 $x_0\\in(0,1)$ 使 $g'(x_0)=\\int_{x_0}^{1}f(t)dt-x_0f(x_0)=0$, 即 $\\int_{x_0}^{1}f(t)dt=x_0f(x_0)$, 结论成立。(2) 由 $f'(x)>-\\dfrac{2f(x)}{x}$ 得 $2f(x)+xf'(x)>0$；而 $g'(x)=\\int_x^{1}f(t)dt-xf(x)$, 故 $g''(x)=-f(x)-f(x)-xf'(x)=-\\left[2f(x)+xf'(x)\\right]<0$, 即 $g'(x)$ 严格单调递减, 故零点唯一。"
+    },
+    {
+      "no": 10,
+      "type": "solve",
+      "q": "设 $f(x)$ 在 $(a,b)$ 内的点 $x_0$ 处取得最大值, 且 $|f''(x)|\\le K\\ (a\\le x\\le b)$。证明：$|f'(a)|+|f'(b)|\\le K(b-a)$。",
+      "explanation": "因 $x_0$ 是最大值点, $f'(x_0)=0$。在 $[a,x_0]$ 上对 $f'$ 应用拉格朗日定理：$f'(x_0)-f'(a)=f''(\\xi_1)(x_0-a)\\ (a<\\xi_1<x_0)$, 即 $f'(a)=f''(\\xi_1)(a-x_0)$, 故 $|f'(a)|\\le K(x_0-a)$；同样在 $[x_0,b]$ 上 $f'(b)=f''(\\xi_2)(b-x_0)\\ (x_0<\\xi_2<b)$, 故 $|f'(b)|\\le K(b-x_0)$。两式相加即得结论。"
+    },
+    {
+      "no": 11,
+      "type": "solve",
+      "q": "设函数 $f(x)$ 在 $[0,1]$ 上有二阶连续导数, 且 $f(0)=f(1)=0$, 而 $f(x)\\ne0,\\ x\\in(0,1)$, 求证：$\\displaystyle\\int_0^{1}\\left|\\dfrac{f''(x)}{f(x)}\\right|dx\\ge4$。",
+      "explanation": "由已知存在 $c\\in(0,1)$ 使 $|f(c)|=\\max|f(x)|=M>0$, 故 $\\int_0^{1}\\left|\\dfrac{f''(x)}{f(x)}\\right|dx\\ge\\dfrac1M\\int_0^{1}|f''(x)|dx$。$f(x)$ 在 $[0,c]$ 上满足拉格朗日条件, 故 $f(c)-f(0)=f'(\\xi_1)c\\ (\\xi_1\\in(0,c))$, 即 $f'(\\xi_1)=\\dfrac Mc$；同理 $-f(c)=f(1)-f(c)=f'(\\xi_2)(1-c)\\ (\\xi_2\\in(c,1))$, 即 $f'(\\xi_2)=\\dfrac{-M}{1-c}$。于是 $\\int_0^{1}\\left|\\dfrac{f''(x)}{f(x)}\\right|dx\\ge\\dfrac1M\\left|\\int_{\\xi_1}^{\\xi_2}f''(x)dx\\right|=\\dfrac1M|f'(\\xi_2)-f'(\\xi_1)|=\\dfrac1M\\left|\\dfrac{-M}{1-c}-\\dfrac Mc\\right|=\\dfrac{1}{c(1-c)}\\ge4$。"
+    },
+    {
+      "no": 12,
+      "type": "solve",
+      "q": "设 $f(x)=e^{x}$。(1) 求满足 $f(x+h)-f(x)=hf'(x+\\theta h)\\ (0<\\theta<1)$ 的 $\\theta$（用 $x,h$ 表示）；(2) 求 $\\lim\\limits_{h\\to0}\\theta$。",
+      "explanation": "(1) $e^{x+h}-e^{x}=he^{x+\\theta h}$, 所以 $\\theta=\\dfrac1h\\ln\\dfrac{e^{h}-1}{h}$。(2) $\\lim\\limits_{h\\to0}\\theta=\\lim\\limits_{h\\to0}\\dfrac{\\ln|e^{h}-1|-\\ln|h|}{h}=\\lim\\limits_{h\\to0}\\dfrac{he^{h}-e^{h}+1}{h\\left(e^{h}-1\\right)}=\\lim\\limits_{h\\to0}\\dfrac{he^{h}-e^{h}+1}{h^{2}}=\\lim\\limits_{h\\to0}\\dfrac{he^{h}}{2h}=\\dfrac12$。"
+    },
+    {
+      "no": 13,
+      "type": "solve",
+      "q": "在原点附近, 试用一个二次多项式近似代替函数 $f(x)=3+\\displaystyle\\int_0^{x}\\dfrac{1+\\sin t}{2+t^{2}}\\,dt$。",
+      "explanation": "$f(0)=3$；$f'(x)=\\dfrac{1+\\sin x}{2+x^{2}}$, $f'(0)=\\dfrac12$；$f''(x)=\\dfrac{(2+x^{2})\\cos x-2x(1+\\sin x)}{(2+x^{2})^{2}}$, $f''(0)=\\dfrac12$。故泰勒多项式近似为 $f(x)\\approx f(0)+\\dfrac{f'(0)}{1!}x+\\dfrac{f''(0)}{2!}x^{2}=3+\\dfrac12x+\\dfrac14x^{2}$。"
+    },
+    {
+      "no": 14,
+      "type": "solve",
+      "q": "设 $f(x)$ 在 $[0,1]$ 上有二阶连续导数, 且 $f(1)=f(0)$, $|f''(x)|\\le A$, 证明对一切 $x\\in[0,1]$, 有 $|f'(x)|\\le\\dfrac A2$。",
+      "explanation": "对一切 $x\\in(0,1)$ 分别在 $1$ 与 $0$ 处展开：$f(1)=f(x)+f'(x)(1-x)+\\dfrac{f''(\\xi_1)}{2}(1-x)^{2}\\ (x<\\xi_1<1)$；$f(0)=f(x)+f'(x)(0-x)+\\dfrac{f''(\\xi_2)}{2}(0-x)^{2}\\ (0<\\xi_2<x)$。由 $f(1)=f(0)$ 两式相减得 $f'(x)+\\dfrac{f''(\\xi_1)}{2}(1-x)^{2}-\\dfrac{f''(\\xi_2)}{2}x^{2}=0$, 即 $f'(x)=\\dfrac{f''(\\xi_2)}{2}x^{2}-\\dfrac{f''(\\xi_1)}{2}(1-x)^{2}$。由 $|f''(x)|\\le A$ 得 $|f'(x)|\\le\\dfrac A2\\left[x^{2}+(1-x)^{2}\\right]$, 而 $x^{2}+(1-x)^{2}=1-2x(1-x)\\le1$, 故 $|f'(x)|\\le\\dfrac A2\\ (x\\in(0,1))$, 端点处由连续性同样成立。"
     }
   ]
 }
