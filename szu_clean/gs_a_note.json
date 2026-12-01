@@ -122,6 +122,40 @@
       "type": "solve",
       "q": "设 $\\lim\\limits_{x\\to0}\\dfrac{f(x)-f(0)}{x^{2}}=-1$, 则 $f(x)$ 在 $x=0$ 取得极大值还是极小值？说明原因。",
       "explanation": "$\\because\\lim\\limits_{x\\to0}\\dfrac{f(x)-f(0)}{x^{2}}=-1$, 由极限的保号性有 $\\dfrac{f(x)-f(0)}{x^{2}}<0$, 故 $f(x)-f(0)<0$ 在 $x=0$ 的某邻域内成立, 由极值定义知 $x=0$ 是极大值点。"
+    },
+    {
+      "no": 19,
+      "type": "solve",
+      "q": "设 $f(x)$ 有二阶连续导数, 当 $x\\to0$ 时, $F(x)=\\displaystyle\\int_0^{x}(x^{2}-t^{2})f''(t)\\,dt$ 的导数是 $x^{2}$ 的等价无穷小, 求 $f''(0)$。",
+      "explanation": "$F'(x)=\\left[x^{2}\\int_0^{x}f''(t)dt-\\int_0^{x}t^{2}f''(t)dt\\right]'=2x\\int_0^{x}f''(t)dt$。由 $\\lim\\limits_{x\\to0}\\dfrac{F'(x)}{x^{2}}=\\lim\\limits_{x\\to0}\\dfrac{2x\\int_0^{x}f''(t)dt}{x^{2}}=\\lim\\limits_{x\\to0}\\dfrac{2\\int_0^{x}f''(t)dt}{x}=\\lim\\limits_{x\\to0}\\dfrac{2f''(x)}{1}=1$, 又 $f$ 有二阶连续导数, 得 $f''(0)=\\lim\\limits_{x\\to0}f''(x)=\\dfrac12$。"
+    },
+    {
+      "no": 20,
+      "type": "single",
+      "q": "设 $M=\\displaystyle\\int_{-\\frac{\\pi}{2}}^{\\frac{\\pi}{2}}\\dfrac{\\sin x\\cos^{4}x}{1+x^{2}}dx$, $N=\\displaystyle\\int_{-\\frac{\\pi}{2}}^{\\frac{\\pi}{2}}\\left(\\sin^{3}x+\\cos^{4}x\\right)dx$, $P=\\displaystyle\\int_{-\\frac{\\pi}{2}}^{\\frac{\\pi}{2}}\\left(x^{2}\\sin^{3}x-\\cos^{4}x\\right)dx$, 则（　）。",
+      "options": {
+        "A": "$M<N<P$", "B": "$P<N<M$", "C": "$P<M<N$", "D": "$N<M<P$"
+      },
+      "answer": "C",
+      "explanation": "$M$ 的被积函数为奇函数, 故 $M=0$；$N$ 中 $\\sin^{3}x$ 为奇函数积分零, $N=\\int_{-\\pi/2}^{\\pi/2}\\cos^{4}x\\,dx=\\dfrac{3\\pi}{16}>0$；$P$ 中 $x^{2}\\sin^{3}x$ 为奇函数积零, $P=-\\int_{-\\pi/2}^{\\pi/2}\\cos^{4}x\\,dx=-\\dfrac{3\\pi}{16}<0$。故 $P<M<N$。"
+    },
+    {
+      "no": 21,
+      "type": "solve",
+      "q": "试证：$F(t)=\\displaystyle\\int_0^{\\pi}\\ln\\left(t^{2}+2t\\cos x+1\\right)dx$ 为偶函数。",
+      "explanation": "$F(-t)=\\int_0^{\\pi}\\ln\\left(t^{2}-2t\\cos x+1\\right)dx$, 令 $x=\\pi-u$, 则 $F(-t)=-\\int_{\\pi}^{0}\\ln\\left(t^{2}+2t\\cos u+1\\right)du=\\int_0^{\\pi}\\ln\\left(t^{2}+2t\\cos x+1\\right)dx=F(t)$, 故为偶函数。"
+    },
+    {
+      "no": 22,
+      "type": "solve",
+      "q": "计算 $\\displaystyle\\int_{-\\frac{\\pi}{2}}^{\\frac{\\pi}{2}}\\dfrac{\\cos^{4}x}{1+e^{-x}}dx$。",
+      "explanation": "由 $\\int_{-a}^{a}f(x)dx=\\int_0^{a}\\left[f(x)+f(-x)\\right]dx$ 可得 $\\int_{-\\pi/2}^{\\pi/2}\\dfrac{\\cos^{4}x}{1+e^{-x}}dx=\\int_0^{\\pi/2}\\cos^{4}x\\,dx=\\dfrac34\\cdot\\dfrac12\\cdot\\dfrac{\\pi}{2}=\\dfrac{3\\pi}{16}$（其中 $\\frac{1}{1+e^{-x}}+\\frac{1}{1+e^{x}}=1$）。"
+    },
+    {
+      "no": 23,
+      "type": "solve",
+      "q": "设 $f(x)=\\displaystyle\\int_0^{x}\\dfrac{\\sin t}{\\pi-t}dt$, 计算 $\\displaystyle\\int_0^{\\pi}f(x)dx$。",
+      "explanation": "分部积分：$\\int_0^{\\pi}f(x)dx=\\left[xf(x)\\right]_0^{\\pi}-\\int_0^{\\pi}xf'(x)dx=\\pi\\int_0^{\\pi}\\dfrac{\\sin t}{\\pi-t}dt-\\int_0^{\\pi}\\dfrac{x\\sin x}{\\pi-x}dx=\\int_0^{\\pi}\\dfrac{(\\pi-x)\\sin x}{\\pi-x}dx=\\int_0^{\\pi}\\sin x\\,dx=2$。"
     }
   ]
 }
