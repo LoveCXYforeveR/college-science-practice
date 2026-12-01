@@ -156,6 +156,36 @@
       "type": "solve",
       "q": "设 $f(x)=\\displaystyle\\int_0^{x}\\dfrac{\\sin t}{\\pi-t}dt$, 计算 $\\displaystyle\\int_0^{\\pi}f(x)dx$。",
       "explanation": "分部积分：$\\int_0^{\\pi}f(x)dx=\\left[xf(x)\\right]_0^{\\pi}-\\int_0^{\\pi}xf'(x)dx=\\pi\\int_0^{\\pi}\\dfrac{\\sin t}{\\pi-t}dt-\\int_0^{\\pi}\\dfrac{x\\sin x}{\\pi-x}dx=\\int_0^{\\pi}\\dfrac{(\\pi-x)\\sin x}{\\pi-x}dx=\\int_0^{\\pi}\\sin x\\,dx=2$。"
+    },
+    {
+      "no": 24,
+      "type": "solve",
+      "q": "已知 $f(x)$ 在 $(0,+\\infty)$ 内有定义, 对一切正实数 $x,y$ 有 $f(xy)=yf(x)+xf(y)$, 且 $f(x)$ 在 $x=1$ 处可导, $f'(1)=1$。(1) 证明 $f(x)$ 在 $(0,+\\infty)$ 内任一点处可导；(2) 求出 $f(x)$ 的解析式。",
+      "explanation": "令 $x=y=1$ 得 $f(1)=0$, $f'(1)=\\lim\\limits_{\\Delta x\\to0}\\dfrac{f(1+\\Delta x)}{\\Delta x}=1$。取 $y=1+\\dfrac{\\Delta x}{x}$, 由函数方程有 $f(x+\\Delta x)=\\left(1+\\dfrac{\\Delta x}{x}\\right)f(x)+xf\\left(1+\\dfrac{\\Delta x}{x}\\right)$, 故 $f'(x)=\\lim\\limits_{\\Delta x\\to0}\\dfrac{f(x+\\Delta x)-f(x)}{\\Delta x}=\\dfrac{f(x)}{x}+1$, 即 $f(x)$ 在 $(0,+\\infty)$ 内任一点可导。解初值问题 $\\begin{cases}f'(x)-\\dfrac{f(x)}{x}=1\\\\ f(1)=0\\end{cases}$ 得 $f(x)=e^{\\int\\frac{dx}{x}}\\left[\\int 1\\cdot e^{-\\int\\frac{dx}{x}}dx+c\\right]=x(\\ln x+c)$, 由 $0=f(1)=c$ 得 $f(x)=x\\ln x$。"
+    },
+    {
+      "no": 25,
+      "type": "solve",
+      "q": "讨论函数 $f(x)=\\dfrac{\\ln x}{x}$ 的单调性, 并证明 $e^{\\pi}>\\pi^{e}$。",
+      "explanation": "令 $f'(x)=\\dfrac{1-\\ln x}{x^{2}}=0$ 得 $x=e$。当 $x\\in(0,e)$ 时 $f'(x)>0$, $f(x)$ 单调增；当 $x\\in(e,+\\infty)$ 时 $f'(x)<0$, $f(x)$ 单调减。又 $\\pi>e$, 所以 $f(\\pi)<f(e)$, 即 $\\dfrac{\\ln\\pi}{\\pi}<\\dfrac{\\ln e}{e}$, 即 $e\\ln\\pi<\\pi\\ln e$, 故 $e^{\\pi}>\\pi^{e}$。"
+    },
+    {
+      "no": 26,
+      "type": "solve",
+      "q": "设函数 $f(x)$ 在 $[0,1]$ 上连续且单调递减, 证明对任意的 $q\\in[0,1]$, 有 $\\displaystyle\\int_0^{q}f(x)dx\\ge q\\int_0^{1}f(x)dx$。",
+      "explanation": "$\\int_0^{q}f(x)dx-q\\int_0^{1}f(x)dx=\\int_0^{q}f(x)dx-q\\left[\\int_0^{q}f(x)dx+\\int_q^{1}f(x)dx\\right]=(1-q)\\int_0^{q}f(x)dx-q\\int_q^{1}f(x)dx$。由积分中值定理 $=q(1-q)f(\\xi_1)-q(1-q)f(\\xi_2)$, 其中 $\\xi_1\\in[0,q]$, $\\xi_2\\in[q,1]$；因 $f$ 单调递减有 $f(\\xi_1)\\ge f(\\xi_2)$, 故上式 $\\ge0$。"
+    },
+    {
+      "no": 27,
+      "type": "solve",
+      "q": "设 $f(x)$ 在 $[0,1]$ 上有连续导数, 且 $f(1)-f(0)=1$, 证明 $\\displaystyle\\int_0^{1}\\left[f'(x)\\right]^{2}dx\\ge1$。",
+      "explanation": "因为 $\\int_0^{1}\\left[f'(x)-1\\right]^{2}dx\\ge0$, 即 $\\int_0^{1}\\left[f'(x)\\right]^{2}dx-2\\int_0^{1}f'(x)dx+\\int_0^{1}dx\\ge0$, 得 $\\int_0^{1}\\left[f'(x)\\right]^{2}dx\\ge2\\int_0^{1}f'(x)dx-1=2\\left[f(1)-f(0)\\right]-1=1$。"
+    },
+    {
+      "no": 28,
+      "type": "solve",
+      "q": "设 $f(x)$ 在区间 $[a,b]$ 上有二阶连续导数, $f''(x)\\le0\\ (a<b)$, 证明：$\\displaystyle\\int_a^{b}f(x)dx\\le(b-a)f\\left(\\dfrac{a+b}{2}\\right)$。",
+      "explanation": "对任意 $x\\in[a,b]$, 把 $f(x)$ 在 $x_0=\\dfrac{a+b}{2}$ 处展开：$f(x)=f\\left(\\dfrac{a+b}{2}\\right)+f'\\left(\\dfrac{a+b}{2}\\right)\\left(x-\\dfrac{a+b}{2}\\right)+\\dfrac{f''(\\xi)}{2}\\left(x-\\dfrac{a+b}{2}\\right)^{2}$。因 $f''(\\xi)\\le0$ 得 $f(x)\\le f\\left(\\dfrac{a+b}{2}\\right)+f'\\left(\\dfrac{a+b}{2}\\right)\\left(x-\\dfrac{a+b}{2}\\right)$。两边在 $[a,b]$ 上积分, 一次项积分为零, 故 $\\int_a^{b}f(x)dx\\le f\\left(\\dfrac{a+b}{2}\\right)(b-a)$。"
     }
   ]
 }
