@@ -3666,6 +3666,7 @@ function reportLabel(id){
 var answerLog = [];
 var logBaseline = null;
 var logSince = 0;
+var coachByQid = {};   /* 教练层派生视图，从 answerLog 重算；不得落盘 */
 var ANSWER_LOG_MAX = 5000;
 var REASONS = [
   { id: "concept", label: "概念不清" }, { id: "calc", label: "计算失误" },
@@ -4009,16 +4010,34 @@ function recordReviewResult(code, num, ok){
 }
 
 /* 追加一条判分事件。qid 是题目稳定 ID，日志因此不受 num 漂移影响。 */
-function appendAnswerLog(code, num, ok, qid){
+/* 教练层：三态判定（纯函数，回放与实时共用）。
+   independent=全程独立完成 / hinted=借 L1-L4 提示做对 / revealed=看了完整解答 /
+   failed=没做对。revealed 是吸收态：看过解答即锁定，隔天重做才算新会话。
+   老事件没有 coach 字段且 ok=true → independent（最宽容，不惩罚历史数据）。 */
+function deriveMode(e){
+  var c = (e && e.coach) || {};
+  if (c.r) return "revealed";
+  if (!e || !e.ok) return "failed";
+  if ((Number(c.h) || 0) > 0) return "hinted";
+  return "independent";
+}
+function appendAnswerLog(code, num, ok, qid, coach){
   if (!logSince) logSince = Date.now();
-  answerLog.push({ at: Date.now(), code: code, num: num, ok: !!ok, qid: qid || "" });
+  var e = { at: Date.now(), code: code, num: num, ok: !!ok, qid: qid || "" };
+  /* coach 是可选原始事实：h=提示级别(0-4)、r=是否看完整解答、
+     c=错因id、x=是否按纠正规则重做成功。老调用不传，行为完全不变。 */
+  if (coach && typeof coach === "object") {
+    e.coach = { h: Number(coach.h) || 0, r: !!coach.r, c: String(coach.c || ""), x: !!coach.x };
+  }
+  answerLog.push(e);
   if (answerLog.length > ANSWER_LOG_MAX) answerLog = answerLog.slice(-ANSWER_LOG_MAX);
 }
 
 /* 从基线重放日志。纯函数：不改任何全局状态，也不改基线对象。 */
 function replayAnswerLog(log, baseline){
   var bs = baseline || {};
-  var st = { reviewSchedule: {}, masteredAt: Object.assign({}, bs.masteredAt), dailyAcc: {} };
+  var st = { reviewSchedule: {}, masteredAt: Object.assign({}, bs.masteredAt), dailyAcc: {},
+             coachByQid: {} };   /* 教练层派生视图：按稳定 id 汇总每道题的作答性质，不落盘 */
   var srcR = bs.reviewSchedule || {};
   Object.keys(srcR).forEach(function(k){
     st.reviewSchedule[k] = Object.assign({}, srcR[k]);   /* 深拷一层，别改到基线 */
@@ -4031,6 +4050,16 @@ function replayAnswerLog(log, baseline){
   (Array.isArray(log) ? log : []).forEach(function(e){
     if (!e || !e.code || e.num == null) return;
     applyReviewEvent(st, e.code, Number(e.num), !!e.ok, Number(e.at) || 0);
+    /* 三态派生：按 qid（稳定）汇总，num 漂移也不影响。只记事实，不改复习状态。 */
+    if (e.qid) {
+      var mode = deriveMode(e);
+      var rec = st.coachByQid[e.qid] || { modes: [], last: null, at: 0 };
+      rec.modes.push(mode);
+      rec.last = mode;
+      var eat = Number(e.at) || 0;
+      if (eat > rec.at) rec.at = eat;
+      st.coachByQid[e.qid] = rec;
+    }
   });
   return st;
 }
@@ -9985,12 +10014,14 @@ function applyState(d) {
       reviewSchedule = replayed.reviewSchedule;
       masteredAt = replayed.masteredAt;
       dailyAcc = replayed.dailyAcc;
+      coachByQid = replayed.coachByQid;
     }
   } else {
     /* v3 旧存档没有日志：派生状态原样保留，用户记录一条不丢 */
     answerLog = [];
     logSince = 0;
     logBaseline = null;
+    coachByQid = {};
   }
   userAnswers = allAnswers[currentPaper];
   submitted = allSubmitted[currentPaper];
