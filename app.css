@@ -778,6 +778,11 @@ html[data-theme="dark"] .q-pending{background:rgba(245,196,90,.14); color:#E4C17
   color:#fff; background:var(--act); border:none;
 }
 .ch-again:active{opacity:.85}
+.ch-sim{
+  font-size:12px; line-height:1.7; color:var(--t1);
+  background:var(--surface2); border-radius:7px; padding:7px 9px; margin:4px 0 6px;
+}
+.ch-sim-opt{font-size:12px; line-height:1.7; color:var(--t2); padding:1px 0}
 .mst-lag span{text-decoration:underline; text-underline-offset:2px; cursor:pointer}
 .mst-lag span:active{opacity:.7}
 

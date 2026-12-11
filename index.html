@@ -4027,6 +4027,26 @@ function deriveMode(e){
    decideHint 只做决策，不生成内容；内容由 hintContent 按级别取。
    与现有 preHintHTML（答错后补救）互补：这里管"做之前/做的过程中"。 */
 function decideHint(state){
+  var res = decideHintStatic(state);
+  return adjustHintByHistory(res, state && state.history);
+}
+/* 第二层：历史画像微调。只影响"给到第几级"的节奏，不改变动作语义。
+   history 是【该考点】按时间的 mode 序列（independent/hinted/revealed/failed）。
+   规则（保守版，只做降速）：
+     近 3 次里 ≥2 次 revealed/failed → 这个考点还不稳，把提示级降一档慢慢走。
+   为什么不加速：加速要改界面文案与交互，留到陪伴壳阶段统一做。 */
+function adjustHintByHistory(res, history){
+  if (!res || res.action !== "hint") return res;
+  var h = Array.isArray(history) ? history : [];
+  var recent = h.slice(-3);
+  var rough = recent.filter(function(m){ return m === "revealed" || m === "failed"; }).length;
+  if (rough >= 2) {
+    var lv = Math.max(1, (Number(res.level) || 1) - 1);
+    return { action: "hint", level: lv, note: "slow", say: "这块我们慢慢来。" };
+  }
+  return res;
+}
+function decideHintStatic(state){
   var s = state || {};
   var lv = Number(s.hintLevel) || 0;       /* 已给到第几级 */
   var tries = Number(s.attempts) || 0;     /* 本题已尝试次数 */
@@ -4071,6 +4091,65 @@ function hintContent(q, atom, level){
     return "先别算。看题目问什么、给了什么条件，再说说你打算从哪下手？";
   }
   return "";
+}
+
+/* 难度代理（2026-12-11 补数据缺口）：
+   bank.json 里 0 道题带 diff 字段，而 L4「更简单的同类题」和错因映射都需要难度。
+   这是无标注时的最简近似，不是精确难度——只用于同考点内"相对排序"。
+   有 diff 字段时优先用它（将来题库补了难度就自动生效）。 */
+function difficultyScore(q){
+  if (!q) return 50;
+  if (q.diff != null && isFinite(Number(q.diff))) return Number(q.diff);
+  var stem = String(q.q || q.question || "");
+  var len = stem.length;
+  var opts = (q.options && typeof q.options === "object") ? Object.keys(q.options).length : 0;
+  var hard = /证明|讨论|求.{0,4}范围|最值|恒成立|至少|至多/.test(stem) ? 20 : 0;
+  return Math.min(100, len / 4 + opts * 3 + hard);
+}
+
+/* 同考点的更简单同类题（L4 用）：从 PAPERS 存量里筛，不依赖只有 6 个母题的 variant.js。
+   条件：同考点、同题型、不是本题、难度代理更低。按难度升序取第一道。
+   全表扫描按考点惰性建索引并缓存，避免每次点提示都遍历 8000+ 题。 */
+var _simIndexCache = null;
+function buildSimilarIndex(){
+  var idx = {};
+  if (typeof PAPERS === "undefined" || typeof atomOf !== "function") return idx;
+  Object.keys(PAPERS).forEach(function(code){
+    var p = PAPERS[code];
+    if (!p || p.hidden) return;
+    (p.questions || []).forEach(function(x){
+      var a = atomOf(code, x.num);
+      if (!a || a === "general") return;
+      (idx[a] = idx[a] || []).push({ code: code, num: x.num, type: x.type || "single",
+        ds: difficultyScore(x), q: x });
+    });
+  });
+  Object.keys(idx).forEach(function(a){
+    idx[a].sort(function(m, n){ return m.ds - n.ds; });
+  });
+  return idx;
+}
+function pickSimilarQuestion(atom, curType, exNum, curId){
+  if (!atom) return null;
+  if (!_simIndexCache) _simIndexCache = buildSimilarIndex();
+  var list = _simIndexCache[atom] || [];
+  /* 排除本题：优先用稳定 id 判断（跨卷同题号也不会误杀），没有 id 才退回 卷码+题号 */
+  function isSelf(it){
+    if (curId && it.q && it.q.id) return it.q.id === curId;
+    return it.code === currentPaper && it.num === exNum;
+  }
+  for (var i = 0; i < list.length; i++) {
+    var it = list[i];
+    if (isSelf(it)) continue;
+    if (curType && it.type !== curType) continue;                 /* 同题型优先 */
+    return it;
+  }
+  /* 没有同题型就退一步：只要同考点 */
+  for (var j = 0; j < list.length; j++) {
+    if (isSelf(list[j])) continue;
+    return list[j];
+  }
+  return null;
 }
 
 function appendAnswerLog(code, num, ok, qid, coach){
@@ -4425,7 +4504,8 @@ function coachAskHint(num){
   var box = document.getElementById("chb-" + num);
   if (!box) return;
 
-  var dec = decideHint({ hintLevel: prog.level, attempts: prog.attempts, stuckAt: prog.stuckAt });
+  var dec = decideHint({ hintLevel: prog.level, attempts: prog.attempts, stuckAt: prog.stuckAt,
+                          history: coachAtomHistory(atom) });
 
   /* 第一击：先问卡在哪，不给提示 */
   if (dec.action === "ask") {
@@ -4462,13 +4542,32 @@ function coachAskHint(num){
     return;
   }
 
-  /* 类似例题（L4）：给一道更简单的同考点题 */
+  /* 类似例题（L4）：真取一道更简单的同考点题展示，而不是只说一句 */
   if (dec.action === "example") {
     prog.level = 4;
     hintProgress[num] = prog;
     box.hidden = false;
-    box.innerHTML = '<div class="ch-tip">先看一道更简单的同类题，找找感觉：' +
-      (atom ? "（考的还是「" + escS(atomLabel(atom)) + "」）" : "") + '</div>' +
+    var similar = pickSimilarQuestion(atom, q.type, num, q.id);
+    if (!similar) {
+      /* 极端情况：这个考点下没有别的题（如解答题独苗）→ 老实说，不硬编一条 */
+      box.innerHTML = '<div class="ch-tip">这个考点下暂时找不到更简单的同类题。要不我们直接看本题的解析，或者先回去补「' +
+        escS(atom ? atomLabel(atom) : "基础") + '」的定义？</div>' +
+        '<button type="button" class="ch-again" data-coach-ask="' + num + '">还是看本题解析</button>';
+      return;
+    }
+    var sq = similar.q;
+    var optHtml = "";
+    if (sq.options && typeof sq.options === "object") {
+      optHtml = Object.keys(sq.options).sort().map(function(k){
+        return '<div class="ch-sim-opt"><b>' + escS(k) + '.</b> ' + escS(String(sq.options[k])) + '</div>';
+      }).join("");
+    }
+    box.innerHTML =
+      '<div class="ch-lv">第 4 级 · 一道更简单的同类题</div>' +
+      '<div class="ch-tip">考的还是「' + escS(atomLabel(atom)) + '」，先拿这道练手：</div>' +
+      '<div class="ch-sim">' + escS(String(sq.q || sq.question || "")) + '</div>' +
+      optHtml +
+      '<button type="button" class="ch-opt" data-coach-sim="' + similar.code + '|' + similar.num + '|' + num + '">看这道简单题的解析</button>' +
       '<button type="button" class="ch-again" data-coach-ask="' + num + '">回到本题，我自己再试</button>';
     return;
   }
@@ -4479,11 +4578,29 @@ function coachAskHint(num){
   hintProgress[num] = prog;
   var txt = hintContent(q, atom, lv);
   box.hidden = false;
-  box.innerHTML = '<div class="ch-lv">第 ' + lv + ' 级提示</div>' +
+  box.innerHTML = '<div class="ch-lv">第 ' + lv + ' 级提示' +
+      (dec.say ? ' · ' + escS(dec.say) : '') + '</div>' +
     '<div class="ch-tip">' + escS(txt) + '</div>' +
     '<div class="ch-q">够了吗？够就自己接着走。</div>' +
     (lv < 3 ? '<button type="button" class="ch-again" data-coach-ask="' + num + '">还不够，再给一点</button>' : '') +
     (lv >= 3 ? '<button type="button" class="ch-again" data-coach-ask="' + num + '">看完整解答</button>' : '');
+}
+
+/* 某考点的作答性质历史（按时间序）：从 coachByQid 反查该考点下所有题的 mode。
+   给 decideHint 的第二层微调用。O(题量) 一次点击，可接受，先不做缓存。 */
+function coachAtomHistory(atom){
+  if (!atom || typeof PAPERS === "undefined" || typeof atomOf !== "function") return [];
+  var out = [];
+  Object.keys(PAPERS).forEach(function(code){
+    var p = PAPERS[code];
+    if (!p || p.hidden) return;
+    (p.questions || []).forEach(function(x){
+      if (atomOf(code, x.num) !== atom) return;
+      var rec = coachByQid[x.id];
+      if (rec && rec.modes && rec.modes.length) out = out.concat(rec.modes);
+    });
+  });
+  return out;
 }
 
 /* 取当前卷里指定题号的题对象 */
@@ -4549,6 +4666,25 @@ document.addEventListener("click", function(ev){
   }
   var crv = ev.target.closest("[data-coach-reveal]");
   if (crv) { ev.preventDefault(); coachReveal(Number(crv.getAttribute("data-coach-reveal"))); return; }
+  /* L4 里点「看这道简单题的解析」：把那道题的解释就近展示，不动本题记录 */
+  var csim = ev.target.closest("[data-coach-sim]");
+  if (csim) {
+    ev.preventDefault();
+    var sp = String(csim.getAttribute("data-coach-sim") || "").split("|");
+    var sCode = sp[0], sNum = Number(sp[1]), backNum = Number(sp[2]);
+    var spPaper = PAPERS[sCode];
+    var sq = spPaper && (spPaper.questions || []).filter(function(x){ return x.num === sNum; })[0];
+    var box = document.getElementById("chb-" + backNum);
+    if (box && sq) {
+      var ansKey = String(sq.answer || "").trim();
+      box.innerHTML =
+        '<div class="ch-lv">简单题的解析</div>' +
+        '<div class="ch-tip">答案：' + escS(ansKey) + '</div>' +
+        '<div class="ch-sim">' + escS(String(sq.explanation || "这道题暂无解析。")) + '</div>' +
+        '<button type="button" class="ch-again" data-coach-ask="' + backNum + '">懂了，回本题自己再试</button>';
+    }
+    return;
+  }
 });
 
 /* ==================================================================
