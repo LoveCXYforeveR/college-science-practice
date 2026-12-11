@@ -55,10 +55,10 @@
     </div>
 
     <div class="home-stats">
-      <div class="hs-item"><div class="hs-num" id="hsDone">0</div><div class="hs-label">已做题</div></div>
-      <div class="hs-item"><div class="hs-num" id="hsAcc">—</div><div class="hs-label">正确率</div></div>
-      <div class="hs-item"><div class="hs-num" id="hsPending">0</div><div class="hs-label">待补答案</div></div>
-      <div class="hs-item"><div class="hs-num" id="hsPapers">0</div><div class="hs-label">题目总数</div></div>
+      <div class="hs-item" title="不看提示、不看答案自己做对的比例"><div class="hs-num" id="hsDone">—</div><div class="hs-label">独立率</div></div>
+      <div class="hs-item" title="跨天两次独立做对才算记住"><div class="hs-num" id="hsAcc">—</div><div class="hs-label">保持率</div></div>
+      <div class="hs-item" title="错过的题里，错了两次以上的占比"><div class="hs-num" id="hsPending">—</div><div class="hs-label">重复错率</div></div>
+      <div class="hs-item"><div class="hs-num" id="hsPapers">0</div><div class="hs-label">已做题</div></div>
     </div>
 
     <div class="save-bar" id="saveBar">
@@ -4882,6 +4882,62 @@ function coachMasteryOf(atom){
   return deriveCoachMastery(idx[atom] || []);
 }
 
+/* 教练问候：不摆题库，先说一句人话 + 上次停在哪（大纲 3.4 入口）。
+   按时间段换口吻；有昵称就带上，没有就只说时间。 */
+function coachGreeting(){
+  var h = new Date().getHours();
+  var hi = h < 6 ? "夜深了" : h < 12 ? "早上好" : h < 18 ? "下午好" : "晚上好";
+  var name = (typeof nickname === "string" && nickname) ? nickname : "";
+  if (name) hi += "，" + name;
+  var last = null;
+  for (var i = answerLog.length - 1; i >= 0; i--) {
+    var e = answerLog[i];
+    if (e && e.code && e.num != null) { last = e; break; }
+  }
+  var where = "", code = "", num = 0;
+  if (last && typeof atomOf === "function") {
+    var atom = atomOf(last.code, last.num);
+    if (atom && atom !== "general") where = atomLabel(atom);
+    code = last.code; num = Number(last.num);
+  }
+  return { hello: hi, where: where, code: code, num: num };
+}
+
+/* 报告三指标（大纲 3.4）：独立率 / 保持率 / 重复错误率。
+   全部从 answerLog 与考点索引现算，不新增落盘字段。 */
+function coachReportStats(){
+  var total = 0, indep = 0;
+  (answerLog || []).forEach(function(e){
+    if (!e || !e.code) return;
+    total++;
+    if (deriveMode(e) === "independent") indep++;
+  });
+  /* 保持率：已有作答性质的考点里，有多少到了「跨天独立过」 */
+  var known = 0, tracked = 0;
+  try {
+    var idx = coachEventsByAtom();
+    Object.keys(idx).forEach(function(a){
+      tracked++;
+      if (deriveCoachMastery(idx[a]).level === "known") known++;
+    });
+  } catch (e) {}
+  /* 重复错误率：错过的题里，有多少错了两次以上 */
+  var wrongTimes = {};
+  (answerLog || []).forEach(function(e){
+    if (!e || !e.code || e.ok) return;
+    var k = e.qid || (e.code + "-" + Number(e.num));
+    wrongTimes[k] = (wrongTimes[k] || 0) + 1;
+  });
+  var wrongKeys = Object.keys(wrongTimes);
+  var repeat = wrongKeys.filter(function(k){ return wrongTimes[k] >= 2; }).length;
+  return {
+    judged: total,
+    indepRate: total ? Math.round(indep / total * 100) : null,
+    keepRate: tracked ? Math.round(known / tracked * 100) : null,
+    repeatRate: wrongKeys.length ? Math.round(repeat / wrongKeys.length * 100) : null
+  };
+}
+
 /* 冲突取更低档：自评与算法冲突时用更保守的那个（大纲 3.2 ③）。
    顺序 unknown < shaky < known；取 index 更小的。 */
 var MASTERY_RANK = { "unknown": 0, "shaky": 1, "known": 2 };
@@ -6928,8 +6984,13 @@ function clampGoal(v) {
   return (isFinite(v) && v >= 1 && v <= 100) ? v : 10;
 }
 function applyProfile() {
+  /* 教练问候：一句话 + 上次停在哪。不再只是「你好，昵称」。 */
+  var g = (typeof coachGreeting === "function")
+    ? coachGreeting() : { hello: nickname ? ("你好，" + nickname) : "", where: "" };
   var hello = document.getElementById("homeHello");
-  if (hello) hello.textContent = nickname ? ("你好，" + nickname) : "";
+  if (hello) hello.textContent = g.hello;
+  /* 副标题由 renderHome 统一写（含题数口径），这里不覆盖，避免把数字冲掉 */
+  if (typeof renderHome === "function") { try { renderHome(); } catch (e) {} }
   var goalText = document.getElementById("hsmGoalText");
   if (goalText) goalText.textContent = "今日 " + dailyGoal + " 题";
   var sub = document.getElementById("homeSmartSub");
@@ -7127,10 +7188,12 @@ function renderHome() {
   }
   var bankCount = codes.filter(function(c){ return PAPERS[c] && PAPERS[c].bank; }).length;
   var paperCount = codes.length - bankCount;
-  setText("hsDone", done);
-  setText("hsAcc", judged ? acc + "%" : "—");
-  setText("hsPending", pending);
-  setText("hsPapers", totalQ);
+  /* 报告三指标：独立率 / 保持率 / 重复错率 + 已做题（大纲：不强调做了多少题） */
+  var cs = (typeof coachReportStats === "function") ? coachReportStats() : {};
+  setText("hsDone", cs.indepRate == null ? "—" : cs.indepRate + "%");
+  setText("hsAcc", cs.keepRate == null ? "—" : cs.keepRate + "%");
+  setText("hsPending", cs.repeatRate == null ? "—" : cs.repeatRate + "%");
+  setText("hsPapers", done);
 
   var cp = PAPERS[currentPaper];
   var curDone = cp ? Object.keys(allAnswers[currentPaper] || {}).length : 0;
@@ -7144,7 +7207,13 @@ function renderHome() {
     ? ("本周 " + wk.done + " 题 · 正确率 " + (wk.accuracy === null ? "—" : wk.accuracy + "%") + " · 打卡 " + wk.days + " 天")
     : (weeklyReports.length ? ("上周小结已生成 · 本周还没开练") : "每周自动小结 · 可导出图片"));
   renderReviewStrip();
-  setText("homeSub", paperCount + " 套卷 + " + bankCount + " 个知识点 · " + totalQ + " 道题" + (pending ? " · " + pending + " 道待补答案" : "") + (done ? " · 已做 " + done + " 道" : ""));
+  /* 「上次停在哪」放在最前，但题数口径必须保留（曾经报告 8012 / 首页 8065 的教训） */
+  var greetWhere = "";
+  try {
+    var gg = (typeof coachGreeting === "function") ? coachGreeting() : null;
+    if (gg && gg.where) greetWhere = "上次在「" + gg.where + "」停下了 · ";
+  } catch (e) {}
+  setText("homeSub", greetWhere + paperCount + " 套卷 + " + bankCount + " 个知识点 · " + totalQ + " 道题" + (pending ? " · " + pending + " 道待补答案" : "") + (done ? " · 已做 " + done + " 道" : ""));
   renderHomeSubjects();
   renderTodayCard();
   updateSaveBar();
