@@ -4275,6 +4275,19 @@ function appendAnswerLog(code, num, ok, qid, coach){
   }
   answerLog.push(e);
   if (answerLog.length > ANSWER_LOG_MAX) answerLog = answerLog.slice(-ANSWER_LOG_MAX);
+  /* 同步增量更新派生视图：coachByQid 平时只在启动重放时填充，
+     不在这里跟一手的话，用户刚做完题看到的掌握度/召回还是旧数据。
+     增量追加与 replayAnswerLog 全量重算结果一致。 */
+  var ck = e.qid || (code + "-" + Number(num));
+  if (ck) {
+    var cm = deriveMode(e);
+    var rec = coachByQid[ck] || { modes: [], events: [], last: null, at: 0 };
+    rec.modes.push(cm);
+    rec.events.push({ m: cm, at: e.at });
+    rec.last = cm;
+    if (e.at > rec.at) rec.at = e.at;
+    coachByQid[ck] = rec;
+  }
   _coachEventsCache = null;   /* 有新作答，考点索引失效，下次查询重建 */
 }
 

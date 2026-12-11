@@ -140,7 +140,24 @@ setTimeout(() => {
       ok(/停下了|接着看看|好/.test(src), "是陪伴式措辞", src);
     }
 
-    console.log("\n=== 6. 空数据不崩 ===");
+    console.log("\n=== 6. 实时增量 == 启动重放（防分叉） ===");
+    {
+      w.eval("answerLog=[]; coachByQid={}; _coachEventsCache=null");
+      const cases = [
+        ['"A"', '1', 'true', '{h:0,r:false}'],
+        ['"A"', '2', 'true', '{h:2,r:false}'],
+        ['"A"', '3', 'true', '{h:0,r:true}'],
+        ['"A"', '1', 'false', '{h:0,r:false}'],
+        ['"B"', '1', 'true', '{}']
+      ];
+      cases.forEach(c => w.eval("appendAnswerLog(" + c[0] + "," + c[1] + "," + c[2] + ',"",' + c[3] + ")"));
+      const live = w.eval("JSON.stringify(coachByQid)");
+      const replayed = w.eval("JSON.stringify(replayAnswerLog(answerLog, {}).coachByQid)");
+      ok(live === replayed, "增量更新与全量重放逐字段一致", { live: live.slice(0, 80), replayed: replayed.slice(0, 80) });
+      ok(w.eval("Object.keys(coachByQid).length") > 0, "刚做完题派生视图立刻有数据（不用等重启）");
+    }
+
+    console.log("\n=== 7. 空数据不崩 ===");
     {
       w.eval("answerLog=[]");
       const s = JSON.parse(w.eval("JSON.stringify(coachReportStats())"));
