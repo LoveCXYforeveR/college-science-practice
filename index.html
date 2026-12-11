@@ -4152,6 +4152,7 @@ function pickSimilarQuestion(atom, curType, exNum, curId){
   return null;
 }
 
+/* 追加一条判分事件。qid 是题目稳定 ID，日志因此不受 num 漂移影响。 */
 function appendAnswerLog(code, num, ok, qid, coach){
   if (!logSince) logSince = Date.now();
   var e = { at: Date.now(), code: code, num: num, ok: !!ok, qid: qid || "" };
@@ -4162,6 +4163,7 @@ function appendAnswerLog(code, num, ok, qid, coach){
   }
   answerLog.push(e);
   if (answerLog.length > ANSWER_LOG_MAX) answerLog = answerLog.slice(-ANSWER_LOG_MAX);
+  _coachEventsCache = null;   /* 有新作答，考点索引失效，下次查询重建 */
 }
 
 /* 从基线重放日志。纯函数：不改任何全局状态，也不改基线对象。 */
@@ -4181,13 +4183,15 @@ function replayAnswerLog(log, baseline){
   (Array.isArray(log) ? log : []).forEach(function(e){
     if (!e || !e.code || e.num == null) return;
     applyReviewEvent(st, e.code, Number(e.num), !!e.ok, Number(e.at) || 0);
-    /* 三态派生：按 qid（稳定）汇总，num 漂移也不影响。只记事实，不改复习状态。 */
+    /* 三态派生：按 qid（稳定）汇总，num 漂移也不影响。只记事实，不改复习状态。
+       modes 保留兼容旧视图；events 带时间，供掌握度的「跨天两次独立」判定用。 */
     if (e.qid) {
       var mode = deriveMode(e);
-      var rec = st.coachByQid[e.qid] || { modes: [], last: null, at: 0 };
-      rec.modes.push(mode);
-      rec.last = mode;
       var eat = Number(e.at) || 0;
+      var rec = st.coachByQid[e.qid] || { modes: [], events: [], last: null, at: 0 };
+      rec.modes.push(mode);
+      rec.events.push({ m: mode, at: eat });
+      rec.last = mode;
       if (eat > rec.at) rec.at = eat;
       st.coachByQid[e.qid] = rec;
     }
@@ -4586,6 +4590,54 @@ function coachAskHint(num){
     (lv >= 3 ? '<button type="button" class="ch-again" data-coach-ask="' + num + '">看完整解答</button>' : '');
 }
 
+/* 教练层掌握度：只读作答性质历史，算客观档位（known/shaky/unknown）。
+   与自评 solMastery 并列，不覆盖；冲突时由 effectiveMastery 取更低者。
+   规则（大纲 3.2 ③）：
+     跨天两次 independent → known（当天连对只到 shaky，防短时记忆冒充掌握）
+     一次 independent 或 hinted → 至少 shaky
+     revealed / failed → 打回 unknown
+   events 形如 [{m:"independent"|"hinted"|"revealed"|"failed", at:时间戳}]，按时间升序。 */
+function deriveCoachMastery(events){
+  var list = (Array.isArray(events) ? events : [])
+    .filter(function(x){ return x && typeof x === "object"; })   /* 容错：null/非对象直接丢 */
+    .sort(function(a, b){
+      return (Number(a.at) || 0) - (Number(b.at) || 0);
+    });
+  var level = "unknown";
+  var indepDays = {};        /* 独立做对发生在哪些天（去重），用于跨天判定 */
+  var lastIndep = 0;         /* 上一次独立做对的时间戳 */
+  var lastMode = null;
+  for (var i = 0; i < list.length; i++) {
+    var m = list[i] && list[i].m;
+    var at = Number(list[i] && list[i].at) || 0;
+    lastMode = m;
+    if (m === "revealed" || m === "failed") {
+      level = "unknown";
+      indepDays = {};
+      lastIndep = 0;
+    } else if (m === "hinted") {
+      if (level === "unknown") level = "shaky";
+      else if (level === "known") level = "shaky";   /* 需要提示 = 退档 */
+      indepDays = {};                                 /* 提示打断"连续独立"链 */
+      lastIndep = 0;
+    } else if (m === "independent") {
+      var dk = dayKeyOf(at);
+      indepDays[dk] = true;
+      lastIndep = at;
+      var days = Object.keys(indepDays).length;
+      if (days >= 2) level = "known";                 /* 跨天两次独立 → known */
+      else if (level === "unknown") level = "shaky";
+    }
+  }
+  return { level: level, indepDays: Object.keys(indepDays).length,
+           lastIndep: lastIndep, lastMode: lastMode };
+}
+/* 时间戳 → 本地日期键（YYYY-M-D），与项目既有 dayKey 口径一致 */
+function dayKeyOf(t){
+  var d = new Date(Number(t) || 0);
+  return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+}
+
 /* 某考点的作答性质历史（按时间序）：从 coachByQid 反查该考点下所有题的 mode。
    给 decideHint 的第二层微调用。O(题量) 一次点击，可接受，先不做缓存。 */
 function coachAtomHistory(atom){
@@ -4601,6 +4653,48 @@ function coachAtomHistory(atom){
     });
   });
   return out;
+}
+
+/* 考点 → events 索引（惰性构建 + 缓存）。
+   151 个考点逐个全库扫描是 120 万次循环，必须一次建索引再查表。
+   作答后由 appendAnswerLog 置空缓存，保证下次读到最新。 */
+var _coachEventsCache = null;
+function coachEventsByAtom(){
+  if (_coachEventsCache) return _coachEventsCache;
+  var idx = {};
+  if (typeof PAPERS !== "undefined" && typeof atomOf === "function") {
+    Object.keys(PAPERS).forEach(function(code){
+      var p = PAPERS[code];
+      if (!p || p.hidden) return;
+      (p.questions || []).forEach(function(x){
+        var a = atomOf(code, x.num);
+        if (!a || a === "general") return;
+        var rec = coachByQid[x.id];
+        if (rec && rec.events && rec.events.length) {
+          (idx[a] = idx[a] || []).push.apply(idx[a], rec.events);
+        }
+      });
+    });
+  }
+  _coachEventsCache = idx;
+  return idx;
+}
+/* 某考点的教练层掌握度：查索引后交给 deriveCoachMastery */
+function coachMasteryOf(atom){
+  if (!atom) return { level: "unknown", indepDays: 0, lastIndep: 0, lastMode: null };
+  var idx = coachEventsByAtom();
+  return deriveCoachMastery(idx[atom] || []);
+}
+
+/* 冲突取更低档：自评与算法冲突时用更保守的那个（大纲 3.2 ③）。
+   顺序 unknown < shaky < known；取 index 更小的。 */
+var MASTERY_RANK = { "unknown": 0, "shaky": 1, "known": 2 };
+function effectiveMastery(selfRated, coachLevel){
+  var a = MASTERY_RANK[selfRated];
+  var b = MASTERY_RANK[coachLevel];
+  if (a == null) return coachLevel || "unknown";
+  if (b == null) return selfRated;
+  return a <= b ? selfRated : coachLevel;
 }
 
 /* 取当前卷里指定题号的题对象 */
@@ -5238,7 +5332,13 @@ function masteryData(subject){
     });
   }
   return Object.keys(map).map(function(k){
-    var v = map[k]; v.acc = v.judged ? v.right / v.judged : null; return v;
+    var v = map[k];
+    v.acc = v.judged ? v.right / v.judged : null;
+    /* 教练层：附带客观档位（跨天两次独立才算会），不替换 acc、不改旧字段。
+       界面可选择显示它，与正确率并列，而不是覆盖。 */
+    var cm = (typeof coachMasteryOf === "function") ? coachMasteryOf(k) : null;
+    if (cm) { v.coachLevel = cm.level; v.coachDays = cm.indepDays; }
+    return v;
   }).sort(function(a, b){
     var x = a.acc === null ? 2 : a.acc, y = b.acc === null ? 2 : b.acc;
     return x - y || b.judged - a.judged;
@@ -5353,9 +5453,14 @@ function renderMasteryView(){
           return '<span data-pre-go="' + escS(e.source) + '">' + escS(atomLabel(e.source)) + '</span>';
         }).join("、") + (lag.length > 2 ? ' 等 ' + lag.length + ' 个' : '') + '</div>'
       : "";
+    /* 教练层判定：只在有作答性质记录时出现，语气是陪伴不是审判 */
+    var coachTag = "";
+    if (x.coachLevel === "known") coachTag = ' · <span class="mst-coach mst-coach--ok">跨天独立过</span>';
+    else if (x.coachLevel === "shaky" && (x.coachDays || 0) === 1) coachTag = ' · <span class="mst-coach">独立过一次，明天再看</span>';
+    else if (x.coachLevel === "unknown" && x.judged) coachTag = ' · <span class="mst-coach mst-coach--warn">还没独立做对过</span>';
     return '<div class="mst-row" data-atom="' + escS(x.id) + '">' + ringSVG(acc, 40, color) +
       '<div class="mst-tx"><b>' + escS(x.name) + '</b><small>' +
-      (x.judged ? (x.right + " / " + x.judged + " 题判对") : "未作答") + ' · 共 ' + x.total + ' 题' + (x.uploaded ? ' · 含上传' : '') + ' · 点此开练</small>' +
+      (x.judged ? (x.right + " / " + x.judged + " 题判对") : "未作答") + ' · 共 ' + x.total + ' 题' + (x.uploaded ? ' · 含上传' : '') + coachTag + ' · 点此开练</small>' +
       '<div class="mst-bar"><i style="width:' + acc + '%;background:' + color + '"></i></div>' +
       lagHTML + '</div></div>';
   }).join("") : '<div class="snap-empty">这个学科还没有考点数据</div>';
