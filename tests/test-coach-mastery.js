@@ -20,7 +20,9 @@ function slice(a, b) {
 
 const SRC = [
   slice("function deriveCoachMastery(events){", "/* 考点 → events 索引"),
-  slice("var MASTERY_RANK = {", "/* 取当前卷里指定题号的题对象 */")
+  slice("var MASTERY_RANK = {", "/* 取当前卷里指定题号的题对象 */"),
+  /* 解答题自评并入（缺口二）：需要 SOLUTIONS + solMastery */
+  "var SOLUTIONS = []; var solMastery = {};"
 ].join("\n");
 
 let pass = 0, fail = 0;
@@ -149,6 +151,50 @@ console.log("\n=== 8. 纯函数性（不改入参） ===");
   const before = JSON.stringify(ev);
   M(ev);
   ok(JSON.stringify(ev) === before, "不修改入参数组（内部先拷贝再排序）");
+}
+
+console.log("\n=== 9. 解答题自评并入 selfRatedOfAtom（缺口二） ===");
+{
+  const S = ctx.selfRatedOfAtom;
+  ctx.SOLUTIONS = [
+    { id: "s1", atom: "a1" },
+    { id: "s2", atom: "a1" },
+    { id: "s3", atom: "b1" }
+  ];
+  ctx.solMastery = { s1: "known", s2: "shaky", s3: "known" };
+  ok(S("a1") === "shaky", "同考点多道解答题 → 取最保守的一档", S("a1"));
+  ok(S("b1") === "known", "另一考点独立取值");
+  ok(S("nope") === "", "无解答题的考点 → 空（不参与取低）");
+  ctx.solMastery = {};
+  ok(S("a1") === "", "都没自评 → 空");
+  ok(S(null) === "", "atom 为空 → 空，不崩");
+  ctx.SOLUTIONS = [];
+  ok(S("a1") === "", "无解答题数据 → 空，不崩");
+}
+
+console.log("\n=== 10. 冲突取低端到端（缺口一：真的接线） ===");
+{
+  const E = ctx.effectiveMastery;
+  /* 模拟 masteryData 里的组合：算法 shaky + 自评 known → 最终必须 shaky */
+  const cases = [
+    ["known", "shaky", "shaky", "自评 known 被算法压低"],
+    ["shaky", "known", "shaky", "算法 known 被自评压低"],
+    ["known", "unknown", "unknown", "看答案后即使自评 known 也压到 unknown"],
+    ["unknown", "shaky", "unknown", "自评 unknown 不被抬高"],
+    ["", "shaky", "shaky", "只有算法档时用它"]
+  ];
+  cases.forEach(function(c){
+    ok(E(c[0], c[1]) === c[2], c[3] + " → " + c[2], E(c[0], c[1]));
+  });
+}
+
+console.log("\n=== 11. 解答题自评与算法档取低（完整链路） ===");
+{
+  const E = ctx.effectiveMastery;
+  /* 解答题自评 weak + 算法 raw 强 → 取弱 */
+  ok(E("unknown", "known") === "unknown", "解答题自评 unknown 压住算法 known");
+  /* 解答题自评强 + 算法 raw 弱 → 取弱 */
+  ok(E("known", "shaky") === "shaky", "算法 shaky 压住自评 known");
 }
 
 console.log("\n" + (fail === 0 ? "✓ 全部通过（" + pass + " 项）" : "✗ 有 " + fail + " 项失败"));

@@ -4697,6 +4697,25 @@ function effectiveMastery(selfRated, coachLevel){
   return a <= b ? selfRated : coachLevel;
 }
 
+/* 某考点下用户的自评档（解答题 solMastery，取最保守的一个）。
+   解答题不写 answerLog，所以教练层算不出客观档——它的自评必须靠这里并入，
+   否则 48 道解答题的「冲突取低」根本不生效（大纲 ③ 缺口二）。 */
+function selfRatedOfAtom(atom){
+  if (!atom) return "";
+  var bank = (typeof SOLUTIONS !== "undefined") ? SOLUTIONS
+           : (typeof solutions !== "undefined") ? solutions : null;
+  if (!Array.isArray(bank)) return "";
+  var worst = "";   /* 空 = 没自评过 */
+  var rank = MASTERY_RANK;
+  bank.forEach(function(s){
+    if (!s || s.atom !== atom) return;
+    var m = solMastery[s.id];
+    if (!m) return;
+    if (worst === "" || rank[m] < rank[worst]) worst = m;
+  });
+  return worst;
+}
+
 /* 取当前卷里指定题号的题对象 */
 function curQuestionOf(num){
   var p = PAPERS[currentPaper];
@@ -5334,10 +5353,18 @@ function masteryData(subject){
   return Object.keys(map).map(function(k){
     var v = map[k];
     v.acc = v.judged ? v.right / v.judged : null;
-    /* 教练层：附带客观档位（跨天两次独立才算会），不替换 acc、不改旧字段。
-       界面可选择显示它，与正确率并列，而不是覆盖。 */
+    /* 教练层：客观档位（跨天两次独立才算会）与用户自评冲突时取更低档。
+       coachRaw 保留算法原始判定，coachLevel 是「冲突取低」后的最终显示档。
+       acc 与旧字段一律不改——两个口径并列，不是互相覆盖。 */
     var cm = (typeof coachMasteryOf === "function") ? coachMasteryOf(k) : null;
-    if (cm) { v.coachLevel = cm.level; v.coachDays = cm.indepDays; }
+    if (cm) {
+      var self = selfRatedOfAtom(k);
+      v.coachRaw = cm.level;
+      v.coachSelf = self;
+      v.coachLevel = (typeof effectiveMastery === "function")
+        ? effectiveMastery(self, cm.level) : cm.level;
+      v.coachDays = cm.indepDays;
+    }
     return v;
   }).sort(function(a, b){
     var x = a.acc === null ? 2 : a.acc, y = b.acc === null ? 2 : b.acc;
@@ -5351,6 +5378,15 @@ function ringSVG(pct, size, color){
     '<circle cx="' + size/2 + '" cy="' + size/2 + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="' +
     (c * pct / 100).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 ' + size/2 + ' ' + size/2 + ')"/>' +
     '<text x="' + size/2 + '" y="' + (size/2 + 3.5) + '" text-anchor="middle" font-size="10" fill="var(--t2)" font-variant-numeric="tabular-nums">' + pct + '</text></svg>';
+}
+/* 掌握度行的教练判定标签（按考点主列表和知识域子列表共用）。
+   语气是陪伴不是审判：说「还没独立做对过」，不说「你没掌握」。 */
+function coachTagHTML(x){
+  if (!x) return "";
+  if (x.coachLevel === "known") return ' · <span class="mst-coach mst-coach--ok">跨天独立过</span>';
+  if (x.coachLevel === "shaky" && (x.coachDays || 0) === 1) return ' · <span class="mst-coach">独立过一次，明天再看</span>';
+  if (x.coachLevel === "unknown" && x.judged) return ' · <span class="mst-coach mst-coach--warn">还没独立做对过</span>';
+  return "";
 }
 function renderMasteryView(){
   var box = document.getElementById("mstList"), ov = document.getElementById("mstOverview");
@@ -5407,7 +5443,8 @@ function renderMasteryView(){
         var c2 = x.acc === null ? "var(--t3)" : (acc < 50 ? "#D85A30" : (acc < 80 ? "#BA7517" : "#1D9E75"));
         return '<div class="mst-row mst-row--sub" data-atom="' + escS(x.id) + '">' + ringSVG(acc, 32, c2) +
           '<div class="mst-tx"><b>' + escS(x.name) + '</b><small>' +
-          (x.judged ? (x.right + " / " + x.judged + " 题判对") : "未作答") + " · 共 " + x.total + " 题</small></div></div>";
+          (x.judged ? (x.right + " / " + x.judged + " 题判对") : "未作答") + " · 共 " + x.total + " 题" +
+          coachTagHTML(x) + "</small></div></div>";
       }).join("") : "";
       return '<div class="mst-dom">' +
         '<div class="mst-dom-h" data-dom="' + escS(d) + '">' + ringSVG(p, 44, col) +
@@ -5453,11 +5490,7 @@ function renderMasteryView(){
           return '<span data-pre-go="' + escS(e.source) + '">' + escS(atomLabel(e.source)) + '</span>';
         }).join("、") + (lag.length > 2 ? ' 等 ' + lag.length + ' 个' : '') + '</div>'
       : "";
-    /* 教练层判定：只在有作答性质记录时出现，语气是陪伴不是审判 */
-    var coachTag = "";
-    if (x.coachLevel === "known") coachTag = ' · <span class="mst-coach mst-coach--ok">跨天独立过</span>';
-    else if (x.coachLevel === "shaky" && (x.coachDays || 0) === 1) coachTag = ' · <span class="mst-coach">独立过一次，明天再看</span>';
-    else if (x.coachLevel === "unknown" && x.judged) coachTag = ' · <span class="mst-coach mst-coach--warn">还没独立做对过</span>';
+    var coachTag = coachTagHTML(x);
     return '<div class="mst-row" data-atom="' + escS(x.id) + '">' + ringSVG(acc, 40, color) +
       '<div class="mst-tx"><b>' + escS(x.name) + '</b><small>' +
       (x.judged ? (x.right + " / " + x.judged + " 题判对") : "未作答") + ' · 共 ' + x.total + ' 题' + (x.uploaded ? ' · 含上传' : '') + coachTag + ' · 点此开练</small>' +
@@ -5781,10 +5814,10 @@ function renderProfileView(){
   h += '<div class="pf-top">' + profRing(p.accuracy === null ? 0 : p.accuracy, 78, "var(--act)") +
     '<div class="pf-top-tx"><b>' + (p.accuracy === null ? "还没开始" : (p.accuracy + "% 的正确率")) + '</b>' +
     '<span>已做 ' + p.done + ' 题 · 已判分 ' + p.judged + ' 题 · 还剩 ' + notDone + ' 题没碰</span>' +
-    '<span>连对两次自动认定「已攻克」的错题：' + p.mastered + ' 道</span></div></div>';
+    '<span>连对两次（判分口径，不看是否跨天）：' + p.mastered + ' 道 · 真正掌握另见掌握度页「跨天独立过」</span></div></div>';
   h += '<div class="pf-bars">' +
     '<div class="pf-bar"><i style="width:' + (p.done / p.total * 100).toFixed(1) + '%;background:var(--act)"></i><span>已做 ' + (p.done / p.total * 100).toFixed(0) + '%</span></div>' +
-    '<div class="pf-bar"><i style="width:' + (p.mastered / p.total * 100).toFixed(1) + '%;background:var(--ok)"></i><span>已攻克 ' + (p.mastered / p.total * 100).toFixed(0) + '%</span></div>' +
+    '<div class="pf-bar"><i style="width:' + (p.mastered / p.total * 100).toFixed(1) + '%;background:var(--ok)"></i><span>连对两次 ' + (p.mastered / p.total * 100).toFixed(0) + '%</span></div>' +
     '</div></div>';
   /* 学科 */
   h += '<div class="wk-card"><div class="wk-head"><b>各科进度</b><span>做题 / 正确率 / 已攻克</span></div><div class="pf-rows">';
