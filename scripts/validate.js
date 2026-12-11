@@ -27,7 +27,9 @@ const QIDS = require("./lib/question-ids.js");
 /* 题目允许的字段，多一个都不行。
    改这个清单要同时想清楚：加进去的字段，页面里谁在读？
    如果没人读，那它现在只是噪音，以后就是谜。 */
-const Q_KEYS = ["type", "q", "options", "answer", "explanation", "id", "src"];
+/* disabled: OCR 碎片题标记（题干是解析/答案键，不可作答）。只标记不删除——
+   题号是作答记录的锚；页面 buildBankPapers 与 bank-count.js 两侧都按它过滤展示与计数。 */
+const Q_KEYS = ["type", "q", "options", "answer", "explanation", "id", "src", "disabled"];
 /* 卷允许的字段 */
 const PAPER_KEYS = ["id", "name", "desc", "questions"];
 

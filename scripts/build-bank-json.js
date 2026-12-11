@@ -90,6 +90,20 @@ if (Array.isArray(ctx.BANK_FIXES) && ctx.BANK_FIXES.length) {
   })));
   console.log("  应用 fixes: " + applied + " / " + ctx.BANK_FIXES.length + " 条");
 }
+/* OCR 碎片题只标记、不删除：题号是 answerLog / reviewSchedule / masteryData
+ * 的锚，物理删题会让几年积累的作答记录串到别的题上。
+ * 清单来自 _szu_ocr/szu_碎片清单.md（44 条，其中 42 条在 bank.json 内）。
+ * 标记后两侧统一按 disabled 字段过滤：本页 buildBankPapers + scripts/lib/bank-count.js。 */
+const disabledPath = path.join(ROOT, "bank_disabled.json");
+if (fs.existsSync(disabledPath)) {
+  const disabled = JSON.parse(fs.readFileSync(disabledPath, "utf8"));
+  const idSet = new Set(Array.isArray(disabled) ? disabled : (disabled.ids || []));
+  let marked = 0;
+  Object.keys(MERGED).forEach(s => (MERGED[s] || []).forEach(c => (c.questions || []).forEach(q => {
+    if (q && idSet.has(q.id)) { q.disabled = true; marked++; }
+  })));
+  console.log("  标记 disabled（OCR 碎片）: " + marked + " / " + idSet.size + " 条");
+}
 if (ids.conflicts.length) {
   console.error("题目 ID 冲突（" + ids.conflicts.length + " 处）：");
   ids.conflicts.slice(0, 10).forEach(function (c) {

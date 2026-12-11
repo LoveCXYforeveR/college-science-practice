@@ -705,7 +705,7 @@ function ensureBank(cb) {
      以前这里只有前两个文件，导致兜底路径（含单文件版）少 710 道 pack/SZU 题。 */
   function byScript() {
     var files = ["bank.js", "bank_extra.js", "bank_extra_pack.js",
-                 "bank_extra_szu.js", "bank_fixes.js"], i = 0, failed = 0;
+                 "bank_extra_szu.js", "bank_fixes.js", "bank_disabled.js"], i = 0, failed = 0;
     (function next() {
       if (i >= files.length) {
         /* 两个都失败 = 题库真没加载上。以前一律当成 finish()，
@@ -863,6 +863,10 @@ function buildBankPapers() {
         }
         return { q: q, num: i + 1, key: qkey(q.q) };
       }).filter(function(o){
+        /* OCR 碎片题只过滤展示：题号在 map 时已固定为 num=i+1，不动历史记录。
+           disabled 字段由 build-bank-json.js 按 bank_disabled.json 烘进 bank.json；
+           单文件兜底路径（bank.js 无此字段）在下方按 id 集合再兜一次。 */
+        if (o.q && (o.q.disabled || (typeof BANK_DISABLED_SET !== "undefined" && BANK_DISABLED_SET[o.q.id]))) return false;
         if (o.key.length <= 8) return true;      /* 题干过短不做去重，避免误杀 */
         if (seenQ[o.key]) return false;
         seenQ[o.key] = true;

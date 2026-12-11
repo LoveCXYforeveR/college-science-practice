@@ -25,7 +25,7 @@ html = html.replace(/<script\s+src="([^"]+)"([^>]*)><\/script>/g, (m, src, attrs
   if (src === "papers_extra.js") {
     // 顺序与 scripts/build-bank-json.js 的 sources 一致：bank → extra → pack → szu → fixes。
     // 以前只内联前两个，单文件版因此少 710 道题（pack 580 + SZU 130）。
-    ["bank.js", "bank_extra.js", "bank_extra_pack.js", "bank_extra_szu.js", "bank_fixes.js"].forEach(function(f){
+    ["bank.js", "bank_extra.js", "bank_extra_pack.js", "bank_extra_szu.js", "bank_fixes.js", "bank_disabled.js"].forEach(function(f){
       var bp = path.join(DIR, f);
       if (!fs.existsSync(bp)) return;
       var bc = fs.readFileSync(bp, "utf8").replace(/<\/script/gi, "<\\/script");

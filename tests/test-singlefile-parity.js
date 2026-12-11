@@ -48,7 +48,8 @@ try {
    bank_fixes.js 在构建端是单独一步（fixesPath），但兜底路径必须自己也应用一次，
    否则单文件版看到的还是没修过的选项 —— 所以它必须排在最后。 */
 const expectList = buildList.concat(
-  fs.existsSync(path.join(ROOT, "bank_fixes.js")) ? ["bank_fixes.js"] : []
+  fs.existsSync(path.join(ROOT, "bank_fixes.js")) ? ["bank_fixes.js"] : [],
+  fs.existsSync(path.join(ROOT, "bank_disabled.js")) ? ["bank_disabled.js"] : []
 );
 ok(JSON.stringify(byList) === JSON.stringify(expectList),
    "页面兜底清单 == 构建 sources + fixes（顺序也一致）", { byList, expectList });

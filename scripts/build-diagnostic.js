@@ -88,6 +88,8 @@ function collect() {
     if (!sp) return;
     const q = byCode[sp.code] && byCode[sp.code][sp.num];
     if (!q) return;
+    /* OCR 碎片题（题干是解析/答案键）不能当诊断题：它与 disabled 过滤保持一致 */
+    if (q.disabled) return;
     (pool[atom] = pool[atom] || []).push({ code: sp.code, num: sp.num, q: q });
   });
 

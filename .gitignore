@@ -49,3 +49,6 @@ _ota_source.txt
 
 # ===== 云端分发的密钥配置（只在本地）=====
 cloud.json
+
+# ===== 工作快照（临时，不入版本库） =====
+.workbuddy/snap_*/

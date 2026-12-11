@@ -53,6 +53,9 @@ function countBank(bank, bankExtra, papers) {
   Object.keys(merged).forEach(subject => {
     (merged[subject] || []).forEach(cat => {
       (cat.questions || []).forEach(q => {
+        /* disabled 题（OCR 碎片，题干是解析/答案键）只标记不删除：
+           题号是作答记录的锚，物理删题会让历史记录串题。两侧同规则过滤。 */
+        if (q && q.disabled) return;
         bankRaw++;
         const k = qkey(q && q.q);
         if (k.length <= 8) { bankDedup++; return; }   /* 题干过短不做去重 */

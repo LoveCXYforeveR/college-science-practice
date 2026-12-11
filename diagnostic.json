@@ -4,7 +4,7 @@
     "由 scripts/build-diagnostic.js 生成，不要手改。"
   ],
   "version": 1,
-  "generatedAt": "2026-12-01T05:04:17.907Z",
+  "generatedAt": "2026-12-11T13:29:18.317Z",
   "picks": {
     "domain": {
       "code": "B_gs_limit",
@@ -18,8 +18,8 @@
     },
     "seq_limit": {
       "code": "B_gs_limit",
-      "num": 527,
-      "qid": "gs_limit_q527"
+      "num": 535,
+      "qid": "gs_limit_q535"
     },
     "squeeze": {
       "code": "B_gs_limit",
@@ -33,18 +33,18 @@
     },
     "equiv_inf": {
       "code": "B_gs_limit",
-      "num": 557,
-      "qid": "gs_limit_q557"
+      "num": 563,
+      "qid": "gs_limit_q563"
     },
     "imp_limit_e": {
       "code": "B_gs_limit",
-      "num": 546,
-      "qid": "gs_limit_q546"
+      "num": 575,
+      "qid": "gs_limit_q575"
     },
     "imp_limit_sin": {
       "code": "B_gs_limit",
-      "num": 549,
-      "qid": "gs_limit_q549"
+      "num": 569,
+      "qid": "gs_limit_q569"
     },
     "lhopital": {
       "code": "B_gs_limit",
@@ -52,14 +52,14 @@
       "qid": "gs_limit_q576"
     },
     "deriv_def": {
-      "code": "B_gs_limit",
-      "num": 537,
-      "qid": "gs_limit_q537"
+      "code": "B_gs_deriv",
+      "num": 26,
+      "qid": "gs_deriv_q26"
     },
     "limit_direct": {
       "code": "B_gs_limit",
-      "num": 556,
-      "qid": "gs_limit_q556"
+      "num": 542,
+      "qid": "gs_limit_q542"
     },
     "limit_concept": {
       "code": "B_gs_limit",
@@ -178,8 +178,8 @@
     },
     "int_concept": {
       "code": "B_gs_indef",
-      "num": 328,
-      "qid": "gs_indef_q328"
+      "num": 91,
+      "qid": "gs_indef_q91"
     },
     "int_part": {
       "code": "B_gs_indef",
