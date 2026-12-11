@@ -76,6 +76,8 @@
       <span style="color:var(--t3);font-size:18px">&rsaquo;</span>
     </div>
     <div class="rv-week" id="reviewWeek"></div>
+    <!-- 教练层召回：每天最多挑一条，温柔地喊你，不是把到期全推过来 -->
+    <div class="coach-recall" id="coachRecall" hidden></div>
 
     <div class="home-smart" id="homeSmart" role="button" tabindex="0">
       <div class="hsm-top">
@@ -4295,15 +4297,18 @@ function replayAnswerLog(log, baseline){
     applyReviewEvent(st, e.code, Number(e.num), !!e.ok, Number(e.at) || 0);
     /* 三态派生：按 qid（稳定）汇总，num 漂移也不影响。只记事实，不改复习状态。
        modes 保留兼容旧视图；events 带时间，供掌握度的「跨天两次独立」判定用。 */
-    if (e.qid) {
+    /* 无稳定 id 时用「卷码-题号」兜底：内置模拟卷的题没有 qid，
+       不兜底的话这些题的作答性质永远查不到，召回与掌握度会整片失效。 */
+    var ck = e.qid || (e.code + "-" + Number(e.num));
+    if (ck) {
       var mode = deriveMode(e);
       var eat = Number(e.at) || 0;
-      var rec = st.coachByQid[e.qid] || { modes: [], events: [], last: null, at: 0 };
+      var rec = st.coachByQid[ck] || { modes: [], events: [], last: null, at: 0 };
       rec.modes.push(mode);
       rec.events.push({ m: mode, at: eat });
       rec.last = mode;
       if (eat > rec.at) rec.at = eat;
-      st.coachByQid[e.qid] = rec;
+      st.coachByQid[ck] = rec;
     }
   });
   return st;
@@ -4328,6 +4333,70 @@ function dueReviewItems(){
   });
   out.sort(function(a, b){ return a.dueAt - b.dueAt; });
   return out;
+}
+/* 教练层召回：从到期项里挑「最该被轻轻喊一声」的那一条（大纲 ⑤）。
+   不是把到期的全推给你（那是教练变成监工），而是每天最多一条。
+   优先级按三态：看过答案/没做出来 > 提示后做对 > 独立做对到期。
+   独立稳定的不打扰：最近三次都独立且已到较高间隔，直接跳过。 */
+function coachRecallOne(){
+  var due = dueReviewItems();
+  if (!due.length) return null;
+  var best = null;
+  due.forEach(function(it){
+    var p = PAPERS[it.code];
+    var q = p && p.questions.filter(function(x){ return x.num === it.num; })[0];
+    /* 与 replay 的兜底 key 保持一致：无 id 时用「卷码-题号」 */
+    var ckey = (q && q.id) ? q.id : (it.code + "-" + it.num);
+    var rec = coachByQid[ckey] || null;
+    var modes = (rec && rec.modes) ? rec.modes : [];
+    var last = modes.length ? modes[modes.length - 1] : "";
+    var st = reviewSchedule[qKey(it.code, it.num)] || {};
+    var recent3 = modes.slice(-3);
+    /* 独立稳定：最近三次都独立、且间隔已推到较高档 → 今天不喊它 */
+    if (recent3.length === 3 && recent3.every(function(m){ return m === "independent"; })
+        && (Number(st.stage) || 0) >= 3) return;
+
+    var score = 0;
+    if (last === "revealed") score += 300;
+    else if (last === "failed") score += 300;
+    else if (last === "hinted") score += 200;
+    /* 没记录（老数据/第一次到期）按普通到期处理 */
+    var lapses = Number(st.lapses) || 0;
+    if (lapses >= 3) score += 100;
+    score += Math.max(0, 30 - (Date.now() - (it.dueAt || 0)) / DAY_MS);   /* 逾期越久越优先 */
+    if (!best || score > best.score) {
+      best = { code: it.code, num: it.num, mode: last, lapses: lapses,
+               needExplain: lapses >= 3, score: score };
+    }
+  });
+  if (!best) return null;
+  best.text = coachRecallText(best);
+  return best;
+}
+/* 召回文案：陪伴语气，不说「你该复习了」。错太多次的改问要不要看讲解。 */
+function coachRecallText(it){
+  if (!it) return "";
+  if (it.needExplain) return "这道题反复栽跟头了。要不先回去看一遍讲解，再自己走一遍？";
+  if (it.mode === "revealed") return "上次这道题是看了答案才过的。今天要不要自己再走一遍？";
+  if (it.mode === "failed") return "上次这题没做出来。现在状态好一点了吗，试一次？";
+  if (it.mode === "hinted") return "上次借了点提示才做对。这次能自己走完吗？";
+  return "这道题有一阵没碰了，应该还记得。回头看一眼？";
+}
+/* 点「就看这道」：只做这一道，不铺开一整队。 */
+function coachRecallGo(code, num){
+  if (!PAPERS[code]) { try { toast("这道题暂时找不到了"); } catch (e) {} return; }
+  currentPaper = code;
+  currentSubject = paperSubject(code) || currentSubject;
+  smartQueue = [{ code: code, num: num, score: -10, rnd: 0, review: true }];
+  smartIdx = 0; smartActive = true; smartLabel = "今天这一道";
+  showView("practice");
+  gotoSmart(0);
+}
+/* 点「今天先不看了」：当天不再提，不扣分、不顺延惩罚。 */
+var coachRecallSkippedDay = "";
+function coachRecallSkip(){
+  coachRecallSkippedDay = (typeof dayKey === "function") ? dayKey(new Date()) : "";
+  renderReviewStrip();
 }
 function startReview(){
   var due = dueReviewItems();
@@ -4354,6 +4423,23 @@ function renderReviewStrip(){
       if (n) parts.push("错题 " + n);
       if (solN) parts.push("解答题 " + solN);
       sub.textContent = "到期：" + parts.join(" · ") + "（点这里开始）";
+    }
+  }
+  /* 教练层：从到期里挑一条，温柔地单独喊你，而不是一次全推 */
+  var coachEl = document.getElementById("coachRecall");
+  if (coachEl) {
+    var skippedToday = (typeof coachRecallSkippedDay !== "undefined" && coachRecallSkippedDay
+                        && typeof dayKey === "function" && coachRecallSkippedDay === dayKey(new Date()));
+    var pick = skippedToday ? null
+             : ((typeof coachRecallOne === "function") ? coachRecallOne() : null);
+    if (!pick) { coachEl.hidden = true; coachEl.innerHTML = ""; }
+    else {
+      coachEl.hidden = false;
+      coachEl.innerHTML =
+        '<div class="cr-lab">今天先看这一道</div>' +
+        '<div class="cr-tip">' + escS(pick.text) + '</div>' +
+        '<button type="button" class="cr-go" data-coach-recall="' + escS(pick.code) + '|' + pick.num + '">就看这道</button>' +
+        '<button type="button" class="cr-skip" data-coach-skip="1">今天先不看了</button>';
     }
   }
   renderReviewWeek();
@@ -4758,7 +4844,7 @@ function coachAtomHistory(atom){
     if (!p || p.hidden) return;
     (p.questions || []).forEach(function(x){
       if (atomOf(code, x.num) !== atom) return;
-      var rec = coachByQid[x.id];
+      var rec = coachByQid[x.id || (code + "-" + x.num)];   /* 无 id 时同样兜底 */
       if (rec && rec.modes && rec.modes.length) out = out.concat(rec.modes);
     });
   });
@@ -4779,7 +4865,7 @@ function coachEventsByAtom(){
       (p.questions || []).forEach(function(x){
         var a = atomOf(code, x.num);
         if (!a || a === "general") return;
-        var rec = coachByQid[x.id];
+        var rec = coachByQid[x.id || (code + "-" + x.num)];   /* 无 id 时同样兜底 */
         if (rec && rec.events && rec.events.length) {
           (idx[a] = idx[a] || []).push.apply(idx[a], rec.events);
         }
@@ -8825,6 +8911,21 @@ function bindEvents() {
   });
   /* 复习 / 掌握度 / 模考 / 快照 / 收藏 */
   document.getElementById("reviewStrip").addEventListener("click", startReview);
+  /* 教练召回：单条进入 / 今天不再提。放在 reviewStrip 外层，避免点按钮时也触发 startReview */
+  var crBox = document.getElementById("coachRecall");
+  if (crBox) {
+    crBox.addEventListener("click", function(e){
+      e.stopPropagation();
+      var go = e.target.closest ? e.target.closest("[data-coach-recall]") : null;
+      if (go) {
+        var parts = String(go.getAttribute("data-coach-recall") || "").split("|");
+        coachRecallGo(parts[0], Number(parts[1]));
+        return;
+      }
+      var sk = e.target.closest ? e.target.closest("[data-coach-skip]") : null;
+      if (sk) { coachRecallSkip(); }
+    });
+  }
   document.getElementById("homeMastery").addEventListener("click", function(){ showView("mastery"); });
   document.getElementById("mstBack").addEventListener("click", function(){ showView("home"); });
   document.getElementById("mstGraph").addEventListener("click", function(){ showView("graph"); });
