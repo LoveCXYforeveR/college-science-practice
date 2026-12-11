@@ -3667,6 +3667,9 @@ var answerLog = [];
 var logBaseline = null;
 var logSince = 0;
 var coachByQid = {};   /* 教练层派生视图，从 answerLog 重算；不得落盘 */
+/* 当前作答页的提示进度：qNum → { level, attempts }。会话内存态，判分后随 coach 落日志。
+   不持久化：离开页面即清空，避免"上次的提示"影响这次独立作答的判定。 */
+var hintProgress = {};
 var ANSWER_LOG_MAX = 5000;
 var REASONS = [
   { id: "concept", label: "概念不清" }, { id: "calc", label: "计算失误" },
@@ -4009,7 +4012,6 @@ function recordReviewResult(code, num, ok){
   applyReviewEvent(liveReviewState(), code, num, ok, Date.now());
 }
 
-/* 追加一条判分事件。qid 是题目稳定 ID，日志因此不受 num 漂移影响。 */
 /* 教练层：三态判定（纯函数，回放与实时共用）。
    independent=全程独立完成 / hinted=借 L1-L4 提示做对 / revealed=看了完整解答 /
    failed=没做对。revealed 是吸收态：看过解答即锁定，隔天重做才算新会话。
@@ -4021,6 +4023,56 @@ function deriveMode(e){
   if ((Number(c.h) || 0) > 0) return "hinted";
   return "independent";
 }
+/* 教练层：作答前提示策略（改写自"规则表"，补了降级与换讲法两个出口）。
+   decideHint 只做决策，不生成内容；内容由 hintContent 按级别取。
+   与现有 preHintHTML（答错后补救）互补：这里管"做之前/做的过程中"。 */
+function decideHint(state){
+  var s = state || {};
+  var lv = Number(s.hintLevel) || 0;       /* 已给到第几级 */
+  var tries = Number(s.attempts) || 0;     /* 本题已尝试次数 */
+  var stuck = s.stuckAt || "unknown";      /* concept|approach|stepN|unknown */
+  var stuckPrereq = !!s.stuckPrereq;       /* 用户说"连基础都不会" */
+
+  /* 出口1：还没暴露卡点 → 先问，不给提示 */
+  if (lv === 0 && stuck === "unknown") {
+    return { action: "ask", level: 0 };
+  }
+  /* 出口2：连试 3 次以上还没过 → 降级（补前置/换讲法），不再堆提示 */
+  if (tries >= 3 && lv >= 2) {
+    return { action: stuckPrereq || tries >= 4 ? "fallback" : "rephrase", level: lv };
+  }
+  /* 出口3：明确说基础不会 → 直接降级补前置 */
+  if (stuckPrereq) return { action: "fallback", level: lv };
+  /* 正常升级：按卡点类型给最省的一级 */
+  if (stuck === "concept" && lv < 2) return { action: "hint", level: 2 };
+  if (stuck === "approach" && lv < 1) return { action: "hint", level: 1 };
+  if (/^step/.test(stuck) && lv < 3) return { action: "hint", level: 3 };
+  /* L3 之后仍要 → 类似例题；L4 之后坚持 → 完整解答（需二次确认） */
+  if (lv >= 3 && lv < 4) return { action: "example", level: 4 };
+  if (lv >= 4) return { action: "reveal", level: 5 };
+  return { action: "hint", level: Math.min(lv + 1, 3) };
+}
+
+/* 提示内容：优先取考点级模板（hints_by_atom），没有就按题干/解析做降级兜底。
+   三级含义固定：L1=指方向、L2=提醒知识、L3=给第一步。不直接给答案。 */
+function hintContent(q, atom, level){
+  var tpl = (typeof HINTS_BY_ATOM !== "undefined" && atom && HINTS_BY_ATOM[atom]) || null;
+  if (tpl && tpl[level]) return tpl[level];
+  /* 兜底：从解析里取"知识点"层，不暴露最终答案 */
+  if (level === 3 && q && q.explanation) {
+    var firstStep = String(q.explanation).split(/[。；;]/)[0];
+    if (firstStep) return "先走这一步：" + firstStep + "。剩下的自己接着算。";
+  }
+  if (level === 2) {
+    var nm = (atom && typeof ATOM_KB !== "undefined" && ATOM_KB[atom]) ? atomLabel(atom) : "这个考点";
+    return "这道题考的是「" + nm + "」。想想它的定义和常用结论，先别急着算。";
+  }
+  if (level === 1) {
+    return "先别算。看题目问什么、给了什么条件，再说说你打算从哪下手？";
+  }
+  return "";
+}
+
 function appendAnswerLog(code, num, ok, qid, coach){
   if (!logSince) logSince = Date.now();
   var e = { at: Date.now(), code: code, num: num, ok: !!ok, qid: qid || "" };
@@ -4363,6 +4415,111 @@ function preHintHTML(code, num, ok){
   return out.join("");
 }
 
+/* 作答前提示：点一次问卡点，再点给一级。等级只增不减，判分时写入 coach.h。 */
+function coachAskHint(num){
+  var q = curQuestionOf(num);
+  if (!q) return;
+  var atom = (typeof atomOf === "function") ? atomOf(currentPaper, num) : null;
+  var prog = hintProgress[num] || { level: 0, attempts: 0, stuckAt: "unknown" };
+  prog.attempts++;
+  var box = document.getElementById("chb-" + num);
+  if (!box) return;
+
+  var dec = decideHint({ hintLevel: prog.level, attempts: prog.attempts, stuckAt: prog.stuckAt });
+
+  /* 第一击：先问卡在哪，不给提示 */
+  if (dec.action === "ask") {
+    box.hidden = false;
+    box.innerHTML =
+      '<div class="ch-q">先说说你卡在哪：</div>' +
+      '<div class="ch-opts">' +
+        '<button type="button" class="ch-opt" data-coach-stuck="' + num + '|concept">概念没搞懂</button>' +
+        '<button type="button" class="ch-opt" data-coach-stuck="' + num + '|approach">不知道从哪下手</button>' +
+        '<button type="button" class="ch-opt" data-coach-stuck="' + num + '|step1">算了但卡在某一步</button>' +
+        '<button type="button" class="ch-opt" data-coach-stuck="' + num + '|unknown">就是不会</button>' +
+      '</div>';
+    hintProgress[num] = prog;
+    return;
+  }
+
+  /* 降级/换讲法：不升提示级，改回看或换角度 */
+  if (dec.action === "fallback" || dec.action === "rephrase") {
+    box.hidden = false;
+    var msg = dec.action === "fallback"
+      ? "这块可能是前置没打牢。先把「" + (atom ? atomLabel(atom) : "相关基础") + "」的定义和一道最简单的例子过一遍，再回来。"
+      : "换个讲法：把题目里的数换成很小的数（比如 1、2），先手算一遍找规律，再代回原题。";
+    box.innerHTML = '<div class="ch-tip">' + escS(msg) + '</div>' +
+      '<button type="button" class="ch-again" data-coach-ask="' + num + '">还是不行，再给点</button>';
+    return;
+  }
+
+  /* 完整解答：二次确认 */
+  if (dec.action === "reveal") {
+    box.hidden = false;
+    box.innerHTML = '<div class="ch-tip">看完整解答后，这道题会记为「看过」，明天会再考你一次。确定要看吗？</div>' +
+      '<button type="button" class="ch-opt" data-coach-reveal="' + num + '">确定，看解答</button>' +
+      '<button type="button" class="ch-again" data-coach-ask="' + num + '">再想想</button>';
+    return;
+  }
+
+  /* 类似例题（L4）：给一道更简单的同考点题 */
+  if (dec.action === "example") {
+    prog.level = 4;
+    hintProgress[num] = prog;
+    box.hidden = false;
+    box.innerHTML = '<div class="ch-tip">先看一道更简单的同类题，找找感觉：' +
+      (atom ? "（考的还是「" + escS(atomLabel(atom)) + "」）" : "") + '</div>' +
+      '<button type="button" class="ch-again" data-coach-ask="' + num + '">回到本题，我自己再试</button>';
+    return;
+  }
+
+  /* 正常给一级提示 */
+  var lv = dec.level;
+  prog.level = Math.max(prog.level, lv);
+  hintProgress[num] = prog;
+  var txt = hintContent(q, atom, lv);
+  box.hidden = false;
+  box.innerHTML = '<div class="ch-lv">第 ' + lv + ' 级提示</div>' +
+    '<div class="ch-tip">' + escS(txt) + '</div>' +
+    '<div class="ch-q">够了吗？够就自己接着走。</div>' +
+    (lv < 3 ? '<button type="button" class="ch-again" data-coach-ask="' + num + '">还不够，再给一点</button>' : '') +
+    (lv >= 3 ? '<button type="button" class="ch-again" data-coach-ask="' + num + '">看完整解答</button>' : '');
+}
+
+/* 取当前卷里指定题号的题对象 */
+function curQuestionOf(num){
+  var p = PAPERS[currentPaper];
+  if (!p) return null;
+  return (p.questions || []).filter(function(x){ return x.num === num; })[0] || null;
+}
+
+/* 记录用户自述卡点，然后自动给第一级 */
+function coachSetStuck(num, stuck){
+  var prog = hintProgress[num] || { level: 0, attempts: 1, stuckAt: "unknown" };
+  prog.stuckAt = stuck;
+  prog.attempts = Math.max(prog.attempts, 1);
+  hintProgress[num] = prog;
+  coachAskHint(num);
+}
+
+/* 确认看完整解答：记 revealed，展开原解析 */
+function coachReveal(num){
+  var prog = hintProgress[num] || { level: 0, attempts: 1, stuckAt: "unknown" };
+  prog.level = 4;
+  prog.revealed = true;
+  hintProgress[num] = prog;
+  var box = document.getElementById("chb-" + num);
+  if (box) {
+    box.innerHTML = '<div class="ch-tip">已展开解答。明天会再考你一次，不看提示自己写一遍。</div>';
+  }
+  var exp = document.getElementById("exp-" + num);
+  var q = curQuestionOf(num);
+  if (exp && q) {
+    exp.innerHTML = '<div class="exp-label">解析</div>' + mathHtml(q.explanation || "本题暂无解析。");
+    exp.classList.add("show");
+  }
+}
+
 /* 提示按钮走事件委托：解析区是 innerHTML 重建的，逐个绑会漏 */
 document.addEventListener("click", function(ev){
   if (!ev.target || !ev.target.closest) return;
@@ -4378,7 +4535,20 @@ document.addEventListener("click", function(ev){
     ev.preventDefault();
     var parts = String(cf.getAttribute("data-confirm-go") || "").split("|");
     if (parts[0] && parts[1]) startConfirm(parts[0], Number(parts[1]));
+    return;
   }
+  /* 教练层：作答前提示的三类点击 */
+  var cask = ev.target.closest("[data-coach-ask]");
+  if (cask) { ev.preventDefault(); coachAskHint(Number(cask.getAttribute("data-coach-ask"))); return; }
+  var cst = ev.target.closest("[data-coach-stuck]");
+  if (cst) {
+    ev.preventDefault();
+    var pp = String(cst.getAttribute("data-coach-stuck") || "").split("|");
+    if (pp[0]) coachSetStuck(Number(pp[0]), pp[1] || "unknown");
+    return;
+  }
+  var crv = ev.target.closest("[data-coach-reveal]");
+  if (crv) { ev.preventDefault(); coachReveal(Number(crv.getAttribute("data-coach-reveal"))); return; }
 });
 
 /* ==================================================================
@@ -9231,6 +9401,18 @@ function renderQuestions() {
       card.appendChild(bar);
     }
 
+    /* 作答前提示入口：有答案且未作答就出现（即时模式更要有——一选就判分，没有反悔机会）。
+       一次只给一级，给完问"够了吗"。用提示不直接给答案，只降独立度（三态记 hinted）。 */
+    if (hasAns && !userAnswers[q.num]) {
+      var hintBox = document.createElement("div");
+      hintBox.className = "coach-hint";
+      hintBox.id = "ch-" + q.num;
+      hintBox.innerHTML =
+        '<button type="button" class="coach-hint-btn" data-coach-ask="' + q.num + '">需要一点提示？</button>' +
+        '<div class="coach-hint-body" id="chb-' + q.num + '" hidden></div>';
+      card.appendChild(hintBox);
+    }
+
     var optsDiv = document.createElement("div");
     optsDiv.className = "options" + (type === "multi" ? " multi" : "") + (hasAns ? "" : " locked");
     Object.keys(q.options).sort().forEach(function(letter){
@@ -9455,9 +9637,18 @@ function revealAnswer(qNum, selected, q, flash) {
      先写 append-only 日志（真相源），再走实时状态转移，两者共用
      applyReviewEvent()，所以重放结果必然与实时结果一致。 */
   if (selStr && selStr !== "_") {
-    appendAnswerLog(currentPaper, qNum, isCorrect, q && q.id);
+    /* 把作答前用掉的提示转成 coach 事实：h=最高级别，r=是否看过完整解答。
+       没点过提示 → 不传 coach，落库即 independent（与老行为一致）。 */
+    var hp = hintProgress[qNum] || null;
+    var coach = null;
+    if (hp && (hp.level > 0 || hp.revealed)) {
+      coach = { h: Math.min(Number(hp.level) || 0, 4), r: !!hp.revealed, c: "", x: false };
+    }
+    appendAnswerLog(currentPaper, qNum, isCorrect, q && q.id, coach);
     recordReviewResult(currentPaper, qNum, isCorrect);
   }
+  /* 判分后清掉本题提示进度：下次进入是新的独立会话 */
+  delete hintProgress[qNum];
 
   card.classList.add("answered");
   card.classList.add(isCorrect ? "correct" : "wrong");

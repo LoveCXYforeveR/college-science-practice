@@ -750,6 +750,34 @@ html[data-theme="dark"] .q-pending{background:rgba(245,196,90,.14); color:#E4C17
 .pre-hint-b--ghost:active{background:var(--line, #DDE1E6)}
 /* 掌握度列表里的「前置未掌握」：用可点的内联标签，不占一整行高度 */
 .mst-lag{font-size:10.5px; color:var(--warn-t); margin-top:4px; line-height:1.5}
+
+/* 作答前提示（教练层）：克制、不抢戏，主操作仍是选答案 */
+.coach-hint{margin:0 0 9px}
+.coach-hint-btn{
+  display:inline-flex; align-items:center; gap:5px;
+  font:inherit; font-size:11.5px; font-weight:500;
+  padding:4px 11px; border-radius:7px; cursor:pointer;
+  color:var(--act); background:var(--act-soft); border:1px solid var(--act-line);
+}
+.coach-hint-btn:active{opacity:.85}
+.coach-hint-body{
+  margin-top:8px; padding:9px 11px; border-radius:9px;
+  background:var(--surface2); border-left:3px solid var(--act);
+}
+.ch-lv{font-size:10.5px; font-weight:600; color:var(--act); margin-bottom:4px}
+.ch-tip{font-size:12px; line-height:1.6; color:var(--t1); margin-bottom:6px}
+.ch-q{font-size:11px; color:var(--t3); margin-bottom:6px}
+.ch-opts{display:flex; flex-wrap:wrap; gap:6px}
+.ch-opt{
+  font:inherit; font-size:11.5px; padding:4px 10px; border-radius:7px; cursor:pointer;
+  color:var(--t1); background:var(--surface); border:1px solid var(--line);
+}
+.ch-opt:active{background:var(--surface3)}
+.ch-again{
+  font:inherit; font-size:11.5px; padding:4px 10px; border-radius:7px; cursor:pointer;
+  color:#fff; background:var(--act); border:none;
+}
+.ch-again:active{opacity:.85}
 .mst-lag span{text-decoration:underline; text-underline-offset:2px; cursor:pointer}
 .mst-lag span:active{opacity:.7}
 
