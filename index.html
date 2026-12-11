@@ -3670,11 +3670,42 @@ var coachByQid = {};   /* 教练层派生视图，从 answerLog 重算；不得�
 /* 当前作答页的提示进度：qNum → { level, attempts }。会话内存态，判分后随 coach 落日志。
    不持久化：离开页面即清空，避免"上次的提示"影响这次独立作答的判定。 */
 var hintProgress = {};
+var coachCauseOpen = {};   /* 错因五类面板是否展开（不持久化，纯界面状态） */
 var ANSWER_LOG_MAX = 5000;
 var REASONS = [
   { id: "concept", label: "概念不清" }, { id: "calc", label: "计算失误" },
   { id: "read", label: "审题错" }, { id: "time", label: "时间不够" }
 ];
+/* 教练层错因五类（大纲 ③④）。与上面四值域并存、互不覆盖：
+   - REASONS 四值域：沿用至今，导出格式不变，界面「为什么错？」照旧
+   - coachCause 五类：更细的认知归因，决定「纠正动作」和「变式类型」
+   time（时间不够）是客观原因，不是认知错因，不进五类。 */
+var COACH_CAUSES = [
+  { id: "knowledge", label: "这块知识没学过",
+    map: "",          /* 四值域里没有对应项 */
+    fix: "先回去把前置那块补上",
+    variant: "prereq_basic" },
+  { id: "concept", label: "两个概念混了",
+    map: "concept",
+    fix: "把这两个概念摆在一起对比",
+    variant: "contrast" },
+  { id: "method", label: "不知道该用哪个方法",
+    map: "",          /* calc 是算错，不等于方法选错 */
+    fix: "记一句「什么时候用它」的判据",
+    variant: "same_kp_diff_method" },
+  { id: "execution", label: "思路对，算错了",
+    map: "calc",
+    fix: "给自己一条能照做的硬规则",
+    variant: "same_pattern" },
+  { id: "reading", label: "题看漏了",
+    map: "read",
+    fix: "圈出关键词，重读一遍题干",
+    variant: "trap" }
+];
+/* 错因 → 纠正后的复查间隔（天）。0 = 明天再看 */
+var CAUSE_GAP = { knowledge: 0, concept: 0, method: 1, execution: 0, reading: 0 };
+/* 五类错因真相源：key = "卷码-题号" → cause id。与 wrongReasons 并列，原样保存。 */
+var coachCause = {};
 var composeState = { subject: "高等数学", atom: "all", minDiff: 1,
   types: { single: true, multi: true, judge: true }, count: 10 };
 
@@ -3729,12 +3760,91 @@ function setWrongReason(code, num, id){
   if (wrongReasons[k] === id) delete wrongReasons[k]; else wrongReasons[k] = id;
   saveState(); renderQuestions();
 }
+
+/* 教练归因：写入五类错因（再点同一个 = 取消）。与 wrongReasons 互不影响。 */
+function setCoachCause(code, num, id){
+  var k = qKey(code, num);
+  if (coachCause[k] === id) delete coachCause[k]; else coachCause[k] = id;
+  /* 写进错因的复查间隔：纠正后按 CAUSE_GAP 重排，让"补完就考"落到明天或后天 */
+  var it = reviewSchedule[k];
+  if (it && coachCause[k]) {
+    var gap = CAUSE_GAP[coachCause[k]];
+    it.dueAt = Date.now() + (gap == null ? 0 : gap) * DAY_MS;
+    reviewSchedule[k] = it;
+  }
+  saveState(); renderQuestions();
+}
+
+/* 纠正后重做成功：记一条真实作答事件（ok=true），coach 带上错因与 corrected 标记。
+   这条记录会进 answerLog → 重放 → 掌握度，所以它和其他作答一样有效力，不是"自评"。 */
+function coachCorrected(num){
+  var code = currentPaper;
+  var q = curQuestionOf(num);
+  if (!q) return;
+  var k = qKey(code, num);
+  var cid = coachCause[k] || "";
+  appendAnswerLog(code, num, true, q && q.id, { h: 0, r: false, c: cid, x: true });
+  recordReviewResult(code, num, true);
+  try { toast("记下了：按规则重做成功"); } catch (e) {}
+  saveState();
+  renderQuestions();
+  if (typeof renderMasteryView === "function") { try { renderMasteryView(); } catch (e) {} }
+}
+
+/* 纠正规则文本：按错因给一句能照做的话，再让用户回原题重做。
+   刻意不写解题步骤——纠正的是"认知缺口"，不是"这道题怎么解"。 */
+function correctiveRuleText(causeId, atom){
+  var c = null;
+  for (var i = 0; i < COACH_CAUSES.length; i++) if (COACH_CAUSES[i].id === causeId) c = COACH_CAUSES[i];
+  if (!c) return "";
+  var nm = (atom && typeof atomLabel === "function") ? atomLabel(atom) : "这块内容";
+  if (causeId === "knowledge") {
+    /* 找前置考点里掌握度最低的那个，直接点名，不说"去复习"这种空话 */
+    var pre = (typeof PREREQ !== "undefined" && PREREQ && Array.isArray(PREREQ.edges)) ? PREREQ.edges : [];
+    var src = pre.filter(function(e){ return e && e.target === atom && e.source && e.source !== "domain"; })[0];
+    var target = src ? atomLabel(src.source) : "";
+    return target
+      ? "这题要先会「" + target + "」。先回去把那块的定义和一道最基础的例子过一遍，再回来做这道。"
+      : "这题要先会「" + nm + "」的基础部分。先回去把定义和一道最基础的例子过一遍，再回来。";
+  }
+  if (causeId === "concept") return "把容易混的那两个概念各写一行：它管什么、什么时候用。写清楚再回来看这题。";
+  if (causeId === "method") return "先回答一个问题：看到什么特征，就该想到用这个方法？把这条判据写下来，再重做这道题。";
+  if (causeId === "execution") {
+    var hardRule = (atom === "int_indef") ? "积分完记得 +C" : "每算完一步，回头验一次符号和系数";
+    return "给自己立一条能照做的硬规则——" + hardRule + "。写下来，再从头算一遍。";
+  }
+  if (causeId === "reading") return "把题干里的条件、问的是什么，各圈出来。圈完再读一遍，确认没漏，然后重做。";
+  return "";
+}
 function renderReasonRow(code, num){
   var cur = wrongReasons[qKey(code, num)];
-  return '<div class="reason-row"><span class="rr-lab">为什么错？</span>' + REASONS.map(function(r){
+  var cc = coachCause[qKey(code, num)];
+  var html = '<div class="reason-row"><span class="rr-lab">为什么错？</span>' + REASONS.map(function(r){
     return '<button type="button" class="rr-chip' + (cur === r.id ? " on" : "") +
       '" data-reason="' + r.id + '" data-rnum="' + num + '">' + r.label + '</button>';
   }).join("") + '</div>';
+  /* 教练归因：默认收起，点开才五选一，选完立刻给纠正规则。
+     不跟上面的四值域抢位置——四值域管导出统计，五类管怎么纠。 */
+  html += '<div class="cause-row">' +
+    '<button type="button" class="cause-open' + (cc ? " on" : "") + '" data-cause-open="' + num + '">' +
+      (cc ? "归因：<b>" + escS(causeLabel(cc)) + "</b> · 改" : "更细一点：卡在哪类？") + '</button>';
+  if (coachCauseOpen[num]) {
+    html += '<div class="cause-opts">' + COACH_CAUSES.map(function(c){
+      return '<button type="button" class="cause-chip' + (cc === c.id ? " on" : "") +
+        '" data-cause="' + c.id + '" data-cnum="' + num + '">' + escS(c.label) + '</button>';
+    }).join("") + '</div>';
+  }
+  if (cc) {
+    var atom = (typeof atomOf === "function") ? atomOf(code, num) : null;
+    html += '<div class="cause-fix">' + escS(correctiveRuleText(cc, atom)) + '</div>' +
+      '<div class="cause-redo">按这个规则，回上面重做一遍。做对了点这里：' +
+      '<button type="button" class="cause-done" data-cause-done="' + num + '">重做对了</button></div>';
+  }
+  return html + '</div>';
+}
+function causeLabel(id){
+  for (var i = 0; i < COACH_CAUSES.length; i++) if (COACH_CAUSES[i].id === id) return COACH_CAUSES[i].label;
+  return "";
 }
 function renderNoteRow(code, num){
   var v = notes[qKey(code, num)];
@@ -8846,6 +8956,17 @@ function bindEvents() {
   document.getElementById("questionsContainer").addEventListener("click", function(e){
     var r = e.target.closest ? e.target.closest("[data-reason]") : null;
     if (r) { setWrongReason(currentPaper, Number(r.getAttribute("data-rnum")), r.getAttribute("data-reason")); return; }
+    /* 教练归因：展开/选一类/重做对了 */
+    var co = e.target.closest ? e.target.closest("[data-cause-open]") : null;
+    if (co) {
+      var on = Number(co.getAttribute("data-cause-open"));
+      coachCauseOpen[on] = !coachCauseOpen[on];
+      renderQuestions(); return;
+    }
+    var cc = e.target.closest ? e.target.closest("[data-cause]") : null;
+    if (cc) { setCoachCause(currentPaper, Number(cc.getAttribute("data-cnum")), cc.getAttribute("data-cause")); return; }
+    var cd = e.target.closest ? e.target.closest("[data-cause-done]") : null;
+    if (cd) { coachCorrected(Number(cd.getAttribute("data-cause-done"))); return; }
     var pk = e.target.closest ? e.target.closest("[data-report-pick]") : null;
     if (pk) { setQuestionReport(currentPaper, Number(pk.getAttribute("data-report-num")), pk.getAttribute("data-report-pick")); return; }
     var rp = e.target.closest ? e.target.closest("[data-report]") : null;
@@ -10149,7 +10270,8 @@ function snapshot() {
     masteredAt: masteredAt, solReview: solReview,
     praiseUsed: praiseUsed,
     reviewSchedule: reviewSchedule, favorites: favorites,
-    wrongReasons: wrongReasons, notes: notes, dailyAcc: dailyAcc, qReports: qReports,
+    wrongReasons: wrongReasons, coachCause: coachCause,
+    notes: notes, dailyAcc: dailyAcc, qReports: qReports,
     qidIndex: buildQidIndex().byKey,
     photoBank: photoBank.slice(0, 200).map(function(p){
       return { id: p.id, question: p.question, basic: p.basic, detailed: p.detailed,
@@ -10402,6 +10524,13 @@ function applyState(d) {
     wrongReasons = {};
     Object.keys(d.wrongReasons).forEach(function(k){
       if (REASONS.some(function(r){ return r.id === d.wrongReasons[k]; })) wrongReasons[k] = d.wrongReasons[k];
+    });
+  }
+  /* 教练归因五类：只认已知 cause id，未知值丢弃（防旧版本/手改存档带脏数据） */
+  if (d.coachCause && typeof d.coachCause === "object") {
+    coachCause = {};
+    Object.keys(d.coachCause).forEach(function(k){
+      if (COACH_CAUSES.some(function(c){ return c.id === d.coachCause[k]; })) coachCause[k] = d.coachCause[k];
     });
   }
   /* 题目反馈：只认内置的四种原因，时间戳留原值（导出时要用） */

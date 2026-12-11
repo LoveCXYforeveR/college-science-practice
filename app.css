@@ -783,6 +783,29 @@ html[data-theme="dark"] .q-pending{background:rgba(245,196,90,.14); color:#E4C17
   background:var(--surface2); border-radius:7px; padding:7px 9px; margin:4px 0 6px;
 }
 .ch-sim-opt{font-size:12px; line-height:1.7; color:var(--t2); padding:1px 0}
+/* 教练归因（五类错因）：默认收起，不跟「为什么错？」争位置 */
+.cause-row{margin-top:6px}
+.cause-open{
+  font:inherit; font-size:11px; padding:3px 8px; border-radius:6px; cursor:pointer;
+  color:var(--t2); background:transparent; border:1px dashed var(--line);
+}
+.cause-open.on{color:var(--act); border-color:var(--act); border-style:solid}
+.cause-opts{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
+.cause-chip{
+  font:inherit; font-size:11px; padding:4px 9px; border-radius:7px; cursor:pointer;
+  color:var(--t1); background:var(--surface); border:1px solid var(--line);
+}
+.cause-chip.on{background:var(--act); color:#fff; border-color:var(--act)}
+.cause-fix{
+  font-size:11.5px; line-height:1.65; color:var(--t1);
+  background:var(--surface2); border-left:3px solid var(--act);
+  border-radius:0 6px 6px 0; padding:6px 9px; margin-top:6px;
+}
+.cause-redo{font-size:11px; color:var(--t3); margin-top:6px; line-height:1.8}
+.cause-done{
+  font:inherit; font-size:11px; padding:3px 9px; border-radius:6px; cursor:pointer;
+  color:#fff; background:var(--act); border:none;
+}
 /* 掌握度里的教练判定标签：低调，不抢正确率的视觉重点 */
 .mst-coach{color:var(--t2)}
 .mst-coach--ok{color:#1D9E75}
