@@ -2098,8 +2098,10 @@ function aiDirect(api, payload){
     if (cIdea) cUser += "学生的思路：" + cIdea + "\n";
     if (cCode) cUser += "学生的代码：\n" + cCode + "\n";
     if (cSym) cUser += "运行情况：" + cSym + "\n";
+    /* 语气按学科拼进去：同一套 prompt，三种说法 */
+    var cTone = (typeof tonePrompt === "function") ? tonePrompt(payload.subject || "C语言") : "";
     return aiDirectRequest([
-      { role: "system", content: AI_P_CODE },
+      { role: "system", content: AI_P_CODE + (cTone ? "\n" + cTone : "") },
       { role: "user", content: cUser }
     ]).then(function(out){
       if (!out || !out.understood) throw new Error("返回内容不完整，可重试一次");
@@ -5029,6 +5031,85 @@ function coachReportStats(){
   };
 }
 
+/* ===== 说话方式三档（每个学科独立，2026-12-12 用户要求） =====
+   同一份数据，三档说的是不同的东西：
+     plain  只报观察到的事实，不推测、不建议、不安慰
+     guided 事实 + 可能原因 + 一条建议，不下定论（默认）
+     direct 事实 + 判断，含不太好听的结论，但只基于数据
+   注意 direct 不等于刻薄：不许人身攻击，不许编造，必须有数据支撑。 */
+var TONES = [
+  { id: "plain", label: "只报事实", desc: "只给数据，不猜原因也不给建议" },
+  { id: "guided", label: "给点判断", desc: "数据 + 可能的原因 + 一条建议" },
+  { id: "direct", label: "直说", desc: "直接指出模式和问题，话可能不好听" }
+];
+var toneBySubject = {};   /* 学科 → tone id；没设过就用 guided */
+
+function toneOf(subject){
+  var s = String(subject || (typeof currentSubject !== "undefined" ? currentSubject : "") || "");
+  var t = toneBySubject[s];
+  for (var i = 0; i < TONES.length; i++) if (TONES[i].id === t) return t;
+  return "guided";
+}
+function toneLabel(id){
+  for (var i = 0; i < TONES.length; i++) if (TONES[i].id === id) return TONES[i].label;
+  return "给点判断";
+}
+function setTone(subject, id){
+  var s = String(subject || "");
+  if (!s) return;
+  var ok = false;
+  for (var i = 0; i < TONES.length; i++) if (TONES[i].id === id) ok = true;
+  if (!ok) return;
+  toneBySubject[s] = id;
+  saveState();
+}
+/* 设置面板里按学科列语气。学科列表取「有题库的 + 固定的 C 语言」，
+   因为 C 语言不在题库里但确实有对话。 */
+function toneSubjects(){
+  var out = [];
+  try {
+    allSubjects().forEach(function(s){ if (out.indexOf(s) < 0) out.push(s); });
+  } catch (e) {}
+  if (out.indexOf("C语言") < 0) out.push("C语言");
+  return out;
+}
+function renderToneSettings(){
+  var box = document.getElementById("pmToneList");
+  if (!box) return;
+  box.innerHTML = toneSubjects().map(function(sub){
+    var cur = toneOf(sub);
+    var opts = TONES.map(function(t){
+      return '<button type="button" class="tn-opt' + (t.id === cur ? " on" : "") +
+        '" data-tone="' + t.id + '" data-tsub="' + escS(sub) + '" title="' + escS(t.desc) + '">' +
+        escS(t.label) + '</button>';
+    }).join("");
+    var desc = "";
+    for (var i = 0; i < TONES.length; i++) if (TONES[i].id === cur) desc = TONES[i].desc;
+    return '<div class="tn-row"><span class="tn-sub">' + escS(sub) + '</span>' +
+      '<div class="tn-opts">' + opts + '</div>' +
+      '<div class="tn-desc">' + escS(desc) + '</div></div>';
+  }).join("");
+}
+/* 拼进 system prompt 的语气段。
+   实测教训（2026-12-12）：写成「请保守一点」「语气直接」这种抽象要求，模型几乎不响应，
+   三档输出几乎一样。改成**可验证的硬约束**（禁用词清单、字段留空、必须点名次数）后，
+   plain 档立刻生效。所以这里不描述风格，只下发可检查的动作。 */
+function tonePrompt(subject){
+  var t = toneOf(subject);
+  if (t === "plain") {
+    return "【语气硬约束】issue.why 只写「这行代码会导致什么后果」这一件事，" +
+           "禁止出现「你可能」「说明你」「建议」「应该」「习惯」这些词。" +
+           "issue.next 返回空字符串。";
+  }
+  if (t === "direct") {
+    return "【语气硬约束】可以直接指出他的习惯和模式，话可以不好听。" +
+           "如果 user 消息里给了历史数据，必须在 why 里点明「这是他第几次在同一个地方出错」，" +
+           "只许用给定的历史，没给历史就不许编。" +
+           "不许人身攻击，不许评价他的品行。";
+  }
+  return "- 语气：平和。先说哪里不对，再给一个可能的原因、一条具体建议。不下定论。";
+}
+
 /* 冲突取更低档：自评与算法冲突时用更保守的那个（大纲 3.2 ③）。
    顺序 unknown < shaky < known；取 index 更小的。 */
 var MASTERY_RANK = { "unknown": 0, "shaky": 1, "known": 2 };
@@ -7126,7 +7207,11 @@ function coachCodeReview(isAgain){
 
   if (!askConfirm("将把这段思路/代码发送到 AI 服务看一遍。\n继续吗？")) return;
   codeBusy = true; codeLast = null; renderCodeResult();
-  aiPost("/api/ai/code-review", { task: a.task, idea: idea, code: code, symptom: sym })
+  aiPost("/api/ai/code-review", {
+    task: a.task, idea: idea, code: code, symptom: sym,
+    subject: "C语言", tone: toneOf("C语言"),
+    asked: codeReviewed[codeAtomId] || 0     /* 这个考点之前问过几次，给 direct 档点名用 */
+  })
     .then(function(j){
       codeBusy = false;
       if (!j || !j.ok) { codeLast = { error: (j && j.error) || "没能拿到点评" }; }
@@ -7269,6 +7354,7 @@ function openProfileModal(firstRun, focusGoal) {
   syncGoalChips(dailyGoal);
   pmSubjDraft = subjIsAll(smartSubjects) ? null : smartSubjects.slice();
   syncSubjectChips();
+  renderToneSettings();
   var aiField = document.getElementById("aiField");
   if (aiField) {
     aiField.style.display = "";
@@ -9022,6 +9108,17 @@ function bindEvents() {
   document.getElementById("pmGoal").addEventListener("input", function(){
     syncGoalChips(clampGoal(this.value));
   });
+  /* 语气三档：点一下立刻生效并重渲染该行（不用等「保存」） */
+  var toneBox = document.getElementById("pmToneList");
+  if (toneBox) {
+    toneBox.addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest("[data-tone]") : null;
+      if (!b) return;
+      setTone(b.getAttribute("data-tsub"), b.getAttribute("data-tone"));
+      renderToneSettings();
+      toast("已改成「" + toneLabel(b.getAttribute("data-tone")) + "」");
+    });
+  }
   document.addEventListener("keydown", function(e){
     if (e.key === "Escape") closeProfileModal();
   });
@@ -10692,7 +10789,7 @@ function snapshot() {
     masteredAt: masteredAt, solReview: solReview,
     praiseUsed: praiseUsed,
     reviewSchedule: reviewSchedule, favorites: favorites,
-    wrongReasons: wrongReasons, coachCause: coachCause,
+    wrongReasons: wrongReasons, coachCause: coachCause, toneBySubject: toneBySubject,
     notes: notes, dailyAcc: dailyAcc, qReports: qReports,
     qidIndex: buildQidIndex().byKey,
     photoBank: photoBank.slice(0, 200).map(function(p){
@@ -10949,6 +11046,13 @@ function applyState(d) {
     });
   }
   /* 教练归因五类：只认已知 cause id，未知值丢弃（防旧版本/手改存档带脏数据） */
+  /* 每学科的语气偏好：只认三档已知值，脏值丢弃 */
+  if (d.toneBySubject && typeof d.toneBySubject === "object") {
+    toneBySubject = {};
+    Object.keys(d.toneBySubject).forEach(function(k){
+      if (TONES.some(function(t){ return t.id === d.toneBySubject[k]; })) toneBySubject[k] = d.toneBySubject[k];
+    });
+  }
   if (d.coachCause && typeof d.coachCause === "object") {
     coachCause = {};
     Object.keys(d.coachCause).forEach(function(k){
@@ -12381,6 +12485,11 @@ try { setupFluidBackground(); } catch (e) {}
             <button type="button" data-subject="大学化学">大学化学</button>
           </div>
           <div class="pm-hint">关掉的学科不会出现在今日推荐里；至少保留一个学科</div>
+        </div>
+        <div class="pm-field">
+          <div class="pm-label">它该怎么跟你说话</div>
+          <div class="pm-hint" style="margin-bottom:8px">每个学科可以不一样：数学想冷静点，编程想直接点，都可以单独设</div>
+          <div id="pmToneList"></div>
         </div>
       </div>
     </div>
