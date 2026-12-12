@@ -108,6 +108,12 @@
       <span class="se-go">&rsaquo;</span>
     </button>
 
+    <button class="sol-entry" id="codeEntry">
+      <span class="se-ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m13.5 6-3 12"/></svg></span>
+      <span class="se-tx"><b>写代码卡住了？</b><small>说思路 · 贴代码 · 它只指出断在哪</small></span>
+      <span class="se-go">&rsaquo;</span>
+    </button>
+
     <div class="sec-label">快捷入口</div>
     <div class="home-grid">
       <div class="home-card hc-practice" id="homePractice" role="button" tabindex="0">
@@ -333,6 +339,34 @@
 </div>
 
 <!-- ================= 学习周报 ================= -->
+<!-- C 语言代码点评：只说断点、反问，不运行、不给完整代码 -->
+<div id="codeView" class="view">
+  <div class="home-wrap">
+    <div class="sol-head">
+      <button class="back-btn" id="codeBack">&lsaquo; 返回</button>
+      <h2>写代码卡住了？</h2>
+    </div>
+    <div class="code-card">
+      <div class="cc-task" id="codeTask"></div>
+      <div class="cc-row">
+        <div class="cc-lab">先说你的思路 <em>（一句话就够）</em></div>
+        <textarea id="codeIdea" class="cc-idea" rows="2" placeholder="比如：两层循环，外层从 2 到 n，内层看能不能整除"></textarea>
+      </div>
+      <div class="cc-row">
+        <div class="cc-lab">有代码就贴进来 <em>（没有就跳过）</em></div>
+        <textarea id="codeSrc" class="cc-code" rows="8" spellcheck="false" placeholder="#include <stdio.h>&#10;int main(){&#10;  ...&#10;}"></textarea>
+      </div>
+      <div class="cc-row">
+        <div class="cc-lab">跑出来什么情况 <em>（可不填）</em></div>
+        <input id="codeSymptom" class="cc-sym" placeholder="比如：输出 0 个 / 编译报错 / 结果不对">
+      </div>
+      <button type="button" class="cc-go" id="codeGo">帮我看看</button>
+      <div class="cc-note">它不会运行你的代码，也不会替你写。只指出最早断掉的一处，然后问你一个问题。</div>
+    </div>
+    <div id="codeResult"></div>
+  </div>
+</div>
+
 <div id="weeklyView" class="view">
   <div class="home-wrap">
     <div class="sol-head">
@@ -1844,6 +1878,24 @@ var AI_P_GENERATE = '你是大学理科题目的讲解老师。只输出一个 J
 '- 全中文；数学式用普通文本（如 x^2、∫、√(1+x)），不要用 LaTeX\n' +
 '- 只输出 JSON，不要加 ``` 代码块标记';
 
+/* 代码点评：核心是「不给答案，只指断点 + 反问他」。
+   三条硬约束写在 prompt 里，因为模型默认行为就是想给完整代码。 */
+var AI_P_CODE = '你是批改 C 语言代码的助教。学生把思路或代码拿给你看，你要指出他断在哪，但绝不替他写代码。\n' +
+'只输出一个 JSON 对象，不要输出任何其它文字。\n' +
+'格式：\n' +
+'{"understood":"一句话复述你认为这题要做什么","issue":{"line":0,"code":"那一行原文","kind":"boundary","what":"这里哪里不对","why":"为什么会错","ask":"反问他一个问题"},"next":"让他先动哪一处","confidence":"high"}\n' +
+'要求：\n' +
+'- understood：先读懂再说话。读不懂就写「我不确定这题的要求」，不要猜\n' +
+'- 只找「最早出错的一处」，不要列多个问题。学生只给了思路时，就点评思路本身\n' +
+'- issue.line 是行号，没有代码时填 0；issue.code 必须逐字抄那一行，抄不出就留空\n' +
+'- issue.kind 只能取：boundary（边界）| logic（逻辑）| syntax（语法）| type（类型）| concept（概念）| flow（流程）\n' +
+'- issue.ask 必须是「一个问题」，引导他自己想，不能直接说该改成什么\n' +
+'- 严禁输出完整函数、完整循环、可直接替换的代码。最多给一个词或半个表达式\n' +
+'- 如果你看不出问题：issue.what 写「我没看出明显错误」，confidence 填 low，why 里说明可能原因（比如用例本身有问题）\n' +
+'- confidence：high 很确定 / medium 大概 / low 不确定\n' +
+'- 全中文；代码保持原样，不要改写\n' +
+'- 只输出 JSON，不要加 ``` 代码块标记';
+
 var AI_P_SOLVE = '你是大学理科题目的讲解老师，会先看清图片里的题目，再讲解。只输出一个 JSON 对象，不要输出任何其它文字。\n' +
 '格式：\n' +
 '{"question":"图片中识别出的题目原文","basic":["步骤1","步骤2"],"detailed":["更详细步骤1"],"kp":"本题最小知识点名称","subject":"学科"}\n' +
@@ -2027,6 +2079,26 @@ function aiDirect(api, payload){
         }
       });
       return { basic: basic, detailed: detailed, similar: similar };
+    });
+  }
+
+  if (api === "code-review") {
+    var cTask = String(payload.task || "").trim();
+    var cIdea = String(payload.idea || "").trim();
+    var cCode = String(payload.code || "").trim();
+    var cSym = String(payload.symptom || "").trim();
+    if (!cIdea && !cCode) return Promise.reject(new Error("先说一句你的思路，或者把代码贴进来"));
+    if (cCode.length > 6000) cCode = cCode.slice(0, 6000) + "\n/* 后面太长，已截断 */";
+    var cUser = "题目：" + (cTask || "（未提供）") + "\n";
+    if (cIdea) cUser += "学生的思路：" + cIdea + "\n";
+    if (cCode) cUser += "学生的代码：\n" + cCode + "\n";
+    if (cSym) cUser += "运行情况：" + cSym + "\n";
+    return aiDirectRequest([
+      { role: "system", content: AI_P_CODE },
+      { role: "user", content: cUser }
+    ]).then(function(out){
+      if (!out || !out.understood) throw new Error("返回内容不完整，可重试一次");
+      return out;
     });
   }
 
@@ -6928,11 +7000,120 @@ function renderConceptView() {
   else wire();
 })();
 
+/* ======== C 语言代码点评（最小验证：先只做「循环与边界」一个考点） ========
+   设计边界（2026-12-12 与用户确认）：
+   - 能写能改，不编译、不运行（手机端跑 C 要 WASM，体积翻五倍；能跑的人不需要它）
+   - 三层递进入口：说思路（最低门槛）→ 贴代码（可选）→ 填现象（可选）
+   - AI 只指「最早断的一处」并反问，绝不给完整代码
+   - 不判对错，不算三态；点评后记一次 hinted，防止「问完就当会了」 */
+var CODE_ATOMS = [
+  {
+    id: "loop_boundary",
+    name: "循环与边界",
+    task: "读入整数 n，输出 n 以内（含 n 本身？按你课上要求）的所有素数，每行一个。",
+    idea: "两层循环，外层从 2 到 n，内层看能不能被整除"
+  }
+];
+var codeAtomId = "loop_boundary";
+var codeBusy = false;
+var codeLast = null;      /* 上一次点评结果，用于「改好再看一次」 */
+var codeCache = {};       /* 代码 hash → 结果，避免重复花钱 */
+var codeReviewed = {};    /* 考点 → 借过几次外力（不落盘，不进统计） */
+
+function codeHash(s){
+  var h = 5381, i = 0;
+  s = String(s || "");
+  for (; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return "h" + (h >>> 0);
+}
+function codeAtomOf(id){
+  for (var i = 0; i < CODE_ATOMS.length; i++) if (CODE_ATOMS[i].id === id) return CODE_ATOMS[i];
+  return CODE_ATOMS[0];
+}
+function renderCodeView(){
+  var a = codeAtomOf(codeAtomId);
+  var t = document.getElementById("codeTask");
+  if (t) t.innerHTML = '<b>' + escS(a.name) + '</b><span>' + escS(a.task) + '</span>';
+  renderCodeResult();
+}
+function renderCodeResult(){
+  var box = document.getElementById("codeResult");
+  if (!box) return;
+  if (codeBusy) {
+    box.innerHTML = '<div class="cc-wait"><span class="cc-dot"></span>正在看你的代码…</div>';
+    return;
+  }
+  var r = codeLast;
+  if (!r) { box.innerHTML = ""; return; }
+  if (r.error) {
+    box.innerHTML = '<div class="cc-err">' + escS(r.error) + '</div>';
+    return;
+  }
+  var iss = r.issue || {};
+  var confTip = r.confidence === "low"
+    ? '<div class="cc-conf">它自己也不太确定。这条只当参考，以你判断为准。</div>' : "";
+  var lineHtml = (iss.line > 0)
+    ? '<div class="cc-line"><b>第 ' + iss.line + ' 行</b>' + (iss.code ? '<code>' + escS(iss.code) + '</code>' : '') + '</div>'
+    : "";
+  box.innerHTML =
+    '<div class="cc-res">' +
+      '<div class="cc-under"><span>我理解你要做的是</span>' + escS(r.understood || "") + '</div>' +
+      lineHtml +
+      '<div class="cc-what">' + escS(iss.what || "") + '</div>' +
+      (iss.why ? '<div class="cc-why">' + escS(iss.why) + '</div>' : '') +
+      (iss.ask ? '<div class="cc-ask">' + escS(iss.ask) + '</div>' : '') +
+      (r.next ? '<div class="cc-next">' + escS(r.next) + '</div>' : '') +
+      confTip +
+      '<div class="cc-acts">' +
+        '<button type="button" class="cc-again" id="codeAgain">改好了，再看一次</button>' +
+        '<button type="button" class="cc-plain" id="codePlain">我先自己想想</button>' +
+      '</div>' +
+    '</div>';
+  var ag = document.getElementById("codeAgain");
+  if (ag) ag.addEventListener("click", function(){ coachCodeReview(true); });
+  var pl = document.getElementById("codePlain");
+  if (pl) pl.addEventListener("click", function(){
+    var box2 = document.getElementById("codeResult");
+    if (box2) box2.innerHTML = '<div class="cc-tip">好。先按它问的那句想一想，想通了再回来。</div>';
+  });
+}
+function coachCodeReview(isAgain){
+  if (codeBusy) return;
+  if (typeof aiAvailable === "function" && !aiAvailable()) { aiNeedKey(); return; }
+  var idea = String((document.getElementById("codeIdea") || {}).value || "").trim();
+  var code = String((document.getElementById("codeSrc") || {}).value || "").trim();
+  var sym = String((document.getElementById("codeSymptom") || {}).value || "").trim();
+  if (!idea && !code) { toast("先说一句你的思路，或者把代码贴进来"); return; }
+  var a = codeAtomOf(codeAtomId);
+  var ck = codeHash(a.task + "|" + idea + "|" + code + "|" + sym);
+  if (codeCache[ck]) { codeLast = codeCache[ck]; renderCodeResult(); return; }
+
+  if (!askConfirm("将把这段思路/代码发送到 AI 服务看一遍。\n继续吗？")) return;
+  codeBusy = true; codeLast = null; renderCodeResult();
+  aiPost("/api/ai/code-review", { task: a.task, idea: idea, code: code, symptom: sym })
+    .then(function(j){
+      codeBusy = false;
+      if (!j || !j.ok) { codeLast = { error: (j && j.error) || "没能拿到点评" }; }
+      else {
+        codeLast = j.data || { error: "返回内容为空" };
+        codeCache[ck] = codeLast;
+        /* 只记「这个考点借过外力」，不写 answerLog——
+           写进去会在复习表里留下一条 "CODE-1" 的脏记录（CODE 不是真实试卷）。 */
+        codeReviewed[codeAtomId] = (codeReviewed[codeAtomId] || 0) + 1;
+      }
+      renderCodeResult();
+    }, function(e){
+      codeBusy = false;
+      codeLast = { error: "网络错误：" + String((e && e.message) || e) };
+      renderCodeResult();
+    });
+}
+
 function showView(name) {
   currentView = name;
   document.body.classList.remove("v-home", "v-practice", "v-wrong", "v-upload");
   document.body.classList.add("v-" + name);
-  ["home", "practice", "wrong", "upload", "solution", "photo", "mastery", "weekly", "graph", "concept"].forEach(function(v){
+  ["home", "practice", "wrong", "upload", "solution", "photo", "mastery", "weekly", "graph", "concept", "code"].forEach(function(v){
     var el = document.getElementById(v + "View");
     if (el) el.classList.toggle("active", v === name);
   });
@@ -6947,6 +7128,7 @@ function showView(name) {
   if (name === "weekly") renderWeeklyView();
   if (name === "wrong") renderWrongView();
   if (name === "upload") renderCustomList();
+  if (name === "code") renderCodeView();
   if (name !== "practice") { bankView = "grid"; }
   /* 离开概念动画视图时停掉它的动画循环（只作用于该视图，不影响别的挂载根） */
   if (name !== "concept") {
@@ -8810,6 +8992,10 @@ function bindEvents() {
 
   /* 解答题入口与三档反馈 */
   document.getElementById("solEntry").addEventListener("click", function(){ showView("solution"); });
+  /* C 语言代码点评 */
+  document.getElementById("codeEntry").addEventListener("click", function(){ showView("code"); });
+  document.getElementById("codeBack").addEventListener("click", function(){ showView("home"); });
+  document.getElementById("codeGo").addEventListener("click", function(){ coachCodeReview(false); });
   document.getElementById("solBack").addEventListener("click", function(){ showView("home"); });
   document.getElementById("solSettings").addEventListener("click", function(){ openProfileModal(false, false); });
   document.getElementById("solAddBtn").addEventListener("click", function(){
