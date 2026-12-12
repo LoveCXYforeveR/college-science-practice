@@ -795,6 +795,12 @@ html[data-theme="dark"] .q-pending{background:rgba(245,196,90,.14); color:#E4C17
   color:var(--t2); background:var(--surface); border:1px solid var(--line);
 }
 .ca-chip.on{color:#fff; background:var(--act); border-color:var(--act)}
+/* 讲解默认收起，是一个轻按钮 */
+.cl-toggle{
+  display:block; margin:4px 12px 0; padding:5px 10px; width:auto;
+  font:inherit; font-size:11px; color:var(--t3); background:transparent;
+  border:1px dashed var(--line); border-radius:7px; cursor:pointer;
+}
 /* 考点讲解卡 */
 .code-lesson{
   margin:6px 12px 0; padding:11px 12px; border-radius:11px;

@@ -70,8 +70,18 @@ setTimeout(async () => {
       const taskTxt = w.document.getElementById("codeTask").textContent;
       ok(/循环嵌套与边界/.test(taskTxt), "默认考点渲染正确", taskTxt.slice(0, 24));
       const lessonTxt = w.document.getElementById("codeLesson").textContent;
-      ok(lessonTxt.length > 80, "讲解卡渲染出来了", lessonTxt.length);
+      ok(lessonTxt.length > 80, "讲解内容已渲染", lessonTxt.length);
       ok(/常见错误/.test(lessonTxt), "常见错误区块在");
+      /* 关键：默认必须收起——讲解里常直接写了正确做法（如"用 fgets"），
+         先摆出来会让后面的反问变成"你刚说了啊" */
+      ok(w.document.getElementById("codeLesson").hidden === true, "讲解默认收起（不剧透）");
+      const tg = w.document.getElementById("codeLessonToggle");
+      ok(tg && /看讲解/.test(tg.textContent), "有「看讲解」入口", tg && tg.textContent);
+      tg.click();
+      ok(w.document.getElementById("codeLesson").hidden === false, "点一下能展开");
+      ok(/收起讲解/.test(tg.textContent), "展开后按钮文案变「收起讲解」", tg.textContent);
+      tg.click();
+      ok(w.document.getElementById("codeLesson").hidden === true, "再点一下收回");
     }
 
     console.log("\n=== 3. 切换考点：讲解/题目跟着换，输入被清空 ===");

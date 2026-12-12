@@ -347,7 +347,9 @@
       <h2>写代码卡住了？</h2>
     </div>
     <div class="code-atoms" id="codeAtoms"></div>
-    <div class="code-lesson" id="codeLesson"></div>
+    <!-- 讲解默认收起：先自己试，卡住了再问，问了还不通再看讲解 -->
+    <button type="button" class="cl-toggle" id="codeLessonToggle">这个考点我忘了，看讲解</button>
+    <div class="code-lesson" id="codeLesson" hidden></div>
     <div class="code-card">
       <div class="cc-task" id="codeTask"></div>
       <div class="cc-row">
@@ -7065,7 +7067,9 @@ function switchCodeAtom(id){
   var i2 = document.getElementById("codeSrc"); if (i2) i2.value = "";
   var i3 = document.getElementById("codeSymptom"); if (i3) i3.value = "";
   var ls = document.getElementById("codeLesson");
-  if (ls) ls.hidden = false;
+  if (ls) ls.hidden = true;                       /* 换考点时重新收起，别把答案先摆出来 */
+  var tg = document.getElementById("codeLessonToggle");
+  if (tg) tg.textContent = "这个考点我忘了，看讲解";
   renderCodeView();
 }
 function renderCodeResult(){
@@ -9028,6 +9032,15 @@ function bindEvents() {
   document.getElementById("codeEntry").addEventListener("click", function(){ showView("code"); });
   document.getElementById("codeBack").addEventListener("click", function(){ showView("home"); });
   document.getElementById("codeGo").addEventListener("click", function(){ coachCodeReview(false); });
+  var lessonToggle = document.getElementById("codeLessonToggle");
+  if (lessonToggle) {
+    lessonToggle.addEventListener("click", function(){
+      var ls = document.getElementById("codeLesson");
+      if (!ls) return;
+      ls.hidden = !ls.hidden;
+      lessonToggle.textContent = ls.hidden ? "这个考点我忘了，看讲解" : "收起讲解";
+    });
+  }
   var atomBox = document.getElementById("codeAtoms");
   if (atomBox) {
     atomBox.addEventListener("click", function(e){
