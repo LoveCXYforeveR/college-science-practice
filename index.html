@@ -346,11 +346,13 @@
       <button class="back-btn" id="codeBack">&lsaquo; 返回</button>
       <h2>写代码卡住了？</h2>
     </div>
+    <div class="code-atoms" id="codeAtoms"></div>
+    <div class="code-lesson" id="codeLesson"></div>
     <div class="code-card">
       <div class="cc-task" id="codeTask"></div>
       <div class="cc-row">
         <div class="cc-lab">先说你的思路 <em>（一句话就够）</em></div>
-        <textarea id="codeIdea" class="cc-idea" rows="2" placeholder="比如：两层循环，外层从 2 到 n，内层看能不能整除"></textarea>
+        <textarea id="codeIdea" class="cc-idea" rows="2" placeholder="一句话说清你打算怎么做，卡在哪一步也行"></textarea>
       </div>
       <div class="cc-row">
         <div class="cc-lab">有代码就贴进来 <em>（没有就跳过）</em></div>
@@ -640,6 +642,7 @@ A. 甲    B. 乙    C. 丙    D. 丁
 <script src="variant.js"></script>
 <script src="concepts.js"></script>
 <script src="hints_by_atom.js"></script>
+<script src="c_atoms.js"></script>
 <script src="solutions.js"></script>
 <script src="solutions_papers.js"></script>
 <script src="solutions_bank.js"></script>
@@ -7006,15 +7009,13 @@ function renderConceptView() {
    - 三层递进入口：说思路（最低门槛）→ 贴代码（可选）→ 填现象（可选）
    - AI 只指「最早断的一处」并反问，绝不给完整代码
    - 不判对错，不算三态；点评后记一次 hinted，防止「问完就当会了」 */
-var CODE_ATOMS = [
-  {
-    id: "loop_boundary",
-    name: "循环与边界",
-    task: "读入整数 n，输出 n 以内（含 n 本身？按你课上要求）的所有素数，每行一个。",
-    idea: "两层循环，外层从 2 到 n，内层看能不能被整除"
-  }
+/* 考点表来自 c_atoms.js（18 个，按课程顺序）。这里只做兜底，防止文件没加载时白屏。 */
+var CODE_ATOMS = (typeof C_ATOMS !== "undefined" && C_ATOMS.length) ? C_ATOMS : [
+  { id: "loop_boundary", name: "循环嵌套与边界",
+    lesson: "内层循环的次数常常应该依赖外层变量。写循环前先回答：从几开始、到几结束、每次走几步。",
+    task: "读入整数 n，输出 n 以内（含 n）的所有素数，每行一个。", traps: [] }
 ];
-var codeAtomId = "loop_boundary";
+var codeAtomId = "loop_boundary";   /* 默认落在最常用的那个考点上 */
 var codeBusy = false;
 var codeLast = null;      /* 上一次点评结果，用于「改好再看一次」 */
 var codeCache = {};       /* 代码 hash → 结果，避免重复花钱 */
@@ -7032,9 +7033,40 @@ function codeAtomOf(id){
 }
 function renderCodeView(){
   var a = codeAtomOf(codeAtomId);
+  /* 考点选择：18 个横着排，滑动选。选了就换讲解和题目。 */
+  var chips = document.getElementById("codeAtoms");
+  if (chips) {
+    chips.innerHTML = CODE_ATOMS.map(function(x){
+      return '<button type="button" class="ca-chip' + (x.id === codeAtomId ? " on" : "") +
+        '" data-catom="' + escS(x.id) + '">' + escS(x.name) + '</button>';
+    }).join("");
+  }
   var t = document.getElementById("codeTask");
-  if (t) t.innerHTML = '<b>' + escS(a.name) + '</b><span>' + escS(a.task) + '</span>';
+  if (t) {
+    t.innerHTML = '<b>' + escS(a.name) + '</b><span>' + escS(a.task) + '</span>';
+  }
+  var ls = document.getElementById("codeLesson");
+  if (ls) {
+    ls.innerHTML = (a.lesson ? '<div class="cl-body">' + escS(a.lesson) + '</div>' : "") +
+      (a.traps && a.traps.length
+        ? '<div class="cl-traps"><b>常见错误</b>' + a.traps.map(function(x){
+            return '<span>' + escS(x) + '</span>';
+          }).join("") + '</div>'
+        : "");
+  }
   renderCodeResult();
+}
+/* 切换考点：清掉上一次的输入和结果，避免张冠李戴 */
+function switchCodeAtom(id){
+  if (!codeAtomOf(id)) return;
+  codeAtomId = id;
+  codeLast = null;
+  var i1 = document.getElementById("codeIdea"); if (i1) i1.value = "";
+  var i2 = document.getElementById("codeSrc"); if (i2) i2.value = "";
+  var i3 = document.getElementById("codeSymptom"); if (i3) i3.value = "";
+  var ls = document.getElementById("codeLesson");
+  if (ls) ls.hidden = false;
+  renderCodeView();
 }
 function renderCodeResult(){
   var box = document.getElementById("codeResult");
@@ -8996,6 +9028,13 @@ function bindEvents() {
   document.getElementById("codeEntry").addEventListener("click", function(){ showView("code"); });
   document.getElementById("codeBack").addEventListener("click", function(){ showView("home"); });
   document.getElementById("codeGo").addEventListener("click", function(){ coachCodeReview(false); });
+  var atomBox = document.getElementById("codeAtoms");
+  if (atomBox) {
+    atomBox.addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest("[data-catom]") : null;
+      if (b) switchCodeAtom(b.getAttribute("data-catom"));
+    });
+  }
   document.getElementById("solBack").addEventListener("click", function(){ showView("home"); });
   document.getElementById("solSettings").addEventListener("click", function(){ openProfileModal(false, false); });
   document.getElementById("solAddBtn").addEventListener("click", function(){

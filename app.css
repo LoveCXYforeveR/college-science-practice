@@ -783,6 +783,31 @@ html[data-theme="dark"] .q-pending{background:rgba(245,196,90,.14); color:#E4C17
   background:var(--surface2); border-radius:7px; padding:7px 9px; margin:4px 0 6px;
 }
 .ch-sim-opt{font-size:12px; line-height:1.7; color:var(--t2); padding:1px 0}
+/* C 语言考点选择：18 个横排滑动 */
+.code-atoms{
+  display:flex; gap:7px; overflow-x:auto; padding:10px 12px 4px;
+  scrollbar-width:none; -webkit-overflow-scrolling:touch;
+}
+.code-atoms::-webkit-scrollbar{display:none}
+.ca-chip{
+  flex:0 0 auto; font:inherit; font-size:11.5px; padding:5px 10px;
+  border-radius:14px; cursor:pointer; white-space:nowrap;
+  color:var(--t2); background:var(--surface); border:1px solid var(--line);
+}
+.ca-chip.on{color:#fff; background:var(--act); border-color:var(--act)}
+/* 考点讲解卡 */
+.code-lesson{
+  margin:6px 12px 0; padding:11px 12px; border-radius:11px;
+  background:var(--surface2); border-left:3px solid var(--data, #2F6F8F);
+}
+.cl-body{font-size:12px; line-height:1.75; color:var(--t1)}
+.cl-traps{margin-top:8px; padding-top:7px; border-top:1px dashed var(--line)}
+.cl-traps b{font-size:10.5px; color:var(--t3); font-weight:600; display:block; margin-bottom:4px}
+.cl-traps span{
+  display:inline-block; font-size:10.5px; color:#8A5A20;
+  background:#FBF0E2; border-radius:5px; padding:2px 7px; margin:0 5px 4px 0;
+}
+
 /* C 语言代码点评：草稿纸的样子，不是 IDE */
 .code-card{
   margin:10px 12px 0; padding:12px; border-radius:12px;

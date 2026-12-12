@@ -12,7 +12,7 @@ const { JSDOM } = require("jsdom");
 const ROOT = path.resolve(__dirname, "..");
 let html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 ["papers_core.js", "papers_extra.js", "knowledge.js", "prereq.js",
- "practice.js", "solutions.js", "hints_by_atom.js"].forEach(f => {
+ "practice.js", "solutions.js", "hints_by_atom.js", "c_atoms.js"].forEach(f => {
   const p = path.join(ROOT, f);
   if (!fs.existsSync(p)) return;
   html = html.replace('<script src="' + f + '"></script>', "<script>" + fs.readFileSync(p, "utf8") + "</script>");
@@ -48,17 +48,53 @@ setTimeout(async () => {
       ok(/只输出 JSON/.test(p), "强制 JSON 输出");
     }
 
-    console.log("\n=== 2. 考点数据与视图 ===");
+    console.log("\n=== 2. 18 个考点：完整性、唯一性、讲解质量 ===");
     {
       const a = JSON.parse(w.eval("JSON.stringify(CODE_ATOMS)"));
-      ok(Array.isArray(a) && a.length >= 1, "至少一个考点");
-      ok(a[0].id && a[0].name && a[0].task, "考点含 id/name/task", Object.keys(a[0]));
+      ok(Array.isArray(a) && a.length === 18, "18 个考点", a.length);
+      const ids = a.map(x => x.id);
+      ok(new Set(ids).size === ids.length, "id 不重复");
+      const bad = a.filter(x => !x.id || !x.name || !x.lesson || !x.task);
+      ok(bad.length === 0, "每个考点字段齐全", bad.map(x => x.id));
+      const shortLesson = a.filter(x => x.lesson.length < 80);
+      ok(shortLesson.length === 0, "讲解都够长（>=80 字）", shortLesson.map(x => x.id));
+      const noTraps = a.filter(x => !Array.isArray(x.traps) || x.traps.length < 2);
+      ok(noTraps.length === 0, "每个考点至少 2 条常见错误", noTraps.map(x => x.id));
+
       w.eval('showView("code")');
       const el = w.document.getElementById("codeView");
       ok(el && el.classList.contains("active"), "code 视图被激活");
       ok(w.eval("currentView") === "code", "currentView = code");
+      ok(w.document.getElementById("codeAtoms").querySelectorAll(".ca-chip").length === 18,
+         "18 个考点选项都渲染出来了");
       const taskTxt = w.document.getElementById("codeTask").textContent;
-      ok(/循环与边界/.test(taskTxt), "考点名渲染出来了", taskTxt.slice(0, 30));
+      ok(/循环嵌套与边界/.test(taskTxt), "默认考点渲染正确", taskTxt.slice(0, 24));
+      const lessonTxt = w.document.getElementById("codeLesson").textContent;
+      ok(lessonTxt.length > 80, "讲解卡渲染出来了", lessonTxt.length);
+      ok(/常见错误/.test(lessonTxt), "常见错误区块在");
+    }
+
+    console.log("\n=== 3. 切换考点：讲解/题目跟着换，输入被清空 ===");
+    {
+      w.document.getElementById("codeIdea").value = "这是上一个考点的思路";
+      w.document.getElementById("codeSrc").value = "// 旧代码";
+      w.eval('switchCodeAtom("pointer_basic")');
+      const after = {
+        id: w.eval("codeAtomId"),
+        idea: w.document.getElementById("codeIdea").value,
+        src: w.document.getElementById("codeSrc").value,
+        task: w.document.getElementById("codeTask").textContent,
+        lesson: w.document.getElementById("codeLesson").textContent,
+        onChip: w.document.querySelector(".ca-chip.on").textContent
+      };
+      ok(after.id === "pointer_basic", "当前考点已切换", after.id);
+      ok(after.idea === "" && after.src === "", "输入被清空（防张冠李戴）", { idea: after.idea, src: after.src });
+      ok(/指针与地址/.test(after.task), "题目跟着换", after.task.slice(0, 20));
+      ok(/& 取地址|野指针/.test(after.lesson), "讲解跟着换", after.lesson.slice(0, 30));
+      ok(/指针与地址/.test(after.onChip), "选中的 chip 高亮正确", after.onChip);
+      /* 切回去 */
+      w.eval('switchCodeAtom("loop_boundary")');
+      ok(w.eval("codeAtomId") === "loop_boundary", "能切回原考点");
     }
 
     console.log("\n=== 3. 空输入不发请求 ===");
