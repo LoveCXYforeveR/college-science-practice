@@ -1802,6 +1802,8 @@ html[data-theme="dark"] .rs-ic{background:rgba(175,169,236,.16);color:#AFA9EC}
 .ph-bars i.on{opacity:.95}
 .ph-thumb[hidden],.ph-busy[hidden],.ph-foot[hidden]{display:none}
 #photoView .home-wrap{padding-bottom:78px}
+/* 代码点评的结果卡可能很长，底部要给固定导航留出空间，否则最后一行被遮住 */
+#codeView .home-wrap{padding-bottom:86px}
 .ph-foot{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,var(--w));box-sizing:border-box;display:flex;gap:8px;padding:10px 14px 14px;background:var(--bg);border-top:1px solid var(--line);z-index:20}
 .ph-foot .btn{flex:1;font-family:inherit;font-size:12.5px}
 .ph-opt{display:flex;gap:9px;padding:10px 13px;font-size:12.5px;line-height:1.6;border-bottom:1px solid var(--line2);cursor:pointer;color:var(--t1)}
