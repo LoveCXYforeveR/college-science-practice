@@ -1700,6 +1700,8 @@ function askSend(){
   var step = (askCtx.step != null && part.steps) ? part.steps[askCtx.step] : null;
   var th = solThreads[askCtx.id] || (solThreads[askCtx.id] = []);
   th.push({ role: "u", text: q, quote: askCtx.quote || "", step: askCtx.step, ts: Date.now() });
+  /* 用户模型：追问也是他自己的表达，记下来（AI 的回答在下面单独 push，不记） */
+  try { recordUtterance(q, item.subject || "", item.kp || "", "ask_followup"); } catch (e) {}
   if (ta) ta.value = "";
   askRender();
   var btn = document.getElementById("asSend");
@@ -2100,9 +2102,12 @@ function aiDirect(api, payload){
     if (cSym) cUser += "运行情况：" + cSym + "\n";
     /* 语气按学科拼进去：同一套 prompt，三种说法 */
     var cTone = (typeof tonePrompt === "function") ? tonePrompt(payload.subject || "C语言") : "";
+    /* 出口A：同考点真实历史拼进上下文，direct 档才能点名"第 N 次" */
+    var cHist = (typeof coachHistoryPrompt === "function")
+      ? coachHistoryPrompt(payload.atom || "", "", payload.subject || "C语言") : "";
     return aiDirectRequest([
       { role: "system", content: AI_P_CODE + (cTone ? "\n" + cTone : "") },
-      { role: "user", content: cUser }
+      { role: "user", content: cHist + cUser }
     ]).then(function(out){
       if (!out || !out.understood) throw new Error("返回内容不完整，可重试一次");
       return out;
@@ -3746,6 +3751,10 @@ function reportLabel(id){
    solMastery / solReview / 各类偏好与覆盖值。它们是用户输入的原始事实。
    ------------------------------------------------------------------ */
 var answerLog = [];
+/* 用户自己写下的文字（真相源）。只存用户输出，不存 AI 输出——
+   否则会把模型的话当成学生的思路，污染用户模型。 */
+var utterance = [];
+var UTTERANCE_MAX = 2000;
 var logBaseline = null;
 var logSince = 0;
 var coachByQid = {};   /* 教练层派生视图，从 answerLog 重算；不得落盘 */
@@ -4345,6 +4354,23 @@ function pickSimilarQuestion(atom, curType, exNum, curId){
 }
 
 /* 追加一条判分事件。qid 是题目稳定 ID，日志因此不受 num 漂移影响。 */
+/* 记一条用户自己写的话。scene: hint_idea / code_review / ask_followup
+   只在这里写入口，别在别处直接 push 数组——便于统一过滤与长度控制。 */
+function recordUtterance(text, subject, atom, scene){
+  var s = String(text == null ? "" : text).replace(/[\u0000-\u001f\u007f]/g, "").trim();
+  if (!s) return null;
+  var e = {
+    at: Date.now(),
+    subject: String(subject || "").slice(0, 24),
+    atom: String(atom || "").slice(0, 48),
+    scene: String(scene || "other").slice(0, 24),
+    text: s.slice(0, 800)
+  };
+  utterance.push(e);
+  if (utterance.length > UTTERANCE_MAX) utterance = utterance.slice(-UTTERANCE_MAX);
+  return e;
+}
+
 function appendAnswerLog(code, num, ok, qid, coach){
   if (!logSince) logSince = Date.now();
   var e = { at: Date.now(), code: code, num: num, ok: !!ok, qid: qid || "" };
@@ -5031,6 +5057,179 @@ function coachReportStats(){
   };
 }
 
+/* ===== 用户模型（P0，2026-12-16）：从真相源现算，不落盘 =====
+   两个出口共用同一个模型：
+     A 系统用（诊断/推荐/召回/语气点名）
+     B 用户看（周报一句话画像）
+   学科过滤但数据全局联通：传 subject 只统计该科；不传则全部。 */
+function userModelOf(subject){
+  var want = String(subject || "");
+  function inScope(s){ return !want || !String(s || "") || String(s) === want; }
+
+  /* --- 维度1：弱在哪（按考点的作答性质） --- */
+  var atomStat = {};
+  function statOf(a){
+    if (!a) a = "general";
+    if (!atomStat[a]) atomStat[a] = { atom: a, total: 0, indep: 0, hinted: 0, failed: 0, skipped: 0, last: 0 };
+    return atomStat[a];
+  }
+  (answerLog || []).forEach(function(e){
+    if (!e || !e.code) return;
+    var s = e.subject || subjectOfCode(e.code) || "";
+    if (!inScope(s)) return;
+    var a = (typeof atomOf === "function" && atomOf(e.code, e.num)) || "general";
+    var st = statOf(a);
+    st.total++;
+    var m = deriveMode(e);
+    if (m === "independent") st.indep++;
+    else if (m === "hinted") st.hinted++;
+    else if (m === "failed" || m === "revealed") st.failed++;
+    if (e.skipped) st.skipped++;
+    if ((Number(e.at) || 0) > st.last) st.last = Number(e.at);
+  });
+  var weak = Object.keys(atomStat).map(function(k){ return atomStat[k]; })
+    .filter(function(x){ return x.total > 0; })
+    .map(function(x){
+      var judged = x.indep + x.hinted + x.failed;
+      return {
+        atom: x.atom, total: x.total,
+        indepRate: judged ? Math.round(x.indep / judged * 100) : null,
+        skipped: x.skipped, last: x.last
+      };
+    }).sort(function(a, b){
+      var av = a.indepRate == null ? 60 : a.indepRate;
+      var bv = b.indepRate == null ? 60 : b.indepRate;
+      return av - bv || b.total - a.total;
+    });
+
+  /* --- 维度2：总犯哪类错（五类错因分布） --- */
+  var causeCount = {};
+  Object.keys(coachCause || {}).forEach(function(k){
+    var id = coachCause[k];
+    if (!COACH_CAUSES.some(function(c){ return c.id === id; })) return;
+    var code = String(k).split("-")[0];
+    if (!inScope(subjectOfCode(code) || "")) return;
+    causeCount[id] = (causeCount[id] || 0) + 1;
+  });
+  var causeTotal = Object.keys(causeCount).reduce(function(a, k){ return a + causeCount[k]; }, 0);
+  var causes = COACH_CAUSES.map(function(c){
+    return { id: c.id, label: c.label, count: causeCount[c.id] || 0,
+             share: causeTotal ? Math.round((causeCount[c.id] || 0) / causeTotal * 100) : 0 };
+  }).sort(function(a, b){ return b.count - a.count; });
+  var topCause = (causes[0] && causes[0].count) ? causes[0] : null;
+
+  /* --- 维度3：怎么表达（从用户自己写的文字抽重复模式） --- */
+  var words = {}, scenes = { hint_stuck: 0, code_review: 0, ask_followup: 0 };
+  var exprN = 0;
+  (utterance || []).forEach(function(u){
+    if (!u || !inScope(u.subject)) return;
+    exprN++;
+    if (scenes[u.scene] != null) scenes[u.scene]++;
+    String(u.text || "").split(/[\s，。；、！？,.;!?]+/).forEach(function(wd){
+      if (wd.length >= 2 && wd.length <= 12 && !/^\d+$/.test(wd)) words[wd] = (words[wd] || 0) + 1;
+    });
+  });
+  var repeated = Object.keys(words).filter(function(w){ return words[w] >= 2; })
+    .sort(function(a, b){ return words[b] - words[a]; }).slice(0, 5)
+    .map(function(w){ return { word: w, count: words[w] }; });
+
+  /* --- 维度4：怎么求助（提示层级、跳过、直接求答案） --- */
+  var hintLv = {}, skipped = 0, reveal = 0, asked = 0;
+  (answerLog || []).forEach(function(e){
+    if (!e || !e.code || !inScope(e.subject || subjectOfCode(e.code) || "")) return;
+    if (e.skipped) skipped++;
+    var c = e.coach || {};
+    if (c.r) reveal++;
+    if (Number(c.h) > 0) { var lv = Number(c.h); hintLv[lv] = (hintLv[lv] || 0) + 1; }
+  });
+  (utterance || []).forEach(function(u){
+    if (!inScope(u.subject)) return;
+    if (/完整代码|直接给|把答案给我|代码给我/.test(u.text || "")) asked++;
+  });
+
+  /* --- 维度5：什么时候学（时段 × 正确率） --- */
+  var slots = { deep: { n: 0, ok: 0 }, morning: { n: 0, ok: 0 },
+                afternoon: { n: 0, ok: 0 }, evening: { n: 0, ok: 0 } };
+  (answerLog || []).forEach(function(e){
+    if (!e || !e.code || !inScope(e.subject || subjectOfCode(e.code) || "")) return;
+    var h = new Date(Number(e.at) || 0).getHours();
+    var k = h < 6 ? "deep" : h < 12 ? "morning" : h < 18 ? "afternoon" : "evening";
+    slots[k].n++;
+    if (deriveMode(e) === "independent") slots[k].ok++;
+  });
+  var timePattern = Object.keys(slots).map(function(k){
+    return { slot: k, n: slots[k].n,
+             indepRate: slots[k].n ? Math.round(slots[k].ok / slots[k].n * 100) : null };
+  }).filter(function(x){ return x.n > 0; });
+
+  return {
+    subject: want || "全局",
+    sample: { answers: weak.reduce(function(a, x){ return a + x.total; }, 0),
+              utterances: exprN, causes: causeTotal },
+    weakAtoms: weak.slice(0, 8),
+    causes: causes, topCause: topCause,
+    expression: { count: exprN, repeated: repeated, scenes: scenes, askedDirectly: asked },
+    helpStyle: { hintLevels: hintLv, skipped: skipped, revealed: reveal },
+    timePattern: timePattern
+  };
+}
+/* 出口A · 历史检索：只捞同考点 + 同错因的最近 3 条，拼成一句上下文。
+   不捞全量（会超长、会串台）。供诊断/点评/语气点名共用。 */
+function coachHistoryOf(atom, cause, subject, limitN){
+  var n = Math.max(1, Math.min(5, Number(limitN) || 3));
+  var want = String(subject || "");
+  var out = [];
+  /* 1) 同考点的作答历史（失败/提示后优先，这些才值得提） */
+  var cand = [];
+  (answerLog || []).forEach(function(e){
+    if (!e || !e.code) return;
+    if (want && (e.subject || subjectOfCode(e.code) || "") !== want) return;
+    var a = (typeof atomOf === "function" && atomOf(e.code, e.num)) || "";
+    if (atom && a !== atom) return;
+    var m = deriveMode(e);
+    if (m === "independent" && !e.skipped) return;   /* 独立做对的不打扰 */
+    cand.push({ at: Number(e.at) || 0, kind: m, atom: a, skipped: !!e.skipped });
+  });
+  cand.sort(function(x, y){ return y.at - x.at; });
+  cand.slice(0, n).forEach(function(x){
+    var t = x.skipped ? "跳过" : (x.kind === "hinted" ? "提示后做对" :
+            x.kind === "revealed" ? "看过答案" : "没做对");
+    out.push("这个考点他有一次" + t + (x.atom ? "（" + atomLabel(x.atom) + "）" : ""));
+  });
+  /* 2) 同错因计数（用模型，不重复扫全表） */
+  if (cause) {
+    var mdl = userModelOf(want);
+    var c = mdl.causes.filter(function(x){ return x.id === cause; })[0];
+    if (c && c.count > 0) out.push("这类错（" + c.label + "）他一共犯了 " + c.count + " 次");
+  }
+  /* 3) 同考点他自己写过的话（取最近的，所以先反转再挑） */
+  (utterance || []).slice().reverse().forEach(function(u){
+    if (out.length >= n + 2) return;
+    if (want && u.subject !== want) return;
+    if (atom && u.atom !== atom) return;
+    out.push("他自己说过：" + String(u.text).slice(0, 60));
+  });
+  return out.slice(0, n + 2);
+}
+/* 给 prompt 用的一段话；没历史就返回空串，不编 */
+function coachHistoryPrompt(atom, cause, subject){
+  var h = coachHistoryOf(atom, cause, subject, 3);
+  return h.length ? "他的历史（来自真实记录）：\n" + h.map(function(x){ return "- " + x; }).join("\n") + "\n" : "";
+}
+
+/* 卷码 → 学科：题库卷码前缀映射；对话场景显式带 subject */
+function subjectOfCode(code){
+  var c = String(code || "");
+  if (c.indexOf("CODE") === 0) return "C语言";
+  /* 题库卷码带 B_ 前缀（B_gs_limit），内置卷没有（gs_limit）——两种都要认 */
+  if (c.indexOf("B_") === 0) c = c.slice(2);
+  if (c.indexOf("gs_") === 0) return "高等数学";
+  if (c.indexOf("la_") === 0) return "线性代数";
+  if (c.indexOf("phy_") === 0) return "大学物理";
+  if (c.indexOf("chem_") === 0) return "大学化学";
+  return "";
+}
+
 /* ===== 说话方式三档（每个学科独立，2026-12-12 用户要求） =====
    同一份数据，三档说的是不同的东西：
      plain  只报观察到的事实，不推测、不建议、不安慰
@@ -5153,6 +5352,13 @@ function coachSetStuck(num, stuck){
   prog.stuckAt = stuck;
   prog.attempts = Math.max(prog.attempts, 1);
   hintProgress[num] = prog;
+  /* 用户模型：记下他自己选的卡点（不是 AI 的话） */
+  try {
+    var at = (typeof atomOf === "function") ? atomOf(currentPaper, num) : null;
+    var labels = { concept: "概念没搞懂", approach: "不知道从哪下手",
+                   step1: "算了但卡在某一步", unknown: "就是不会" };
+    recordUtterance(labels[stuck] || "就是不会", currentSubject || "", at || "", "hint_stuck");
+  } catch (e) {}
   coachAskHint(num);
 }
 
@@ -6211,6 +6417,61 @@ function profRadar(dims){
   return h + '</svg>';
 }
 
+/* 出口B · 一句话画像：从用户模型生成，不堆指标。
+   数据不足返回 null——宁可说"样本不足"，也不拿构造数据填空（竞赛红线）。 */
+function profileSentence(subject){
+  var m = (typeof userModelOf === "function") ? userModelOf(subject) : null;
+  if (!m || !m.sample) return null;
+  if (m.sample.answers < 5) return null;   /* 样本不足，不硬说 */
+
+  var parts = [];
+  /* 1) 弱项：独立率最低且有判分的考点 */
+  var weak = (m.weakAtoms || []).filter(function(x){ return x.indepRate != null && x.total >= 2; })[0];
+  if (weak && weak.indepRate < 70) {
+    parts.push(atomLabel(weak.atom) + "独立做对只有 " + weak.indepRate + "%");
+  } else {
+    parts.push("基础考点大体稳住了");
+  }
+  /* 2) 主导错因 */
+  if (m.topCause && m.topCause.count >= 2) {
+    var fix = "";
+    for (var i = 0; i < COACH_CAUSES.length; i++) {
+      if (COACH_CAUSES[i].id === m.topCause.id) fix = COACH_CAUSES[i].fix;
+    }
+    parts.push(m.topCause.label + "占 " + m.topCause.share + "%，下一步：" + fix);
+  }
+  /* 3) 求助习惯：跳过或反复求代码 */
+  if (m.helpStyle && m.helpStyle.skipped >= 2) {
+    parts.push("你跳过 " + m.helpStyle.skipped + " 次——那几处值得回头看");
+  } else if (m.expression && m.expression.askedDirectly >= 2) {
+    parts.push("你想直接要答案 " + m.expression.askedDirectly + " 次——先想想会有用得多");
+  }
+  /* 4) 时段 */
+  var worst = (m.timePattern || []).filter(function(x){ return x.n >= 3 && x.indepRate != null; })
+    .sort(function(a, b){ return a.indepRate - b.indepRate; })[0];
+  if (worst && worst.indepRate < 50) {
+    var slotName = { deep: "深夜", morning: "早上", afternoon: "下午", evening: "晚上" }[worst.slot];
+    parts.push(slotName + "独立率只有 " + worst.indepRate + "%");
+  }
+  if (!parts.length) return null;
+  return "你的问题不在「懂不懂」，而在" + parts.join("；") + "。";
+}
+
+function profileCardHTML(){
+  var s = profileSentence();
+  var h = '<div class="wk-card pm-portrait">';
+  if (!s) {
+    h += '<div class="wk-head"><b>你是什么样的人</b><span>样本不足</span></div>' +
+         '<div class="pm-portrait-empty">作答数据还不够（需要至少 5 条真实记录）。' +
+         '先做几道题，这里才会出现一句关于你的判断——不会拿编的数据糊弄你。</div>';
+    return h + '</div>';
+  }
+  h += '<div class="wk-head"><b>你是什么样的人</b><span>从真实作答算出来的</span></div>' +
+       '<div class="pm-portrait-text">' + escS(s) + '</div>' +
+       '<div class="pm-portrait-foot">这不是打分，是下一步该往哪儿走。数据变了，这句话也会变。</div>';
+  return h + '</div>';
+}
+
 function renderProfileView(){
   var box = document.getElementById("wkBody");
   if (!box) return;
@@ -6220,11 +6481,13 @@ function renderProfileView(){
     ensureBank(function(){ renderProfileView(); });
     return;
   }
+  /* 用户模型的一句话画像放最前面，指标往后放——先看"我是谁"，再看数字 */
+  var portrait = profileCardHTML();
   var p = profileData();
   var TYPE_LABEL = { single: "单选", multi: "多选", judge: "判断" };
   var REASON_LABEL = { concept: "概念不清", calc: "计算失误", read: "审题错", time: "时间不够", none: "未标错因" };
   var notDone = p.total - p.done;
-  var h = '';
+  var h = portrait;
   /* 六维画像 */
   h += '<div class="wk-card"><div class="wk-head"><b>学习画像</b><span>六维 · 百分比</span></div>' +
     '<div class="pf-radar-wrap">' + profRadar(p.radar) + '</div>' +
@@ -7202,6 +7465,8 @@ function coachCodeReview(isAgain){
   var sym = String((document.getElementById("codeSymptom") || {}).value || "").trim();
   if (!idea && !code) { toast("先说一句你的思路，或者把代码贴进来"); return; }
   var a = codeAtomOf(codeAtomId);
+  /* 用户模型：只记他自己写的思路/代码，不记 AI 返回的点评 */
+  try { recordUtterance(idea || code, "C语言", a.id, "code_review"); } catch (e) {}
   var ck = codeHash(a.task + "|" + idea + "|" + code + "|" + sym);
   if (codeCache[ck]) { codeLast = codeCache[ck]; renderCodeResult(); return; }
 
@@ -7209,7 +7474,10 @@ function coachCodeReview(isAgain){
   codeBusy = true; codeLast = null; renderCodeResult();
   aiPost("/api/ai/code-review", {
     task: a.task, idea: idea, code: code, symptom: sym,
-    subject: "C语言", tone: toneOf("C语言"),
+    subject: "C语言", tone: toneOf("C语言"), atom: a.id,
+    /* 历史由前端从真相源拼好传过去——后端没有 localStorage，拿不到学生数据 */
+    historyText: (typeof coachHistoryPrompt === "function")
+      ? coachHistoryPrompt(a.id, "", "C语言") : "",
     asked: codeReviewed[codeAtomId] || 0     /* 这个考点之前问过几次，给 direct 档点名用 */
   })
     .then(function(j){
@@ -10774,7 +11042,7 @@ function snapshot() {
   return {
     app: "sd-math-quiz", version: 4,
     /* 派生状态仍冗余保留，作为回滚与旧版兼容；真相源是 answerLog + logBaseline */
-    answerLog: answerLog, logBaseline: logBaseline, logSince: logSince,
+    answerLog: answerLog, logBaseline: logBaseline, logSince: logSince, utterance: utterance,
     answers: allAnswers, submitted: allSubmitted,
     customPapers: customPapers, answerOverrides: answerOverrides,
     diffOverrides: diffOverrides, daily: dailyLog,
@@ -11117,6 +11385,20 @@ function applyState(d) {
   if (!PAPERS[currentPaper]) currentPaper = paperCodes()[0];
 
   /* ---- v4：作答日志恢复 + 派生状态重放（放在所有状态恢复之后） ---- */
+  /* 用户话语：恢复时逐字段校验，缺字段/脏值丢弃；只保留用户 text，不接受 role=assistant */
+  if (Array.isArray(d.utterance)) {
+    utterance = d.utterance.filter(function(e){
+      return e && typeof e.text === "string" && e.text.trim() && Number(e.at) > 0 &&
+             String(e.scene || "") !== "assistant";
+    }).slice(-UTTERANCE_MAX).map(function(e){
+      return {
+        at: Number(e.at), subject: String(e.subject || "").slice(0, 24),
+        atom: String(e.atom || "").slice(0, 48),
+        scene: String(e.scene || "other").slice(0, 24),
+        text: String(e.text).slice(0, 800)
+      };
+    });
+  } else utterance = [];
   if (Array.isArray(d.answerLog)) {
     answerLog = d.answerLog.filter(function(e){
       return e && e.code && e.num != null && Number(e.at) > 0;
