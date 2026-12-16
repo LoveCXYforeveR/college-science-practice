@@ -783,6 +783,12 @@ html[data-theme="dark"] .q-pending{background:rgba(245,196,90,.14); color:#E4C17
   background:var(--surface2); border-radius:7px; padding:7px 9px; margin:4px 0 6px;
 }
 .ch-sim-opt{font-size:12px; line-height:1.7; color:var(--t2); padding:1px 0}
+/* 联网搜索的来源链接：低调，不抢正文 */
+.as-src{margin-top:6px; padding-top:5px; border-top:1px dashed var(--line);
+  font-size:10.5px; line-height:1.5}
+.as-src a{color:var(--t3); text-decoration:underline; margin-right:8px}
+.as-src a:hover{color:var(--act)}
+
 /* 换一道：轻量，别抢「下一题」的视觉 */
 .qz-nav.skip{color:var(--t3); border-style:dashed}
 .pg-btn#sbSkip{color:var(--t3); border-style:dashed}

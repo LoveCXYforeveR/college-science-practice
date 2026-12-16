@@ -1690,9 +1690,15 @@ function askRender(){
   var th = solThreads[askCtx.id] || [];
   var list = document.getElementById("asList");
   list.innerHTML = th.length ? th.map(function(msg){
+    var srcH = "";
+    if (msg.sources && msg.sources.length) {
+      srcH = '<div class="as-src">' + msg.sources.map(function(s){
+        return '<a href="' + escS(s.url) + '" target="_blank" rel="noopener">' + escS(s.title || "来源") + '</a>';
+      }).join(" ") + '</div>';
+    }
     return '<div class="as-msg ' + (msg.role === "u" ? "u" : "a") + '">' +
       (msg.quote ? '<div class="as-quote">' + escS(msg.quote) + '</div>' : '') +
-      '<div class="as-tx">' + solMath(msg.text) + '</div></div>';
+      '<div class="as-tx">' + solMath(msg.text) + '</div>' + srcH + '</div>';
   }).join("") : '<div class="as-empty">挑一句不懂的话问我，比如「这一步为什么可以等价替换？」</div>';
   list.scrollTop = list.scrollHeight;
 }
@@ -1749,7 +1755,8 @@ function askSend(){
     } else {
       ans = (j && j.error) ? ("没能回答：" + j.error) : "没能回答，换种问法再试一次。";
     }
-    th.push({ role: "a", text: ans, quote: "", step: askCtx ? askCtx.step : null, ts: Date.now() });
+    th.push({ role: "a", text: ans, quote: "", step: askCtx ? askCtx.step : null, ts: Date.now(),
+              sources: (j && j.data && j.data.sources) || [] });
     try { sessionPush(item.subject || "", "a", ans); } catch (e) {}
     saveState();
     askRender();
@@ -1980,6 +1987,38 @@ var AI_P_ASK = '你是大学理科的答疑老师，学生在看一道题的解�
 '- 需要写式子时用 LaTeX，行内 $...$，不要用 Markdown 代码块\n' +
 '- 如果学生的理解有误，先指出错在哪，再给正确说法\n' +
 '- 只输出 JSON，不要加 ``` 标记';
+
+/* ===== 联网搜索（2026-12-16，DeepSeek Search API） =====
+   按大纲 3.5 ⑥：只在需要时搜，不每次搜；失败不影响正常回答。
+   服务：POST https://api.deepseek.com/v1/tools/search
+   （DeepSeek 2026-11 开放，与对话同一个 Key；计费 $0.75/千次成功请求） */
+function shouldWebSearch(q){
+  var s = String(q || "").trim();
+  if (s.length < 4) return false;
+  /* 用户明确要搜 → 一定搜 */
+  if (/搜一下|查一下|联网|上网查|百度|谷歌/.test(s)) return true;
+  /* 排除：问当前解题步骤的，不需要外网 */
+  if (/这一步|为什么这么|怎么想到|如何想到|怎么求|怎么算|为什么可以|怎么得/.test(s)) return false;
+  /* 触发：问概念定义 / 来源 / 时效 */
+  return /是什么|什么是|定义|哪来的|出处|来源|谁提出|最新|今年|2026|2025/.test(s);
+}
+/* 调 DeepSeek Search API。失败静默返回空数组——联网是增强，不是必需 */
+function webSearch(query, count){
+  var cfg = aiDirectConfig();
+  if (!cfg.key) return Promise.resolve([]);
+  var q = String(query || "").trim();
+  if (!q) return Promise.resolve([]);
+  return fetch("https://api.deepseek.com/v1/tools/search", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + cfg.key },
+    body: JSON.stringify({ query: q.slice(0, 120), count: count || 3 })
+  }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+    return (j && j.results || []).map(function(x){
+      return { title: String(x.title || "").slice(0, 80),
+               url: String(x.url || ""), summary: String(x.summary || x.snippet || "").slice(0, 300) };
+    });
+  }).catch(function(){ return []; });
+}
 
 var AI_P_SOLUTION = '你是大学理科的出题老师，产出一道可自学的大题（解答题）。只输出一个 JSON 对象，不要输出任何其它文字。\n' +
 '格式：\n' +
@@ -2257,11 +2296,25 @@ function aiDirect(api, payload){
       if (txt) msgs.push({ role: m.role === "assistant" ? "assistant" : "user", content: txt });
     }
     msgs.push({ role: "user", content: ctx.join("\n") + "\n\n学生的问题：" + q2 });
-    return aiDirectRequest(msgs).then(function(out){
-      var answer = String(out.answer || "").trim();
-      if (!answer) throw new Error("模型没有给出回答，换个问法再试");
-      return { answer: answer };
-    });
+    var askRun = function(refs){
+      var m2 = msgs.slice();
+      if (refs && refs.length) {
+        m2[m2.length - 1] = { role: "user", content:
+          "参考资料（来自联网搜索，仅供参考；回答里若用到了请说「据联网资料」，不要冒充自己的知识，不要编造来源）：\n" +
+          refs.map(function(r, i){ return (i + 1) + ". " + r.title + "：" + r.summary + "（" + r.url + "）"; }).join("\n") +
+          "\n\n" + ctx.join("\n") + "\n\n学生的问题：" + q2 };
+      }
+      return aiDirectRequest(m2).then(function(out){
+        var answer = String(out.answer || "").trim();
+        if (!answer) throw new Error("模型没有给出回答，换个问法再试");
+        return { answer: answer, sources: (refs || []).map(function(r){ return { title: r.title, url: r.url }; }) };
+      });
+    };
+    /* 只在需要时搜；搜不到照常答（不卡住） */
+    if (shouldWebSearch(q2)) {
+      return webSearch(q2, 3).then(function(refs){ return askRun(refs); });
+    }
+    return askRun(null);
   }
 
   if (api === "solution") {
@@ -11422,7 +11475,12 @@ function applyState(d) {
           role: m.role === "u" ? "u" : "a", text: String(m.text).slice(0, 2000),
           quote: String(m.quote || "").slice(0, 300),
           step: (m.step === null || m.step === undefined) ? null : Number(m.step),
-          ts: Number(m.ts) || 0
+          ts: Number(m.ts) || 0,
+          sources: Array.isArray(m.sources) ? m.sources.filter(function(s){
+            return s && s.url && typeof s.url === "string";
+          }).slice(0, 4).map(function(s){
+            return { title: String(s.title || "").slice(0, 100), url: String(s.url).slice(0, 500) };
+          }) : []
         };
       });
     });
