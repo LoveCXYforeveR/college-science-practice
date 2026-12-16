@@ -420,6 +420,7 @@
     <div class="qz-bottom-in">
       <button class="qz-nav" id="qzPrev">上一题</button>
       <button class="qz-nav mid" id="qzCard">答题卡</button>
+      <button class="qz-nav skip" id="qzSkip" title="换一道，不扣分，但会记下来">换一道</button>
       <button class="qz-nav primary" id="qzNext">下一题</button>
     </div>
   </div>
@@ -448,6 +449,7 @@
     <div class="smart-bar" id="smartBar">
       <span class="sb-text" id="sbText">今日推荐</span>
       <span class="sb-actions">
+        <button class="pg-btn" id="sbSkip" title="换一道，不扣分，但会记下来">换一道</button>
         <button class="pg-btn" id="sbNext">下一题 →</button>
         <button class="pg-btn" id="sbExit">结束</button>
       </span>
@@ -1349,7 +1351,31 @@ function stepsHTML(arr, cap, extra){
    两者共用一套渲染：有 parts 走分步，只有 basic 的老数据也兼容。 */
 var solMastery = {};      /* {id: "known"|"shaky"|"unknown"} 内置题自评 */
 var solOpen = {};         /* {id: true} 展开状态 */
-var solThreads = {};      /* {id: [{role,text,quote,step,ts}]} 追问记录 */
+var solThreads = {};      /* {id: [{role,text,quote,step,ts}]} 追问记录（真相源，按题）*/
+/* 学科会话层：每科最近 6 轮，供 AI 上下文用。
+   与 solThreads 并存、互不改写——数据层（answerLog/画像）全局共享，
+   会话层按学科隔离，这样问高数时不会带出线代的对话，但报告仍看得到全部。 */
+var sessionCtx = {};
+var SESSION_MAX = 6;
+function sessionOf(subject){
+  var s = String(subject || "未分科");
+  if (!sessionCtx[s]) sessionCtx[s] = [];
+  return sessionCtx[s];
+}
+/* 往某科会话追加一轮；只存 user/assistant 文本，超长截掉 */
+function sessionPush(subject, role, text){
+  var s = String(subject || "未分科");
+  var arr = sessionOf(s);
+  arr.push({ role: role === "u" ? "user" : "assistant",
+             text: String(text || "").slice(0, 600), at: Date.now() });
+  if (arr.length > SESSION_MAX * 2) sessionCtx[s] = arr.slice(-SESSION_MAX * 2);
+  return sessionCtx[s];
+}
+/* 给 AI 的上下文：只取该科最近 3 轮，不跨科 */
+function sessionHistory(subject){
+  var arr = sessionCtx[String(subject || "未分科")] || [];
+  return arr.slice(-6).map(function(m){ return { role: m.role, content: m.text }; });
+}
 var solFilterSub = "all";
 var solQuery = "";        /* 搜题关键词 */
 var solDueOnly = false;   /* 只看今天该复习的解答题 */
@@ -1700,6 +1726,8 @@ function askSend(){
   var step = (askCtx.step != null && part.steps) ? part.steps[askCtx.step] : null;
   var th = solThreads[askCtx.id] || (solThreads[askCtx.id] = []);
   th.push({ role: "u", text: q, quote: askCtx.quote || "", step: askCtx.step, ts: Date.now() });
+  /* 学科会话层：同一份追问也进该科会话（真相源 solThreads 不动） */
+  try { sessionPush(item.subject || "", "u", q); } catch (e) {}
   /* 用户模型：追问也是他自己的表达，记下来（AI 的回答在下面单独 push，不记） */
   try { recordUtterance(q, item.subject || "", item.kp || "", "ask_followup"); } catch (e) {}
   if (ta) ta.value = "";
@@ -1710,14 +1738,19 @@ function askSend(){
       subject: item.subject || "", stem: item.stem || item.question || "",
       stepTitle: step ? String(step.t || "") : "", stepBody: step ? String(step.b || "") : "",
       answer: part.answer || "", quote: askCtx.quote || "", question: q,
-      history: th.slice(-7, -1).map(function(m){ return { role: m.role === "u" ? "user" : "assistant", content: m.text }; })
+      /* 学科会话上下文：只带本科最近对话，不串台。
+         本题自己的历史仍优先（更贴当前问题），不够时再补学科会话。 */
+      history: sessionHistory(item.subject || "")
     }).then(function(j){
     if (btn) { btn.disabled = false; btn.textContent = "发送"; }
+    var ans;
     if (j && j.ok && j.data && j.data.answer) {
-      th.push({ role: "a", text: String(j.data.answer), quote: "", step: askCtx ? askCtx.step : null, ts: Date.now() });
+      ans = String(j.data.answer);
     } else {
-      th.push({ role: "a", text: (j && j.error) ? ("没能回答：" + j.error) : "没能回答，换种问法再试一次。", quote: "", ts: Date.now() });
+      ans = (j && j.error) ? ("没能回答：" + j.error) : "没能回答，换种问法再试一次。";
     }
+    th.push({ role: "a", text: ans, quote: "", step: askCtx ? askCtx.step : null, ts: Date.now() });
+    try { sessionPush(item.subject || "", "a", ans); } catch (e) {}
     saveState();
     askRender();
   }).catch(function(err){
@@ -2152,6 +2185,13 @@ function aiDirect(api, payload){
     /* 出口A：同考点真实历史拼进上下文，direct 档才能点名"第 N 次" */
     var cHist = (typeof coachHistoryPrompt === "function")
       ? coachHistoryPrompt(payload.atom || "", "", payload.subject || "C语言") : "";
+    /* 学科会话：接着上次的话问，但不跨科 */
+    var cSess = (typeof sessionHistory === "function") ? sessionHistory("C语言") : [];
+    if (cSess.length) {
+      cHist += "你俩刚才还聊过：\n" + cSess.slice(-4).map(function(m){
+        return "- " + m.role + "：" + String(m.content).slice(0, 80);
+      }).join("\n") + "\n";
+    }
     return aiDirectRequest([
       { role: "system", content: AI_P_CODE + (cTone ? "\n" + cTone : "") },
       { role: "user", content: cHist + cUser }
@@ -4401,6 +4441,19 @@ function pickSimilarQuestion(atom, curType, exNum, curId){
 }
 
 /* 追加一条判分事件。qid 是题目稳定 ID，日志因此不受 num 漂移影响。 */
+/* 换一道（跳过）：记为真相源事实，但不当作答、不扣分、不进正确率。
+   总在某考点跳过 = 那里真卡住了，比做错还值得看（进召回优先级）。 */
+function recordSkip(code, num, subject){
+  if (!code || num == null) return;
+  var e = { at: Date.now(), code: code, num: Number(num), ok: false,
+            qid: "", skipped: true, subject: String(subject || "") };
+  answerLog.push(e);
+  if (answerLog.length > ANSWER_LOG_MAX) answerLog = answerLog.slice(-ANSWER_LOG_MAX);
+  try { saveState(); } catch (err) {}
+  try { toast("已记下：这道题你跳过了，后面可能再问你一次"); } catch (err) {}
+  return e;
+}
+
 /* 记一条用户自己写的话。scene: hint_idea / code_review / ask_followup
    只在这里写入口，别在别处直接 push 数组——便于统一过滤与长度控制。 */
 function recordUtterance(text, subject, atom, scene){
@@ -4460,6 +4513,9 @@ function replayAnswerLog(log, baseline){
   });
   (Array.isArray(log) ? log : []).forEach(function(e){
     if (!e || !e.code || e.num == null) return;
+    /* 跳过不是作答：不进复习状态、不进正确率、不算掌握度。
+       但它仍是真相源事实，userModelOf/coachHistoryOf 会单独读 e.skipped。 */
+    if (e.skipped) return;
     applyReviewEvent(st, e.code, Number(e.num), !!e.ok, Number(e.at) || 0);
     /* 三态派生：按 qid（稳定）汇总，num 漂移也不影响。只记事实，不改复习状态。
        modes 保留兼容旧视图；events 带时间，供掌握度的「跨天两次独立」判定用。 */
@@ -4529,10 +4585,17 @@ function coachRecallOne(){
     /* 没记录（老数据/第一次到期）按普通到期处理 */
     var lapses = Number(st.lapses) || 0;
     if (lapses >= 3) score += 100;
+    /* 跳过过的题优先召回：跳过 = 主动放弃，比做错更值得回头看。
+       从 answerLog 直接数（skipped 不进 coachByQid，避免污染掌握度）。 */
+    var skipN = 0;
+    (answerLog || []).forEach(function(e){
+      if (e && e.skipped && e.code === it.code && Number(e.num) === it.num) skipN++;
+    });
+    if (skipN > 0) score += 250;
     score += Math.max(0, 30 - (Date.now() - (it.dueAt || 0)) / DAY_MS);   /* 逾期越久越优先 */
     if (!best || score > best.score) {
       best = { code: it.code, num: it.num, mode: last, lapses: lapses,
-               needExplain: lapses >= 3, score: score };
+               skipped: skipN, needExplain: lapses >= 3, score: score };
     }
   });
   if (!best) return null;
@@ -4542,6 +4605,7 @@ function coachRecallOne(){
 /* 召回文案：陪伴语气，不说「你该复习了」。错太多次的改问要不要看讲解。 */
 function coachRecallText(it){
   if (!it) return "";
+  if (it.skipped > 0) return "上次这道题你换成了别的。现在想试试看吗？不想也没关系。";
   if (it.needExplain) return "这道题反复栽跟头了。要不先回去看一遍讲解，再自己走一遍？";
   if (it.mode === "revealed") return "上次这道题是看了答案才过的。今天要不要自己再走一遍？";
   if (it.mode === "failed") return "上次这题没做出来。现在状态好一点了吗，试一次？";
@@ -7514,6 +7578,7 @@ function coachCodeReview(isAgain){
   var a = codeAtomOf(codeAtomId);
   /* 用户模型：只记他自己写的思路/代码，不记 AI 返回的点评 */
   try { recordUtterance(idea || code, "C语言", a.id, "code_review"); } catch (e) {}
+  try { sessionPush("C语言", "u", idea || code); } catch (e) {}
   var ck = codeHash(a.task + "|" + idea + "|" + code + "|" + sym);
   if (codeCache[ck]) { codeLast = codeCache[ck]; renderCodeResult(); return; }
 
@@ -7533,6 +7598,12 @@ function coachCodeReview(isAgain){
       else {
         codeLast = j.data || { error: "返回内容为空" };
         codeCache[ck] = codeLast;
+        /* 学科会话层：点评结论也进 C 语言会话，下次问能接上 */
+        try {
+          if (codeLast && !codeLast.error) {
+            sessionPush("C语言", "a", (codeLast.issue && codeLast.issue.ask) || codeLast.understood || "已给出点评");
+          }
+        } catch (e) {}
         /* 只记「这个考点借过外力」，不写 answerLog——
            写进去会在复习表里留下一条 "CODE-1" 的脏记录（CODE 不是真实试卷）。 */
         codeReviewed[codeAtomId] = (codeReviewed[codeAtomId] || 0) + 1;
@@ -9337,6 +9408,20 @@ function bindEvents() {
     if (curQ >= visibleQuestions().length - 1) { submitAll(); return; }
     goTo(curQ + 1);
   });
+  /* 换一道：记 skipped，然后照常前进（不答、不扣分） */
+  document.getElementById("qzSkip").addEventListener("click", function(){
+    if (smartActive) {
+      var q = smartQueue[smartIdx];
+      if (q) recordSkip(q.code, q.num, subjectOfCode(q.code));
+      gotoSmart(smartIdx + 1);
+      return;
+    }
+    var list = visibleQuestions(), item = list[curQ];
+    if (item) recordSkip(currentPaper, item.n != null ? item.n : curQ + 1,
+                         subjectOfCode(currentPaper));
+    if (curQ >= list.length - 1) { submitAll(); return; }
+    goTo(curQ + 1);
+  });
   document.getElementById("qmInstant").addEventListener("click", function(){
     toggleInstantMode();
     renderQuizChrome();
@@ -9816,6 +9901,11 @@ function bindEvents() {
     }
   });
   document.getElementById("sbNext").addEventListener("click", function(){ gotoSmart(smartIdx + 1); });
+  document.getElementById("sbSkip").addEventListener("click", function(){
+    var q = smartQueue[smartIdx];
+    if (q) recordSkip(q.code, q.num, subjectOfCode(q.code));
+    gotoSmart(smartIdx + 1);
+  });
   document.getElementById("sbExit").addEventListener("click", function(){
     smartActive = false;
     updateSmartBar();
@@ -11100,7 +11190,7 @@ function snapshot() {
         source: s.source || "", basic: s.basic, detailed: s.detailed,
         similar: s.similar, mastery: s.mastery, praise: s.praise, from: s.from };
     }),
-    solMastery: solMastery, solThreads: solThreads,
+    solMastery: solMastery, solThreads: solThreads, sessionCtx: sessionCtx,
     masteredAt: masteredAt, solReview: solReview,
     praiseUsed: praiseUsed,
     reviewSchedule: reviewSchedule, favorites: favorites,
@@ -11337,6 +11427,20 @@ function applyState(d) {
       });
     });
   }
+  /* 学科会话层：脏值过滤；每条只留 role/text，防把 AI 的话伪装成用户输入 */
+  if (d.sessionCtx && typeof d.sessionCtx === "object") {
+    sessionCtx = {};
+    Object.keys(d.sessionCtx).forEach(function(k){
+      var arr = d.sessionCtx[k];
+      if (!Array.isArray(arr)) return;
+      var sub = String(k).slice(0, 24);
+      sessionCtx[sub] = arr.filter(function(m){
+        return m && typeof m.text === "string" && (m.role === "user" || m.role === "assistant");
+      }).slice(-SESSION_MAX * 2).map(function(m){
+        return { role: m.role, text: String(m.text).slice(0, 600), at: Number(m.at) || 0 };
+      });
+    });
+  } else sessionCtx = {};
   if (Array.isArray(d.praiseUsed)) {
     praiseUsed = d.praiseUsed.filter(function(x){ return typeof x === "number" && x >= 0 && x < PRAISE.length; }).slice(-PRAISE.length);
   }
