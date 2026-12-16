@@ -2006,11 +2006,43 @@ function aiParseJson(text){
   catch (e2) { throw new Error("模型返回的内容不是合法 JSON，可重试一次"); }
 }
 
+/* 流式读取 OpenAI 兼容 SSE，返回聚合后的完整文本。
+   只在手机端直连用；后端那条链路自带进度，不走这里。
+   进度只报"收到多少字"，不把半截 JSON 吐给界面——结构化输出没法逐字显示。 */
+function aiStreamText(r, onChunk){
+  if (!r.body || !r.body.getReader || (typeof TextDecoder === "undefined")) {
+    return r.text();   /* 老环境兜底：一次性读 */
+  }
+  var reader = r.body.getReader(), decoder = new TextDecoder("utf-8");
+  var buf = "", full = "";
+  function pump(){
+    return reader.read().then(function(res){
+      if (res.done) return full;
+      buf += decoder.decode(res.value, { stream: true });
+      var lines = buf.split("\n");
+      buf = lines.pop() || "";
+      lines.forEach(function(line){
+        var t = line.trim();
+        if (!t || t.indexOf("data:") !== 0) return;
+        var d = t.slice(5).trim();
+        if (!d || d === "[DONE]") return;
+        var j = null;
+        try { j = JSON.parse(d); } catch (e) { return; }
+        var c = ((j.choices || [])[0] || {}).delta || {};
+        var piece = c.content || "";
+        if (piece) { full += piece; if (onChunk) onChunk(full.length); }
+      });
+      return pump();
+    });
+  }
+  return pump();
+}
+
 function aiDirectRequest(messages, model){
   var cfg = aiDirectConfig();
   if (!cfg.key) return Promise.reject(new Error("还没有填 API Key"));
   var useModel = model || cfg.model;
-  var body = { model: useModel, messages: messages, temperature: 0.3, stream: false };
+  var body = { model: useModel, messages: messages, temperature: 0.3, stream: true };
   /* 与桌面版一致：DeepSeek V4 的思考长度是耗时主因，默认关掉 */
   if ((cfg.baseUrl + " " + useModel).indexOf("deepseek") >= 0) {
     body.reasoning_effort = "none";
@@ -2033,8 +2065,8 @@ function aiDirectRequest(messages, model){
   }
   function clearTimer(){ if (timer) { clearTimeout(timer); timer = 0; } }
   return fetch(cfg.baseUrl + "/chat/completions", opts).then(function(r){
-    return r.text().then(function(t){
-      if (!r.ok) {
+    if (!r.ok) {
+      return r.text().then(function(t){
         var msg = "模型服务返回 " + r.status;
         try {
           var e = JSON.parse(t);
@@ -2043,11 +2075,26 @@ function aiDirectRequest(messages, model){
         if (r.status === 401) msg = "API Key 无效或已过期，请重新填写";
         if (r.status === 429) msg = "调用太频繁或额度用完了，过一会儿再试";
         throw new Error(msg);
+      });
+    }
+    /* 进度只更新文字，不显示碎片内容（JSON 逐字显示=乱码） */
+    return aiStreamText(r, function(n){
+      if (typeof aiProgressRender === "function") {
+        aiProgressRender({ detail: "模型正在写（已收到 " + n + " 字，收齐后整理成卡片）" });
       }
-      var j = null;
-      try { j = JSON.parse(t); } catch (e3) { throw new Error("模型响应解析失败，可重试一次"); }
-      var c = ((j.choices || [])[0] || {}).message || {};
-      return String(c.content || "");
+    }).then(function(raw){
+      var t = String(raw || "").trim();
+      /* 兼容服务端忽略 stream 参数、直接回一整个 completion JSON 的情况。
+         判别靠结构（choices[].message），不能靠「以 { 开头」——
+         模型输出的 JSON 本身也以 { 开头，会误判成外层响应。 */
+      if (t.indexOf("{") === 0) {
+        var j = null;
+        try { j = JSON.parse(t); } catch (e3) { j = null; }
+        if (j && j.choices && ((j.choices[0] || {}).message)) {
+          return String(((j.choices[0] || {}).message.content) || "");
+        }
+      }
+      return t;   /* 这就是模型输出的 JSON 文本，交给 aiParseJson */
     });
   }).then(aiParseJson).then(function(v){
     clearTimer();
