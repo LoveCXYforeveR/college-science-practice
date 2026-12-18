@@ -314,10 +314,17 @@ window.LESSONS = (function () {
       return '<button type="button" class="ls-chip' + (i === state.idx ? " on" : "") + '" data-ls-go="' + i + '">' + esc(x.name) + '</button>';
     }).join("");
 
+    /* 网课直达：这一个考点还没通时，点开就到对应分 P（没有数据时为空串，不影响渲染） */
+    var tr = "";
+    try {
+      if (typeof window !== "undefined" && typeof window.teachRefLinkHTML === "function") {
+        tr = window.teachRefLinkHTML({ atom: l.atom }, { lead: "这段还没通？看老师讲" });
+      }
+    } catch (e) { tr = ""; }
     var h = '<div class="ls-wrap">' +
       '<div class="ls-head"><b>过程性教学</b><span>示范一道 → 引导一道 → 检验一道</span></div>' +
       '<div class="ls-chips">' + chips + '</div>' +
-      '<div class="ls-body">';
+      '<div class="ls-body">' + tr;
 
     /* ① 示范例题 */
     var ns = Math.min(state.demoStep, l.demo.steps.length);

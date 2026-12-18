@@ -51,7 +51,7 @@ let html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 [
   "papers_core.js", "papers_extra.js", "knowledge.js", "prereq.js",
   "practice.js", "solutions.js", "hints_by_atom.js", "c_atoms.js",
-  "lessons_by_atom.js", "vendor/katex.min.js", "viz.js"
+  "teach_refs.js", "lessons_by_atom.js", "vendor/katex.min.js", "viz.js"
 ].forEach(f => {
   const p = path.join(ROOT, f);
   if (!fs.existsSync(p)) return;
