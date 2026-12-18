@@ -198,6 +198,7 @@
     </div>
     <div class="cc-intro">先把概念「动」起来，再去看公式与做题。每个演示都能播放、拖动、改参数 —— 看懂了它，再点「去练习」或「看讲解」。</div>
     <div id="conceptBody" class="concept-grid"></div>
+    <div id="lessonBody"></div>
   </div>
 </div>
 
@@ -647,6 +648,7 @@ A. 甲    B. 乙    C. 丙    D. 丁
 <script src="concepts.js"></script>
 <script src="hints_by_atom.js"></script>
 <script src="c_atoms.js"></script>
+<script src="lessons_by_atom.js"></script>
 <script src="solutions.js"></script>
 <script src="solutions_papers.js"></script>
 <script src="solutions_bank.js"></script>
@@ -1573,6 +1575,7 @@ function renderSolutionView(){
       '<span class="scc-src' + (item.source === "题库" ? " bank" : (item.src === "补充" ? " bank" : "")) + '">' + srcLabel + '</span>' +
       (item._mine ? '<button class="scc-del" data-sol="del" title="删除">&times;</button>' : '') + '</div>';
     h += '<div class="scc-stem">' + solMath(item.stem || item.question || "") + '</div>';
+    if (item.confidence === "low") h += '<div class="scc-doubt">存疑：模型对这道题的解答把握不大，请自己核对一遍。</div>';
     h += '<div class="scc-tools">' +
       '<button class="scc-btn" data-sol="toggle">' + (open ? "收起解法" : "展开解法") + '</button>' +
       '<button class="scc-btn" data-sol="ask-all">问这题</button>' +
@@ -1842,6 +1845,7 @@ function solAiGenerate(){
       parts: Array.isArray(d.parts) ? d.parts : [], traps: Array.isArray(d.traps) ? d.traps : [],
       subject: String(d.subject || currentSubject || "高等数学"),
       atom: String(d.kp || topic), diff: Number(d.diff) || 3,
+      confidence: String(d.confidence || ""),
       basic: [], detailed: [], similar: [], mastery: null, praise: "", source: "ai"
     };
     solutionBank.unshift(item);
@@ -1968,13 +1972,14 @@ var AI_P_CODE = '你是批改 C 语言代码的助教。学生把思路或代码
 
 var AI_P_SOLVE = '你是大学理科题目的讲解老师，会先看清图片里的题目，再讲解。只输出一个 JSON 对象，不要输出任何其它文字。\n' +
 '格式：\n' +
-'{"question":"图片中识别出的题目原文","basic":["步骤1","步骤2"],"detailed":["更详细步骤1"],"kp":"本题最小知识点名称","subject":"学科"}\n' +
+'{"question":"图片中识别出的题目原文","basic":["步骤1","步骤2"],"detailed":["更详细步骤1"],"kp":"本题最小知识点名称","subject":"学科","confidence":"high"}\n' +
 '要求：\n' +
 '- question：逐字抄录图片里的题目（含数字与条件），看不清就写「图片模糊，请重拍」，不要自己编题\n' +
 '- basic：3-6 步标准详解，每步一句话\n' +
 '- detailed：5-10 步，讲清每步用到的定理/公式、为什么这样做、常见错误\n' +
 '- kp：一个简短中文知识点名，如「等价无穷小替换」「矩阵的秩」「动量守恒」\n' +
 '- subject：从 高等数学 / 线性代数 / 大学物理 / 大学化学 里选一个\n' +
+'- confidence：high 很确定 / medium 大概 / low 不确定（题目看不清、有歧义、对解法没把握时填 low）\n' +
 '- 全中文；公式遵守下面的书写规范：\n' + MATH_TEX_SPEC +
 '- 只输出 JSON，不要加 ``` 代码块标记';
 
@@ -2045,13 +2050,14 @@ function webSearch(query, count){
 
 var AI_P_SOLUTION = '你是大学理科的出题老师，产出一道可自学的大题（解答题）。只输出一个 JSON 对象，不要输出任何其它文字。\n' +
 '格式：\n' +
-'{"stem":"题目原文","parts":[{"ask":"小问要求","answer":"最终答案","steps":[{"t":"步骤标题","b":"这一步做什么、为什么"}]}],"traps":["常见错误1"],"kp":"最小知识点","subject":"学科","diff":3}\n' +
+'{"stem":"题目原文","parts":[{"ask":"小问要求","answer":"最终答案","steps":[{"t":"步骤标题","b":"这一步做什么、为什么"}]}],"traps":["常见错误1"],"kp":"最小知识点","subject":"学科","diff":3,"confidence":"high"}\n' +
 '要求：\n' +
 '- stem 题干完整、数据自洽；公式遵守下面的书写规范：\n' + MATH_TEX_SPEC +
 '- 1-3 个小问；每个小问 3-6 步，每步标题不超过 10 字，正文 1-3 句，讲清「为什么这么做」\n' +
 '- answer 只写最终结果（含单位），不要写过程\n' +
 '- traps 1-3 条，写真实常见的错误想法\n' +
 '- subject 从 高等数学 / 线性代数 / 大学物理 / 大学化学 里选；diff 为 1-5 的整数\n' +
+'- confidence：high 很确定 / medium 大概 / low 不确定（对解法没把握、题目有歧义时填 low）\n' +
 '- 只输出 JSON，不要加 ``` 标记';
 
 /* 知识点检验题（用户长期记忆 2026-12-18「知识点检验规则」）。
@@ -2064,6 +2070,20 @@ var AI_P_CHECK = '你是大学理科的检验题出题老师。学生刚看完�
 '- 第二道 kind=calc 计算或初值应用（4 选 1），必须动手算一步才能选出，数字与原题不同\n' +
 '- 不能照抄刚讲的原题；不要超纲；每题只有一个正确答案，answer 只能是 options 里的键\n' +
 '- why 用 1-2 句说清为什么（答错时用来纠错）\n' +
+'- 全中文；公式遵守下面的书写规范：\n' + MATH_TEX_SPEC +
+'- 只输出 JSON，不要加 ``` 代码块标记';
+
+/* 答错后的「定位 + 短补讲 + 变式」：P0-1 闭环 + P0-3 自动推错因。
+   一次调用返回三样：错在哪（diagnosis）、补一句（lesson）、同考点变式（variant），
+   以及按五类错因自动判的 cause（减少用户自报）。 */
+var AI_P_REMEDY = '你是大学理科的讲题教练。学生刚做完一道检验题答错了，你要：先指出他错在哪，再给一段很短的针对性补讲，最后出一道同考点的变式题让他再测。只输出一个 JSON 对象，不要输出任何其它文字。\n' +
+'格式：\n' +
+'{"cause":"concept","diagnosis":"他错在哪（1-2 句）","lesson":"最短补讲（2-4 句，只讲这一个点）","variant":{"q":"变式题题干","options":{"A":"...","B":"...","C":"...","D":"..."},"answer":"C","why":"解析"}}\n' +
+'要求：\n' +
+'- cause 只能取五类之一：knowledge（这块知识没学过）| concept（两个概念混了）| method（不知道该用哪个方法）| execution（思路对算错了）| reading（题看漏了）\n' +
+'- diagnosis 必须针对他选错的那个选项说清为什么会错\n' +
+'- lesson 只补这一个点，不要重新讲整道题，不要给完整解法\n' +
+'- variant 必须考查同一考点但数字或情境不同；4 选 1，只有一个正确答案，answer 只能是 options 里的键\n' +
 '- 全中文；公式遵守下面的书写规范：\n' + MATH_TEX_SPEC +
 '- 只输出 JSON，不要加 ``` 代码块标记';
 
@@ -2296,7 +2316,8 @@ function aiDirect(api, payload){
         return {
           question: qq, basic: basic, detailed: detailed,
           kp: String(out.kp || "").trim() || "综合运算",
-          subject: String(out.subject || "").trim() || "大学理科"
+          subject: String(out.subject || "").trim() || "大学理科",
+          confidence: (function(c){ c = String(c || "").trim().toLowerCase(); return (c === "high" || c === "low" || c === "medium") ? c : "medium"; })(out.confidence)
         };
       }
       var opts = (out.options && typeof out.options === "object") ? out.options : {};
@@ -2392,7 +2413,8 @@ function aiDirect(api, payload){
           stem: stem, parts: parts, traps: traps,
           kp: String(out.kp || "").trim() || topic.slice(0, 40),
           subject: String(out.subject || "").trim() || subj,
-          diff: Math.max(1, Math.min(5, diff))
+          diff: Math.max(1, Math.min(5, diff)),
+          confidence: (function(c){ c = String(c || "").trim().toLowerCase(); return (c === "high" || c === "low" || c === "medium") ? c : "medium"; })(out.confidence)
         };
       });
   }
@@ -2408,9 +2430,27 @@ function aiDirect(api, payload){
       "请出 2 道检验题：1 道概念判断（kind=concept）+ 1 道计算/初值应用（kind=calc）。";
     return aiDirectRequest([{ role: "system", content: AI_P_CHECK }, { role: "user", content: cuser }])
       .then(function(out){
-        var items = checkNormalizeItems(out);
-        if (!items.length) throw new Error("模型没有给出可判分的检验题，可重试一次");
-        return { items: items };
+        return { items: checkNormalizeItems(out, cctx) };
+      });
+  }
+
+  if (api === "remedy") {
+    var rq = String(payload.question || "").trim();
+    if (!rq) return Promise.reject(new Error("没有错题信息，无法补讲"));
+    var rOpt = payload.options && typeof payload.options === "object" ? payload.options : {};
+    var ruser = "学科：" + (String(payload.subject || "").trim() || "大学理科") + "\n" +
+      "知识点：" + (String(payload.kp || "").trim() || "（见题目）") + "\n" +
+      "检验题：" + rq.slice(0, 600) + "\n" +
+      "选项：" + Object.keys(rOpt).map(function(k){ return k + ". " + String(rOpt[k]).slice(0, 120); }).join("；") + "\n" +
+      "正确答案：" + String(payload.answer || "") + "\n" +
+      "学生选了：" + String(payload.userAnswer || "") + "\n" +
+      (payload.why ? "原解析：" + String(payload.why).slice(0, 300) + "\n" : "") +
+      "请指出他错在哪、给一句短补讲，并出一道同考点变式题。";
+    return aiDirectRequest([{ role: "system", content: AI_P_REMEDY }, { role: "user", content: ruser }])
+      .then(function(out){
+        var n = (typeof checkRemedyNorm === "function") ? checkRemedyNorm(out) : null;
+        if (!n) throw new Error("模型没有给出有效的补讲，可重试一次");
+        return n;
       });
   }
 
@@ -2549,6 +2589,7 @@ function rateSolution(id, level){
 /* ======== 拍照解题：原题存档 + 两档详解 + 同型再练 + 推荐权重 ======== */
 var photoBank = [];        /* 上传过的原题（持久化；不存图片） */
 var photoCurId = "";
+var photoEditId = "";   /* 正在编辑题干的那条原题 id（识别错了可改） */
 var photoBusy = false;
 var photoErr = "";
 
@@ -3138,7 +3179,19 @@ function renderPhotoView(){
     h += '<div class="ph-row"><div class="ph-ico">▣</div><div class="ph-tx"><b>已识别 1 道题</b><small>' +
       escS(p.subject || "大学理科") + ' · ' + escS(p.kp || "综合运算") +
       (p.mastery === "known" ? ' · 已掌握' : (p.mastery === "shaky" ? ' · 待熟练' : '')) + '</small></div></div>';
-    h += '<div class="ph-q">' + solMath(p.question) + '</div></div>';
+    if (photoEditId === p.id) {
+      h += '<div class="ph-q ph-q-edit">' +
+        '<textarea id="phEditArea" class="ph-edit-ta" rows="3">' + escS(p.question) + '</textarea>' +
+        '<div class="ph-edit-acts">' +
+          '<button type="button" class="btn btn-sm btn-primary" data-ph-edit-save="' + escS(p.id) + '">保存题干</button>' +
+          '<button type="button" class="btn btn-sm" data-ph-edit-cancel="' + escS(p.id) + '">取消</button>' +
+        '</div></div></div>';
+    } else {
+      h += '<div class="ph-q">' + solMath(p.question) +
+        (p.confidence === "low" ? '<div class="ph-doubt">模型对这道题的识别或解答把握不大，请对照原题核对一遍。</div>' : '') +
+        '<button type="button" class="ph-edit-btn" data-ph-edit="' + escS(p.id) + '">识别错了？点这里改</button>' +
+        '</div></div>';
+    }
 
     h += '<div class="ph-lab">标准详解 · <span class="ph-mono">' + (p.basic || []).length + '</span> 步</div>';
     h += '<div class="ph-grp">' + photoSteps(p.basic) + '</div>';
@@ -3202,6 +3255,7 @@ function photoSolveOne(file){
           id: photoId(), question: String(d.question || ""), basic: d.basic || [],
           detailed: d.detailed || [], kp: String(d.kp || "综合运算"),
           subject: String(d.subject || "大学理科"), createdAt: Date.now(),
+          confidence: String(d.confidence || ""),
           mastery: "", detailOpen: false, similar: null
         };
         photoBank.unshift(item);
@@ -3280,31 +3334,134 @@ function checkPassed(key){
   var t = checkProgressOf(key);
   return !!t && t.status === "passed";
 }
-/* 字段清洗：只保留可判分的题（选项非空、answer 必须在选项里、最多 2 道）；
-   脏数据丢弃而不是硬塞——与后端 code_review 同一思路。 */
-function checkNormalizeItems(out){
+/* 题干归一化：去空白与常见标点，用于「是否照抄原题」自检 */
+function checkNormText(s){
+  return String(s == null ? "" : s).replace(/[\s，。；：、,.!?！？（）()\[\]【】"'"':：]/g, "").toLowerCase();
+}
+function checkOriginQ(context){
+  var line = String(context || "").split("\n")[0] || "";
+  return line.replace(/^(题目|小问)[:：]?\s*/, "");
+}
+/* 字段清洗 + 质量自检：只保留可判分的题（选项非空且不重复、answer 在选项里、
+   why 非空、不照抄原题、最多 2 道）。脏数据丢弃而不是硬塞。 */
+function checkNormalizeItems(out, context){
   var items = [], raw = (out && Array.isArray(out.items)) ? out.items : [];
+  var originNorm = checkNormText(checkOriginQ(context));
   for (var i = 0; i < raw.length && items.length < 2; i++) {
     var it = raw[i];
-    if (!it || !String(it.q || "").trim()) continue;
+    var q = String(it && it.q || "").trim();
+    if (!q) continue;
     var src = (it.options && typeof it.options === "object") ? it.options : {};
-    var opts = {}, keys = [];
+    var opts = {}, keys = [], seenOpt = {};
     ["A", "B", "C", "D", "E", "F"].forEach(function(k){
       var v = String(src[k] == null ? "" : src[k]).trim();
-      if (v) { opts[k] = v.slice(0, 300); keys.push(k); }
+      if (!v) return;
+      var nv = checkNormText(v);
+      if (seenOpt[nv]) return;             /* 选项重复 → 丢掉重复项 */
+      seenOpt[nv] = 1;
+      opts[k] = v.slice(0, 300); keys.push(k);
     });
     var ans = String(it.answer == null ? "" : it.answer).trim().toUpperCase();
     if (keys.length < 2 || !opts[ans]) continue;
+    var why = String(it.why || "").trim();
+    if (!why) continue;                    /* 没有解析的题不要（答错无法纠错） */
+    /* 不照抄原题：题干与所讲题相同或互相包含 → 丢弃 */
+    var qn = checkNormText(q);
+    if (originNorm && qn && (qn === originNorm || originNorm.indexOf(qn) >= 0 || qn.indexOf(originNorm) >= 0)) continue;
     var kind = String(it.kind || "").trim();
     if (kind !== "concept" && kind !== "calc") kind = items.length === 0 ? "concept" : "calc";
     items.push({
-      kind: kind, q: String(it.q).trim().slice(0, 600),
+      kind: kind, q: q.slice(0, 600),
       options: opts, answer: ans,
-      why: String(it.why || "").trim().slice(0, 400),
+      why: why.slice(0, 400),
       userAnswer: "", correct: null, at: 0
     });
   }
   return items;
+}
+/* 题库兜底：生成失败 / 自检后不足 2 道时，从同考点的题库题里补选择题。
+   题库题是纯文本（不是 $..$），checkBlockHTML 用 solMath 渲染时走 mathHtml，兼容。 */
+function checkFallbackItems(atomId, n, exclude){
+  var out = [];
+  if (!atomId || n <= 0) return out;
+  var list = [];
+  try {
+    if (!_simIndexCache) pickSimilarQuestion(atomId, "", 0, "");
+    list = (_simIndexCache && _simIndexCache[atomId]) || [];
+  } catch (e) { list = []; }
+  var used = {};
+  (exclude || []).forEach(function(x){ if (x && x.q) used[checkNormText(x.q)] = 1; });
+  for (var i = 0; i < list.length && out.length < n; i++) {
+    var q = list[i] && list[i].q;
+    if (!q || !q.question || !q.options || !q.answer) continue;
+    var ans = String(q.answer).trim().toUpperCase();
+    var opts = {}, kk = 0;
+    ["A", "B", "C", "D", "E", "F"].forEach(function(k){
+      var v = String(q.options[k] == null ? "" : q.options[k]).trim();
+      if (v) { opts[k] = v.slice(0, 300); kk++; }
+    });
+    if (kk < 2 || !opts[ans]) continue;
+    var qn = checkNormText(q.question);
+    if (!qn || used[qn]) continue;
+    used[qn] = 1;
+    out.push({
+      kind: /下列说法|正确的是|错误的是|判断/.test(q.question) ? "concept" : "calc",
+      q: String(q.question).trim().slice(0, 600),
+      options: opts, answer: ans,
+      why: String(q.explanation || "").trim().slice(0, 400) || "题库原题解析",
+      userAnswer: "", correct: null, at: 0, from: "bank"
+    });
+  }
+  return out;
+}
+/* 答错后的补讲/变式清洗：cause 白名单、diagnosis/lesson 截断、variant 必须可判分 */
+function checkRemedyNorm(out){
+  if (!out || typeof out !== "object") return null;
+  var cause = String(out.cause || "").trim();
+  if (!COACH_CAUSES.some(function(c){ return c.id === cause; })) cause = "";
+  var diagnosis = String(out.diagnosis || "").trim().slice(0, 300);
+  var lesson = String(out.lesson || "").trim().slice(0, 600);
+  var v = out.variant, variant = null;
+  if (v && typeof v === "object" && String(v.q || "").trim()) {
+    var src = (v.options && typeof v.options === "object") ? v.options : {};
+    var opts = {}, keys = [];
+    ["A", "B", "C", "D", "E", "F"].forEach(function(k){
+      var val = String(src[k] == null ? "" : src[k]).trim();
+      if (val) { opts[k] = val.slice(0, 300); keys.push(k); }
+    });
+    var ans = String(v.answer == null ? "" : v.answer).trim().toUpperCase();
+    if (keys.length >= 2 && opts[ans]) {
+      variant = { q: String(v.q).trim().slice(0, 600), options: opts, answer: ans,
+        why: String(v.why || "").trim().slice(0, 400), userAnswer: "", correct: null, at: 0 };
+    }
+  }
+  if (!diagnosis && !lesson && !variant) return null;
+  return { cause: cause, diagnosis: diagnosis, lesson: lesson, variant: variant };
+}
+function checkRemedyRestore(r){
+  if (!r || typeof r !== "object") return null;
+  var rv = null;
+  if (r.variant && typeof r.variant === "object" && r.variant.q && r.variant.options && r.variant.answer) {
+    var vopts = {}, vn = 0;
+    ["A", "B", "C", "D", "E", "F"].forEach(function(L){
+      if (r.variant.options[L] != null && String(r.variant.options[L]).trim()) { vopts[L] = String(r.variant.options[L]).slice(0, 300); vn++; }
+    });
+    var vans = String(r.variant.answer).toUpperCase();
+    if (vn >= 2 && vopts[vans]) {
+      var vua = String(r.variant.userAnswer || "").toUpperCase();
+      rv = { q: String(r.variant.q).slice(0, 600), options: vopts, answer: vans,
+             why: String(r.variant.why || "").slice(0, 400),
+             userAnswer: vopts[vua] ? vua : "",
+             correct: r.variant.correct === true ? true : (r.variant.correct === false ? false : null),
+             at: Number(r.variant.at) || 0 };
+    }
+  }
+  if (!rv && !r.diagnosis && !r.lesson && !r.error) return null;
+  return { at: Number(r.at) || 0, busyAt: 0, itemIdx: Number(r.itemIdx) || 0,
+           cause: String(r.cause || "").slice(0, 20),
+           diagnosis: String(r.diagnosis || "").slice(0, 300),
+           lesson: String(r.lesson || "").slice(0, 600),
+           variant: rv, error: String(r.error || "").slice(0, 200) };
 }
 function checkRerender(source, id){
   try {
@@ -3325,7 +3482,7 @@ function solCheckContext(item){
   if (!t.length && item && item.basic) (item.basic || []).slice(0, 5).forEach(function(x){ t.push(String(x)); });
   return t.join("\n").slice(0, 1200);
 }
-/* 生成 / 重测一组检验题；旧作答作废，tries 累加 */
+/* 生成 / 重测一组检验题；旧作答作废，tries 累加；自检不足 2 道时走题库兜底 */
 function checkReset(source, id, info){
   var key = checkKey(source, id);
   if (checkBusy[key]) return;
@@ -3339,6 +3496,8 @@ function checkReset(source, id, info){
     source: source, id: id,
     status: "testing",
     tries: ((prev && prev.tries) || 0) + 1,
+    cause: (prev && prev.cause) || "",
+    remedy: null,
     items: []
   };
   saveState();
@@ -3354,8 +3513,12 @@ function checkReset(source, id, info){
       cur.error = (j && j.error) || "检验题生成失败";
     } else {
       try {
-        cur.items = checkNormalizeItems(j.data);
-        if (!cur.items.length) throw new Error("没有拿到可判分的检验题");
+        var items = checkNormalizeItems(j.data, info.context || "");
+        if (items.length < 2 && info.atom) {
+          items = items.concat(checkFallbackItems(info.atom, 2 - items.length, items));
+        }
+        if (!items.length) throw new Error("没有拿到可判分的检验题");
+        cur.items = items;
         cur.status = "testing";
         cur.error = "";
       } catch (e) {
@@ -3368,13 +3531,26 @@ function checkReset(source, id, info){
   }, function(e){
     delete checkBusy[key];
     var cur = teachingProgress[key];
-    if (cur) {
+    if (!cur) { checkRerender(source, id); return; }
+    /* 模型网络失败也试试题库兜底，别让用户卡在「再试一次」 */
+    var fb = [];
+    try { if (info.atom) fb = checkFallbackItems(info.atom, 2, []); } catch (e2) { fb = []; }
+    if (fb.length) {
+      cur.items = fb; cur.status = "testing"; cur.error = "";
+    } else {
       cur.status = "error";
       cur.error = "网络错误：" + ((e && e.message) || e);
-      saveState();
     }
+    saveState();
     checkRerender(source, id);
   });
+}
+/* kp（自由文本）→ ATOM_KB 的考点 id，给题库兜底用 */
+function checkAtomFor(kp){
+  try {
+    var ids = (typeof photoKpAtoms === "function") ? photoKpAtoms(kp) : [];
+    return (ids && ids[0]) || "";
+  } catch (e) { return ""; }
 }
 function checkStartByKey(key){
   var s = checkSplitKey(key);
@@ -3383,17 +3559,20 @@ function checkStartByKey(key){
     if (!p) return;
     checkReset("photo", s.id, {
       kp: p.kp || "", subject: p.subject || "",
+      atom: checkAtomFor(p.kp),
       context: String(p.question || "") + "\n" + (p.basic || []).join("\n")
     });
   } else if (s.source === "sol") {
     var it = (typeof solFind === "function" ? solFind(s.id) : null) || {};
     checkReset("sol", s.id, {
       kp: it.atom || it.kp || "", subject: it.subject || "",
+      atom: checkAtomFor(it.atom || it.kp || ""),
       context: solCheckContext(it)
     });
   }
 }
-/* 作答一题：每题只判一次；全部答完且全对 → passed → 标记掌握 */
+/* 作答一题：每题只判一次；全部答完且全对 → passed → 标记掌握；
+   有错 → failed 并自动进入「定位 → 短补讲 → 变式再测」 */
 function checkAnswer(key, idx, opt){
   var t = checkProgressOf(key);
   if (!t || checkBusy[key] || t.status === "passed" || t.status === "error") return;
@@ -3409,7 +3588,7 @@ function checkAnswer(key, idx, opt){
     t.passedAt = allRight ? Date.now() : 0;
     saveState();
     if (allRight) checkOnPassed(key);
-    else checkRerender(t.source, t.id);
+    else checkRemedy(key);
     return;
   }
   saveState();
@@ -3431,7 +3610,77 @@ function checkOnPassed(key){
     toast("检验通过，记为已掌握");
   }
 }
-/* 检验区 HTML：未开始 → 入口按钮；出题中；error 重试；题目 + 选项 + 判分反馈 */
+/* 答错后的补讲：定位错在哪（diagnosis）+ 短补讲（lesson）+ 变式（variant）+ 五类错因（cause）。
+   变式答对 → 视为补过，passed 并标掌握；变式答错 → 显示反馈，可「再换一道」或「重测这组」。 */
+function checkRemedy(key){
+  var t = checkProgressOf(key);
+  if (!t || t.status !== "failed") return;
+  if (checkBusy[key + "|remedy"]) return;
+  var idx = -1;
+  t.items.forEach(function(x, i){ if (x.correct === false && idx < 0) idx = i; });
+  if (idx < 0) return;
+  var it = t.items[idx];
+  checkBusy[key + "|remedy"] = true;
+  t.remedy = { at: Date.now(), busyAt: Date.now(), itemIdx: idx, cause: t.cause || "",
+               diagnosis: "", lesson: "", variant: null, error: "" };
+  saveState();
+  checkRerender(t.source, t.id);
+  aiPost("/api/ai/remedy", {
+    subject: t.subject || "", kp: t.kp || "",
+    question: it.q, options: it.options, answer: it.answer,
+    userAnswer: it.userAnswer || "", why: it.why || ""
+  }).then(function(j){
+    delete checkBusy[key + "|remedy"];
+    var cur = checkProgressOf(key);
+    if (!cur) return;
+    if (!j || !j.ok) {
+      cur.remedy = { at: Date.now(), busyAt: 0, itemIdx: idx, cause: cur.cause || "",
+                     diagnosis: "", lesson: "", variant: null, error: (j && j.error) || "补讲生成失败" };
+    } else {
+      var n = checkRemedyNorm(j.data);
+      if (!n) {
+        cur.remedy = { at: Date.now(), busyAt: 0, itemIdx: idx, cause: cur.cause || "",
+                       diagnosis: "", lesson: "", variant: null, error: "没有拿到有效的补讲" };
+      } else {
+        cur.remedy = { at: Date.now(), busyAt: 0, itemIdx: idx, cause: n.cause || cur.cause || "",
+                       diagnosis: n.diagnosis, lesson: n.lesson, variant: n.variant, error: "" };
+        if (n.cause) cur.cause = n.cause;      /* P0-3：错因自动推断，写入检验记录 */
+      }
+    }
+    saveState();
+    checkRerender(cur.source, cur.id);
+  }, function(e){
+    delete checkBusy[key + "|remedy"];
+    var cur = checkProgressOf(key);
+    if (!cur) return;
+    cur.remedy = { at: Date.now(), busyAt: 0, itemIdx: idx, cause: cur.cause || "",
+                   diagnosis: "", lesson: "", variant: null,
+                   error: "网络错误：" + ((e && e.message) || e) };
+    saveState();
+    checkRerender(cur.source, cur.id);
+  });
+}
+/* 变式题作答：只判一次；答对 → 补过 → passed 并标掌握 */
+function checkVariant(key, opt){
+  var t = checkProgressOf(key);
+  if (!t || !t.remedy || !t.remedy.variant || t.status === "passed") return;
+  if (checkBusy[key + "|remedy"]) return;
+  var v = t.remedy.variant;
+  if (v.userAnswer || !v.options || !v.options[opt]) return;
+  v.userAnswer = opt;
+  v.correct = (opt === v.answer);
+  v.at = Date.now();
+  if (v.correct) {
+    t.status = "passed";
+    t.passedAt = Date.now();
+    saveState();
+    checkOnPassed(key);
+  } else {
+    saveState();
+    checkRerender(t.source, t.id);
+  }
+}
+/* 检验区 HTML：未开始 → 入口按钮；出题中；error 重试；题目 + 选项 + 判分反馈；答错 → 补讲 + 变式 */
 function checkBlockHTML(source, id){
   var key = checkKey(source, id);
   if (checkBusy[key]) {
@@ -3476,8 +3725,53 @@ function checkBlockHTML(source, id){
     h += '</div>';
   });
   if (t.status === "failed") {
-    h += '<div class="chk-acts"><button type="button" class="btn btn-sm" data-chk-retry="' +
-      escS(key) + '">回到讲解再看一遍，再测一组</button></div>';
+    var r = t.remedy || null;
+    var rbk = key + "|remedy";
+    if (checkBusy[rbk] || (r && r.busyAt)) {
+      h += '<div class="chk-remedy"><div class="chk-busy">正在定位错在哪…</div></div>';
+    } else if (r && r.variant) {
+      h += '<div class="chk-remedy">';
+      if (r.diagnosis) h += '<div class="chk-diag"><b>错在哪</b><span>' + solMath(r.diagnosis) + '</span></div>';
+      if (r.lesson) h += '<div class="chk-lesson"><b>补一句</b><span>' + solMath(r.lesson) + '</span></div>';
+      if (r.cause) {
+        var cl = "";
+        for (var ci = 0; ci < COACH_CAUSES.length; ci++) if (COACH_CAUSES[ci].id === r.cause) cl = COACH_CAUSES[ci].label;
+        if (cl) h += '<div class="chk-cause">这一类看起来是：' + escS(cl) + '</div>';
+      }
+      var v = r.variant;
+      h += '<div class="chk-q"><em>变式再测</em>' + solMath(v.q) + '</div>';
+      Object.keys(v.options).forEach(function(k){
+        var vcls = "chk-opt";
+        if (v.userAnswer) {
+          if (k === v.answer) vcls += " ok";
+          else if (k === v.userAnswer) vcls += " bad";
+        }
+        h += '<button type="button" class="' + vcls + '" data-chk-vpick="' + escS(key) + '" data-chk-opt="' + escS(k) + '"' +
+          (v.userAnswer ? " disabled" : "") + '><b>' + escS(k) + '</b><span>' + solMath(v.options[k]) + '</span></button>';
+      });
+      if (v.userAnswer) {
+        h += '<div class="chk-fb ' + (v.correct ? "ok" : "bad") + '">' +
+          (v.correct ? "答对了，补上了。" : "还是不对，正确答案 " + escS(v.answer) + "。") +
+          (v.why ? " " + solMath(v.why) : "") + '</div>';
+        if (!v.correct) {
+          h += '<div class="chk-acts">' +
+            '<button type="button" class="btn btn-sm" data-chk-vretry="' + escS(key) + '">再换一道</button>' +
+            '<button type="button" class="btn btn-sm" data-chk-retry="' + escS(key) + '">重测这组</button></div>';
+        }
+      }
+      h += '</div></div>';
+    } else if (r && r.error) {
+      h += '<div class="chk-remedy"><div class="chk-note chk-bad">' + escS(r.error) + '</div>' +
+        '<div class="chk-acts"><button type="button" class="btn btn-sm" data-chk-vretry="' + escS(key) + '">再生成补讲</button>' +
+        '<button type="button" class="btn btn-sm" data-chk-retry="' + escS(key) + '">重测这组</button></div></div>';
+    } else if (r && (r.diagnosis || r.lesson)) {
+      h += '<div class="chk-remedy">';
+      if (r.diagnosis) h += '<div class="chk-diag"><b>错在哪</b><span>' + solMath(r.diagnosis) + '</span></div>';
+      if (r.lesson) h += '<div class="chk-lesson"><b>补一句</b><span>' + solMath(r.lesson) + '</span></div>';
+      h += '<div class="chk-acts"><button type="button" class="btn btn-sm" data-chk-retry="' + escS(key) + '">再测一组</button></div></div>';
+    } else {
+      h += '<div class="chk-acts"><button type="button" class="btn btn-sm" data-chk-retry="' + escS(key) + '">再测一组</button></div>';
+    }
   }
   if (t.status === "passed") {
     h += '<div class="chk-pass">✓ 检验通过，这个点算理解了</div>';
@@ -3492,6 +3786,7 @@ function photoMastered(){
     /* 不能以「我觉得懂了」作为掌握依据：先出检验题 */
     checkReset("photo", p.id, {
       kp: p.kp || "", subject: p.subject || "",
+      atom: checkAtomFor(p.kp),
       context: String(p.question || "") + "\n" + (p.basic || []).join("\n")
     });
     toast("先做两道检验题，确认理解了再标掌握");
@@ -4940,6 +5235,10 @@ function coachRecallOne(){
   });
   if (!best) return null;
   best.text = coachRecallText(best);
+  try {
+    best.insight = (typeof insightSentence === "function")
+      ? insightSentence((typeof paperSubject === "function" ? paperSubject(best.code) : "") || "") : null;
+  } catch (e) { best.insight = null; }
   return best;
 }
 /* 召回文案：陪伴语气，不说「你该复习了」。错太多次的改问要不要看讲解。 */
@@ -5008,6 +5307,7 @@ function renderReviewStrip(){
       coachEl.innerHTML =
         '<div class="cr-lab">今天先看这一道</div>' +
         '<div class="cr-tip">' + escS(pick.text) + '</div>' +
+        (pick.insight ? '<div class="cr-insight">' + escS(pick.insight) + '</div>' : '') +
         '<button type="button" class="cr-go" data-coach-recall="' + escS(pick.code) + '|' + pick.num + '">就看这道</button>' +
         '<button type="button" class="cr-skip" data-coach-skip="1">今天先不看了</button>';
     }
@@ -5562,6 +5862,14 @@ function userModelOf(subject){
     if (!inScope(subjectOfCode(code) || "")) return;
     causeCount[id] = (causeCount[id] || 0) + 1;
   });
+  /* P0-3：检验题答错时自动推断的错因也计入分布（减少靠自报） */
+  Object.keys(teachingProgress || {}).forEach(function(k){
+    var t = teachingProgress[k];
+    if (!t || !t.cause) return;
+    if (!COACH_CAUSES.some(function(c){ return c.id === t.cause; })) return;
+    if (!inScope(t.subject || "")) return;
+    causeCount[t.cause] = (causeCount[t.cause] || 0) + 1;
+  });
   var causeTotal = Object.keys(causeCount).reduce(function(a, k){ return a + causeCount[k]; }, 0);
   var causes = COACH_CAUSES.map(function(c){
     return { id: c.id, label: c.label, count: causeCount[c.id] || 0,
@@ -5848,6 +6156,25 @@ document.addEventListener("click", function(ev){
     if (parts[0] && parts[1]) startConfirm(parts[0], Number(parts[1]));
     return;
   }
+  /* 拍照识图：题干识别错了 → 就地改 */
+  var phe = ev.target.closest("[data-ph-edit]");
+  if (phe) { ev.preventDefault(); photoEditId = phe.getAttribute("data-ph-edit"); renderPhotoView(); return; }
+  var phs = ev.target.closest("[data-ph-edit-save]");
+  if (phs) {
+    ev.preventDefault();
+    var pta = document.getElementById("phEditArea");
+    var pedit = photoCur();
+    if (pedit && pta) {
+      var nv = String(pta.value || "").trim();
+      if (nv) { pedit.question = nv.slice(0, 2000); saveState(); }
+    }
+    photoEditId = "";
+    renderPhotoView();
+    toast("题干已更新");
+    return;
+  }
+  var phc = ev.target.closest("[data-ph-edit-cancel]");
+  if (phc) { ev.preventDefault(); photoEditId = ""; renderPhotoView(); return; }
   /* 知识点检验：开始 / 重测 / 选项作答 */
   var cks = ev.target.closest("[data-chk-start]");
   if (cks) { ev.preventDefault(); checkStartByKey(cks.getAttribute("data-chk-start")); return; }
@@ -5860,6 +6187,10 @@ document.addEventListener("click", function(ev){
       ckp.getAttribute("data-chk-opt"));
     return;
   }
+  var ckv = ev.target.closest("[data-chk-vpick]");
+  if (ckv) { ev.preventDefault(); checkVariant(ckv.getAttribute("data-chk-vpick"), ckv.getAttribute("data-chk-opt")); return; }
+  var ckvr = ev.target.closest("[data-chk-vretry]");
+  if (ckvr) { ev.preventDefault(); checkRemedy(ckvr.getAttribute("data-chk-vretry")); return; }
   /* 教练层：作答前提示的三类点击 */
   var cask = ev.target.closest("[data-coach-ask]");
   if (cask) { ev.preventDefault(); coachAskHint(Number(cask.getAttribute("data-coach-ask"))); return; }
@@ -6920,6 +7251,62 @@ function profileSentence(subject){
   return "你的问题不在「懂不懂」，而在" + parts.join("；") + "。";
 }
 
+/* 跨题洞察（P1-3）：从用户模型里找「同一个坑」——同一错因跨多个考点、
+   多个弱项都低、反复跳过同一个地方——说成一句人话，给画像与召回用。 */
+function insightSentence(subject){
+  var want = String(subject || "");
+  var m = (typeof userModelOf === "function") ? userModelOf(want) : null;
+  if (!m || !m.sample) return null;
+  function validCause(c){ return COACH_CAUSES.some(function(x){ return x.id === c; }); }
+  var causeAtoms = {};
+  function addCause(c, atom){
+    if (!c || !validCause(c)) return;
+    if (!causeAtoms[c]) causeAtoms[c] = {};
+    causeAtoms[c][atom || "?"] = 1;
+  }
+  Object.keys(coachCause || {}).forEach(function(k){
+    var parts = String(k).split("-");
+    var code = parts[0], num = Number(parts[parts.length - 1]) || 0;
+    if (want && (subjectOfCode(code) || "") !== want) return;
+    var a = (typeof atomOf === "function" && atomOf(code, num)) || "?";
+    addCause(coachCause[k], a);
+  });
+  Object.keys(teachingProgress || {}).forEach(function(k){
+    var t = teachingProgress[k];
+    if (!t || !t.cause) return;
+    if (want && (t.subject || "") !== want) return;
+    addCause(t.cause, t.kp || "?");
+  });
+  /* 1) 同一个错因撞了 ≥2 个不同考点 */
+  var bestCause = "", bestN = 0;
+  Object.keys(causeAtoms).forEach(function(c){
+    var n = Object.keys(causeAtoms[c]).length;
+    if (n > bestN) { bestN = n; bestCause = c; }
+  });
+  if (bestCause && bestN >= 2) {
+    var cl = "";
+    for (var i = 0; i < COACH_CAUSES.length; i++) if (COACH_CAUSES[i].id === bestCause) cl = COACH_CAUSES[i].label;
+    var names = Object.keys(causeAtoms[bestCause]).slice(0, 3).map(function(a){
+      return a === "?" ? "好几道题" : atomLabel(a);
+    });
+    if (cl) return "你的同一个坑：「" + cl + "」——在 " + names.join("、") + " 上都栽过";
+  }
+  /* 2) 多个弱项都低于 60% */
+  var weak = (m.weakAtoms || []).filter(function(x){ return x.indepRate != null && x.indepRate < 60 && x.total >= 1; });
+  if (weak.length >= 2) {
+    return "你的同类题连着栽：「" + weak.slice(0, 2).map(function(x){ return atomLabel(x.atom); }).join("」、「") +
+      "」独立率都不到 60% —— 多半是同一个前置没打通";
+  }
+  /* 3) 反复跳过同一个地方 */
+  if (m.helpStyle && m.helpStyle.skipped >= 2) {
+    var sa = (m.weakAtoms || []).filter(function(x){ return x.skipped > 0; }).sort(function(a, b){ return b.skipped - a.skipped; });
+    if (sa.length) {
+      return "你跳过最多的是「" + atomLabel(sa[0].atom) + "」（" + sa[0].skipped + " 次）—— 那里多半是真卡住了";
+    }
+  }
+  return null;
+}
+
 function profileCardHTML(){
   var s = profileSentence();
   var h = '<div class="wk-card pm-portrait">';
@@ -6929,8 +7316,10 @@ function profileCardHTML(){
          '先做几道题，这里才会出现一句关于你的判断——不会拿编的数据糊弄你。</div>';
     return h + '</div>';
   }
+  var ins = (typeof insightSentence === "function") ? insightSentence() : null;
   h += '<div class="wk-head"><b>你是什么样的人</b><span>从真实作答算出来的</span></div>' +
        '<div class="pm-portrait-text">' + escS(s) + '</div>' +
+       (ins ? '<div class="pm-insight">' + escS(ins) + '</div>' : '') +
        '<div class="pm-portrait-foot">这不是打分，是下一步该往哪儿走。数据变了，这句话也会变。</div>';
   return h + '</div>';
 }
@@ -7793,6 +8182,9 @@ function renderConceptView() {
   if (!box) return;
   try { if (window.CONCEPTS) window.CONCEPTS.render(box); }
   catch (e) { if (window.console) console.error("[concepts] render fail", e); }
+  /* 过程性教学（P1-1）：示范 → 引导 → 检验，挂在概念视图底部 */
+  try { if (window.LESSONS) window.LESSONS.render(document.getElementById("lessonBody")); }
+  catch (e2) { if (window.console) console.error("[lessons] render fail", e2); }
 }
 (function initConcept(){
   function wire(){
@@ -9933,6 +10325,7 @@ function bindEvents() {
       if (next === "known" && !checkPassed(checkKey("sol", id))) {
         checkReset("sol", id, {
           kp: item.atom || item.kp || "", subject: item.subject || "",
+          atom: checkAtomFor(item.atom || item.kp || ""),
           context: solCheckContext(item)
         });
         toast("先做两道检验题，确认理解了再标掌握");
@@ -11550,7 +11943,7 @@ function snapshot() {
       return { id: s.id, question: s.question, stem: s.stem || "", parts: s.parts || null,
         traps: s.traps || null, subject: s.subject || "", atom: s.atom || "", diff: s.diff || 0,
         source: s.source || "", basic: s.basic, detailed: s.detailed,
-        similar: s.similar, mastery: s.mastery, praise: s.praise, from: s.from };
+        similar: s.similar, mastery: s.mastery, praise: s.praise, from: s.from, confidence: s.confidence || "" };
     }),
     solMastery: solMastery, solThreads: solThreads, sessionCtx: sessionCtx,
     masteredAt: masteredAt, solReview: solReview,
@@ -11563,7 +11956,7 @@ function snapshot() {
     photoBank: photoBank.slice(0, 200).map(function(p){
       return { id: p.id, question: p.question, basic: p.basic, detailed: p.detailed,
         kp: p.kp, subject: p.subject, createdAt: p.createdAt, mastery: p.mastery,
-        detailOpen: !!p.detailOpen,
+        detailOpen: !!p.detailOpen, confidence: p.confidence || "",
         similar: p.similar ? { question: p.similar.question, options: p.similar.options,
           answer: p.similar.answer, explanation: p.similar.explanation,
           source: p.similar.source, choice: p.similar.choice || "" } : null };
@@ -11747,7 +12140,8 @@ function applyState(d) {
         source: String(x.source || ""),
         basic: Array.isArray(x.basic) ? x.basic : [], detailed: Array.isArray(x.detailed) ? x.detailed : [],
         similar: Array.isArray(x.similar) ? x.similar : [], mastery: x.mastery || null,
-        praise: x.praise || "", from: x.from || ""
+        praise: x.praise || "", from: x.from || "",
+        confidence: (x.confidence === "low" || x.confidence === "high" || x.confidence === "medium") ? x.confidence : ""
       };
     });
   }
@@ -11873,6 +12267,8 @@ function applyState(d) {
         id: String(t.id || "").slice(0, 60),
         status: (st === "passed" || st === "failed" || st === "error") ? st : "testing",
         tries: Math.max(1, Number(t.tries) || 1), items: items,
+        cause: (t.cause && COACH_CAUSES.some(function(c){ return c.id === t.cause; })) ? t.cause : "",
+        remedy: checkRemedyRestore(t.remedy),
         passedAt: Number(t.passedAt) || 0, error: String(t.error || "").slice(0, 200)
       };
     });
@@ -11911,7 +12307,9 @@ function applyState(d) {
         basic: Array.isArray(x.basic) ? x.basic : [], detailed: Array.isArray(x.detailed) ? x.detailed : [],
         kp: String(x.kp || "综合运算"), subject: String(x.subject || "大学理科"),
         createdAt: Number(x.createdAt) || Date.now(), mastery: x.mastery === "known" ? "known" : (x.mastery === "shaky" ? "shaky" : ""),
-        detailOpen: !!x.detailOpen, similar: x.similar && x.similar.question ? x.similar : null
+        detailOpen: !!x.detailOpen,
+        confidence: (x.confidence === "low" || x.confidence === "high" || x.confidence === "medium") ? x.confidence : "",
+        similar: x.similar && x.similar.question ? x.similar : null
       };
     });
     if (!photoCur() && photoBank.length) photoCurId = photoBank[0].id;

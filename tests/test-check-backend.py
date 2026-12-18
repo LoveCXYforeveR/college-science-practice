@@ -125,6 +125,59 @@ def main():
     chk("定积分是带符号面积" in seen["user"], "user 带刚讲内容")
     chk(seen["sys"] == m.AI_CHECK_SYSTEM, "system 用 AI_CHECK_SYSTEM")
 
+    print("\n=== 8. AI_REMEDY_SYSTEM 与 remedy_lesson（P0-1 / P0-3） ===")
+    rs = m.AI_REMEDY_SYSTEM
+    chk("cause" in rs and "diagnosis" in rs and "lesson" in rs and "variant" in rs, "prompt 要求 cause/diagnosis/lesson/variant")
+    for cid in ("knowledge", "concept", "method", "execution", "reading"):
+        chk(cid in rs, "prompt 含五类错因 id：" + cid)
+    chk("\\frac{分子}{分母}" in rs, "补讲也遵守公式规范")
+    try:
+        m.remedy_lesson({})
+        chk(False, "空输入应报错")
+    except ValueError as e:
+        chk("错题" in str(e), "空输入报可读错误", str(e))
+
+    m._ai_request = lambda msgs, model, cfg: {
+        "cause": "乱写", "diagnosis": "错在把系数丢了", "lesson": "sin(3x) ~ 3x，系数要留",
+        "variant": {"q": "求 lim sin(2x)/x", "options": {"A": "1", "B": "2"}, "answer": "b", "why": "=2"}
+    }
+    r = m.remedy_lesson({"question": "q", "options": {"A": "1", "B": "2"}, "answer": "B",
+                         "userAnswer": "A", "subject": "高等数学", "kp": "等价无穷小"})
+    chk(r["cause"] == "", "非法 cause 被清空而不是透传", r["cause"])
+    chk(r["diagnosis"] == "错在把系数丢了" and r["lesson"], "diagnosis/lesson 保留")
+    chk(r["variant"] and r["variant"]["answer"] == "B", "variant answer 转大写", r["variant"])
+
+    m._ai_request = lambda msgs, model, cfg: {
+        "cause": "concept", "diagnosis": "d", "lesson": "l",
+        "variant": {"q": "q", "options": {"A": "1", "B": "2"}, "answer": "C", "why": "w"}
+    }
+    r2 = m.remedy_lesson({"question": "q"})
+    chk(r2["cause"] == "concept", "合法 cause 保留")
+    chk(r2["variant"] is None, "variant 答案不在选项 → variant 置 None（diagnosis/lesson 仍可用）")
+    chk(r2["diagnosis"] == "d" and r2["lesson"] == "l", "诊断与补讲仍保留")
+
+    m._ai_request = lambda msgs, model, cfg: {"cause": "concept"}
+    try:
+        m.remedy_lesson({"question": "q"})
+        chk(False, "全空应报错")
+    except ValueError as e:
+        chk("补讲" in str(e), "全空报可读错误", str(e))
+
+    seen2 = {}
+
+    def cap2(msgs, model, cfg):
+        seen2["user"] = msgs[-1]["content"]
+        seen2["sys"] = msgs[0]["content"]
+        return {"cause": "execution", "diagnosis": "d", "lesson": "l", "variant": None}
+
+    m._ai_request = cap2
+    m.remedy_lesson({"question": "求 lim sin3x/sin5x", "options": {"A": "3/5", "B": "5/3"},
+                     "answer": "A", "userAnswer": "B", "subject": "高等数学", "kp": "等价无穷小",
+                     "why": "等价替换"})
+    chk("学生选了：B" in seen2["user"] and "正确答案：A" in seen2["user"], "user 带学生所选与正确答案")
+    chk("等价无穷小" in seen2["user"] and "高等数学" in seen2["user"], "user 带知识点与学科")
+    chk(seen2["sys"] == m.AI_REMEDY_SYSTEM, "system 用 AI_REMEDY_SYSTEM")
+
     print("\n" + ("✓ 全部通过（%d 项）" % ok if fail == 0 else "✗ 有 %d 项失败（通过 %d）" % (fail, ok)))
     return 0 if fail == 0 else 1
 

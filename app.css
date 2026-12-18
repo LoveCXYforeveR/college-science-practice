@@ -2666,3 +2666,48 @@ html[data-theme="dark"] .home-card.hc-concept{
 .chk-pass{margin-top:8px;font-size:13px;color:var(--ok);font-weight:600}
 .chk-acts{margin-top:8px}
 .chk-note.chk-bad{color:var(--bad);font-size:13px;margin-bottom:6px}
+
+/* 答错后的补讲 + 变式 */
+.chk-remedy{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.chk-diag,.chk-lesson{font-size:13px;line-height:1.65;margin-bottom:6px;color:var(--t1)}
+.chk-diag b,.chk-lesson b{font-weight:600;color:var(--t2);margin-right:6px;font-size:12px}
+.chk-cause{font-size:12px;color:var(--t2);margin:4px 0 8px}
+
+/* 拍照识图：低置信提示 + 题干就地修改 */
+.ph-doubt{font-size:12px;color:var(--warn-t);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:8px;padding:6px 9px;margin-top:8px;line-height:1.55}
+.ph-edit-btn{font:inherit;font-size:12px;color:var(--t2);background:none;border:none;padding:0;margin-top:6px;text-decoration:underline;cursor:pointer}
+.ph-edit-ta{width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-height:1.5;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--t1);resize:vertical}
+.ph-edit-acts{display:flex;gap:8px;margin-top:8px}
+.scc-doubt{font-size:12px;color:var(--warn-t);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:8px;padding:6px 9px;margin:4px 0 8px;line-height:1.55}
+
+/* 跨题洞察：同一句「你的同一个坑」，画像卡与召回卡共用 */
+.pm-insight{margin-top:8px;padding:8px 10px;border-left:3px solid var(--act-line);background:var(--surface2);border-radius:6px;font-size:13px;line-height:1.6;color:var(--t1)}
+.cr-insight{margin-top:4px;font-size:12px;color:var(--t2);line-height:1.5}
+
+/* 过程性教学：示范 → 引导 → 检验 */
+.ls-wrap{margin-top:22px}
+.ls-head{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.ls-head b{font-size:15px;color:var(--t1)}
+.ls-head span{font-size:12px;color:var(--t2)}
+.ls-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;-webkit-overflow-scrolling:touch}
+.ls-chip{flex:0 0 auto;font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--t2);cursor:pointer}
+.ls-chip.on{border-color:var(--act-line);background:var(--act-soft);color:var(--act);font-weight:600}
+.ls-sec{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.ls-lab{font-size:12px;color:var(--t2);font-weight:600;margin-bottom:8px;letter-spacing:.02em}
+.ls-lab em{font-style:normal;margin-right:4px;color:var(--act)}
+.ls-q{font-size:14px;line-height:1.65;color:var(--t1);margin-bottom:8px}
+.ls-step,.ls-hint{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.65;color:var(--t1);margin:6px 0}
+.ls-step i{flex:0 0 auto;width:18px;height:18px;border-radius:50%;background:var(--surface3);color:var(--t2);font-style:normal;font-size:11px;display:inline-flex;align-items:center;justify-content:center;font-weight:600;margin-top:2px}
+.ls-hint i{flex:0 0 auto;font-style:normal;font-size:11px;font-weight:700;color:var(--data);background:var(--data-soft);border-radius:4px;padding:1px 5px;margin-top:2px}
+.ls-ans{margin-top:8px;font-size:13px;line-height:1.6;color:var(--t1);background:var(--ok-soft);border:1px solid var(--ok-line);border-radius:8px;padding:8px 10px}
+.ls-ans b{font-weight:600;color:var(--ok);margin-right:6px;font-size:12px}
+.ls-why{margin-top:6px;font-size:12px;color:var(--t2);line-height:1.55}
+.ls-opt{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;padding:8px 10px;margin:4px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface2);font:inherit;font-size:13px;line-height:1.55;color:var(--t1);cursor:pointer}
+.ls-opt b{flex:0 0 auto;color:var(--t2)}
+.ls-opt.ok{border-color:var(--ok-line);background:var(--ok-soft)}
+.ls-opt.ok b{color:var(--ok)}
+.ls-opt.bad{border-color:var(--bad-line);background:var(--bad-soft)}
+.ls-opt.bad b{color:var(--bad)}
+.ls-fb{margin-top:6px;font-size:13px;line-height:1.55}
+.ls-fb.ok{color:var(--ok)}
+.ls-fb.bad{color:var(--bad)}

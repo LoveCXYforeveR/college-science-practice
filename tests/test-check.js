@@ -56,10 +56,21 @@ setTimeout(async () => {
         { kind: "calc", q: "∫_0^1 x dx = ?", options: { A: "1/2", B: "1", C: "2" }, answer: "A", why: "x 的原函数是 x^2/2" }
       ]
     };
+    const REMEDY = {
+      cause: "execution",
+      diagnosis: "你选了 A：把极限直接算成 1，漏了系数。",
+      lesson: "等价无穷小替换后要保留系数：sin(3x) 换成 3x，不是 x。",
+      variant: {
+        q: "求 lim_{x→0} sin(2x)/x 的值",
+        options: { A: "1", B: "2", C: "0", D: "不存在" },
+        answer: "B", why: "sin(2x)~2x，原式 = 2。"
+      }
+    };
     w.aiPost = function (url, body) {
       calls.push({ url: url, body: body });
       if (mode === "reject") return Promise.reject(new Error("网络挂了"));
       if (mode === "fail") return Promise.resolve({ ok: false, error: "模型忙" });
+      if (url === "/api/ai/remedy") return Promise.resolve({ ok: true, data: JSON.parse(JSON.stringify(REMEDY)) });
       return Promise.resolve({ ok: true, data: mode === "custom" ? customData : JSON.parse(JSON.stringify(GOOD)) });
     };
 
@@ -146,7 +157,7 @@ setTimeout(async () => {
       ok(/data-chk-pick[^>]*disabled/.test(block) || !/data-chk-pick/.test(block), "通过后选项不可再点");
     }
 
-    console.log("\n=== 5. 答错 → failed，不标掌握，可重测 ===");
+    console.log("\n=== 5. 答错 → 定位 + 短补讲 + 变式再测（P0-1 / P0-3） ===");
     {
       w.eval(`photoBank.unshift({id:"p2", question:"q2", basic:["b"], detailed:[], kp:"定积分", subject:"高等数学", mastery:"", createdAt:Date.now()})`);
       w.eval('photoCurId="p2"');
@@ -156,21 +167,84 @@ setTimeout(async () => {
       const key = "photo:p2";
       w.eval(`checkAnswer("${key}", 0, "A")`);   /* 错：正确是 B */
       w.eval(`checkAnswer("${key}", 1, "A")`);   /* 对 */
-      const t = JSON.parse(w.eval(`JSON.stringify(teachingProgress["${key}"])`));
+      await tick();                              /* 等自动补讲回来 */
+      let t = JSON.parse(w.eval(`JSON.stringify(teachingProgress["${key}"])`));
       ok(t.status === "failed", "有错 → status=failed", t.status);
       ok(t.items[0].correct === false && t.items[1].correct === true, "逐题对错记录正确");
-      ok(w.eval(`checkPassed("${key}")`) === false, "checkPassed 为假");
-      ok(w.eval('photoBank[0].mastery') !== "known", "答错未标掌握");
-      const block = w.eval(`checkBlockHTML("photo", "p2")`);
-      ok(/答错了，正确答案 B/.test(block), "界面给出正确答案");
-      ok(/data-chk-retry="photo:p2"/.test(block), "给「再测一组」重试入口");
+      ok(t.remedy && t.remedy.diagnosis && t.remedy.lesson, "答错后自动出「错在哪 + 短补讲」", t.remedy && t.remedy.diagnosis);
+      ok(t.remedy.variant && t.remedy.variant.answer === "B", "同考点变式题已生成");
+      ok(t.cause === "execution", "P0-3 错因自动推断写入 t.cause", t.cause);
+      ok(calls.some(c => c.url === "/api/ai/remedy"), "调了 /api/ai/remedy");
+      const block = w.eval('checkBlockHTML("photo", "p2")');
+      ok(/错在哪/.test(block) && /补一句/.test(block) && /变式再测/.test(block), "界面显示 错在哪 + 补讲 + 变式");
+      ok(/data-chk-vpick="photo:p2"/.test(block), "变式选项可点");
+      /* 变式答错 → 不算通过，给「再换一道」 */
+      w.eval(`checkVariant("${key}", "A")`);
+      t = JSON.parse(w.eval(`JSON.stringify(teachingProgress["${key}"])`));
+      ok(t.status === "failed" && t.remedy.variant.correct === false, "变式答错不算通过");
+      const b2 = w.eval('checkBlockHTML("photo", "p2")');
+      ok(/再换一道/.test(b2) && /data-chk-vretry="photo:p2"/.test(b2), "变式答错给「再换一道」");
+      ok(w.eval('photoBank[0].mastery') !== "known", "变式未对不标掌握");
+      /* 再换一道：重新生成补讲/变式，旧作答重置 */
       const before = calls.length;
+      w.eval(`checkRemedy("${key}")`);
+      await tick();
+      ok(calls.length === before + 1 && calls[calls.length - 1].url === "/api/ai/remedy", "再换一道重新调 remedy");
+      t = JSON.parse(w.eval(`JSON.stringify(teachingProgress["${key}"])`));
+      ok(t.remedy.variant.userAnswer === "" && t.remedy.variant.correct === null, "新变式重置作答");
+      /* 变式答对 → passed + 标掌握 */
+      w.eval(`checkVariant("${key}", "B")`);
+      t = JSON.parse(w.eval(`JSON.stringify(teachingProgress["${key}"])`));
+      ok(t.status === "passed", "变式答对 → passed", t.status);
+      ok(w.eval(`checkPassed("${key}")`) === true, "checkPassed 为真");
+      ok(w.eval('photoBank[0].mastery') === "known", "补讲闭环通过后标掌握");
+      /* 重测整组仍能用 */
       w.eval(`checkStartByKey("photo:p2")`);
       await tick();
-      ok(calls.length === before + 1, "重测会重新出题");
       const t2 = JSON.parse(w.eval(`JSON.stringify(teachingProgress["${key}"])`));
-      ok(t2.tries === 2, "tries 累加到 2", t2.tries);
-      ok(t2.items.every(x => x.userAnswer === ""), "重测作废旧作答");
+      ok(t2.tries === 2 && t2.items.every(x => x.userAnswer === ""), "重测整组：tries 累加、作答清空");
+    }
+
+    console.log("\n=== 5b. 自检（why 空 / 照抄原题 / 选项重复）与题库兜底（P0-2） ===");
+    {
+      const ctx = "题目：求 lim(x→0) sin3x/sin5x";
+      const got = w.eval(`JSON.stringify(checkNormalizeItems(${JSON.stringify({
+        items: [
+          { kind: "concept", q: "无解析题", options: { A: "对", B: "错" }, answer: "A", why: "" },
+          { kind: "calc", q: "求 lim(x→0) sin3x/sin5x", options: { A: "3/5", B: "5/3" }, answer: "A", why: "等价替换" },
+          { kind: "calc", q: "求 lim(x→0) sin2x/sin7x", options: { A: "2/7", B: "2/7" }, answer: "B", why: "x 约掉" },
+          { kind: "calc", q: "好题", options: { A: "1", B: "2" }, answer: "B", why: "因为" }
+        ]
+      })}, ${JSON.stringify(ctx)}))`);
+      const items = JSON.parse(got);
+      ok(items.length === 1 && items[0].q === "好题", "自检丢弃无解析 / 照抄原题 / 选项重复不足的题", items.map(x => x.q));
+      /* 模型返回 0 题 → 题库同考点兜底 */
+      mode = "custom"; customData = { items: [] };
+      w.eval('delete teachingProgress["photo:p5"]');
+      w.eval('checkReset("photo","p5",{kp:"等价无穷小替换",subject:"高等数学",atom:"equiv_inf",context:"求 lim(x→0) sin3x/sin5x"})');
+      await tick();
+      let t5 = JSON.parse(w.eval('JSON.stringify(teachingProgress["photo:p5"])'));
+      ok(t5 && t5.items.length >= 1, "模型给 0 题 → 题库兜底补上", t5 && t5.items.length);
+      ok(t5 && t5.items[0].from === "bank", "兜底题标记 from=bank");
+      ok(t5 && t5.items[0].options && t5.items[0].answer && t5.items[0].why, "兜底题可判分（选项/答案/解析齐）");
+      ok(t5 && t5.status === "testing", "兜底后可直接作答");
+      /* 模型网络失败 + atom 有效 → 也走兜底 */
+      mode = "reject";
+      w.eval('delete teachingProgress["photo:p6"]');
+      w.eval('checkReset("photo","p6",{kp:"等价无穷小替换",subject:"高等数学",atom:"equiv_inf",context:"求 lim(x→0) sin3x/sin5x"})');
+      await tick();
+      const t6 = JSON.parse(w.eval('JSON.stringify(teachingProgress["photo:p6"])'));
+      ok(t6 && t6.items.length >= 1 && t6.status === "testing", "网络失败也走题库兜底", t6 && t6.status);
+      mode = "ok";
+    }
+
+    console.log("\n=== 5c. 错因自动推断计入用户模型（P0-3） ===");
+    {
+      w.eval('coachCause = {}; answerLog = [];');
+      const m = JSON.parse(w.eval('JSON.stringify(userModelOf("高等数学"))'));
+      const c = m.causes.filter(x => x.id === "execution")[0];
+      ok(c && c.count >= 1, "teachingProgress 的自动错因计入 cause 分布", c);
+      ok(m.topCause && m.topCause.id === "execution", "topCause 自动指向 execution", m.topCause);
     }
 
     console.log("\n=== 6. 入口拦截：拍照「我掌握了」 ===");
@@ -273,6 +347,19 @@ setTimeout(async () => {
       ok(tp["photo:p1"].status === "passed" && tp["photo:p1"].items.length === 2, "合法记录完整恢复");
       ok(tp["photo:p1"].items[0].userAnswer === "B" && tp["photo:p1"].items[0].correct === true, "作答与判分恢复");
       ok(tp["sol:sol_t1"] && tp["sol:sol_t1"].status === "passed", "解答题记录也恢复");
+      ok(tp["photo:p2"] && tp["photo:p2"].cause === "execution", "自动错因持久化");
+      parsed.teachingProgress["photo:p1"].cause = "concept";
+      parsed.teachingProgress["photo:p1"].remedy = {
+        at: 1, cause: "concept", diagnosis: "错在哪", lesson: "补一句",
+        variant: { q: "变式题", options: { A: "1", B: "2" }, answer: "B", why: "因为",
+                   userAnswer: "B", correct: true, at: 2 }
+      };
+      w.applyState(parsed);
+      const tp2 = JSON.parse(w.eval("JSON.stringify(teachingProgress)"));
+      ok(tp2["photo:p1"] && tp2["photo:p1"].cause === "concept", "补讲里的错因随记录持久化");
+      ok(tp2["photo:p1"] && tp2["photo:p1"].remedy && tp2["photo:p1"].remedy.variant &&
+         tp2["photo:p1"].remedy.variant.answer === "B" && tp2["photo:p1"].remedy.variant.userAnswer === "B",
+         "补讲与变式（含作答）持久化恢复");
     }
 
     console.log("\n" + (fail === 0 ? "✓ 全部通过（" + pass + " 项）" : "✗ 有 " + fail + " 项失败（通过 " + pass + "）"));
