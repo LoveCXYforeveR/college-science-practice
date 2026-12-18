@@ -2711,11 +2711,3 @@ html[data-theme="dark"] .home-card.hc-concept{
 .ls-fb{margin-top:6px;font-size:13px;line-height:1.55}
 .ls-fb.ok{color:var(--ok)}
 .ls-fb.bad{color:var(--bad)}
-
-/* 网课直达：教学文字里「还没懂？看老师讲这段」（外链，低调不抢主按钮） */
-.tr-box{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:8px 0 10px;padding:7px 10px;border-left:3px solid var(--act-line);background:var(--act-soft);border-radius:6px;font-size:12px;line-height:1.6;color:var(--t2)}
-.tr-lead{color:var(--t2)}
-.tr-links{display:flex;flex-wrap:wrap;gap:4px 12px}
-.tr-link{color:var(--act);text-decoration:none;border-bottom:1px dashed var(--act-line);padding-bottom:1px;font-size:12px}
-.tr-link:hover{color:var(--act-h);border-bottom-style:solid}
-.tr-link i{font-style:normal;font-size:11px;opacity:.75}

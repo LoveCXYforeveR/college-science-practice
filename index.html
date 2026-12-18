@@ -648,7 +648,6 @@ A. 甲    B. 乙    C. 丙    D. 丁
 <script src="concepts.js"></script>
 <script src="hints_by_atom.js"></script>
 <script src="c_atoms.js"></script>
-<script src="teach_refs.js"></script>
 <script src="lessons_by_atom.js"></script>
 <script src="solutions.js"></script>
 <script src="solutions_papers.js"></script>
@@ -1583,7 +1582,6 @@ function renderSolutionView(){
       '<span class="scc-st">' + escS(solStatusText(id)) + '</span></div>';
     if (open) {
       h += '<div class="scc-body">';
-      h += teachRefLinkHTML({ atom: item.atom || "", kp: item.kp || "", subject: item.subject || "" }, { lead: "这段还没看懂？看老师讲" });
       if (parts.length > 1) {
         h += '<div class="scc-parts">' + parts.map(function(p, i){
           return '<button class="scc-part' + (i === pid ? " on" : "") + '" data-sol="part" data-part="' + i + '">' +
@@ -3203,7 +3201,6 @@ function renderPhotoView(){
       (p.detailOpen ? '收起 ‹' : '展开 ›') + '</span></button>';
     if (p.detailOpen) h += photoSteps(p.detailed);
     h += '<div class="ph-kv"><span>本题知识点</span><b>' + escS(p.kp || "综合运算") + '</b></div>';
-    h += teachRefLinkHTML({ kp: p.kp || "", subject: p.subject || "" }, { lead: "这个点没听懂？看老师讲" });
     h += '<div class="ph-kv"><span>已加入今日推荐考量</span><b class="ph-mono">' +
       (p.mastery === "known" ? "已掌握，不再加权" : "+1") + '</b></div>';
       h += '<div class="ph-kv"><span>近 7 天上传</span><span class="ph-bars">' + photoWeekBars() + '</span></div>';
@@ -3775,9 +3772,6 @@ function checkBlockHTML(source, id){
     } else {
       h += '<div class="chk-acts"><button type="button" class="btn btn-sm" data-chk-retry="' + escS(key) + '">再测一组</button></div>';
     }
-  }
-  if (t.status === "failed") {
-    h += teachRefLinkHTML({ kp: t.kp || "", subject: t.subject || "" }, { lead: "还没通？看老师讲这个点" });
   }
   if (t.status === "passed") {
     h += '<div class="chk-pass">✓ 检验通过，这个点算理解了</div>';
@@ -5657,7 +5651,6 @@ function coachAskHint(num){
   box.innerHTML = '<div class="ch-lv">第 ' + lv + ' 级提示' +
       (dec.say ? ' · ' + escS(dec.say) : '') + '</div>' +
     '<div class="ch-tip">' + escS(txt) + '</div>' +
-    teachRefLinkHTML({ atom: atom }, { lead: "这个点还没通？看老师讲" }) +
     '<div class="ch-q">够了吗？够就自己接着走。</div>' +
     (lv < 3 ? '<button type="button" class="ch-again" data-coach-ask="' + num + '">还不够，再给一点</button>' : '') +
     (lv >= 3 ? '<button type="button" class="ch-again" data-coach-ask="' + num + '">看完整解答</button>' : '');
@@ -8182,28 +8175,6 @@ if (document.readyState === "loading") {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire);
   else wire();
 })();
-
-/* 网课直达（teach_refs.js）：按考点 id 或知识点文本（别名标签）认出当前考点，
-   给出对应网课分 P 外链。找不到/没数据/断网时返回空串，教学流程不受影响。 */
-function escAttr(s){ return escS(s).replace(/"/g, "&quot;"); }
-function teachRefLinkHTML(query, opts){
-  try {
-    if (typeof teachRefOf !== "function") return "";
-    var e = teachRefOf(query);
-    if (!e || !e.videos || !e.videos.length) return "";
-    var lead = (opts && opts.lead) || "还没懂？看老师讲这段";
-    var links = "";
-    for (var i = 0; i < e.videos.length && i < 2; i++) {
-      var v = e.videos[i];
-      var url = (typeof teachRefVideoURL === "function") ? teachRefVideoURL(v) : "";
-      if (!url) continue;
-      links += '<a class="tr-link" href="' + escAttr(url) + '" target="_blank" rel="noopener noreferrer" title="' +
-        escAttr((v.author || "") + " · " + (v.title || "")) + '">' + escS(teachRefStamp(v)) + ' <i>B站 ↗</i></a>';
-    }
-    if (!links) return "";
-    return '<div class="tr-box"><span class="tr-lead">' + escS(lead) + '</span><span class="tr-links">' + links + '</span></div>';
-  } catch (e2) { return ""; }
-}
 
 /* 概念动画（manim 借鉴 ⑤）：示例/动画驱动的学习入口 */
 function renderConceptView() {
