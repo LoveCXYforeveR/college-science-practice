@@ -2641,3 +2641,28 @@ html[data-theme="dark"] .home-card.hc-concept{
 /* 墨色图标块不要投影光晕，纸面不需要发光 */
 .home-card .hc-icon{box-shadow:none}
 .home-card::before{animation:none}
+
+/* 知识点检验：讲完先测 2 道（概念判断 + 计算应用），答对才算理解 */
+.chk-box{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+.chk-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.chk-hd b{font-size:14px;color:var(--t1)}
+.chk-hd span{font-size:12px;color:var(--t2)}
+.chk-idle .chk-hd{flex-direction:column;align-items:flex-start;gap:2px;margin-bottom:10px}
+.chk-busy{font-size:13px;color:var(--t2)}
+.chk-item{padding:10px 0;border-top:1px dashed var(--line)}
+.chk-item:first-of-type{border-top:none;padding-top:4px}
+.chk-q{font-size:14px;line-height:1.65;color:var(--t1);margin-bottom:8px}
+.chk-q em{font-style:normal;font-size:11px;color:var(--t2);border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin-right:6px;vertical-align:1px}
+.chk-opt{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;padding:8px 10px;margin:4px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface);font:inherit;font-size:13px;line-height:1.55;color:var(--t1);cursor:pointer}
+.chk-opt b{flex:0 0 auto;color:var(--t2)}
+.chk-opt:disabled{cursor:default}
+.chk-opt.ok{border-color:var(--ok-line);background:var(--ok-soft)}
+.chk-opt.ok b{color:var(--ok)}
+.chk-opt.bad{border-color:var(--bad-line);background:var(--bad-soft)}
+.chk-opt.bad b{color:var(--bad)}
+.chk-fb{margin-top:6px;font-size:13px;line-height:1.55}
+.chk-fb.ok{color:var(--ok)}
+.chk-fb.bad{color:var(--bad)}
+.chk-pass{margin-top:8px;font-size:13px;color:var(--ok);font-weight:600}
+.chk-acts{margin-top:8px}
+.chk-note.chk-bad{color:var(--bad);font-size:13px;margin-bottom:6px}
