@@ -89,6 +89,32 @@ console.log("\n=== 3. L4 空池不硬编 ===");
   ok(sim === null, "考点下只有本题 → null（按 id 排除，界面走「暂时找不到」分支）");
 }
 
+console.log("\n=== 3b. B4 修正：不比当前题简单就不给；残题不进候选 ===");
+{
+  const c = ctx;
+  c.PAPERS = {
+    "B_x": { questions: [
+      { num: 1, id: "x_q1", type: "single", kp: "a1", q: "最短的题", options: { A: "1", B: "2" } },
+      { num: 2, id: "x_q2", type: "single", kp: "a1", q: "这是一道明显更长更难一点的题干用来当更难的选项", options: { A: "1", B: "2" } },
+      { num: 3, id: "x_q3", type: "single", kp: "a1", q: "上题中绳的张力为（　　）", options: { A: "1", B: "2" } }
+    ] },
+    "B_y": { questions: [
+      { num: 1, id: "y_q1", type: "single", kp: "a1", q: "如图所示，求这个小球的速度大小", options: { A: "1", B: "2" } }
+    ] }
+  };
+  c._simIndexCache = null;
+  /* 当前题已是最简 → 不给更难的充数 */
+  ok(c.pickSimilarQuestion("a1", "single", 1, "x_q1") === null, "当前题已是最简 → null（不拿更难的充数）");
+  /* 当前题是长题 → 给最简的那道 */
+  const s = c.pickSimilarQuestion("a1", "single", 2, "x_q2");
+  ok(!!s && s.num === 1, "当前题偏难 → 给最简的同类题", s && s.num);
+  /* 残题（上题 / 如图）不进候选索引 */
+  ok(!(c._simIndexCache["a1"] || []).some(it => /上题|如图/.test(it.q.question)), "「上题中…」「如图所示…」不进候选索引");
+  ok(c.stemNeedsContext("上题中绳的张力为") && c.stemNeedsContext("如图所示，求速度") && !c.stemNeedsContext("求极限 lim(x→0) sinx/x"), "残题判定：指向上文/图表才算");
+  /* 传入 curQ 时以它为准（当前卷找不到也能比） */
+  ok(c.pickSimilarQuestion("a1", "single", 99, "zz", { q: "很短的题" }) === null, "传 curQ：比它不简单的都不给");
+}
+
 console.log("\n=== 4. 历史降速 adjustHintByHistory ===");
 {
   const adj = ctx.adjustHintByHistory;

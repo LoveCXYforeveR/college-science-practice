@@ -5069,9 +5069,15 @@ function difficultyScore(q){
   return Math.min(100, len / 4 + opts * 3 + hard);
 }
 
+/* 题干指向上文/图表的题（「上题中…」「如图所示…」）离开原文就是残题，
+   不能当同类题或检验题单独拿出来。B4 抽查时发现的：有考点最简的那道就是「上题中绳的张力为」。 */
+function stemNeedsContext(stem){
+  return /(上题|上一题|前题|如图|见图|下图|上图|图中|图所示|题图|表中|上表)/.test(String(stem || ""));
+}
+
 /* 同考点的更简单同类题（L4 用）：从 PAPERS 存量里筛，不依赖只有 6 个母题的 variant.js。
-   条件：同考点、同题型、不是本题、难度代理更低。按难度升序取第一道。
-   全表扫描按考点惰性建索引并缓存，避免每次点提示都遍历 8000+ 题。 */
+   条件：同考点、同题型、不是本题、难度代理比当前题严格更低（B4 修正：以前只按升序取第一道，
+   当前题已经是最简时会退而给出更难的题）。全表扫描按考点惰性建索引并缓存，避免每次点提示都遍历 8000+ 题。 */
 var _simIndexCache = null;
 function buildSimilarIndex(){
   var idx = {};
@@ -5082,6 +5088,7 @@ function buildSimilarIndex(){
     (p.questions || []).forEach(function(x){
       var a = atomOf(code, x.num);
       if (!a || a === "general") return;
+      if (stemNeedsContext(x.question)) return;
       (idx[a] = idx[a] || []).push({ code: code, num: x.num, type: x.type || "single",
         ds: difficultyScore(x), q: x });
     });
@@ -5091,7 +5098,7 @@ function buildSimilarIndex(){
   });
   return idx;
 }
-function pickSimilarQuestion(atom, curType, exNum, curId){
+function pickSimilarQuestion(atom, curType, exNum, curId, curQ){
   if (!atom) return null;
   if (!_simIndexCache) _simIndexCache = buildSimilarIndex();
   var list = _simIndexCache[atom] || [];
@@ -5100,18 +5107,41 @@ function pickSimilarQuestion(atom, curType, exNum, curId){
     if (curId && it.q && it.q.id) return it.q.id === curId;
     return it.code === currentPaper && it.num === exNum;
   }
+  /* 当前题自身的难度代理：优先用调用方传进来的 curQ；没传就按稳定 id 全库找，
+     没有 id 才在当前卷按题号找（不能拿错卷的同题号充数） */
+  var cur = curQ || null;
+  if (!cur && typeof PAPERS !== "undefined") {
+    if (curId) {
+      var codes = Object.keys(PAPERS);
+      for (var ci = 0; ci < codes.length && !cur; ci++) {
+        var qs = (PAPERS[codes[ci]] && PAPERS[codes[ci]].questions) || [];
+        for (var k = 0; k < qs.length; k++) {
+          if (qs[k].id === curId) { cur = qs[k]; break; }
+        }
+      }
+    }
+    if (!cur && PAPERS[currentPaper]) {
+      var qs2 = PAPERS[currentPaper].questions || [];
+      for (var k2 = 0; k2 < qs2.length; k2++) {
+        if (qs2[k2].num === exNum) { cur = qs2[k2]; break; }
+      }
+    }
+  }
+  var curDs = cur ? difficultyScore(cur) : null;
+  function usable(it){
+    if (isSelf(it)) return false;
+    if (curDs != null && !(it.ds < curDs)) return false;   /* 不比当前题简单就不算「更简单」 */
+    return true;
+  }
   for (var i = 0; i < list.length; i++) {
-    var it = list[i];
-    if (isSelf(it)) continue;
-    if (curType && it.type !== curType) continue;                 /* 同题型优先 */
-    return it;
+    if (curType && list[i].type !== curType) continue;      /* 同题型优先 */
+    if (usable(list[i])) return list[i];
   }
-  /* 没有同题型就退一步：只要同考点 */
+  /* 没有同题型就退一步：只要同考点且更简单 */
   for (var j = 0; j < list.length; j++) {
-    if (isSelf(list[j])) continue;
-    return list[j];
+    if (usable(list[j])) return list[j];
   }
-  return null;
+  return null;                                              /* 没有更简单的 → null，界面走「暂时找不到」分支 */
 }
 
 /* 追加一条判分事件。qid 是题目稳定 ID，日志因此不受 num 漂移影响。 */
@@ -5673,7 +5703,7 @@ function coachAskHint(num){
     prog.level = 4;
     hintProgress[num] = prog;
     box.hidden = false;
-    var similar = pickSimilarQuestion(atom, q.type, num, q.id);
+    var similar = pickSimilarQuestion(atom, q.type, num, q.id, q);
     if (!similar) {
       /* 极端情况：这个考点下没有别的题（如解答题独苗）→ 老实说，不硬编一条 */
       box.innerHTML = '<div class="ch-tip">这个考点下暂时找不到更简单的同类题。要不我们直接看本题的解析，或者先回去补「' +
