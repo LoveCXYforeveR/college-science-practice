@@ -42,7 +42,7 @@
       <div>
         <h1>作品</h1>
         <div class="ht-hello" id="homeHello"></div>
-        <div class="ht-sub" id="homeSub">高等数学 · 线性代数 · 大学物理 · 大学化学</div>
+        <div class="ht-sub" id="homeSub">高等数学 · 线性代数 · 大学物理</div>
       </div>
       <div class="ht-act">
         <button class="icon-btn" id="profileBtn" title="个人设置：昵称 / 每日目标" aria-label="个人设置">
@@ -668,16 +668,26 @@ let dailyLog = {};
 /* 个人设置：昵称（首次打开引导填写）与每日目标题量 */
 let nickname = "";
 let dailyGoal = 10;
-/* 今日十题的出题学科：null / 空 / 全选 = 全部学科；数组 = 只出这些学科。
+/* 今日十题的出题学科：null / 空 = 课表默认学科；数组 = 显式勾选的学科。
    关掉某些学科 =「不提问那些学科」，只留几个 =「只提问哪些学科」，同一组开关覆盖两种用法。 */
 let smartSubjects = null;
 var SMART_SUBJECTS = ["高等数学", "线性代数", "大学物理", "大学化学"];
+/* D3 大化降权：大学化学不在课表。数据一题不删，只从首页「今日推荐」的默认范围里拿掉；
+   在「我的」里单独把它勾上，仍然可以出它的题。 */
+var DEMOTED_SUBJECTS = ["大学化学"];
+function subjDemoted(s){ return DEMOTED_SUBJECTS.indexOf(s) >= 0; }
 function subjIsAll(a){ return !a || !a.length || a.length >= SMART_SUBJECTS.length; }
-function subjHas(a, s){ return subjIsAll(a) || a.indexOf(s) >= 0; }
-function smartSubjectAll(){ return subjIsAll(smartSubjects); }
-function smartSubjectOn(s){ return subjHas(smartSubjects, s); }
+function subjHas(a, s){
+  if (!a || !a.length) return !subjDemoted(s);      /* 默认（未单独勾选）= 课表学科 */
+  return a.indexOf(s) >= 0;                          /* 显式列表：勾了才算 */
+}
+function smartSubjectAll(){ return !smartSubjects || !smartSubjects.length; }
+function smartSubjectOn(s){
+  if (smartSubjectAll()) return !subjDemoted(s);
+  return smartSubjects.indexOf(s) >= 0;
+}
 function smartSubjectLabel(){
-  return smartSubjectAll() ? "全部学科" : ("仅 " + smartSubjects.join("、"));
+  return smartSubjectAll() ? "课表学科" : ("仅 " + smartSubjects.join("、"));
 }
 function smartSubtitle(){
   return smartSubjectAll()
@@ -3713,24 +3723,24 @@ function checkVariant(key, opt){
 function checkBlockHTML(source, id){
   var key = checkKey(source, id);
   if (checkBusy[key]) {
-    return '<div class="chk-box chk-busy" data-chkbox="' + escS(key) + '">正在出检验题…</div>';
+    return '<div class="chk-box chk-busy" data-chkbox="' + escS(key) + '">正在出题…</div>';
   }
   var t = checkProgressOf(key);
   if (!t || !t.items.length) {
     if (t && t.status === "error") {
       return '<div class="chk-box" data-chkbox="' + escS(key) + '">' +
         '<div class="chk-note chk-bad">' + escS(t.error || "出题失败") + '</div>' +
-        '<button type="button" class="btn btn-sm" data-chk-start="' + escS(key) + '">再试一次</button></div>';
+        '<button type="button" class="btn btn-outline btn-sm" data-chk-start="' + escS(key) + '">再试一次</button></div>';
     }
     if (t && t.status === "passed") {
       return '<div class="chk-box chk-passed" data-chkbox="' + escS(key) + '"><div class="chk-pass">✓ 检验通过，这个点算理解了</div></div>';
     }
     return '<div class="chk-box chk-idle" data-chkbox="' + escS(key) + '">' +
-      '<div class="chk-hd"><b>讲完了，先测 2 道</b><span>概念判断 + 计算应用 · 答对才算理解</span></div>' +
-      '<button type="button" class="btn btn-sm" data-chk-start="' + escS(key) + '">开始检验</button></div>';
+      '<div class="chk-hd"><b>讲完了，做两道题看看吧</b><span>概念判断 + 计算应用，两题都对了才算过</span></div>' +
+      '<button type="button" class="btn btn-outline btn-sm" data-chk-start="' + escS(key) + '">开始检验</button></div>';
   }
   var h = '<div class="chk-box" data-chkbox="' + escS(key) + '">';
-  var head = t.status === "passed" ? "已通过" : (t.status === "failed" ? "有错，回讲解再看一遍" : "答完才判掌握");
+  var head = t.status === "passed" ? "已通过" : (t.status === "failed" ? "有错，回去看一眼讲解" : "两题都对了才算过");
   h += '<div class="chk-hd"><b>检验题</b><span>' + head + '</span></div>';
   t.items.forEach(function(it, i){
     var kindLabel = it.kind === "concept" ? "概念判断" : "计算应用";
@@ -3757,7 +3767,7 @@ function checkBlockHTML(source, id){
     var r = t.remedy || null;
     var rbk = key + "|remedy";
     if (checkBusy[rbk] || (r && r.busyAt)) {
-      h += '<div class="chk-remedy"><div class="chk-busy">正在定位错在哪…</div></div>';
+      h += '<div class="chk-remedy"><div class="chk-busy">正在看错在哪…</div></div>';
     } else if (r && r.variant) {
       h += '<div class="chk-remedy">';
       if (r.diagnosis) h += '<div class="chk-diag"><b>错在哪</b><span>' + solMath(r.diagnosis) + '</span></div>';
@@ -3784,22 +3794,22 @@ function checkBlockHTML(source, id){
           (v.why ? " " + solMath(v.why) : "") + '</div>';
         if (!v.correct) {
           h += '<div class="chk-acts">' +
-            '<button type="button" class="btn btn-sm" data-chk-vretry="' + escS(key) + '">再换一道</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" data-chk-vretry="' + escS(key) + '">再换一道</button>' +
             '<button type="button" class="btn btn-sm" data-chk-retry="' + escS(key) + '">重测这组</button></div>';
         }
       }
       h += '</div></div>';
     } else if (r && r.error) {
       h += '<div class="chk-remedy"><div class="chk-note chk-bad">' + escS(r.error) + '</div>' +
-        '<div class="chk-acts"><button type="button" class="btn btn-sm" data-chk-vretry="' + escS(key) + '">再生成补讲</button>' +
+        '<div class="chk-acts"><button type="button" class="btn btn-outline btn-sm" data-chk-vretry="' + escS(key) + '">再生成补讲</button>' +
         '<button type="button" class="btn btn-sm" data-chk-retry="' + escS(key) + '">重测这组</button></div></div>';
     } else if (r && (r.diagnosis || r.lesson)) {
       h += '<div class="chk-remedy">';
       if (r.diagnosis) h += '<div class="chk-diag"><b>错在哪</b><span>' + solMath(r.diagnosis) + '</span></div>';
       if (r.lesson) h += '<div class="chk-lesson"><b>补一句</b><span>' + solMath(r.lesson) + '</span></div>';
-      h += '<div class="chk-acts"><button type="button" class="btn btn-sm" data-chk-retry="' + escS(key) + '">再测一组</button></div></div>';
+      h += '<div class="chk-acts"><button type="button" class="btn btn-outline btn-sm" data-chk-retry="' + escS(key) + '">再测一组</button></div></div>';
     } else {
-      h += '<div class="chk-acts"><button type="button" class="btn btn-sm" data-chk-retry="' + escS(key) + '">再测一组</button></div>';
+      h += '<div class="chk-acts"><button type="button" class="btn btn-outline btn-sm" data-chk-retry="' + escS(key) + '">再测一组</button></div>';
     }
   }
   if (t.status === "passed") {
@@ -5220,12 +5230,26 @@ function dueReviewItems(){
   out.sort(function(a, b){ return a.dueAt - b.dueAt; });
   return out;
 }
+/* 首页推荐范围里的到期错题（D3：默认不含降权学科，数据仍在，只是不在首页推） */
+function homeDueItems(){
+  return dueReviewItems().filter(function(it){ return smartSubjectOn(paperSubject(it.code)); });
+}
+function homeSolOn(id){
+  try {
+    var it = (typeof solFind === "function") ? solFind(id) : null;
+    var sb = (it && it.subject) || "";
+    return !sb || smartSubjectOn(sb);
+  } catch (e) { return true; }
+}
+function homeSolDueItems(){
+  return (typeof solDueItems === "function") ? solDueItems().filter(function(x){ return homeSolOn(x.id); }) : [];
+}
 /* 教练层召回：从到期项里挑「最该被轻轻喊一声」的那一条（大纲 ⑤）。
    不是把到期的全推给你（那是教练变成监工），而是每天最多一条。
    优先级按三态：看过答案/没做出来 > 提示后做对 > 独立做对到期。
    独立稳定的不打扰：最近三次都独立且已到较高间隔，直接跳过。 */
 function coachRecallOne(){
-  var due = dueReviewItems();
+  var due = homeDueItems();
   if (!due.length) return null;
   var best = null;
   due.forEach(function(it){
@@ -5297,8 +5321,8 @@ function coachRecallSkip(){
   renderReviewStrip();
 }
 function startReview(){
-  var due = dueReviewItems();
-  var solN = (typeof solDueCount === "function") ? solDueCount() : 0;
+  var due = homeDueItems();
+  var solN = homeSolDueItems().length;
   if (!due.length) {
     if (solN) { solDueOnly = true; solPage = 0; showView("solution"); toast("今天有 " + solN + " 道解答题该回看了"); return; }
     toast("今天没有到期的复习题"); return;
@@ -5309,8 +5333,8 @@ function startReview(){
   if (solN) toast("另有 " + solN + " 道解答题待回看，去「解答题」看看");
 }
 function renderReviewStrip(){
-  var n = dueReviewItems().length;
-  var solN = (typeof solDueCount === "function") ? solDueCount() : 0;
+  var n = homeDueItems().length;
+  var solN = homeSolDueItems().length;
   var total = n + solN;
   var el = document.getElementById("reviewDueNum"); if (el) el.textContent = total;
   var sub = document.getElementById("reviewStripSub");
@@ -5356,6 +5380,8 @@ function renderReviewWeek(){
       var it = reviewSchedule[k];
       if (!it) return;
       var due = Number(it.dueAt) || 0;
+      var i2 = k.lastIndexOf("-"), c2 = i2 > 0 ? k.slice(0, i2) : k;
+      if (!smartSubjectOn(paperSubject(c2))) return;
       /* 今天这一格把已过期未复习的也算进来 */
       if (i === 0 ? (due > 0 && due < e) : (due >= s && due < e)) c++;
     });
@@ -5363,6 +5389,7 @@ function renderReviewWeek(){
     Object.keys(solReview).forEach(function(k){
       var it = solReview[k]; if (!it) return;
       var due = Number(it.dueAt) || 0;
+      if (!homeSolOn(k)) return;
       if (i === 0 ? (due > 0 && due < e) : (due >= s && due < e)) solAdd++;
     });
     c += solAdd;
@@ -7341,15 +7368,14 @@ function profileCardHTML(){
   var h = '<div class="wk-card pm-portrait">';
   if (!s) {
     h += '<div class="wk-head"><b>你是什么样的人</b><span>样本不足</span></div>' +
-         '<div class="pm-portrait-empty">作答数据还不够（需要至少 5 条真实记录）。' +
-         '先做几道题，这里才会出现一句关于你的判断——不会拿编的数据糊弄你。</div>';
+         '<div class="pm-portrait-empty">先做几道题，这里才有话可说。</div>';
     return h + '</div>';
   }
   var ins = (typeof insightSentence === "function") ? insightSentence() : null;
-  h += '<div class="wk-head"><b>你是什么样的人</b><span>从真实作答算出来的</span></div>' +
+  h += '<div class="wk-head"><b>你是什么样的人</b><span>按你的真实作答</span></div>' +
        '<div class="pm-portrait-text">' + escS(s) + '</div>' +
        (ins ? '<div class="pm-insight">' + escS(ins) + '</div>' : '') +
-       '<div class="pm-portrait-foot">这不是打分，是下一步该往哪儿走。数据变了，这句话也会变。</div>';
+       '<div class="pm-portrait-foot">数据变了，这句话也会跟着变。</div>';
   return h + '</div>';
 }
 
@@ -8511,7 +8537,7 @@ function openProfileModal(firstRun, focusGoal) {
   document.getElementById("pmGoal").value = dailyGoal;
   document.getElementById("pmErr").textContent = "";
   syncGoalChips(dailyGoal);
-  pmSubjDraft = subjIsAll(smartSubjects) ? null : smartSubjects.slice();
+  pmSubjDraft = (smartSubjects && smartSubjects.length) ? smartSubjects.slice() : null;
   syncSubjectChips();
   renderToneSettings();
   var aiField = document.getElementById("aiField");
@@ -8564,7 +8590,7 @@ function saveProfile() {
   nickname = nick;
   dailyGoal = clampGoal(document.getElementById("pmGoal").value);
   var beforeSubj = JSON.stringify(smartSubjects || []);
-  smartSubjects = subjIsAll(pmSubjDraft) ? null : pmSubjDraft.slice();
+  smartSubjects = (pmSubjDraft && pmSubjDraft.length) ? pmSubjDraft.slice() : null;
   var subjChanged = JSON.stringify(smartSubjects || []) !== beforeSubj;
   if (subjChanged && smartResume) smartResume = null;   /* 旧队列作废，按新范围重新挑 */
   saveState();
@@ -8721,8 +8747,9 @@ function renderHomeSubjects() {
     });
     var pct = total ? Math.round(dn / total * 100) : 0;
     var accN = jd ? Math.round(rt / jd * 100) : null;
-    html += '<div class="hsub-row" data-subject="' + escapeHtml(sub) + '">' +
-      '<span class="hsub-name">' + escapeHtml(sub) + '</span>' +
+    var off = subjDemoted(sub);
+    html += '<div class="hsub-row' + (off ? " is-off" : "") + '" data-subject="' + escapeHtml(sub) + '">' +
+      '<span class="hsub-name">' + escapeHtml(sub) + (off ? '<i class="hsub-tag">不在课表</i>' : '') + '</span>' +
       '<span class="hsub-num"><b>' + dn + '</b>/' + total +
         (accN === null ? '' : '<em class="' + (accN < 70 ? 'low' : '') + '">' + accN + '%</em>') +
       '</span>' +
@@ -10267,13 +10294,19 @@ function bindEvents() {
       if (s === "__all__") {
         pmSubjDraft = null;
       } else {
-        var cur = subjIsAll(pmSubjDraft) ? SMART_SUBJECTS.slice() : pmSubjDraft.slice();
+        /* 默认态点一下 = 从「课表学科」这个起点增减，降权学科默认是关的 */
+        var cur = subjIsAll(pmSubjDraft)
+          ? SMART_SUBJECTS.filter(function(x){ return !subjDemoted(x); })
+          : pmSubjDraft.slice();
         var at = cur.indexOf(s);
         if (at >= 0) {
           if (cur.length <= 1) { toast("至少保留一个学科"); return; }
           cur.splice(at, 1);
         } else cur.push(s);
-        pmSubjDraft = subjIsAll(cur) ? null : cur;
+        /* 勾回「课表学科」这个默认集合就收回 null；勾了降权学科则保留显式列表 */
+        var defKeys = SMART_SUBJECTS.filter(function(x){ return !subjDemoted(x); });
+        var isDefaultSet = cur.length === defKeys.length && cur.every(function(x){ return defKeys.indexOf(x) >= 0; });
+        pmSubjDraft = isDefaultSet ? null : cur;
       }
       syncSubjectChips();
     });
@@ -12147,7 +12180,7 @@ function applyState(d) {
   if (d.dailyGoal !== undefined) dailyGoal = clampGoal(d.dailyGoal);
   if (Array.isArray(d.smartSubjects)) {
     smartSubjects = d.smartSubjects.filter(function(x){ return SMART_SUBJECTS.indexOf(x) >= 0; });
-    if (subjIsAll(smartSubjects)) smartSubjects = null;
+    if (!smartSubjects.length) smartSubjects = null;
   } else smartSubjects = null;
   if (Array.isArray(d.solutionBank)) {
     solutionBank = d.solutionBank.filter(function(x){ return x && (x.question || x.stem); }).slice(0, 500).map(function(x){
@@ -13687,7 +13720,7 @@ function updateSubtitle() {
       else if (t === "judge") judge++;
     });
   });
-  var subs = allSubjects();
+  var subs = allSubjects().filter(function(s){ return !subjDemoted(s); });
   var parts = [];
   if (papers) parts.push(papers + " 套卷");
   if (cats) parts.push(cats + " 个知识点");
@@ -13749,7 +13782,7 @@ try { setupFluidBackground(); } catch (e) {}
             <button type="button" data-subject="大学物理">大学物理</button>
             <button type="button" data-subject="大学化学">大学化学</button>
           </div>
-          <div class="pm-hint">关掉的学科不会出现在今日推荐里；至少保留一个学科</div>
+          <div class="pm-hint">关掉的学科不会出现在今日推荐里；大学化学不在课表，默认不推，想练的话单独勾上</div>
         </div>
         <div class="pm-field">
           <div class="pm-label">它该怎么跟你说话</div>

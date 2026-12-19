@@ -467,6 +467,13 @@ html[data-theme="dark"] .hc-icon{color:#0B0F15; box-shadow:0 4px 12px -5px var(-
 }
 .hsub-num em.low{color:#C77A0A; background:rgba(245,154,26,.14)}
 html[data-theme="dark"] .hsub-num em.low{color:#FFB340; background:rgba(255,179,64,.14)}
+/* D3：不在课表的学科（大化）在首页弱化显示，但数据与入口保留 */
+.hsub-row.is-off .hsub-name{color:var(--t2)}
+.hsub-row.is-off .hsub-name::before,.hsub-row.is-off .hsub-bar i{background:var(--t3)}
+.hsub-tag{
+  font-style:normal; font-size:10px; font-weight:500; color:var(--t3);
+  border:1px solid var(--line); border-radius:4px; padding:0 5px; line-height:1.5;
+}
 
 /* ================= 练习：选择态 ================= */
 .subject-tabs{
@@ -751,36 +758,41 @@ html[data-theme="dark"] .q-pending{background:rgba(245,196,90,.14); color:#E4C17
 /* 掌握度列表里的「前置未掌握」：用可点的内联标签，不占一整行高度 */
 .mst-lag{font-size:10.5px; color:var(--warn-t); margin-top:4px; line-height:1.5}
 
-/* 作答前提示（教练层）：克制、不抢戏，主操作仍是选答案 */
-.coach-hint{margin:0 0 9px}
+/* 作答前提示（教练层）：一段轻字，不套按钮壳和卡片壳，主操作仍是选答案 */
+.coach-hint{margin:0 0 10px}
 .coach-hint-btn{
-  display:inline-flex; align-items:center; gap:5px;
-  font:inherit; font-size:11.5px; font-weight:500;
-  padding:4px 11px; border-radius:7px; cursor:pointer;
-  color:var(--act); background:var(--act-soft); border:1px solid var(--act-line);
+  display:inline-flex; align-items:center; gap:4px;
+  font:inherit; font-size:12px; font-weight:500;
+  padding:1px 0; border-radius:0; cursor:pointer;
+  color:var(--t2); background:none; border:none;
+  border-bottom:1px dashed var(--line); text-decoration:none;
 }
-.coach-hint-btn:active{opacity:.85}
+.coach-hint-btn:hover{color:var(--act); border-bottom-color:var(--act-line)}
+.coach-hint-btn:active{opacity:.8}
 .coach-hint-body{
-  margin-top:8px; padding:9px 11px; border-radius:9px;
-  background:var(--surface2); border-left:3px solid var(--act);
+  margin-top:7px; padding:2px 0 2px 11px; border-radius:0;
+  background:transparent; border-left:2px solid var(--line);
 }
-.ch-lv{font-size:10.5px; font-weight:600; color:var(--act); margin-bottom:4px}
-.ch-tip{font-size:12px; line-height:1.6; color:var(--t1); margin-bottom:6px}
-.ch-q{font-size:11px; color:var(--t3); margin-bottom:6px}
+.ch-lv{font-size:10.5px; font-weight:600; color:var(--t3); letter-spacing:.02em; margin-bottom:3px}
+.ch-tip{font-size:12.5px; line-height:1.7; color:var(--t1); margin-bottom:6px}
+.ch-q{font-size:11.5px; color:var(--t3); margin-bottom:6px}
 .ch-opts{display:flex; flex-wrap:wrap; gap:6px}
 .ch-opt{
-  font:inherit; font-size:11.5px; padding:4px 10px; border-radius:7px; cursor:pointer;
+  font:inherit; font-size:12px; padding:5px 10px; border-radius:var(--r-s); cursor:pointer;
   color:var(--t1); background:var(--surface); border:1px solid var(--line);
 }
-.ch-opt:active{background:var(--surface3)}
+.ch-opt:hover{border-color:var(--act-line); color:var(--act)}
+.ch-opt:active{background:var(--surface2)}
 .ch-again{
-  font:inherit; font-size:11.5px; padding:4px 10px; border-radius:7px; cursor:pointer;
-  color:#fff; background:var(--act); border:none;
+  font:inherit; font-size:12px; padding:5px 11px; border-radius:var(--r-s); cursor:pointer;
+  color:var(--act); background:var(--act-soft); border:1px solid var(--act-line);
 }
+.ch-again:hover{background:var(--act); color:#fff; border-color:var(--act)}
 .ch-again:active{opacity:.85}
 .ch-sim{
-  font-size:12px; line-height:1.7; color:var(--t1);
-  background:var(--surface2); border-radius:7px; padding:7px 9px; margin:4px 0 6px;
+  font-size:12.5px; line-height:1.7; color:var(--t1);
+  background:transparent; border-radius:0; padding:2px 0 2px 10px;
+  border-left:2px solid var(--line); margin:4px 0 6px;
 }
 .ch-sim-opt{font-size:12px; line-height:1.7; color:var(--t2); padding:1px 0}
 /* 联网搜索的来源链接：低调，不抢正文 */
@@ -793,19 +805,19 @@ html[data-theme="dark"] .q-pending{background:rgba(245,196,90,.14); color:#E4C17
 .qz-nav.skip{color:var(--t3); border-style:dashed}
 .pg-btn#sbSkip{color:var(--t3); border-style:dashed}
 
-/* 用户模型：一句话画像卡 */
-.pm-portrait{
-  border-left:3px solid var(--act);
-  background:var(--surface2);
+/* 用户模型：一句话画像（C5：像页边批注，不像一张功能卡） */
+.wk-card.pm-portrait{
+  border:none; border-left:2px solid var(--act); border-radius:0;
+  background:transparent; padding:4px 0 10px 13px; margin-bottom:14px;
 }
 .pm-portrait-text{
-  font-size:13px; line-height:1.85; color:var(--t1);
-  padding:10px 12px; margin:8px 0 6px; border-radius:8px; background:var(--surface);
+  font-size:14px; line-height:1.95; color:var(--t1);
+  padding:0; margin:2px 0 4px; border-radius:0; background:transparent;
 }
 .pm-portrait-foot{font-size:10.5px; line-height:1.6; color:var(--t3)}
 .pm-portrait-empty{
-  font-size:11.5px; line-height:1.75; color:var(--t2);
-  padding:10px 0 2px;
+  font-size:12px; line-height:1.75; color:var(--t2);
+  padding:2px 0 2px;
 }
 
 /* C 语言考点选择：18 个横排滑动 */
@@ -926,21 +938,22 @@ html[data-theme="dark"] .q-pending{background:rgba(245,196,90,.14); color:#E4C17
 }
 .cc-tip{font-size:12px; color:var(--t2); padding:10px 12px; line-height:1.6}
 
-/* 教练召回：一条，轻轻的，不铺开 */
+/* 教练召回：一条，轻轻的，不铺开（C5：去掉卡片壳，只留一条竖线） */
 .coach-recall{
-  margin:8px 12px 0; padding:10px 12px; border-radius:10px;
-  background:var(--surface2); border-left:3px solid var(--act);
+  margin:10px 12px 0; padding:2px 0 2px 11px; border-radius:0;
+  background:transparent; border-left:2px solid var(--act);
 }
-.cr-lab{font-size:10.5px; font-weight:600; color:var(--act); margin-bottom:4px}
-.cr-tip{font-size:12.5px; line-height:1.65; color:var(--t1); margin-bottom:8px}
+.cr-lab{font-size:10.5px; font-weight:600; color:var(--act); letter-spacing:.02em; margin-bottom:3px}
+.cr-tip{font-size:12.5px; line-height:1.7; color:var(--t1); margin-bottom:7px}
 .cr-go{
-  font:inherit; font-size:11.5px; padding:5px 11px; border-radius:7px; cursor:pointer;
+  font:inherit; font-size:12px; padding:5px 11px; border-radius:var(--r-s); cursor:pointer;
   color:#fff; background:var(--act); border:none; margin-right:8px;
 }
 .cr-skip{
-  font:inherit; font-size:11.5px; padding:5px 9px; border-radius:7px; cursor:pointer;
+  font:inherit; font-size:12px; padding:5px 4px; border-radius:var(--r-s); cursor:pointer;
   color:var(--t3); background:transparent; border:none;
 }
+.cr-skip:hover{color:var(--t2)}
 /* 教练归因（五类错因）：默认收起，不跟「为什么错？」争位置 */
 .cause-row{margin-top:6px}
 .cause-open{
@@ -1627,8 +1640,9 @@ html[data-theme="dark"] .rs-ic{background:rgba(175,169,236,.16);color:#AFA9EC}
 .hc-weekly{grid-column:span 2;min-height:88px;--hc:var(--ok);--hc-soft:var(--ok-soft);--hc-line:var(--ok-line)}
 /* ===== 学习周报视图 ===== */
 .wk-sub{font-size:11.5px;color:var(--t3);margin:0 2px 10px;line-height:1.5}
-.wk-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:14px 14px 12px;margin-bottom:12px;box-shadow:var(--sh)}
-.wk-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
+/* C5 纸面统一：周报/画像的分段不再用一张张大卡片，改成细线分隔的纸面小节 */
+.wk-card{background:transparent;border:none;border-top:1px solid var(--line);border-radius:0;padding:14px 2px 12px;margin-bottom:6px;box-shadow:none}
+.wk-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
 .wk-head b{font-size:13.5px;color:var(--t1);font-weight:650}
 .wk-head span{font-size:11px;color:var(--t3);font-variant-numeric:tabular-nums}
 .wk-nums{display:flex;gap:10px;margin-bottom:14px}
@@ -2642,35 +2656,38 @@ html[data-theme="dark"] .home-card.hc-concept{
 .home-card .hc-icon{box-shadow:none}
 .home-card::before{animation:none}
 
-/* 知识点检验：讲完先测 2 道（概念判断 + 计算应用），答对才算理解 */
-.chk-box{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+/* 知识点检验：讲完先测 2 道（概念判断 + 计算应用），答对才算理解。
+   C5 纸面统一：不再套大边框卡片，只用一条细线起头；选项沿用答题区 .option 的写法。 */
+.chk-box{margin-top:14px;padding:12px 0 2px;border:none;border-top:1px solid var(--line);border-radius:0;background:transparent}
 .chk-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
-.chk-hd b{font-size:14px;color:var(--t1)}
-.chk-hd span{font-size:12px;color:var(--t2)}
-.chk-idle .chk-hd{flex-direction:column;align-items:flex-start;gap:2px;margin-bottom:10px}
+.chk-hd b{font-size:13px;color:var(--t2);font-weight:600}
+.chk-hd span{font-size:11.5px;color:var(--t3)}
+.chk-idle .chk-hd{flex-direction:column;align-items:flex-start;gap:1px;margin-bottom:8px}
+.chk-idle .chk-hd b{font-size:14px;color:var(--t1);font-weight:600}
 .chk-busy{font-size:13px;color:var(--t2)}
-.chk-item{padding:10px 0;border-top:1px dashed var(--line)}
-.chk-item:first-of-type{border-top:none;padding-top:4px}
-.chk-q{font-size:14px;line-height:1.65;color:var(--t1);margin-bottom:8px}
-.chk-q em{font-style:normal;font-size:11px;color:var(--t2);border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin-right:6px;vertical-align:1px}
-.chk-opt{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;padding:8px 10px;margin:4px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface);font:inherit;font-size:13px;line-height:1.55;color:var(--t1);cursor:pointer}
-.chk-opt b{flex:0 0 auto;color:var(--t2)}
+.chk-item{padding:10px 0;border-top:1px solid var(--line2)}
+.chk-item:first-of-type{border-top:none;padding-top:2px}
+.chk-q{font-size:14px;line-height:1.7;color:var(--t1);margin-bottom:8px}
+.chk-q em{font-style:normal;font-size:11.5px;color:var(--t3);margin-right:7px}
+.chk-opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:10px 11px;margin:6px 0;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface);font:inherit;font-size:14px;line-height:1.6;color:var(--t1);cursor:pointer;transition:border-color .14s,background .14s}
+.chk-opt b{flex:0 0 auto;width:22px;height:22px;margin-top:1px;border-radius:4px;background:var(--surface3);color:var(--t2);font-size:11.5px;font-weight:650;display:inline-flex;align-items:center;justify-content:center}
+.chk-opt:hover:not(:disabled){border-color:var(--act-line);background:var(--surface2)}
 .chk-opt:disabled{cursor:default}
-.chk-opt.ok{border-color:var(--ok-line);background:var(--ok-soft)}
-.chk-opt.ok b{color:var(--ok)}
-.chk-opt.bad{border-color:var(--bad-line);background:var(--bad-soft)}
-.chk-opt.bad b{color:var(--bad)}
-.chk-fb{margin-top:6px;font-size:13px;line-height:1.55}
+.chk-opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.chk-opt.ok b{background:var(--ok);color:#fff}
+.chk-opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.chk-opt.bad b{background:var(--bad);color:#fff}
+.chk-fb{margin-top:6px;font-size:13px;line-height:1.6}
 .chk-fb.ok{color:var(--ok)}
 .chk-fb.bad{color:var(--bad)}
 .chk-pass{margin-top:8px;font-size:13px;color:var(--ok);font-weight:600}
-.chk-acts{margin-top:8px}
+.chk-acts{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
 .chk-note.chk-bad{color:var(--bad);font-size:13px;margin-bottom:6px}
 
 /* 答错后的补讲 + 变式 */
-.chk-remedy{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
-.chk-diag,.chk-lesson{font-size:13px;line-height:1.65;margin-bottom:6px;color:var(--t1)}
-.chk-diag b,.chk-lesson b{font-weight:600;color:var(--t2);margin-right:6px;font-size:12px}
+.chk-remedy{margin-top:10px;padding-top:10px;border-top:1px solid var(--line2)}
+.chk-diag,.chk-lesson{font-size:13px;line-height:1.7;margin-bottom:6px;color:var(--t1)}
+.chk-diag b,.chk-lesson b{font-weight:600;color:var(--t3);margin-right:7px;font-size:11.5px}
 .chk-cause{font-size:12px;color:var(--t2);margin:4px 0 8px}
 
 /* 拍照识图：低置信提示 + 题干就地修改 */
@@ -2680,9 +2697,9 @@ html[data-theme="dark"] .home-card.hc-concept{
 .ph-edit-acts{display:flex;gap:8px;margin-top:8px}
 .scc-doubt{font-size:12px;color:var(--warn-t);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:8px;padding:6px 9px;margin:4px 0 8px;line-height:1.55}
 
-/* 跨题洞察：同一句「你的同一个坑」，画像卡与召回卡共用 */
-.pm-insight{margin-top:8px;padding:8px 10px;border-left:3px solid var(--act-line);background:var(--surface2);border-radius:6px;font-size:13px;line-height:1.6;color:var(--t1)}
-.cr-insight{margin-top:4px;font-size:12px;color:var(--t2);line-height:1.5}
+/* 跨题洞察：同一句「你的同一个坑」，画像卡与召回卡共用（C5：轻分隔，不套框） */
+.pm-insight{margin-top:8px;padding:0 0 0 10px;border:none;border-left:2px solid var(--act-line);background:transparent;border-radius:0;font-size:12.5px;line-height:1.7;color:var(--t2)}
+.cr-insight{margin-top:4px;font-size:12px;color:var(--t2);line-height:1.6}
 
 /* 过程性教学：示范 → 引导 → 检验 */
 .ls-wrap{margin-top:22px}
@@ -2692,7 +2709,7 @@ html[data-theme="dark"] .home-card.hc-concept{
 .ls-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;-webkit-overflow-scrolling:touch}
 .ls-chip{flex:0 0 auto;font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--t2);cursor:pointer}
 .ls-chip.on{border-color:var(--act-line);background:var(--act-soft);color:var(--act);font-weight:600}
-.ls-sec{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.ls-sec{background:transparent;border:none;border-top:1px solid var(--line);border-radius:0;padding:12px 0 4px;margin-bottom:6px}
 .ls-lab{font-size:12px;color:var(--t2);font-weight:600;margin-bottom:8px;letter-spacing:.02em}
 .ls-lab em{font-style:normal;margin-right:4px;color:var(--act)}
 .ls-q{font-size:14px;line-height:1.65;color:var(--t1);margin-bottom:8px}
@@ -2702,12 +2719,13 @@ html[data-theme="dark"] .home-card.hc-concept{
 .ls-ans{margin-top:8px;font-size:13px;line-height:1.6;color:var(--t1);background:var(--ok-soft);border:1px solid var(--ok-line);border-radius:8px;padding:8px 10px}
 .ls-ans b{font-weight:600;color:var(--ok);margin-right:6px;font-size:12px}
 .ls-why{margin-top:6px;font-size:12px;color:var(--t2);line-height:1.55}
-.ls-opt{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;padding:8px 10px;margin:4px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface2);font:inherit;font-size:13px;line-height:1.55;color:var(--t1);cursor:pointer}
-.ls-opt b{flex:0 0 auto;color:var(--t2)}
-.ls-opt.ok{border-color:var(--ok-line);background:var(--ok-soft)}
-.ls-opt.ok b{color:var(--ok)}
-.ls-opt.bad{border-color:var(--bad-line);background:var(--bad-soft)}
-.ls-opt.bad b{color:var(--bad)}
+.ls-opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:10px 11px;margin:6px 0;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface);font:inherit;font-size:14px;line-height:1.6;color:var(--t1);cursor:pointer}
+.ls-opt b{flex:0 0 auto;width:22px;height:22px;margin-top:1px;border-radius:4px;background:var(--surface3);color:var(--t2);font-size:11.5px;font-weight:650;display:inline-flex;align-items:center;justify-content:center}
+.ls-opt:hover{border-color:var(--act-line);background:var(--surface2)}
+.ls-opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.ls-opt.ok b{background:var(--ok);color:#fff}
+.ls-opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.ls-opt.bad b{background:var(--bad);color:#fff}
 .ls-fb{margin-top:6px;font-size:13px;line-height:1.55}
 .ls-fb.ok{color:var(--ok)}
 .ls-fb.bad{color:var(--bad)}

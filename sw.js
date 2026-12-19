@@ -1,4 +1,4 @@
-const CACHE = "sd-math-pwa-v91";
+const CACHE = "sd-math-pwa-v92";
 const ASSETS = [
   "./",
   "./index.html",
