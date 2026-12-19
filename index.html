@@ -656,6 +656,7 @@ A. 甲    B. 乙    C. 丙    D. 丁
 <script src="solution_fix.js"></script>
 <script src="solution_ai_answers.js" onerror="void 0"></script>
 <script src="solution_extra.js" onerror="void 0"></script>
+<script src="solutions_a2.js"></script>
 <script src="update.js" onerror="void 0"></script>
 <script>
 var currentPaper = "A";
@@ -751,7 +752,7 @@ function ensureBank(cb) {
      以前这里只有前两个文件，导致兜底路径（含单文件版）少 710 道 pack/SZU 题。 */
   function byScript() {
     var files = ["bank.js", "bank_extra.js", "bank_extra_pack.js",
-                 "bank_extra_szu.js", "bank_fixes.js", "bank_disabled.js"], i = 0, failed = 0;
+                 "bank_extra_szu.js", "bank_extra_a2.js", "bank_fixes.js", "bank_disabled.js"], i = 0, failed = 0;
     (function next() {
       if (i >= files.length) {
         /* 两个都失败 = 题库真没加载上。以前一律当成 finish()，
@@ -877,6 +878,7 @@ function buildBankPapers() {
     mergeExtraInto(BANK, typeof BANK_EXTRA !== "undefined" ? BANK_EXTRA : null);
     mergeExtraInto(BANK, typeof BANK_EXTRA_PACK !== "undefined" ? BANK_EXTRA_PACK : null);
     mergeExtraInto(BANK, typeof BANK_EXTRA_SZU !== "undefined" ? BANK_EXTRA_SZU : null);
+    mergeExtraInto(BANK, typeof BANK_EXTRA_A2 !== "undefined" ? BANK_EXTRA_A2 : null);
   }
   /* 内容包修正（选项重复、解析扩写）：构建期已写进 bank.json；
      兜底路径必须自己应用一次，否则单文件版看到的还是没修过的选项。 */
@@ -1280,6 +1282,30 @@ function splitMathParts(raw){
 }
 
 var MATH_CACHE = {}, MATH_CACHE_N = 0;
+/* 含 $...$ / $$...$$ 的 LaTeX 文本（高数A(2) 题库）：$ 段交给 KaTeX，其余段仍走 mathHtmlText。
+   不含 $ 的旧文本不经过这里，保持原渲染路径零回归。 */
+function dollarMathHtml(s){
+  var hasK = (typeof katex !== "undefined" && katex && typeof katex.renderToString === "function");
+  var out = "", last = 0, m;
+  var re = /\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g;
+  while ((m = re.exec(s))) {
+    var seg = s.slice(last, m.index);
+    if (seg) out += mathHtmlText(seg);
+    var tex = (m[1] != null) ? m[1] : m[2];
+    var block = (m[1] != null);
+    if (hasK) {
+      try {
+        out += '<span class="mth' + (block ? " mth-block" : "") + '">' +
+          katex.renderToString(tex, { output: "html", throwOnError: false, strict: false, displayMode: block }) + '</span>';
+      } catch (e) { out += escapeHtml(m[0]); }
+    } else {
+      out += escapeHtml(m[0]);
+    }
+    last = m.index + m[0].length;
+  }
+  if (last < s.length) out += mathHtmlText(s.slice(last));
+  return out;
+}
 /* 把题目/解析文本渲染成 HTML：文字原样，式子交给 KaTeX；[[viz:...]] 交给 VIZ.renderRich */
 function mathHtmlText(s){
   var out;
@@ -1306,7 +1332,8 @@ function mathHtml(raw){
   var s = String(raw == null ? "" : raw);
   if (!s) return "";
   if (MATH_CACHE[s] != null) return MATH_CACHE[s];
-  var out = (window.VIZ && window.VIZ.renderRich) ? VIZ.renderRich(s, mathHtmlText) : mathHtmlText(s);
+  var out = /\$[^$]+\$/.test(s) ? dollarMathHtml(s)
+    : ((window.VIZ && window.VIZ.renderRich) ? VIZ.renderRich(s, mathHtmlText) : mathHtmlText(s));
   if (MATH_CACHE_N > 4000) { MATH_CACHE = {}; MATH_CACHE_N = 0; }
   MATH_CACHE[s] = out; MATH_CACHE_N++;
   return out;
@@ -1428,7 +1455,9 @@ try {
 function solBankAll(){
   var bank = (typeof SOLUTIONS_BANK !== "undefined" && Array.isArray(SOLUTIONS_BANK)) ? SOLUTIONS_BANK : [];
   var extra = (typeof SOLUTION_EXTRA !== "undefined" && Array.isArray(SOLUTION_EXTRA)) ? SOLUTION_EXTRA : [];
-  return bank.concat(extra);
+  var a2 = (typeof SOLUTIONS_A2 !== "undefined" && Array.isArray(SOLUTIONS_A2)) ? SOLUTIONS_A2 : [];
+  /* 高数A(2) 的 750 道排题库段最前：否则 1255 道旧题库排在前面，A2 要翻几十页才能看到 */
+  return a2.concat(bank, extra);
 }
 function solPapersList(){
   var base = (typeof SOLUTION_PAPERS !== "undefined" && Array.isArray(SOLUTION_PAPERS)) ? SOLUTION_PAPERS : [];

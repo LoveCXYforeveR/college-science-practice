@@ -17,33 +17,151 @@
     "basedOn": "参照教育部《大学数学课程教学基本要求》及物理/化学教学指导委员会的大类模块，由本项目整理"
   },
   "domains": {
-    "calc-limit": { "name": "极限与连续", "subject": "高等数学", "order": 1 },
-    "calc-diff": { "name": "一元函数微分学", "subject": "高等数学", "order": 2 },
-    "calc-int": { "name": "一元函数积分学", "subject": "高等数学", "order": 3 },
-    "calc-ode": { "name": "常微分方程", "subject": "高等数学", "order": 4 },
-
-    "la-det": { "name": "行列式", "subject": "线性代数", "order": 1 },
-    "la-mat": { "name": "矩阵", "subject": "线性代数", "order": 2 },
-    "la-sys": { "name": "线性方程组", "subject": "线性代数", "order": 3 },
-    "la-vec": { "name": "向量组的线性相关性", "subject": "线性代数", "order": 4 },
-    "la-eig": { "name": "特征值与二次型", "subject": "线性代数", "order": 5 },
-    "la-space": { "name": "线性空间与线性变换", "subject": "线性代数", "order": 6 },
-
-    "ph-kin": { "name": "运动学", "subject": "大学物理", "order": 1 },
-    "ph-dyn": { "name": "动力学与受力分析", "subject": "大学物理", "order": 2 },
-    "ph-mom": { "name": "动量与碰撞", "subject": "大学物理", "order": 3 },
-    "ph-en": { "name": "功与能量", "subject": "大学物理", "order": 4 },
-    "ph-shm": { "name": "振动", "subject": "大学物理", "order": 5 },
-    "ph-rigid": { "name": "刚体转动", "subject": "大学物理", "order": 6 },
-    "ph-mix": { "name": "力学综合", "subject": "大学物理", "order": 7 },
-    "ph-therm": { "name": "热学", "subject": "大学物理", "order": 8 },
-
-    "chem-stoich": { "name": "化学计量与溶液", "subject": "大学化学", "order": 1 },
-    "chem-eq": { "name": "化学平衡与反应速率", "subject": "大学化学", "order": 2 },
-    "chem-redox": { "name": "氧化还原与电化学", "subject": "大学化学", "order": 3 },
-    "chem-struct": { "name": "原子结构与化学键", "subject": "大学化学", "order": 4 },
-    "chem-therm": { "name": "化学热力学", "subject": "大学化学", "order": 5 },
-    "chem-mix": { "name": "化学综合", "subject": "大学化学", "order": 6 }
+    "calc-limit": {
+      "name": "极限与连续",
+      "subject": "高等数学",
+      "order": 1
+    },
+    "calc-diff": {
+      "name": "一元函数微分学",
+      "subject": "高等数学",
+      "order": 2
+    },
+    "calc-int": {
+      "name": "一元函数积分学",
+      "subject": "高等数学",
+      "order": 3
+    },
+    "calc-ode": {
+      "name": "常微分方程",
+      "subject": "高等数学",
+      "order": 4
+    },
+    "la-det": {
+      "name": "行列式",
+      "subject": "线性代数",
+      "order": 1
+    },
+    "la-mat": {
+      "name": "矩阵",
+      "subject": "线性代数",
+      "order": 2
+    },
+    "la-sys": {
+      "name": "线性方程组",
+      "subject": "线性代数",
+      "order": 3
+    },
+    "la-vec": {
+      "name": "向量组的线性相关性",
+      "subject": "线性代数",
+      "order": 4
+    },
+    "la-eig": {
+      "name": "特征值与二次型",
+      "subject": "线性代数",
+      "order": 5
+    },
+    "la-space": {
+      "name": "线性空间与线性变换",
+      "subject": "线性代数",
+      "order": 6
+    },
+    "ph-kin": {
+      "name": "运动学",
+      "subject": "大学物理",
+      "order": 1
+    },
+    "ph-dyn": {
+      "name": "动力学与受力分析",
+      "subject": "大学物理",
+      "order": 2
+    },
+    "ph-mom": {
+      "name": "动量与碰撞",
+      "subject": "大学物理",
+      "order": 3
+    },
+    "ph-en": {
+      "name": "功与能量",
+      "subject": "大学物理",
+      "order": 4
+    },
+    "ph-shm": {
+      "name": "振动",
+      "subject": "大学物理",
+      "order": 5
+    },
+    "ph-rigid": {
+      "name": "刚体转动",
+      "subject": "大学物理",
+      "order": 6
+    },
+    "ph-mix": {
+      "name": "力学综合",
+      "subject": "大学物理",
+      "order": 7
+    },
+    "ph-therm": {
+      "name": "热学",
+      "subject": "大学物理",
+      "order": 8
+    },
+    "chem-stoich": {
+      "name": "化学计量与溶液",
+      "subject": "大学化学",
+      "order": 1
+    },
+    "chem-eq": {
+      "name": "化学平衡与反应速率",
+      "subject": "大学化学",
+      "order": 2
+    },
+    "chem-redox": {
+      "name": "氧化还原与电化学",
+      "subject": "大学化学",
+      "order": 3
+    },
+    "chem-struct": {
+      "name": "原子结构与化学键",
+      "subject": "大学化学",
+      "order": 4
+    },
+    "chem-therm": {
+      "name": "化学热力学",
+      "subject": "大学化学",
+      "order": 5
+    },
+    "chem-mix": {
+      "name": "化学综合",
+      "subject": "大学化学",
+      "order": 6
+    },
+    "calc-vec": {
+      "name": "向量代数与空间解析几何",
+      "subject": "高等数学",
+      "order": 5
+    },
+    "calc-multivar": {
+      "name": "多元函数微分学",
+      "subject": "高等数学",
+      "order": 6
+    },
+    "calc-multiint": {
+      "name": "重积分",
+      "subject": "高等数学",
+      "order": 7
+    },
+    "calc-lineint": {
+      "name": "曲线积分与曲面积分",
+      "subject": "高等数学",
+      "order": 8
+    },
+    "calc-series": {
+      "name": "无穷级数",
+      "subject": "高等数学",
+      "order": 9
+    }
   },
   "chapterToDomain": {
     "函数与极限": "calc-limit",
@@ -54,7 +172,6 @@
     "定积分与反常积分": "calc-int",
     "定积分的几何应用": "calc-int",
     "常微分方程": "calc-ode",
-
     "行列式": "la-det",
     "矩阵运算与转置": "la-mat",
     "逆矩阵": "la-mat",
@@ -64,7 +181,6 @@
     "特征值与特征向量": "la-eig",
     "二次型与正定": "la-eig",
     "线性空间与线性变换": "la-space",
-
     "直线运动": "ph-kin",
     "抛体运动与圆周运动": "ph-kin",
     "牛顿运动定律与受力分析": "ph-dyn",
@@ -80,7 +196,6 @@
     "气体动理论": "ph-therm",
     "热力学第一定律与气体过程": "ph-therm",
     "热力学第二定律与熵": "ph-therm",
-
     "物质的量与化学计量": "chem-stoich",
     "溶液与浓度": "chem-stoich",
     "酸碱与 pH": "chem-eq",
@@ -92,7 +207,12 @@
     "原子结构与周期律": "chem-struct",
     "配合物与配位化学": "chem-struct",
     "化学热力学": "chem-therm",
-    "化学综合": "chem-mix"
+    "化学综合": "chem-mix",
+    "向量代数与空间解析几何": "calc-vec",
+    "多元函数微分学": "calc-multivar",
+    "重积分": "calc-multiint",
+    "曲线积分与曲面积分": "calc-lineint",
+    "无穷级数": "calc-series"
   },
   "external": {
     "_说明": "外部标准对齐（课标 / 教学基本要求条目号）。拿到官方文件后按考点 id 填，结构见参考项目的 standards 字段。当前为空。",

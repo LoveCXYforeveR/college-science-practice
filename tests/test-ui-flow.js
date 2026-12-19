@@ -50,9 +50,9 @@ async function runChecks(page, tag, opts) {
     diag: (typeof DIAGNOSTIC !== "undefined" && DIAGNOSTIC.picks) ? Object.keys(DIAGNOSTIC.picks).length : 0,
     atoms: (typeof ATOM_KB !== "undefined") ? Object.keys(ATOM_KB).length : 0
   }));
-  ok(data.edges === 223, "先修边 223 条", data);
-  ok(data.domains === 24, "知识域 24 个", data);
-  ok(data.diag === 151, "诊断题 151 道", data);
+  ok(data.edges === 296, "先修边 296 条", data);
+  ok(data.domains === 29, "知识域 29 个", data);
+  ok(data.diag === 201, "诊断题 201 道", data);
 
   /* ---------- 关系图：空态 → 局部 → 深度 → 全图 → 点节点 ---------- */
   console.log("\n--- [" + tag + "] 关系图 ---");

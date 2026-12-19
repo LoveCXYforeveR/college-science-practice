@@ -5,9 +5,9 @@
     "value 必须等于 answer 指向的选项数值；不等就是在描述「题目很可能错了」。"
   ],
   "version": 1,
-  "generatedAt": "2026-11-12T00:11:35.982Z",
+  "generatedAt": "2026-12-19T12:21:35.038Z",
   "coverage": {
-    "total": 8123,
+    "total": 9159,
     "verified": 87
   },
   "mismatches": [

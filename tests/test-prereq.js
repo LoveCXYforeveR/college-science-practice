@@ -32,7 +32,7 @@ console.log("\n=== 图结构 ===");
      "无结构性错误（端点/自环/重复/跨学科/reason）",
      r.problems.filter(p => p.rule !== "graph.isolated").slice(0, 3));
   ok(!r.problems.some(p => p.rule === "graph.cycle"), "没有环");
-  ok(r.stats.isolated === 0, "151 个考点全部接入图（无孤岛）", r.stats.isolatedIds);
+  ok(r.stats.isolated === 0, "201 个考点全部接入图（无孤岛）", r.stats.isolatedIds);
 
   ok(EDGES.length >= 200, "边数 " + EDGES.length + " 条（目标 200+）");
   const hard = EDGES.filter(e => e.type === "hard").length;
@@ -480,13 +480,13 @@ console.log("\n=== 图结构 ===");
     /* 每个考点都能归到域 */
     const allAtoms = Object.keys(ATOMS).filter(k => !FALLBACK_IDS.has(k));
     const noDomain = allAtoms.filter(id => !w.eval(`domainOf("${id}")`));
-    ok(noDomain.length === 0, "151 个考点全部有知识域归属", noDomain.slice(0, 5));
+    ok(noDomain.length === 0, "201 个考点全部有知识域归属", noDomain.slice(0, 5));
 
     /* 切到按知识域模式，应该出现域卡片 */
     w.eval('masteryMode = "domain"; masteryOpenDomain = null; showView("mastery");');
     const doms = w.document.querySelectorAll(".mst-dom").length;
     ok(doms > 0, "「按知识域」模式下渲染出 " + doms + " 个域卡片（高等数学）");
-    ok(doms === 4, "高等数学有 4 个知识域", doms);
+    ok(doms === 9, "高等数学有 9 个知识域（A(1) 4 + A(2) 5）", doms);
 
     /* 展开一个域，组内考点要列出来 */
     w.eval('masteryOpenDomain = "calc-int"; renderMasteryView();');

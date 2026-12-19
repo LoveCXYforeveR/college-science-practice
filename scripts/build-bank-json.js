@@ -20,7 +20,7 @@ const ctx = { console: console };
 ctx.window = ctx;              // bank.js 里可能引用 window
 vm.createContext(ctx);
 
-const sources = ["bank.js", "bank_extra.js", "bank_extra_pack.js", "bank_extra_szu.js"];
+const sources = ["bank.js", "bank_extra.js", "bank_extra_pack.js", "bank_extra_szu.js", "bank_extra_a2.js"];
 sources.forEach(function (f) {
   const p = path.join(ROOT, f);
   if (!fs.existsSync(p)) {
@@ -66,9 +66,16 @@ if (ctx.BANK_EXTRA_SZU) {
     szuQ += (c.questions || []).length;
   }));
 }
+let a2Q = 0;
+if (ctx.BANK_EXTRA_A2) {
+  Object.keys(ctx.BANK_EXTRA_A2).forEach(s => (ctx.BANK_EXTRA_A2[s] || []).forEach(c => {
+    a2Q += (c.questions || []).length;
+  }));
+}
 let MERGED = mergeExtra(BANK, ctx.BANK_EXTRA || null);
 if (ctx.BANK_EXTRA_PACK) MERGED = mergeExtra(MERGED, ctx.BANK_EXTRA_PACK);
 if (ctx.BANK_EXTRA_SZU) MERGED = mergeExtra(MERGED, ctx.BANK_EXTRA_SZU);
+if (ctx.BANK_EXTRA_A2) MERGED = mergeExtra(MERGED, ctx.BANK_EXTRA_A2);
 
 /* 题目稳定 ID：在这里统一补齐，规则只有一份（scripts/lib/question-ids.js）。
  * 运行时 buildBankPapers() 另有兜底，因为单文件版内联的是 bank.js 而不是本文件产物。 */
@@ -127,7 +134,7 @@ const mb = (n) => (n / 1048576).toFixed(2) + "MB";
 console.log("bank.json 已生成");
 console.log("  学科 " + Object.keys(MERGED).length +
             " / 分类 " + categories + " / 题目 " + questions +
-            "（其中 bank_extra 并入 " + extraQ + " 道，SZU 导入 " + szuQ + " 道）");
+            "（其中 bank_extra 并入 " + extraQ + " 道，SZU 导入 " + szuQ + " 道，高数A(2) 并入 " + a2Q + " 道）");
 console.log("  题目 ID：补写 " + ids.added + " / 已有 " + (questions - ids.added) +
             " / 冲突 " + ids.conflicts.length);
 console.log("  体积 " + mb(fs.statSync(OUT).size) +

@@ -4,7 +4,7 @@
     "由 scripts/build-diagnostic.js 生成，不要手改。"
   ],
   "version": 1,
-  "generatedAt": "2026-12-11T13:29:18.317Z",
+  "generatedAt": "2026-12-19T12:21:34.755Z",
   "picks": {
     "domain": {
       "code": "B_gs_limit",
@@ -760,6 +760,256 @@
       "code": "B_gs_mvt",
       "num": 209,
       "qid": "gs_mvt_q209"
+    },
+    "a2_vec_basic": {
+      "code": "B_gs_vec",
+      "num": 36,
+      "qid": "gs_vec_q36"
+    },
+    "a2_vec_dot": {
+      "code": "B_gs_vec",
+      "num": 14,
+      "qid": "gs_vec_q14"
+    },
+    "a2_vec_cross": {
+      "code": "B_gs_vec",
+      "num": 38,
+      "qid": "gs_vec_q38"
+    },
+    "a2_vec_mixed": {
+      "code": "B_gs_vec",
+      "num": 16,
+      "qid": "gs_vec_q16"
+    },
+    "a2_vec_plane": {
+      "code": "B_gs_vec",
+      "num": 39,
+      "qid": "gs_vec_q39"
+    },
+    "a2_vec_line": {
+      "code": "B_gs_vec",
+      "num": 50,
+      "qid": "gs_vec_q50"
+    },
+    "a2_vec_pos": {
+      "code": "B_gs_vec",
+      "num": 31,
+      "qid": "gs_vec_q31"
+    },
+    "a2_vec_dist": {
+      "code": "B_gs_vec",
+      "num": 42,
+      "qid": "gs_vec_q42"
+    },
+    "a2_vec_proj": {
+      "code": "B_gs_vec",
+      "num": 9,
+      "qid": "gs_vec_q9"
+    },
+    "a2_vec_surface": {
+      "code": "B_gs_vec",
+      "num": 10,
+      "qid": "gs_vec_q10"
+    },
+    "a2_vec_quad": {
+      "code": "B_gs_vec",
+      "num": 44,
+      "qid": "gs_vec_q44"
+    },
+    "a2_vec_curve": {
+      "code": "B_gs_vec",
+      "num": 12,
+      "qid": "gs_vec_q12"
+    },
+    "a2_mv_limit": {
+      "code": "B_gs_multivar",
+      "num": 2,
+      "qid": "gs_multivar_q2"
+    },
+    "a2_mv_partial": {
+      "code": "B_gs_multivar",
+      "num": 10,
+      "qid": "gs_multivar_q10"
+    },
+    "a2_mv_high": {
+      "code": "B_gs_multivar",
+      "num": 14,
+      "qid": "gs_multivar_q14"
+    },
+    "a2_mv_total": {
+      "code": "B_gs_multivar",
+      "num": 18,
+      "qid": "gs_multivar_q18"
+    },
+    "a2_mv_chain": {
+      "code": "B_gs_multivar",
+      "num": 29,
+      "qid": "gs_multivar_q29"
+    },
+    "a2_mv_implicit": {
+      "code": "B_gs_multivar",
+      "num": 32,
+      "qid": "gs_multivar_q32"
+    },
+    "a2_mv_dir": {
+      "code": "B_gs_multivar",
+      "num": 39,
+      "qid": "gs_multivar_q39"
+    },
+    "a2_mv_tanplane": {
+      "code": "B_gs_multivar",
+      "num": 46,
+      "qid": "gs_multivar_q46"
+    },
+    "a2_mv_tanline": {
+      "code": "B_gs_multivar",
+      "num": 43,
+      "qid": "gs_multivar_q43"
+    },
+    "a2_mv_extremum": {
+      "code": "B_gs_multivar",
+      "num": 51,
+      "qid": "gs_multivar_q51"
+    },
+    "a2_mv_cond": {
+      "code": "B_gs_multivar",
+      "num": 55,
+      "qid": "gs_multivar_q55"
+    },
+    "a2_mi_concept": {
+      "code": "B_gs_dint",
+      "num": 6,
+      "qid": "gs_dint_q6"
+    },
+    "a2_mi_cart": {
+      "code": "B_gs_dint",
+      "num": 17,
+      "qid": "gs_dint_q17"
+    },
+    "a2_mi_polar": {
+      "code": "B_gs_dint",
+      "num": 25,
+      "qid": "gs_dint_q25"
+    },
+    "a2_mi_triple": {
+      "code": "B_gs_dint",
+      "num": 40,
+      "qid": "gs_dint_q40"
+    },
+    "a2_mi_sym": {
+      "code": "B_gs_dint",
+      "num": 30,
+      "qid": "gs_dint_q30"
+    },
+    "a2_mi_geom": {
+      "code": "B_gs_dint",
+      "num": 48,
+      "qid": "gs_dint_q48"
+    },
+    "a2_mi_surface": {
+      "code": "B_gs_dint",
+      "num": 51,
+      "qid": "gs_dint_q51"
+    },
+    "a2_mi_centroid": {
+      "code": "B_gs_dint",
+      "num": 53,
+      "qid": "gs_dint_q53"
+    },
+    "a2_mi_inertia": {
+      "code": "B_gs_dint",
+      "num": 54,
+      "qid": "gs_dint_q54"
+    },
+    "a2_mi_general": {
+      "code": "B_gs_dint",
+      "num": 60,
+      "qid": "gs_dint_q60"
+    },
+    "a2_ci_arc": {
+      "code": "B_gs_lineint",
+      "num": 7,
+      "qid": "gs_lineint_q7"
+    },
+    "a2_ci_coord": {
+      "code": "B_gs_lineint",
+      "num": 18,
+      "qid": "gs_lineint_q18"
+    },
+    "a2_ci_green": {
+      "code": "B_gs_lineint",
+      "num": 30,
+      "qid": "gs_lineint_q30"
+    },
+    "a2_ci_path": {
+      "code": "B_gs_lineint",
+      "num": 35,
+      "qid": "gs_lineint_q35"
+    },
+    "a2_si_area": {
+      "code": "B_gs_lineint",
+      "num": 47,
+      "qid": "gs_lineint_q47"
+    },
+    "a2_si_coord": {
+      "code": "B_gs_lineint",
+      "num": 52,
+      "qid": "gs_lineint_q52"
+    },
+    "a2_si_gauss": {
+      "code": "B_gs_lineint",
+      "num": 57,
+      "qid": "gs_lineint_q57"
+    },
+    "a2_si_stokes": {
+      "code": "B_gs_lineint",
+      "num": 60,
+      "qid": "gs_lineint_q60"
+    },
+    "a2_se_concept": {
+      "code": "B_gs_series",
+      "num": 2,
+      "qid": "gs_series_q2"
+    },
+    "a2_se_pos": {
+      "code": "B_gs_series",
+      "num": 13,
+      "qid": "gs_series_q13"
+    },
+    "a2_se_alt": {
+      "code": "B_gs_series",
+      "num": 29,
+      "qid": "gs_series_q29"
+    },
+    "a2_se_radius": {
+      "code": "B_gs_series",
+      "num": 45,
+      "qid": "gs_series_q45"
+    },
+    "a2_se_domain": {
+      "code": "B_gs_series",
+      "num": 50,
+      "qid": "gs_series_q50"
+    },
+    "a2_se_sum": {
+      "code": "B_gs_series",
+      "num": 57,
+      "qid": "gs_series_q57"
+    },
+    "a2_se_taylor": {
+      "code": "B_gs_series",
+      "num": 52,
+      "qid": "gs_series_q52"
+    },
+    "a2_se_fourier": {
+      "code": "B_gs_series",
+      "num": 59,
+      "qid": "gs_series_q59"
+    },
+    "a2_se_general": {
+      "code": "B_gs_series",
+      "num": 60,
+      "qid": "gs_series_q60"
     }
   }
 }

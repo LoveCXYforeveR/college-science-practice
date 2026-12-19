@@ -1,4 +1,4 @@
-const CACHE = "sd-math-pwa-v90";
+const CACHE = "sd-math-pwa-v91";
 const ASSETS = [
   "./",
   "./index.html",
@@ -16,6 +16,7 @@ const ASSETS = [
   "./solution_fix.js",
   "./solution_ai_answers.js",
   "./solution_extra.js",
+  "./solutions_a2.js",
   "./update.js",
   "./vendor/katex.min.js",
   "./manifest.json",

@@ -126,8 +126,8 @@ console.log("\n=== 知识域归属 ===");
 {
   const sd = JSON.parse(fs.readFileSync(path.join(DIR, "standards.json"), "utf8"));
   ok(Object.keys(sd.domains || {}).length > 0, "定义了 " + Object.keys(sd.domains).length + " 个知识域");
-  ok(Object.keys(sd.chapterToDomain || {}).length === 44,
-     "44 个章节全部有归属（" + Object.keys(sd.chapterToDomain).length + "）");
+  ok(Object.keys(sd.chapterToDomain || {}).length === 49,
+     "49 个章节全部有归属（" + Object.keys(sd.chapterToDomain).length + "）");
   ok(sd.framework && /内部/.test(sd.framework.name),
      "框架名明确写了「内部」，不冒充官方课标对齐");
   ok(sd.external && sd.external.atoms && Object.keys(sd.external.atoms).length === 0,
@@ -136,8 +136,8 @@ console.log("\n=== 知识域归属 ===");
   const r = validate();
   ok(!r.problems.some(p => p.rule.startsWith("std.")),
      "真实数据上知识域校验全过", r.problems.filter(p => p.rule.startsWith("std.")).slice(0, 3));
-  ok(r.stats.standards.atoms === 151,
-     "151 个考点全部归属到知识域（" + r.stats.standards.atoms + "）");
+  ok(r.stats.standards.atoms === 201,
+     "201 个考点全部归属到知识域（" + r.stats.standards.atoms + "）");
   ok(r.stats.standards.unmapped.length === 0, "没有章节漏掉归属");
 
   /* 删一条映射必须被抓到 */
