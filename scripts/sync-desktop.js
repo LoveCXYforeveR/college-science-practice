@@ -64,7 +64,8 @@ console.log("  源: " + ROOT + "\n  目标: " + WEB + "\n");
 walk(WEB, "");
 
 /* 2) 补齐：页面引用了、但 webroot 里没有的文件（walk 只覆盖已存在的） */
-const known = ["bank_extra_pack.js", "bank_extra_szu.js", "bank_fixes.js"];
+const known = ["bank_extra_pack.js", "bank_extra_szu.js", "bank_fixes.js",
+               "hints_by_atom.js", "c_atoms.js", "lessons_by_atom.js"];
 known.forEach(function (f) {
   if (!fs.existsSync(path.join(WEB, f))) put(f);
 });

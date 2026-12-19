@@ -1,6 +1,6 @@
-/* 考点级提示模板回归（B1 内容层 + C3 线代补充）。
+/* 考点级提示模板回归（B1 内容层 + C3 线代/大物/大化补充）。
  * 检查的是「结构 + 质量门槛」，不是逐字比对文案：
- *   - 高数 60 + 线代 28 共 88 个考点全覆盖，无多无缺
+ *   - 高数 60 + 线代 28 + 大物 52 + 大化 12 共 152 个考点全覆盖，无多无缺
  *   - 每个考点 L1/L2/L3 齐全、不空、不重复
  *   - L1 不泄露答案、L3 不给完整解法（长度上限）
  *   - 不出现「想想这个考点」这类空话
@@ -29,18 +29,22 @@ const KB = ctx.KB, H = ctx.H;
 
 const gsIds = Object.keys(KB).filter(k => KB[k].subject === "高等数学");
 const laIds = Object.keys(KB).filter(k => KB[k].subject === "线性代数");
-const coveredIds = gsIds.concat(laIds);
+const phyIds = Object.keys(KB).filter(k => KB[k].subject === "大学物理");
+const chemIds = Object.keys(KB).filter(k => KB[k].subject === "大学化学");
+const coveredIds = gsIds.concat(laIds, phyIds, chemIds);
 
 console.log("\n=== 1. 覆盖完整性 ===");
 {
   ok(typeof H === "object" && H, "HINTS_BY_ATOM 有定义");
   ok(gsIds.length === 60, "高数考点共 60 个", gsIds.length);
   ok(laIds.length === 28, "线代考点共 28 个", laIds.length);
+  ok(phyIds.length === 52, "大物考点共 52 个", phyIds.length);
+  ok(chemIds.length === 12, "大化考点共 12 个", chemIds.length);
   const missing = coveredIds.filter(id => !H[id]);
-  ok(missing.length === 0, "高数 + 线代都没有缺模板的考点", missing);
+  ok(missing.length === 0, "四科都没有缺模板的考点", missing);
   const extra = Object.keys(H).filter(id => coveredIds.indexOf(id) < 0);
   ok(extra.length === 0, "没有多余的键", extra);
-  ok(Object.keys(H).length === 88, "HINTS_BY_ATOM 共 88 个考点", Object.keys(H).length);
+  ok(Object.keys(H).length === 152, "HINTS_BY_ATOM 共 152 个考点", Object.keys(H).length);
 }
 
 console.log("\n=== 2. 三级齐全、非空、不重复 ===");
@@ -130,7 +134,7 @@ console.log("\n=== 6. 真实 hintContent 命中（不退化成兜底话术） ==
           if (got !== H[id][lv]) mismatch++;
         });
       });
-      ok(mismatch === 0, "88考点×3级 全部通过 hintContent 命中模板", mismatch);
+      ok(mismatch === 0, "152考点×3级 全部通过 hintContent 命中模板", mismatch);
       /* 兜底话术不应再出现 */
       const fallback = w.eval('hintContent({}, "domain", 1)');
       ok(!/^先别算。看题目问什么/.test(fallback) || fallback === H.domain[1],
