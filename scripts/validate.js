@@ -195,7 +195,8 @@ function makeReport(root, opts) {
             else seenIds[qid] = subject + "/" + pid + "#" + (i + 1);
           }
           if (!q.q) issue("bank.stem", "error", String(qid || i), "缺题干");
-          if (!q.explanation) issue("bank.explanation", "warn", String(qid || i), "缺解析", qid);
+          /* disabled 的 OCR 碎片题不展示、不可作答，缺解析不该再报警（2026-12-20 清零既有警告） */
+          if (!q.explanation && !q.disabled) issue("bank.explanation", "warn", String(qid || i), "缺解析", qid);
 
           /* 字段白名单：只允许这 7 个。
              防的是两件事——① 拼错（answer 写成 Answer、explation）会让答案/解析

@@ -95,6 +95,12 @@ setTimeout(() => {
       ok(c.expression.count === 3, "表达维度数到3条", c.expression.count);
       ok(c.expression.repeated.some(x => x.word === "两层循环" && x.count === 2), "重复词被抓出来", c.expression.repeated);
       ok(c.expression.askedDirectly === 1, "直接求答案被记下", c.expression.askedDirectly);
+      /* 12-20 补强：中文二元组高频词 + 提问风格主题（不只整句切词） */
+      ok(Array.isArray(c.expression.terms) && c.expression.terms.some(x => (x.word === "循环" || x.word === "两层") && x.count >= 2),
+         "中文二元组抓出反复出现的词", c.expression.terms);
+      ok(Array.isArray(c.expression.themes) && c.expression.themes.some(x => x.id === "direct" && x.count === 1),
+         "提问风格主题：直接要答案", c.expression.themes);
+      ok(c.expression.avgLen > 0, "话语平均长度被记录", c.expression.avgLen);
       ok(c.helpStyle.revealed === 1, "看答案次数被记下", c.helpStyle.revealed);
       ok(Array.isArray(math.timePattern), "时段维度有输出");
       ok(math.sample.utterances === 0 && c.sample.utterances === 3, "话语也按学科隔离", { m: math.sample.utterances, c: c.sample.utterances });
@@ -145,6 +151,7 @@ setTimeout(() => {
       w.eval('recordUtterance("把答案给我", "高等数学", "", "code_review")');
       const s2 = w.eval("profileSentence()");
       ok(/直接要答案/.test(s2), "反复求答案被写进画像", s2);
+      ok(s2 !== s, "加了提问风格后画像句不是同一模板原样输出", { s, s2 });
     }
 
     console.log("\n=== 6. 回放兼容：用户模型不破坏旧逻辑 ===");

@@ -115,6 +115,29 @@ console.log("\n=== 3b. B4 修正：不比当前题简单就不给；残题不进
   ok(c.pickSimilarQuestion("a1", "single", 99, "zz", { q: "很短的题" }) === null, "传 curQ：比它不简单的都不给");
 }
 
+console.log("\n=== 3c. 12-20 质量补强：粗粒度考点宁可不给，不跨主题乱配 ===");
+{
+  const c = ctx;
+  c.PAPERS = {
+    "B_chem_misc": { questions: [
+      { num: 1, id: "c1", type: "single", kp: "chem_misc", q: "日本水俣病事件是由哪种重金属污染引起的", options: { A: "1", B: "2" } },
+      { num: 2, id: "c2", type: "single", kp: "chem_misc", q: "有效碰撞是指", options: { A: "1", B: "2" } },
+      { num: 3, id: "c3", type: "single", kp: "chem_misc", q: "水俣病是由哪种重金属污染引起的", options: { A: "1", B: "2" } }
+    ] }
+  };
+  c.currentPaper = "B_chem_misc";
+  c._simIndexCache = null;
+  const sim = c.pickSimilarQuestion("chem_misc", "single", 1, "c1");
+  ok(!!sim && sim.num === 3, "粗粒度考点优先挑题干相近的同主题题（水俣病 → 水俣病）", sim && sim.num);
+  c._simIndexCache = null;
+  const sim2 = c.pickSimilarQuestion("chem_misc", "single", 1, "c1", { q: "日本水俣病事件是由哪种重金属污染引起的", options: { A: "1", B: "2" } });
+  ok(!!sim2 && sim2.num === 3, "传 curQ 时同样按题干相近优先", sim2 && sim2.num);
+  /* 只有不相关题时：粗粒度考点返回 null，不拿「有效碰撞」配「水俣病」 */
+  c.PAPERS["B_chem_misc"].questions = c.PAPERS["B_chem_misc"].questions.filter(x => x.num !== 3);
+  c._simIndexCache = null;
+  ok(c.pickSimilarQuestion("chem_misc", "single", 1, "c1") === null, "粗粒度考点无相近题 → null（不跨主题乱配）");
+}
+
 console.log("\n=== 4. 历史降速 adjustHintByHistory ===");
 {
   const adj = ctx.adjustHintByHistory;

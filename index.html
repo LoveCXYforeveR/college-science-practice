@@ -637,6 +637,7 @@ A. 甲    B. 乙    C. 丙    D. 丁
 <script src="papers_core.js"></script>
 <script src="papers_extra.js"></script>
 <script src="knowledge.js"></script>
+<script src="teach_refs.js"></script>
 <script src="prereq.js"></script>
 <script src="scripts/lib/domain.js"></script>
 <script src="diagnostic.js"></script>
@@ -3833,6 +3834,8 @@ function checkBlockHTML(source, id){
     } else {
       h += '<div class="chk-acts"><button type="button" class="btn btn-outline btn-sm" data-chk-retry="' + escS(key) + '">再测一组</button></div>';
     }
+    /* 答错补讲之后：把「对应知识点的网课」放在最后一行，讲不清时可直接跳去看（优先 B 站） */
+    h += (typeof teachRefHTML === "function" ? teachRefHTML(t.atom || "", t.kp || "", t.subject || "", "补讲还不够清楚？看网课对应一段") : "");
   }
   if (t.status === "passed") {
     h += '<div class="chk-pass">✓ 检验通过，这个点算理解了</div>';
@@ -5098,8 +5101,31 @@ function stemNeedsContext(stem){
 }
 
 /* 同考点的更简单同类题（L4 用）：从 PAPERS 存量里筛，不依赖只有 6 个母题的 variant.js。
-   条件：同考点、同题型、不是本题、难度代理比当前题严格更低（B4 修正：以前只按升序取第一道，
-   当前题已经是最简时会退而给出更难的题）。全表扫描按考点惰性建索引并缓存，避免每次点提示都遍历 8000+ 题。 */
+   条件：同考点、同题型、不是本题、难度代理比当前题严格更低（B4）。
+   2026-12-20 质量补强：
+     ① 考点粒度过粗的（chem_misc 222 题混多主题等）优先挑题干文字相近的同小主题题；找不到宁可不给，
+        不再拿「水俣病」配「有效碰撞」这种跨主题题；
+     ② 候选的星级难度 diffOf 不得高于当前题（避免「题干更短但星星更多」）；
+     ③ 残题（上题/如图）继续不进索引。 */
+var COARSE_SIM_ATOMS = { chem_misc: 1, a2_mi_general: 1, a2_se_general: 1, a2_mi_surface: 1 };
+function stemGrams(s){
+  s = String(s || "").replace(/[\s$\\{}（）()，。、；：？！,.;:?!"'“”‘’\[\]]/g, "");
+  var g = {};
+  for (var i = 0; i < s.length - 1; i++) {
+    var t = s.slice(i, i + 2);
+    if (/^[\u4e00-\u9fa5]{2}$/.test(t) || /^[a-zA-Z]{2}$/.test(t)) g[t] = 1;
+  }
+  return g;
+}
+/* 题干相近度：共用二元组数 / 较短一方的二元组数 */
+function stemSim(a, b){
+  var ga = stemGrams(a), gb = stemGrams(b);
+  var ka = Object.keys(ga), kb = Object.keys(gb);
+  if (!ka.length || !kb.length) return { shared: 0, ratio: 0 };
+  var shared = 0;
+  for (var i = 0; i < ka.length; i++) if (gb[ka[i]]) shared++;
+  return { shared: shared, ratio: shared / Math.min(ka.length, kb.length) };
+}
 var _simIndexCache = null;
 function buildSimilarIndex(){
   var idx = {};
@@ -5112,7 +5138,7 @@ function buildSimilarIndex(){
       if (!a || a === "general") return;
       if (stemNeedsContext(x.question)) return;
       (idx[a] = idx[a] || []).push({ code: code, num: x.num, type: x.type || "single",
-        ds: difficultyScore(x), q: x });
+        ds: difficultyScore(x), stem: String(x.question || x.q || ""), q: x });
     });
   });
   Object.keys(idx).forEach(function(a){
@@ -5150,13 +5176,37 @@ function pickSimilarQuestion(atom, curType, exNum, curId, curQ){
     }
   }
   var curDs = cur ? difficultyScore(cur) : null;
+  var curDiff = null;
+  try { if (cur && typeof diffOf === "function") curDiff = diffOf(currentPaper, cur); } catch (e) {}
+  var curStem = cur ? String(cur.question || cur.q || "") : "";
+  var coarse = !!COARSE_SIM_ATOMS[atom];
   function usable(it){
     if (isSelf(it)) return false;
     if (curDs != null && !(it.ds < curDs)) return false;   /* 不比当前题简单就不算「更简单」 */
+    if (curDiff != null && typeof diffOf === "function") {
+      var cd = null;
+      try { cd = diffOf(it.code, it.q); } catch (e) {}
+      if (cd != null && cd > curDiff) return false;          /* 星级不能比当前题更高 */
+    }
     return true;
   }
-  for (var i = 0; i < list.length; i++) {
-    if (curType && list[i].type !== curType) continue;      /* 同题型优先 */
+  function close(it){
+    if (!curStem) return false;
+    var s = stemSim(curStem, it.stem || (it.q && (it.q.question || it.q.q)) || "");
+    return s.shared >= 2 && s.ratio >= 0.12;
+  }
+  /* 第一轮：同题型 + 更简单 + 题干相近（优先同小主题）；粗粒度考点只认这一轮 */
+  var i;
+  if (curStem) {
+    for (i = 0; i < list.length; i++) {
+      if (curType && list[i].type !== curType) continue;
+      if (usable(list[i]) && close(list[i])) return list[i];
+    }
+    if (coarse) return null;                                 /* 粗粒度考点：宁可不给，不跨主题乱配 */
+  }
+  /* 第二轮：同题型 + 更简单（普通考点兜底） */
+  for (i = 0; i < list.length; i++) {
+    if (curType && list[i].type !== curType) continue;
     if (usable(list[i])) return list[i];
   }
   /* 没有同题型就退一步：只要同考点且更简单 */
@@ -5707,7 +5757,8 @@ function coachAskHint(num){
       ? "这块可能是前置没打牢。先把「" + (atom ? atomLabel(atom) : "相关基础") + "」的定义和一道最简单的例子过一遍，再回来。"
       : "换个讲法：把题目里的数换成很小的数（比如 1、2），先手算一遍找规律，再代回原题。";
     box.innerHTML = '<div class="ch-tip">' + escS(msg) + '</div>' +
-      '<button type="button" class="ch-again" data-coach-ask="' + num + '">还是不行，再给点</button>';
+      '<button type="button" class="ch-again" data-coach-ask="' + num + '">还是不行，再给点</button>' +
+      (typeof teachRefHTML === "function" ? teachRefHTML(atom, q.kp || "", (typeof paperSubject === "function" ? paperSubject(currentPaper) : "") || "", "这段还没讲清？看网课对应一段") : "");
     return;
   }
 
@@ -5716,7 +5767,8 @@ function coachAskHint(num){
     box.hidden = false;
     box.innerHTML = '<div class="ch-tip">看完整解答后，这道题会记为「看过」，明天会再考你一次。确定要看吗？</div>' +
       '<button type="button" class="ch-opt" data-coach-reveal="' + num + '">确定，看解答</button>' +
-      '<button type="button" class="ch-again" data-coach-ask="' + num + '">再想想</button>';
+      '<button type="button" class="ch-again" data-coach-ask="' + num + '">再想想</button>' +
+      (typeof teachRefHTML === "function" ? teachRefHTML(atom, q.kp || "", (typeof paperSubject === "function" ? paperSubject(currentPaper) : "") || "", "想先听老师讲这一段？") : "");
     return;
   }
 
@@ -5746,7 +5798,8 @@ function coachAskHint(num){
       '<div class="ch-sim">' + escS(String(sq.q || sq.question || "")) + '</div>' +
       optHtml +
       '<button type="button" class="ch-opt" data-coach-sim="' + similar.code + '|' + similar.num + '|' + num + '">看这道简单题的解析</button>' +
-      '<button type="button" class="ch-again" data-coach-ask="' + num + '">回到本题，我自己再试</button>';
+      '<button type="button" class="ch-again" data-coach-ask="' + num + '">回到本题，我自己再试</button>' +
+      (typeof teachRefHTML === "function" ? teachRefHTML(atom, q.kp || "", (typeof paperSubject === "function" ? paperSubject(currentPaper) : "") || "", "还没懂？看网课这一段") : "");
     return;
   }
 
@@ -5761,7 +5814,8 @@ function coachAskHint(num){
     '<div class="ch-tip">' + escS(txt) + '</div>' +
     '<div class="ch-q">够了吗？够就自己接着走。</div>' +
     (lv < 3 ? '<button type="button" class="ch-again" data-coach-ask="' + num + '">还不够，再给一点</button>' : '') +
-    (lv >= 3 ? '<button type="button" class="ch-again" data-coach-ask="' + num + '">看完整解答</button>' : '');
+    (lv >= 3 ? '<button type="button" class="ch-again" data-coach-ask="' + num + '">看完整解答</button>' : '') +
+    (typeof teachRefHTML === "function" ? teachRefHTML(atom, q.kp || "", (typeof paperSubject === "function" ? paperSubject(currentPaper) : "") || "", "这段还没讲清？看网课对应一段") : "");
 }
 
 /* 教练层掌握度：只读作答性质历史，算客观档位（known/shaky/unknown）。
@@ -5985,20 +6039,45 @@ function userModelOf(subject){
   }).sort(function(a, b){ return b.count - a.count; });
   var topCause = (causes[0] && causes[0].count) ? causes[0] : null;
 
-  /* --- 维度3：怎么表达（从用户自己写的文字抽重复模式） --- */
-  var words = {}, scenes = { hint_stuck: 0, code_review: 0, ask_followup: 0 };
-  var exprN = 0;
+  /* --- 维度3：怎么表达（从用户自己写的文字抽重复模式 + 提问风格，2026-12-20 补强） ---
+     以前只按标点切词，中文长句整句算一个词，几乎抓不到模式；现在：
+     ① 保留整词重复（repeated，兼容旧字段）；
+     ② 抽中文/英文二元组高频词（terms，去停用字）；
+     ③ 归类提问风格 themes：爱问「为什么」/ 先问「下一步怎么走」/ 会想到「验回去」/ 直接要答案 / 先描述卡在哪。 */
+  var words = {}, grams = {}, scenes = { hint_stuck: 0, code_review: 0, ask_followup: 0 };
+  var exprN = 0, exprLen = 0;
+  var exprTheme = { why: 0, how: 0, verify: 0 };
+  var STOP_GRAM_CH = /[的地得了着过吗呢吧啊呀哦嗯是在有不我你他她它们这那就都也还很太更最和与及或把被让给对从到为以于而而且但是因为所以如果虽然然后可以什么没有不是就是还是可能应该觉得]/;
   (utterance || []).forEach(function(u){
     if (!u || !inScope(u.subject)) return;
-    exprN++;
+    var txt = String(u.text || "");
+    exprN++; exprLen += txt.length;
     if (scenes[u.scene] != null) scenes[u.scene]++;
-    String(u.text || "").split(/[\s，。；、！？,.;!?]+/).forEach(function(wd){
+    txt.split(/[\s，。；、！？,.;!?]+/).forEach(function(wd){
       if (wd.length >= 2 && wd.length <= 12 && !/^\d+$/.test(wd)) words[wd] = (words[wd] || 0) + 1;
     });
+    /* 二元组 */
+    for (var gi = 0; gi < txt.length - 1; gi++) {
+      var bg = txt.slice(gi, gi + 2);
+      if (/^[\u4e00-\u9fa5]{2}$/.test(bg)) {
+        if (STOP_GRAM_CH.test(bg.charAt(0)) || STOP_GRAM_CH.test(bg.charAt(1))) continue;
+        grams[bg] = (grams[bg] || 0) + 1;
+      } else if (/^[a-zA-Z]{2,}$/.test(bg)) {
+        var lw = bg.toLowerCase();
+        grams[lw] = (grams[lw] || 0) + 1;
+      }
+    }
+    /* 提问风格（按语义模式归类，不靠模型） */
+    if (/为什么|为何|凭什么|怎么想到|怎么来的|哪来的|原理|原因/.test(txt)) exprTheme.why++;
+    if (/怎么|如何|下一步|从哪|先做什么|步骤|入手/.test(txt)) exprTheme.how++;
+    if (/验证|验回去|求导验|检查一下|对不对|是不是/.test(txt)) exprTheme.verify++;
   });
   var repeated = Object.keys(words).filter(function(w){ return words[w] >= 2; })
     .sort(function(a, b){ return words[b] - words[a]; }).slice(0, 5)
     .map(function(w){ return { word: w, count: words[w] }; });
+  var topTerms = Object.keys(grams).filter(function(w){ return grams[w] >= 2; })
+    .sort(function(a, b){ return grams[b] - grams[a] || (b.length - a.length); }).slice(0, 6)
+    .map(function(w){ return { word: w, count: grams[w] }; });
 
   /* --- 维度4：怎么求助（提示层级、跳过、直接求答案） --- */
   var hintLv = {}, skipped = 0, reveal = 0, asked = 0;
@@ -6013,6 +6092,14 @@ function userModelOf(subject){
     if (!inScope(u.subject)) return;
     if (/完整代码|直接给|把答案给我|代码给我/.test(u.text || "")) asked++;
   });
+  /* 提问风格主题列表（数量 ≥2 才算“模式”；直接要答案按次数记；场景先描述卡点） */
+  var themes = [];
+  if (exprTheme.why >= 2) themes.push({ id: "why", label: "爱追问「为什么」", count: exprTheme.why });
+  if (exprTheme.how >= 2) themes.push({ id: "how", label: "先问「下一步怎么走」", count: exprTheme.how });
+  if (exprTheme.verify >= 2) themes.push({ id: "verify", label: "会想到「验回去」", count: exprTheme.verify });
+  if (asked >= 1) themes.push({ id: "direct", label: "直接要答案", count: asked });
+  if (scenes.hint_stuck >= 2) themes.push({ id: "stuck", label: "先说清卡在哪", count: scenes.hint_stuck });
+  themes.sort(function(a, b){ return b.count - a.count; });
 
   /* --- 维度5：什么时候学（时段 × 正确率） --- */
   var slots = { deep: { n: 0, ok: 0 }, morning: { n: 0, ok: 0 },
@@ -6035,7 +6122,8 @@ function userModelOf(subject){
               utterances: exprN, causes: causeTotal },
     weakAtoms: weak.slice(0, 8),
     causes: causes, topCause: topCause,
-    expression: { count: exprN, repeated: repeated, scenes: scenes, askedDirectly: asked },
+    expression: { count: exprN, repeated: repeated, terms: topTerms, themes: themes,
+                  scenes: scenes, askedDirectly: asked, avgLen: exprN ? Math.round(exprLen / exprN) : 0 },
     helpStyle: { hintLevels: hintLv, skipped: skipped, revealed: reveal },
     timePattern: timePattern
   };
@@ -6156,6 +6244,83 @@ function renderToneSettings(){
       '<div class="tn-desc">' + escS(desc) + '</div></div>';
   }).join("");
 }
+/* ===== 外观自定义（P2，大纲 3.5 ⑦）：只改呈现，不碰提示层级 / 掌握度 / 召回 =====
+   五项：字号 fs / 行距 lh / 卡片密度 density / 字体 font / 风格 style。
+   落法是 <html data-ui-*> + CSS 变量（app.css 末尾统一消费），不改任何学习数据与算法。 */
+var UI_PREF_DEFS = {
+  fs:      { label: "字号", opts: [["s", "小"], ["m", "标准"], ["l", "偏大"], ["xl", "大"]] },
+  lh:      { label: "行距", opts: [["s", "紧凑"], ["m", "标准"], ["l", "宽松"]] },
+  density: { label: "卡片密度", opts: [["cozy", "舒展"], ["compact", "紧凑"]] },
+  font:    { label: "字体", opts: [["system", "系统"], ["kai", "楷体"]] },
+  style:   { label: "主题风格", opts: [["paper", "纸墨"], ["plain", "素白"]] }
+};
+var UI_PREFS_DEFAULT = { fs: "m", lh: "m", density: "cozy", font: "system", style: "paper" };
+var uiPrefs = { fs: "m", lh: "m", density: "cozy", font: "system", style: "paper" };
+var UI_FS_K = { s: 0.9, m: 1, l: 1.12, xl: 1.22 };
+var UI_LH_V = { s: 1.5, m: 1.68, l: 1.86 };
+function uiPrefsNormalize(p){
+  var o = {};
+  Object.keys(UI_PREF_DEFS).forEach(function(k){
+    var v = p && typeof p === "object" ? p[k] : "";
+    var ok = UI_PREF_DEFS[k].opts.some(function(x){ return x[0] === v; });
+    o[k] = ok ? v : UI_PREFS_DEFAULT[k];
+  });
+  return o;
+}
+function applyUiPrefs(){
+  try {
+    var el = document.documentElement, p = uiPrefsNormalize(uiPrefs);
+    el.setAttribute("data-ui-fs", p.fs);
+    el.setAttribute("data-ui-lh", p.lh);
+    el.setAttribute("data-ui-density", p.density);
+    el.setAttribute("data-ui-font", p.font);
+    el.setAttribute("data-ui-style", p.style);
+    el.style.setProperty("--ui-k", String(UI_FS_K[p.fs] || 1));
+    el.style.setProperty("--ui-lh", String(UI_LH_V[p.lh] || 1.68));
+  } catch (e) {}
+}
+function setUiPref(k, v){
+  if (!UI_PREF_DEFS[k]) return;
+  if (!UI_PREF_DEFS[k].opts.some(function(x){ return x[0] === v; })) return;
+  uiPrefs[k] = v;
+  applyUiPrefs();
+  try { saveState(); } catch (e) {}
+  renderUiSettings();
+}
+function resetUiPrefs(){
+  uiPrefs = Object.assign({}, UI_PREFS_DEFAULT);
+  applyUiPrefs();
+  try { saveState(); } catch (e) {}
+  renderUiSettings();
+}
+function uiPrefLabel(k, v){
+  var d = UI_PREF_DEFS[k]; if (!d) return "";
+  for (var i = 0; i < d.opts.length; i++) if (d.opts[i][0] === v) return d.opts[i][1];
+  return "";
+}
+function renderUiSettings(){
+  var box = document.getElementById("pmUiList");
+  if (!box) return;
+  var p = uiPrefsNormalize(uiPrefs);
+  box.innerHTML = Object.keys(UI_PREF_DEFS).map(function(k){
+    var d = UI_PREF_DEFS[k];
+    return '<div class="tn-row"><span class="tn-sub">' + escS(d.label) + '</span>' +
+      '<div class="tn-opts">' + d.opts.map(function(o){
+        return '<button type="button" class="tn-opt' + (p[k] === o[0] ? " on" : "") +
+          '" data-uipref="' + k + '" data-uival="' + o[0] + '">' + escS(o[1]) + '</button>';
+      }).join("") + '</div>' +
+      '<div class="tn-desc">' + escS(uiPrefDesc(k, p[k])) + '</div></div>';
+  }).join("");
+}
+function uiPrefDesc(k, v){
+  if (k === "fs") return "影响题干、选项、讲解等主要文字的大小（当前：" + uiPrefLabel(k, v) + "）";
+  if (k === "lh") return "行间距（当前：" + uiPrefLabel(k, v) + "）";
+  if (k === "density") return "卡片的留白与间距（当前：" + uiPrefLabel(k, v) + "）";
+  if (k === "font") return "正文用系统字体，或换成楷体（公式仍用数学字体）";
+  if (k === "style") return "纸墨＝暖纸底；素白＝纯白、去阴影与渐变";
+  return "";
+}
+
 /* 拼进 system prompt 的语气段。
    实测教训（2026-12-12）：写成「请保守一点」「语气直接」这种抽象要求，模型几乎不响应，
    三档输出几乎一样。改成**可验证的硬约束**（禁用词清单、字段留空、必须点名次数）后，
@@ -6237,7 +6402,10 @@ function coachReveal(num){
   hintProgress[num] = prog;
   var box = document.getElementById("chb-" + num);
   if (box) {
-    box.innerHTML = '<div class="ch-tip">已展开解答。明天会再考你一次，不看提示自己写一遍。</div>';
+    var rq = (typeof curQuestionOf === "function") ? curQuestionOf(num) : null;
+    box.innerHTML = '<div class="ch-tip">已展开解答。明天会再考你一次，不看提示自己写一遍。</div>' +
+      (typeof teachRefHTML === "function" ? teachRefHTML((typeof atomOf === "function" ? atomOf(currentPaper, num) : ""), (rq && rq.kp) || "",
+        (typeof paperSubject === "function" ? paperSubject(currentPaper) : "") || "", "看完解析还想听老师讲一遍？") : "");
   }
   var exp = document.getElementById("exp-" + num);
   var q = curQuestionOf(num);
@@ -7326,37 +7494,65 @@ function profileSentence(subject){
   if (!m || !m.sample) return null;
   if (m.sample.answers < 5) return null;   /* 样本不足，不硬说 */
 
-  var parts = [];
+  /* 2026-12-20 去模板化：不再是「A；B；C」同一句式套所有数据。
+     错因各写各的人话（仍只用 COACH_CAUSES 里真实存在的标签与 fix），
+     再把「怎么表达」的提问风格也接进来（以前这维只在模型里躺着，没出口）。 */
+  var out = [];
   /* 1) 弱项：独立率最低且有判分的考点 */
   var weak = (m.weakAtoms || []).filter(function(x){ return x.indepRate != null && x.total >= 2; })[0];
   if (weak && weak.indepRate < 70) {
-    parts.push(atomLabel(weak.atom) + "独立做对只有 " + weak.indepRate + "%");
+    out.push(atomLabel(weak.atom) + "独立做对只有 " + weak.indepRate + "%（共 " + weak.total + " 次）");
   } else {
-    parts.push("基础考点大体稳住了");
+    out.push("基础考点大体稳住了，没哪个点明显塌方");
   }
-  /* 2) 主导错因 */
+  /* 2) 主导错因：按五类各写一句人话，不再统一「占 X%，下一步：fix」 */
   if (m.topCause && m.topCause.count >= 2) {
     var fix = "";
     for (var i = 0; i < COACH_CAUSES.length; i++) {
       if (COACH_CAUSES[i].id === m.topCause.id) fix = COACH_CAUSES[i].fix;
     }
-    parts.push(m.topCause.label + "占 " + m.topCause.share + "%，下一步：" + fix);
+    var sh = m.topCause.share, cid = m.topCause.id, lab = m.topCause.label;
+    if (cid === "execution") {
+      out.push("主导错因是「" + lab + "」（占 " + sh + "%）——想法没问题，最后一步没收住；下一步：" + fix);
+    } else if (cid === "concept") {
+      out.push("最容易混的是「" + lab + "」（占 " + sh + "%）——下一步把两个概念摆一起对照，比多做十道管用");
+    } else if (cid === "method") {
+      out.push("卡得最多的是「" + lab + "」（占 " + sh + "%）——不是算不出，是不知道什么时候用哪一招；下一步：" + fix);
+    } else if (cid === "knowledge") {
+      out.push("缺的是「" + lab + "」这一块（占 " + sh + "%）——下一步：" + fix + "，再回来做这类题");
+    } else {
+      out.push("被扣最多的是「" + lab + "」（占 " + sh + "%）——下一步：" + fix);
+    }
   }
-  /* 3) 求助习惯：跳过或反复求代码 */
+  /* 3) 怎么表达：提问里反复出现的风格（来自 utterance，用户自己写的话） */
+  var ths = (m.expression && m.expression.themes) || [];
+  if (ths.length) {
+    var th = ths[0];
+    if (th.id === "direct") {
+      out.push("你有 " + th.count + " 次直接要答案——先自己写一步再对照，会记得牢得多");
+    } else if (th.id === "why") {
+      out.push("你提问里反复问「为什么」（" + th.count + " 次）——缺的往往不是结论，是中间那一步的依据");
+    } else if (th.id === "how") {
+      out.push("你常先问「下一步怎么走」（" + th.count + " 次）——下一步试着把卡住那一小步自己写出来，再往下");
+    } else if (th.id === "verify") {
+      out.push("你会想到验回去（" + th.count + " 次）——这个习惯很好，把它固定成每题最后一步");
+    } else if (th.id === "stuck") {
+      out.push("你习惯先说出卡在哪（" + th.count + " 次）——这个习惯很好，接着按它给的提示自己走");
+    }
+  }
+  /* 4) 求助习惯：跳过（直接要答案在提问风格里已经覆盖） */
   if (m.helpStyle && m.helpStyle.skipped >= 2) {
-    parts.push("你跳过 " + m.helpStyle.skipped + " 次——那几处值得回头看");
-  } else if (m.expression && m.expression.askedDirectly >= 2) {
-    parts.push("你想直接要答案 " + m.expression.askedDirectly + " 次——先想想会有用得多");
+    out.push("你跳过 " + m.helpStyle.skipped + " 次——那几处值得回头看");
   }
-  /* 4) 时段 */
+  /* 5) 时段 */
   var worst = (m.timePattern || []).filter(function(x){ return x.n >= 3 && x.indepRate != null; })
     .sort(function(a, b){ return a.indepRate - b.indepRate; })[0];
   if (worst && worst.indepRate < 50) {
     var slotName = { deep: "深夜", morning: "早上", afternoon: "下午", evening: "晚上" }[worst.slot];
-    parts.push(slotName + "独立率只有 " + worst.indepRate + "%");
+    out.push(slotName + "的独立率只有 " + worst.indepRate + "%——那个时段别硬啃新题，先复习熟的");
   }
-  if (!parts.length) return null;
-  return "你的问题不在「懂不懂」，而在" + parts.join("；") + "。";
+  if (!out.length) return null;
+  return "你的问题不在「懂不懂」，而在" + out.join("；") + "。";
 }
 
 /* 跨题洞察（P1-3）：从用户模型里找「同一个坑」——同一错因跨多个考点、
@@ -7397,20 +7593,33 @@ function insightSentence(subject){
     var names = Object.keys(causeAtoms[bestCause]).slice(0, 3).map(function(a){
       return a === "?" ? "好几道题" : atomLabel(a);
     });
-    if (cl) return "你的同一个坑：「" + cl + "」——在 " + names.join("、") + " 上都栽过";
+    if (cl) {
+      return "你的同一个坑：「" + cl + "」——在 " + names.join("、") + " 上都栽过" +
+        (bestN >= 3 ? "（" + bestN + " 个考点）" : "") +
+        "；这多半不是每道题各自没会，是同一条习惯在反复绊你";
+    }
   }
   /* 2) 多个弱项都低于 60% */
   var weak = (m.weakAtoms || []).filter(function(x){ return x.indepRate != null && x.indepRate < 60 && x.total >= 1; });
   if (weak.length >= 2) {
-    return "你的同类题连着栽：「" + weak.slice(0, 2).map(function(x){ return atomLabel(x.atom); }).join("」、「") +
-      "」独立率都不到 60% —— 多半是同一个前置没打通";
+    var w2 = weak.slice(0, 2).map(function(x){
+      return "「" + atomLabel(x.atom) + "」(" + x.indepRate + "%)";
+    }).join("、");
+    return "你的同类题连着栽：" + w2 + "—— 都不到六成，多半是同一个前置没打通";
   }
   /* 3) 反复跳过同一个地方 */
   if (m.helpStyle && m.helpStyle.skipped >= 2) {
     var sa = (m.weakAtoms || []).filter(function(x){ return x.skipped > 0; }).sort(function(a, b){ return b.skipped - a.skipped; });
     if (sa.length) {
-      return "你跳过最多的是「" + atomLabel(sa[0].atom) + "」（" + sa[0].skipped + " 次）—— 那里多半是真卡住了";
+      return "你跳过最多的是「" + atomLabel(sa[0].atom) + "」（" + sa[0].skipped + " 次）—— 那里多半是真卡住了，不是懒；下次卡住先只做第一小步";
     }
+  }
+  /* 4) 表达 × 弱项：提问风格落在弱项上（只在前面几条都没说时才说，不抢结论） */
+  var th0 = (m.expression && m.expression.themes || [])[0];
+  var w0 = (m.weakAtoms || []).filter(function(x){ return x.indepRate != null && x.indepRate < 70; })[0];
+  if (th0 && th0.id !== "direct" && w0) {
+    return "你反复问「" + (th0.id === "why" ? "为什么" : th0.id === "how" ? "下一步怎么走" : th0.id === "verify" ? "验回去" : "卡在哪") +
+      "」（" + th0.count + " 次），弱项又集中在「" + atomLabel(w0.atom) + "」——卡的不是算，是那一步的依据没通";
   }
   return null;
 }
@@ -8592,6 +8801,7 @@ function openProfileModal(firstRun, focusGoal) {
   pmSubjDraft = (smartSubjects && smartSubjects.length) ? smartSubjects.slice() : null;
   syncSubjectChips();
   renderToneSettings();
+  renderUiSettings();
   var aiField = document.getElementById("aiField");
   if (aiField) {
     aiField.style.display = "";
@@ -10125,6 +10335,7 @@ var booted = false;
     registerSW();
     checkFileMode();
     applyTheme(currentTheme(), false);
+    try { applyUiPrefs(); } catch (e) {}
     showView("home");
     /* 联网检测更新：内部自己等 2.5 秒再发请求，不抢首屏；
        离线、超时、清单坏了一律静默，只在「我的」里留一行状态。 */
@@ -10377,6 +10588,19 @@ function bindEvents() {
       toast("已改成「" + toneLabel(b.getAttribute("data-tone")) + "」");
     });
   }
+  /* 外观自定义（P2）：点一下立刻生效并重渲染该行；只改样子，不碰算法 */
+  var uiBox = document.getElementById("pmUiList");
+  if (uiBox) {
+    uiBox.addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest("[data-uipref]") : null;
+      if (!b) return;
+      var k = b.getAttribute("data-uipref"), v = b.getAttribute("data-uival");
+      setUiPref(k, v);
+      toast(UI_PREF_DEFS[k].label + "：" + uiPrefLabel(k, v));
+    });
+  }
+  var uiReset = document.getElementById("pmUiReset");
+  if (uiReset) uiReset.addEventListener("click", function(){ resetUiPrefs(); toast("外观已恢复默认"); });
   document.addEventListener("keydown", function(e){
     if (e.key === "Escape") closeProfileModal();
   });
@@ -11556,7 +11780,16 @@ function renderQuestions() {
   }
   if (curQ >= list.length) curQ = 0;
 
-  list.forEach(function(q, idx){
+  /* 性能（12-20）：单题模式只渲染当前这一张卡。以前 541 题的卷子也会把 541 张卡
+     （含 1100+ 个 KaTeX 公式）全部建出来再 CSS 隐藏，手机上打开卷一卡就是一两秒。
+     多题模式仍然全渲染，交给 content-visibility 跳过屏外布局。 */
+  var from = 0, to = list.length;
+  if (singleMode && list.length > 1) {
+    from = Math.max(0, Math.min(curQ, list.length - 1));
+    to = from + 1;
+  }
+  for (var idx = from; idx < to; idx++) {
+    var q = list[idx];
     var type = qTypeOf(q);
     var hasAns = !!getAnswer(currentPaper, q);
 
@@ -11635,11 +11868,14 @@ function renderQuestions() {
     card.appendChild(extra);
 
     container.appendChild(card);
-  });
+  }
 
   renderFilterBar();
   renderPager();
   updatePendingBadge();
+  /* 渲染完按内存状态把当前卡画成该有的样子（不写日志、不删提示进度）：
+     单题模式翻题 / 切筛选 / 改外观重绘后，已答过的题照样显示对错与解析 */
+  try { restoreState(true); } catch (e) {}
 }
 
 function renderFilterBar() {
@@ -11701,10 +11937,16 @@ function renderPager() {
 }
 
 function goTo(idx) {
-  var cards = document.querySelectorAll("#questionsContainer .question-card");
-  if (!cards.length) return;
-  curQ = Math.max(0, Math.min(idx, cards.length - 1));
-  cards.forEach(function(c, i){ c.classList.toggle("current", i === curQ); });
+  var list = visibleQuestions();
+  if (!list.length) return;
+  curQ = Math.max(0, Math.min(idx, list.length - 1));
+  if (singleMode) {
+    /* 单题模式只渲染当前卡：翻题 = 重渲染这一张（走 light restore，不重复记日志） */
+    renderQuestions();
+  } else {
+    var cards = document.querySelectorAll("#questionsContainer .question-card");
+    cards.forEach(function(c, i){ c.classList.toggle("current", i === curQ); });
+  }
   renderPager();
   renderQuizChrome();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -11719,20 +11961,23 @@ function updatePendingBadge(count) {
   btn.style.display = n > 0 ? "inline-flex" : "none";
 }
 
-function restoreState() {
+/* light=true：只按内存状态画 DOM（不写 answerLog / 不碰提示进度），供重渲染（翻题、筛选、切单题模式）用；
+   light=false：加载卷时的正式恢复，保留原有记日志口径。单题模式下没渲染的卡直接跳过。 */
+function restoreState(light) {
   var paper = PAPERS[currentPaper];
   paper.questions.forEach(function(q){
+    var card = document.getElementById("qcard-" + q.num);
+    if (!card) return;
     var selected = userAnswers[q.num];
     if (!selected) {
       if (submitted) {
-        revealAnswer(q.num, "_", q);
-        var card = document.getElementById("qcard-" + q.num);
-        if (card) { card.classList.remove("wrong"); card.classList.add("answered"); }
+        revealAnswer(q.num, "_", q, false, !!light);
+        card.classList.remove("wrong"); card.classList.add("answered");
       }
       return;
     }
     if (instantMode || submitted) {
-      revealAnswer(q.num, selected, q);
+      revealAnswer(q.num, selected, q, false, !!light);
     } else if (qTypeOf(q) === "multi") {
       String(selected).split("").forEach(function(l){
         var o = document.getElementById("opt-" + q.num + "-" + l);
@@ -11814,13 +12059,40 @@ function selectAnswer(qNum, letter) {
   updateScore();
 }
 
-function revealAnswer(qNum, selected, q, flash) {
+function revealAnswer(qNum, selected, q, flash, paintOnly) {
   var card = document.getElementById("qcard-" + qNum);
   if (!card) return;
   var answer = getAnswer(currentPaper, q) || "";
   if (!answer) return;
   var isCorrect = isCorrectAnswer(currentPaper, q, selected);
   var selStr = String(selected || "");
+  if (paintOnly) {
+    /* 只画界面：不追加日志、不动复习排程、不清提示进度 */
+    var ansStr = answer.split("").join("");
+    card.classList.add("answered");
+    card.classList.add(isCorrect ? "correct" : "wrong");
+    Object.keys(q.options).forEach(function(l){
+      var opt = document.getElementById("opt-" + qNum + "-" + l);
+      if (!opt) return;
+      opt.classList.add("disabled");
+      opt.classList.remove("selected", "checked");
+      if (answer.indexOf(l) >= 0) opt.classList.add("correct-answer");
+      else if (selStr.indexOf(l) >= 0) opt.classList.add("wrong-answer");
+    });
+    var pbtn = document.getElementById("confirm-" + qNum);
+    if (pbtn) pbtn.style.display = "none";
+    var pexp = document.getElementById("exp-" + qNum);
+    if (pexp) {
+      var ptag = isCorrect
+        ? "回答正确"
+        : "回答错误 · 正确答案：" + ansStr + (selStr && selStr !== "_" ? "（你选的是 " + selStr + "）" : "");
+      pexp.innerHTML = '<span class="exp-answer-tag ' + (isCorrect ? "correct" : "wrong") + '">' + ptag + '</span>' +
+        preHintHTML(currentPaper, qNum, isCorrect) +
+        '<div class="exp-label">解析</div>' + mathHtml(q.explanation || "本题暂无解析。");
+      pexp.classList.add("show");
+    }
+    return;
+  }
   /* 判分即登记复习排程；整卷提交时未作答的占位 "_" 不算作答。
      先写 append-only 日志（真相源），再走实时状态转移，两者共用
      applyReviewEvent()，所以重放结果必然与实时结果一致。 */
@@ -12060,6 +12332,7 @@ function snapshot() {
     customPapers: customPapers, answerOverrides: answerOverrides,
     diffOverrides: diffOverrides, daily: dailyLog,
     nickname: nickname, dailyGoal: dailyGoal, smartSubjects: smartSubjects,
+    uiPrefs: uiPrefsNormalize(uiPrefs),
     solutionBank: solutionBank.map(function(s){
       return { id: s.id, question: s.question, stem: s.stem || "", parts: s.parts || null,
         traps: s.traps || null, subject: s.subject || "", atom: s.atom || "", diff: s.diff || 0,
@@ -12239,6 +12512,11 @@ function applyState(d) {
   }
   if (typeof d.nickname === "string") nickname = cleanNickname(d.nickname);
   if (d.dailyGoal !== undefined) dailyGoal = clampGoal(d.dailyGoal);
+  /* 外观自定义：白名单过滤脏值，只恢复呈现（不影响学习数据） */
+  if (d.uiPrefs && typeof d.uiPrefs === "object") {
+    uiPrefs = uiPrefsNormalize(d.uiPrefs);
+    try { applyUiPrefs(); } catch (e) {}
+  }
   if (Array.isArray(d.smartSubjects)) {
     smartSubjects = d.smartSubjects.filter(function(x){ return SMART_SUBJECTS.indexOf(x) >= 0; });
     if (!smartSubjects.length) smartSubjects = null;
@@ -13850,6 +14128,17 @@ try { setupFluidBackground(); } catch (e) {}
           <div class="pm-label">它该怎么跟你说话</div>
           <div class="pm-hint" style="margin-bottom:8px">每个学科可以不一样：数学想冷静点，编程想直接点，都可以单独设</div>
           <div id="pmToneList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pm-group">
+      <div class="pm-group-title">外观</div>
+      <div class="pm-card">
+        <div class="pm-field">
+          <div id="pmUiList"></div>
+          <div class="pm-hint" style="margin-top:8px">只改样子，不影响提示层级、掌握度与召回；点一下立刻生效。
+            <button class="pm-link" type="button" id="pmUiReset">恢复默认</button></div>
         </div>
       </div>
     </div>

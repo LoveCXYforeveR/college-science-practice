@@ -44,6 +44,13 @@
     "gs_limit_q558",
     "gs_limit_q559",
     "gs_mvt_q223",
-    "phy_projectile_q130"
+    "phy_projectile_q130",
+    "gs_limit_q499",
+    "gs_limit_q500",
+    "gs_limit_q501",
+    "gs_limit_q502",
+    "gs_limit_q503",
+    "gs_deriv_q395",
+    "gs_mvt_q221"
   ]
 }

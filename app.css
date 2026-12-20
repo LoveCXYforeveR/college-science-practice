@@ -2729,3 +2729,63 @@ html[data-theme="dark"] .home-card.hc-concept{
 .ls-fb{margin-top:6px;font-size:13px;line-height:1.55}
 .ls-fb.ok{color:var(--ok)}
 .ls-fb.bad{color:var(--bad)}
+
+/* ================================================================
+   外观自定义（uiPrefs，P2，大纲 3.5 ⑦）
+   只消费 <html data-ui-*> 与 --ui-k / --ui-lh；只改呈现，
+   不碰提示层级 / 掌握度 / 召回，也不写任何学习数据。
+   ================================================================ */
+:root{--ui-k:1; --ui-lh:1.68}
+/* 字号 + 行距：主要阅读面 */
+.q-text{font-size:calc(15.5px * var(--ui-k)); line-height:var(--ui-lh)}
+.option{font-size:calc(14.5px * var(--ui-k))}
+.option .opt-text{line-height:var(--ui-lh)}
+.chk-q,.ls-q{font-size:calc(14px * var(--ui-k)); line-height:var(--ui-lh)}
+.chk-opt,.ls-opt{font-size:calc(14px * var(--ui-k)); line-height:var(--ui-lh)}
+.chk-fb,.ls-fb,.chk-diag,.chk-lesson{line-height:var(--ui-lh)}
+.ch-tip{font-size:calc(12.5px * var(--ui-k)); line-height:var(--ui-lh)}
+.sol-card{font-size:calc(14px * var(--ui-k))}
+html[data-ui-fs="xl"] .q-text{letter-spacing:.008em}
+/* 卡片密度 */
+html[data-ui-density="compact"] .container{padding-top:8px; padding-bottom:44px}
+html[data-ui-density="compact"] .options{gap:5px; margin-top:9px}
+html[data-ui-density="compact"] .option{padding:8px 10px}
+html[data-ui-density="compact"] .paper-tab{padding:9px 12px}
+html[data-ui-density="compact"] .bank-cat{padding:9px 12px}
+html[data-ui-density="compact"] .wk-card{padding:9px 2px 8px}
+html[data-ui-density="compact"] .sol-card{padding:10px 12px; margin-bottom:8px}
+html[data-ui-density="compact"] .pm-field{margin-bottom:11px}
+html[data-ui-density="compact"] .coach-hint{margin-bottom:6px}
+/* 字体：楷体正文（公式仍走 KaTeX 自带字体，不受影响） */
+html[data-ui-font="kai"] body{font-family:var(--kai); letter-spacing:0}
+/* 主题风格：素白（纯底、去阴影与渐变） */
+html[data-ui-style="plain"]{
+  --bg:#FFFFFF; --surface:#FFFFFF; --surface2:#FAFAF7; --surface3:#F1F0EC;
+  --line:#E6E3DB; --line2:#EFECE5; --sh:none; --sh2:none;
+}
+html[data-ui-style="plain"][data-theme="dark"]{
+  --bg:#0F0F0E; --surface:#181816; --surface2:#131311; --surface3:#22221F;
+  --line:#2E2D29; --line2:#252420; --sh:none; --sh2:none;
+}
+html[data-ui-style="plain"] .fluid-bg{background:var(--bg)!important}
+html[data-ui-style="plain"] .home-card,
+html[data-ui-style="plain"] .home-smart,
+html[data-ui-style="plain"] .home-sec,
+html[data-ui-style="plain"] .sol-card,
+html[data-ui-style="plain"] .wk-card,
+html[data-ui-style="plain"] .panel,
+html[data-ui-style="plain"] .card{box-shadow:none!important}
+html[data-ui-style="plain"] .home-smart::before{display:none}
+
+/* 性能：多题模式下列表很长时，屏外题卡跳过布局与绘制（单题模式本就只渲染当前卡） */
+.questions:not(.single) .question-card{content-visibility:auto; contain-intrinsic-size:auto 220px}
+
+/* 网课参考：一行安静的文字链接（提示卡 / 补讲 / 解析旁），不抢正文、不做成卡片 */
+.teach-ref{display:flex; flex-wrap:wrap; align-items:flex-start; gap:4px 6px; margin-top:9px; padding-top:7px;
+  border-top:1px solid var(--line2); font-size:11.5px; line-height:1.6; color:var(--t3)}
+.teach-ref .tr-ic{flex:0 0 auto; color:var(--act); font-size:10px; margin-top:2px}
+.teach-ref .tr-body{flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 7px}
+.teach-ref .tr-link{color:var(--t2); text-decoration:none; border-bottom:1px dashed var(--line); font-weight:500}
+.teach-ref .tr-link:hover{color:var(--act); border-bottom-color:var(--act-line)}
+.teach-ref .tr-more{font-size:10.5px; color:var(--t3)}
+.teach-ref .tr-meta{flex:1 0 100%; font-size:10.5px; color:var(--t3); line-height:1.55}

@@ -1,27 +1,11 @@
 {
-  "generatedAt": "2026-12-01T05:04:30.678Z",
+  "generatedAt": "2026-12-20T02:57:03.467Z",
   "root": "作品",
   "strict": false,
   "config": {
     "minQuestionsPerPaper": 1
   },
   "issues": [
-    {
-      "rule": "bank.explanation",
-      "severity": "warn",
-      "bucket": "mismatch",
-      "where": "gs_limit_q498",
-      "detail": "缺解析",
-      "id": "gs_limit_q498"
-    },
-    {
-      "rule": "bank.explanation",
-      "severity": "warn",
-      "bucket": "mismatch",
-      "where": "gs_limit_q499",
-      "detail": "缺解析",
-      "id": "gs_limit_q499"
-    },
     {
       "rule": "answers.present",
       "severity": "info",
@@ -30,14 +14,6 @@
       "detail": "缺 answer（OCR 导入题，待补）",
       "id": "gs_limit_q499",
       "count": 1
-    },
-    {
-      "rule": "bank.explanation",
-      "severity": "warn",
-      "bucket": "mismatch",
-      "where": "gs_limit_q500",
-      "detail": "缺解析",
-      "id": "gs_limit_q500"
     },
     {
       "rule": "answers.present",
@@ -49,14 +25,6 @@
       "count": 1
     },
     {
-      "rule": "bank.explanation",
-      "severity": "warn",
-      "bucket": "mismatch",
-      "where": "gs_limit_q501",
-      "detail": "缺解析",
-      "id": "gs_limit_q501"
-    },
-    {
       "rule": "answers.present",
       "severity": "info",
       "bucket": "unverifiable",
@@ -66,14 +34,6 @@
       "count": 1
     },
     {
-      "rule": "bank.explanation",
-      "severity": "warn",
-      "bucket": "mismatch",
-      "where": "gs_limit_q502",
-      "detail": "缺解析",
-      "id": "gs_limit_q502"
-    },
-    {
       "rule": "answers.present",
       "severity": "info",
       "bucket": "unverifiable",
@@ -81,14 +41,6 @@
       "detail": "缺 answer（OCR 导入题，待补）",
       "id": "gs_limit_q502",
       "count": 1
-    },
-    {
-      "rule": "bank.explanation",
-      "severity": "warn",
-      "bucket": "mismatch",
-      "where": "gs_limit_q503",
-      "detail": "缺解析",
-      "id": "gs_limit_q503"
     },
     {
       "rule": "answers.present",
@@ -316,14 +268,6 @@
       "count": 1
     },
     {
-      "rule": "bank.explanation",
-      "severity": "warn",
-      "bucket": "mismatch",
-      "where": "gs_deriv_q395",
-      "detail": "缺解析",
-      "id": "gs_deriv_q395"
-    },
-    {
       "rule": "answers.options",
       "severity": "info",
       "bucket": "unverifiable",
@@ -394,14 +338,6 @@
       "detail": "缺 answer（OCR 导入题，待补）",
       "id": "gs_deriv_q399",
       "count": 1
-    },
-    {
-      "rule": "bank.explanation",
-      "severity": "warn",
-      "bucket": "mismatch",
-      "where": "gs_mvt_q221",
-      "detail": "缺解析",
-      "id": "gs_mvt_q221"
     },
     {
       "rule": "answers.present",
@@ -995,7 +931,7 @@
       "where": "题干/解析的学科正确性、干扰项质量、公式语义：机器不判定，需人工抽验",
       "detail": null,
       "id": null,
-      "count": 8769
+      "count": 9069
     },
     {
       "rule": "content.source",
@@ -1013,7 +949,7 @@
       "where": "含 $...$ 公式的题目：只做配对检查，不验证公式是否成立",
       "detail": null,
       "id": null,
-      "count": 139
+      "count": 378
     },
     {
       "rule": "sw.bankJson",
@@ -1029,32 +965,32 @@
       "severity": "info",
       "bucket": "unverifiable",
       "where": "version.json",
-      "detail": "清单记的是上一版 sd-math-pwa-v62，本版是 sd-math-pwa-v63，发布收尾会自动回写",
+      "detail": "清单记的是上一版 sd-math-pwa-v94，本版是 sd-math-pwa-v96，发布收尾会自动回写",
       "id": null,
       "count": 1
     }
   ],
   "counts": {
-    "auto_verified": 8722,
-    "unverifiable": 11051,
-    "mismatch": 8,
+    "auto_verified": 9022,
+    "unverifiable": 11590,
+    "mismatch": 0,
     "errors": 0,
-    "warnings": 8
+    "warnings": 0
   },
   "stats": {
     "subjects": 4,
-    "papers": 44,
-    "questions": 8769,
+    "papers": 49,
+    "questions": 9069,
     "noSourceTag": 2143,
-    "questionsWithFormula": 139,
-    "bankHash": "56436188",
+    "questionsWithFormula": 378,
+    "bankHash": "6aeb32a4",
     "reportAgeDays": 0,
-    "swCache": "sd-math-pwa-v63",
-    "swAssets": 22,
-    "swAssetsHash": "7135cdff"
+    "swCache": "sd-math-pwa-v96",
+    "swAssets": 23,
+    "swAssetsHash": "f712545e"
   },
   "appVersion": "2026.12.01-1305",
-  "contentVersion": "2026.12.01-1305",
-  "swCache": "sd-math-pwa-v63",
+  "contentVersion": "2026.12.20-1026",
+  "swCache": "sd-math-pwa-v96",
   "manifestFile": "version.json"
 }

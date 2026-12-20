@@ -2,7 +2,7 @@
 """网课参考后端回归（不联网、不依赖 Key）。
 
 用 importlib 加载桌面版 app.py，mock 掉 read_ai_config / _ai_request，验证：
-  1. TEACH_REFS：10 个考点、字段齐全、来源已核对、无编造秒数
+  1. TEACH_REFS：201 个考点（高数 109 / 线代 28 / 大物 52 / 大化 12）、字段齐全、来源已核对、无编造秒数
   2. teach_ref_of：考点 id / 名称 / 别名 / 自由文本匹配；学科隔离；排除词；未知返回 None
   3. 链接与定位文字：分 P 直达；只有核对过的 t 才带 &t=；stamp 文案
   4. teach_ref_payload / teach_refs_list：给前端的 JSON 结构
@@ -49,7 +49,7 @@ def main():
 
     print("\n=== 1. 数据完整性 ===")
     chk(isinstance(R, dict), "TEACH_REFS 有定义")
-    chk(len(R) == 10, "10 个考点", len(R))
+    chk(len(R) == 201, "201 个考点", len(R))
     subjects = {}
     bad = []
     vids = 0
@@ -82,8 +82,10 @@ def main():
                 else:
                     with_secs += 1
     chk(bad == [], "字段齐全、来源已核对、无非法秒数", bad)
-    chk(subjects.get("高等数学") == 6 and subjects.get("线性代数") == 4, "高数 6 + 线代 4", subjects)
-    chk(vids >= 10, "每个考点至少一段网课", vids)
+    chk(subjects.get("高等数学") == 109 and subjects.get("线性代数") == 28 and
+        subjects.get("大学物理") == 52 and subjects.get("大学化学") == 12,
+        "高数 109 + 线代 28 + 大物 52 + 大化 12", subjects)
+    chk(vids >= 201, "每个考点至少一段网课", vids)
     chk(with_secs == 0, "当前没有核对到秒的片段（t 全 0，只到分 P，不编秒数）", with_secs)
 
     print("\n=== 2. 标签识别 ===")
@@ -97,7 +99,12 @@ def main():
         ("非齐次方程组命中", ("", "非齐次方程组解的判定", ""), True),
         ("学科不符不命中", ("", "等价无穷小替换", "线性代数"), False),
         ("多元极值被排除词挡住", ("", "多元函数的极值", "高等数学"), False),
-        ("未知知识点不命中", ("", "泰勒公式", "高等数学"), False),
+        ("高数补齐：混合积命中", ("", "混合积与共面", "高等数学"), True),
+        ("高数补齐：傅里叶级数命中", ("", "傅里叶级数", "高等数学"), True),
+        ("线代补齐：线性变换命中", ("", "线性变换及其矩阵表示", "线性代数"), True),
+        ("大物考点命中", ("", "牛顿第二定律", "大学物理"), True),
+        ("大化考点命中", ("", "酸碱电离与pH", "大学化学"), True),
+        ("未知知识点不命中", ("", "量子力学", "高等数学"), False),
         ("空值不命中", ("", "", ""), False),
     ]
     for label, args, want in cases:
@@ -106,6 +113,10 @@ def main():
     chk(m.teach_ref_of("equiv_inf")[0] == "equiv_inf", "id 命中返回同一条目")
     chk(m.teach_ref_of("", "等价无穷小替换")[1]["name"] == "等价无穷小替换", "别名命中正确条目")
     chk(m.teach_ref_of("牛顿–莱布尼茨公式计算定积分")[0] == "def_nl", "牛顿-莱布尼茨命中 def_nl")
+    chk(m.teach_ref_of("", "傅里叶级数", "高等数学")[0] == "a2_se_fourier", "傅里叶级数命中 a2_se_fourier")
+    chk(m.teach_ref_of("", "牛顿第二定律", "大学物理")[0] == "new_fma", "大物：牛顿第二定律命中 new_fma")
+    chk(m.teach_ref_of("", "配合物", "大学化学")[0] == "chem_coord", "大化：配合物命中 chem_coord")
+    chk(m.teach_ref_of("", "牛顿第二定律", "高等数学") is None, "大物考点不串到高数")
 
     print("\n=== 3. 链接与定位文字 ===")
     chk(m.teach_video_url({"bvid": "BV1CAxaeHEeH", "p": 12, "t": 0}) ==
@@ -126,10 +137,11 @@ def main():
     chk(p and p["videos"][0]["stamp"].startswith("P12"), "payload 含 stamp")
     chk(p and "exclude" not in p, "payload 不暴露 exclude 内部字段")
     lst = m.teach_refs_list()
-    chk(len(lst) == 10, "列表接口函数返回 10 条", len(lst))
+    chk(len(lst) == 201, "列表接口函数返回 201 条", len(lst))
     chk(all(len(x["videos"]) >= 1 and x["videos"][0]["url"].startswith("https://www.bilibili.com/video/BV")
             for x in lst), "列表里每条都带分 P 链接")
-    chk(len({x["atom"] for x in lst}) == 10, "列表 atom 不重复")
+    chk(len({x["atom"] for x in lst}) == 201, "列表 atom 不重复")
+    chk(p and p["videos"][0].get("dur", 0) > 0, "payload 带分P时长 dur")
 
     print("\n=== 5. AI 讲解类端点自动附带 teachRef ===")
     # 5.1 solve_image
@@ -145,7 +157,7 @@ def main():
     chk(r.get("teachRef") and r["teachRef"]["videos"][0]["p"] == 12, "solve_image 的链接到 P12")
     m._ai_request = lambda msgs, model, cfg=None: {
         "question": "求极限", "basic": ["步1"], "detailed": ["详1"],
-        "kp": "泰勒公式", "subject": "高等数学", "confidence": "high",
+        "kp": "量子力学", "subject": "高等数学", "confidence": "high",
     }
     r2 = m.solve_image("data:image/png;base64," + tiny_png)
     chk(r2.get("teachRef") is None, "solve_image 未收录考点 → teachRef 为 None（不影响返回）")
@@ -173,7 +185,7 @@ def main():
     r = m.ask_followup({"question": "这里为什么能替换？", "subject": "高等数学",
                         "kp": "等价无穷小替换", "stem": "求 lim sin3x/tan5x"})
     chk(r.get("answer") and r.get("teachRef") and r["teachRef"]["atom"] == "equiv_inf", "ask_followup 附带 teachRef")
-    r = m.ask_followup({"question": "这题怎么入手？", "subject": "高等数学", "kp": "泰勒公式"})
+    r = m.ask_followup({"question": "这题怎么入手？", "subject": "高等数学", "kp": "量子力学"})
     chk(r.get("answer") and r.get("teachRef") is None, "ask_followup 未收录考点 → teachRef None")
 
     # 5.5 check_questions
