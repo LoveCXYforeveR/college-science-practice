@@ -157,6 +157,39 @@ async function boot(stateText) {
   ok(w2.eval("answerLog.length") === 0, "空日志被正确恢复");
   d2.window.close();
 
+  console.log("\n=== 回归（12-19 模拟器验收发现）：题库懒加载前恢复存档，B_* 作答不能丢 ===");
+  /* 真实运行时 BANK 是启动 2.6 秒后才加载的：applyState 时 PAPERS 里只有核心卷。
+     以前 `if (PAPERS[c])` 会把 B_* 卷的作答直接丢掉 → 刷新后作答消失、下次保存还覆盖旧档。 */
+  const d3 = await boot(JSON.stringify(snap2));
+  const w3 = d3.window;
+  const lazyState = {
+    app: "sd-math-quiz", version: 4, nickname: "Alex", dailyGoal: 10,
+    answers: { A: { "1": "A" }, B_gs_limit: { "1": "B", "2": "C" } },
+    answerLog: [], logBaseline: { reviewSchedule: {}, masteredAt: {}, dailyAcc: {} },
+    currentPaper: "A", currentSubject: "高等数学", updatedAt: 1799000000000
+  };
+  w3.eval("delete PAPERS['B_gs_limit']; allAnswers = {}; deferredAnswers = {};");
+  w3.eval("window.__lazy = " + JSON.stringify(lazyState) + "; applyState(window.__lazy);");
+  ok(w3.eval("!allAnswers['B_gs_limit']"), "题库未加载时：B_gs_limit 还不进 allAnswers（模拟真实启动时序）");
+  ok(w3.eval("deferredAnswers['B_gs_limit'] && deferredAnswers['B_gs_limit']['1'] === 'B'"),
+     "被暂存进 deferredAnswers，而不是被丢掉");
+  const snapLazy = JSON.parse(w3.eval("JSON.stringify(snapshot())"));
+  ok(snapLazy.answers.B_gs_limit && snapLazy.answers.B_gs_limit["2"] === "C",
+     "题库未加载时保存快照：暂存的 B_* 作答一起写回去，不会被覆盖");
+  w3.eval("saveState()");
+  const savedLazy = JSON.parse(w3.localStorage.getItem("sd_math_practice"));
+  ok(savedLazy.answers.B_gs_limit && savedLazy.answers.B_gs_limit["1"] === "B",
+     "题库未加载时 saveState 落盘也保留 B_* 作答");
+  /* 模拟 ensureBank 完成、题库建卷 → buildBankPapers 末尾会调 mergeDeferredAnswers */
+  w3.eval("PAPERS['B_gs_limit'] = { subject: '高等数学', label: '函数与极限', bank: true, questions: [{ num: 1, id: 'gs_limit_q1', type: 'single', question: 'x', options: {A:'1',B:'2'}, answer: 'A' }, { num: 2, id: 'gs_limit_q2', type: 'single', question: 'y', options: {A:'1',B:'2'}, answer: 'B' }] };");
+  ok(w3.eval("mergeDeferredAnswers() === true"), "题库到位：mergeDeferredAnswers 合并并返回 true");
+  ok(w3.eval("allAnswers['B_gs_limit'] && allAnswers['B_gs_limit']['1'] === 'B' && allAnswers['B_gs_limit']['2'] === 'C'"),
+     "B_* 作答合并回 allAnswers（刷新后记录恢复）");
+  ok(w3.eval("Object.keys(deferredAnswers).length") === 0, "暂存清空（幂等：再调一次返回 false）");
+  ok(w3.eval("mergeDeferredAnswers() === false"), "二次调用不重复合并");
+  ok(w3.eval("allAnswers['A']['1'] === 'A'"), "核心卷作答同时完好");
+  d3.window.close();
+
   console.log("\n" + (fail ? "✗ 有 " + fail + " 项失败" : "✓ 全部通过（通过 " + pass + " 项）") + "\n");
   process.exitCode = fail ? 1 : 0;
 })().catch(e => { console.error(e); process.exitCode = 1; });

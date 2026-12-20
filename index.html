@@ -662,6 +662,10 @@ A. 甲    B. 乙    C. 丙    D. 丁
 var currentPaper = "A";
 let currentSubject = "高等数学";
 let allAnswers = {};
+/* 题库 bank 是启动 2.6 秒后才懒加载的：applyState 恢复存档时 B_* 卷还没进 PAPERS，
+   以前会被 `if (PAPERS[c])` 直接丢掉（答过的题库题一刷新就没了，还会被下一次保存覆盖）。
+   这里先按卷码暂存，等 buildBankPapers 把卷建好再合并回 allAnswers。 */
+var deferredAnswers = {};
 let allSubmitted = {};
 let customPapers = {};
 let dailyLog = {};
@@ -947,6 +951,24 @@ function buildBankPapers() {
       };
     });
   });
+  try { mergeDeferredAnswers(); } catch (e) {}
+}
+/* 把 applyState 时因题库未加载而暂存的作答记录合并回来（幂等） */
+function mergeDeferredAnswers(){
+  if (!deferredAnswers) return false;
+  var any = false;
+  Object.keys(deferredAnswers).forEach(function(c){
+    if (!PAPERS[c]) return;
+    var cur = allAnswers[c] || {};
+    Object.keys(deferredAnswers[c] || {}).forEach(function(n){
+      if (cur[n] === undefined || cur[n] === null || cur[n] === "") cur[n] = deferredAnswers[c][n];
+    });
+    allAnswers[c] = cur;
+    try { ensurePaperState(c); } catch (e) {}
+    delete deferredAnswers[c];
+    any = true;
+  });
+  return any;
 }
 buildBankPapers();
 
@@ -12023,11 +12045,18 @@ function idbGet() {
 }
 
 function snapshot() {
+  var snapAnswers = allAnswers;
+  if (typeof deferredAnswers !== "undefined" && deferredAnswers && Object.keys(deferredAnswers).length) {
+    /* 题库还没加载完就保存：把暂存的 B_* 作答一起写回去，别让保存覆盖掉它们 */
+    snapAnswers = {};
+    Object.keys(allAnswers).forEach(function(k){ snapAnswers[k] = allAnswers[k]; });
+    Object.keys(deferredAnswers).forEach(function(c){ if (!snapAnswers[c]) snapAnswers[c] = deferredAnswers[c]; });
+  }
   return {
     app: "sd-math-quiz", version: 4,
     /* 派生状态仍冗余保留，作为回滚与旧版兼容；真相源是 answerLog + logBaseline */
     answerLog: answerLog, logBaseline: logBaseline, logSince: logSince, utterance: utterance,
-    answers: allAnswers, submitted: allSubmitted,
+    answers: snapAnswers, submitted: allSubmitted,
     customPapers: customPapers, answerOverrides: answerOverrides,
     diffOverrides: diffOverrides, daily: dailyLog,
     nickname: nickname, dailyGoal: dailyGoal, smartSubjects: smartSubjects,
@@ -12169,7 +12198,9 @@ function applyState(d) {
   }
   if (d.answers && typeof d.answers === "object") {
     Object.keys(d.answers).forEach(function(c){
-      if (PAPERS[c]) allAnswers[c] = (d.answers[c] && typeof d.answers[c] === "object") ? d.answers[c] : {};
+      var ans = (d.answers[c] && typeof d.answers[c] === "object") ? d.answers[c] : {};
+      if (PAPERS[c]) allAnswers[c] = ans;
+      else deferredAnswers[c] = ans;     /* 题库尚未加载：先暂存，buildBankPapers 后合并 */
     });
   }
   if (d.submitted && typeof d.submitted === "object") {
@@ -12827,6 +12858,7 @@ function clearAllRecords() {
   if (!askConfirm("确定要清空所有答题记录吗？错题本、掌握度、每日统计都会归零。\n\n上传的错题和「我的解答题」不会被删除。")) return;
   if (!askConfirm("再确认一次：清空后无法恢复，建议先「导出备份」。")) return;
   allAnswers = {};
+  deferredAnswers = {};
   allSubmitted = {};
   dailyLog = {};
   paperCodes().forEach(function(c){ allAnswers[c] = {}; allSubmitted[c] = false; });
