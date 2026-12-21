@@ -152,6 +152,12 @@ setTimeout(() => {
       const s2 = w.eval("profileSentence()");
       ok(/直接要答案/.test(s2), "反复求答案被写进画像", s2);
       ok(s2 !== s, "加了提问风格后画像句不是同一模板原样输出", { s, s2 });
+
+      /* 全稳画像：没有弱项/错因/坏习惯时，不硬套「你的问题不在懂不懂…」 */
+      w.eval("answerLog=[]; coachCause={}; utterance=[]; wrongReasons={};");
+      for (let i = 1; i <= 6; i++) w.eval(`appendAnswerLog("B_gs_limit", ${i}, true, "", {h:0,r:false})`);
+      const sGood = w.eval("profileSentence()");
+      ok(typeof sGood === "string" && /目前看挺稳/.test(sGood) && !/你的问题不在/.test(sGood), "全独立做对 → 正向画像（不硬套问题句式）", sGood);
     }
 
     console.log("\n=== 6. 回放兼容：用户模型不破坏旧逻辑 ===");

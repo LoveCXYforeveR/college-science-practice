@@ -1,0 +1,401 @@
+{
+ "teachRefsList": {
+  "n": 10
+ },
+ "teachRef": {
+  "ok": true,
+  "data": {
+   "atom": "equiv_inf",
+   "subject": "高等数学",
+   "name": "等价无穷小替换",
+   "tags": [
+    "等价无穷小",
+    "等价无穷小替换",
+    "等价无穷小代换",
+    "无穷小的比较"
+   ],
+   "videos": [
+    {
+     "platform": "bilibili",
+     "bvid": "BV1CAxaeHEeH",
+     "p": 12,
+     "t": 0,
+     "url": "https://www.bilibili.com/video/BV1CAxaeHEeH?p=12",
+     "stamp": "P12 · 11 无穷小的比较 等价无穷小替换",
+     "title": "《高等数学》全程教学视频 2.0版【宋浩老师】",
+     "author": "宋浩老师官方",
+     "part": "11 无穷小的比较 等价无穷小替换",
+     "note": "对应「无穷小的比较 · 等价无穷小替换」整节",
+     "verified": true,
+     "checkedAt": "2026-12-18"
+    }
+   ]
+  }
+ },
+ "check": {
+  "j": {
+   "ok": true,
+   "data": {
+    "items": [
+     {
+      "kind": "concept",
+      "q": "当 $x \\to 0$ 时，下列哪个关于等价无穷小替换的说法是正确的？",
+      "options": {
+       "A": "在 $\\frac{\\sin x - x}{x^3}$ 中，可以把 $\\sin x$ 直接替换为 $x$，得到极限 $0$",
+       "B": "在 $\\frac{\\sin x \\cdot \\tan x}{x^2}$ 中，可以把 $\\sin x$ 替换为 $x$、$\\tan x$ 替换为 $x$，得到极限 $1$",
+       "C": "在 $\\frac{1-\\cos x}{x}$ 中，可以把 $1-\\cos x$ 替换为 $\\frac{1}{2}x^2$，得到极限 $0$",
+       "D": "在 $\\frac{\\sin x + \\tan x}{x}$ 中，可以把 $\\sin x$ 和 $\\tan x$ 都替换为 $x$，得到极限 $2$"
+      },
+      "answer": "B",
+      "why": "乘除因子可以直接替换，B 中 $\\sin x$ 和 $\\tan x$ 都是乘除因子，替换后极限为 $1$；A 中 $\\sin x - x$ 是加减项，不能直接替换，C 和 D 也涉及加减项或替换后极限不成立。"
+     },
+     {
+      "kind": "calc",
+      "q": "求极限 $\\lim_{x \\to 0} \\frac{1-\\cos(2x)}{x \\sin x}$。",
+      "options": {
+       "A": "$0$",
+       "B": "$1$",
+       "C": "$2$",
+       "D": "$4$"
+      },
+      "answer": "C",
+      "why": "当 $x \\to 0$ 时，$1-\\cos(2x) \\sim \\frac{1}{2}(2x)^2 = 2x^2$，且 $\\sin x \\sim x$，所以原式 $\\sim \\frac{2x^2}{x \\cdot x} = 2$。"
+     }
+    ],
+    "teachRef": {
+     "atom": "equiv_inf",
+     "subject": "高等数学",
+     "name": "等价无穷小替换",
+     "tags": [
+      "等价无穷小",
+      "等价无穷小替换",
+      "等价无穷小代换",
+      "无穷小的比较"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV1CAxaeHEeH",
+       "p": 12,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1CAxaeHEeH?p=12",
+       "stamp": "P12 · 11 无穷小的比较 等价无穷小替换",
+       "title": "《高等数学》全程教学视频 2.0版【宋浩老师】",
+       "author": "宋浩老师官方",
+       "part": "11 无穷小的比较 等价无穷小替换",
+       "note": "对应「无穷小的比较 · 等价无穷小替换」整节",
+       "verified": true,
+       "checkedAt": "2026-12-18"
+      }
+     ]
+    }
+   }
+  },
+  "ms": 4001
+ },
+ "remedy": {
+  "j": {
+   "ok": true,
+   "data": {
+    "cause": "concept",
+    "diagnosis": "你把“乘除因子可替换”误用到了加减项上：$\\sin x - x$ 是减法结构，不能把 $\\sin x$ 单独替换成 $x$。",
+    "lesson": "等价无穷小替换只对乘除因子直接成立；遇到加减项时不能局部替换，否则会抵消掉关键的高阶无穷小。",
+    "variant": {
+     "q": "当 $x \\to 0$ 时，下列哪个极限可以用等价无穷小替换正确求出？",
+     "options": {
+      "A": "$\\lim_{x \\to 0} \\frac{\\tan x - x}{x^3}$ 中把 $\\tan x$ 替换为 $x$，得极限 $0$",
+      "B": "$\\lim_{x \\to 0} \\frac{1-\\cos x}{x \\sin x}$ 中把 $1-\\cos x$ 替换为 $\\frac{1}{2}x^2$，把 $\\sin x$ 替换为 $x$，得极限 $\\frac{1}{2}$",
+      "C": "$\\lim_{x \\to 0} \\frac{\\sin x + x}{x}$ 中把 $\\sin x$ 替换为 $x$，得极限 $2$",
+      "D": "$\\lim_{x \\to 0} \\frac{e^x - 1 - x}{x^2}$ 中把 $e^x - 1$ 替换为 $x$，得极限 $0$"
+     },
+     "answer": "B",
+     "why": "B 中 $1-\\cos x$ 和 $\\sin x$ 都是乘除因子，可以分别替换为 $\\frac{1}{2}x^2$ 和 $x$，得到 $\\frac{1}{2}$；A、C、D 都涉及加减项，不能局部替换。"
+    },
+    "teachRef": {
+     "atom": "equiv_inf",
+     "subject": "高等数学",
+     "name": "等价无穷小替换",
+     "tags": [
+      "等价无穷小",
+      "等价无穷小替换",
+      "等价无穷小代换",
+      "无穷小的比较"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV1CAxaeHEeH",
+       "p": 12,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1CAxaeHEeH?p=12",
+       "stamp": "P12 · 11 无穷小的比较 等价无穷小替换",
+       "title": "《高等数学》全程教学视频 2.0版【宋浩老师】",
+       "author": "宋浩老师官方",
+       "part": "11 无穷小的比较 等价无穷小替换",
+       "note": "对应「无穷小的比较 · 等价无穷小替换」整节",
+       "verified": true,
+       "checkedAt": "2026-12-18"
+      }
+     ]
+    }
+   }
+  },
+  "ms": 3836
+ },
+ "codeReview": {
+  "j": {
+   "ok": true,
+   "data": {
+    "understood": "题目要求输出 1~100 之间的所有偶数。",
+    "issue": {
+     "line": 1,
+     "code": "for(i=2;i<=100;i++){ for(j=2;j<i;j++){ if(i%j==0) break; } printf(\"%d \",i);}",
+     "kind": "logic",
+     "what": "这里用两层循环判断素数，但题目只要偶数，判断素数的逻辑与要求不符。",
+     "why": "内层循环结束后无论是否提前 break，都会执行 printf，导致输出所有 i，而不是只输出偶数。",
+     "ask": "如果要输出偶数，应该用什么条件判断 i 是否为偶数？"
+    },
+    "next": "先去掉素数判断的内层循环，改为判断 i 是否为偶数。",
+    "confidence": "high"
+   }
+  },
+  "ms": 2356
+ },
+ "codeReviewData": {
+  "understood": "题目要求输出 1~100 之间的所有偶数。",
+  "issue": {
+   "line": 1,
+   "code": "for(i=2;i<=100;i++){ for(j=2;j<i;j++){ if(i%j==0) break; } printf(\"%d \",i);}",
+   "kind": "logic",
+   "what": "这里用两层循环判断素数，但题目只要偶数，判断素数的逻辑与要求不符。",
+   "why": "内层循环结束后无论是否提前 break，都会执行 printf，导致输出所有 i，而不是只输出偶数。",
+   "ask": "如果要输出偶数，应该用什么条件判断 i 是否为偶数？"
+  },
+  "next": "先去掉素数判断的内层循环，改为判断 i 是否为偶数。",
+  "confidence": "high"
+ },
+ "askSearch": {
+  "j": {
+   "ok": true,
+   "data": {
+    "answer": "傅里叶级数是一种将周期函数表示为正弦和余弦函数无穷级数的方法，用于分析振动、热传导等问题。这道题是求 $\\lim_{x \\to 0} \\frac{\\sin x}{x}$，用的是重要极限 $\\lim_{x \\to 0} \\frac{\\sin x}{x} = 1$，与傅里叶级数无关。你可能混淆了不同知识点，这里只需关注极限计算。",
+    "sources": [
+     {
+      "title": "(2)由(1)可知, \\(z(0)\\) , \\(z(1)\\) 和 \\(z(2)\\) 为正整数,假设 \\(z(0),z(1),\\dots ,z(k - 1)\\) ",
+      "url": "https://archive.org/download/ittushu-1136/%E5%90%88%E9%9B%86-2212/%E6%95%B0%E5%AD%A6%E7%90%86%E7%A7%91%E5%92%8C%E5%8C%96%E5%AD%A6-171/%E9%AB%98%E7%AD%89%E6%95%B0%E5%AD%A6%E6%B7%B1%E5%8C%96%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%A4%A7%E5%AD%A6%E7%94%9F%E6%95%B0%E5%AD%A6%E7%AB%9E%E8%B5%9B%E6%95%99%E7%A8%8B.pdf#80"
+     },
+     {
+      "title": "用类似的方法,通过乘以 \\(\\sin k\\omega_{0}t\\) ,然后在- 个周期上积分,并注意到除了一项以外,其他所有项均等于0,再将式(18.7)代入,",
+      "url": "https://archive.org/download/ittushu-7109/%E5%B7%A5%E7%A8%8B%E7%94%B5%E8%B7%AF%E5%88%86%E6%9E%90%20%E7%AC%AC%E5%85%AD%E7%89%88_text.pdf#116"
+     },
+     {
+      "title": "若以前五项作为 \\(S\\) 的近似值,则其误差 \\(0< R< 10^{- 2}\\) ,代入 \\(a,b\\) 值有 \\(S = 2\\pi \\left(1 - \\",
+      "url": "https://archive.org/download/jimiduoweiqi/4.%20%E5%BB%96%E8%89%AF%E6%96%87%EF%BC%8C%E8%AE%B8%E5%AE%81%20%E5%90%89%E7%B1%B3%E5%A4%9A%E7%BB%B4%E5%A5%87%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E4%B9%A0%E9%A2%98%E5%85%A8%E8%A7%A34_text.pdf#53"
+     }
+    ],
+    "teachRef": null
+   }
+  },
+  "ms": 2443
+ },
+ "askSearchMeta": {
+  "sources": 3,
+  "teachRef": null,
+  "keys": [
+   "answer",
+   "sources",
+   "teachRef"
+  ]
+ },
+ "solution": {
+  "j": {
+   "ok": true,
+   "data": {
+    "stem": "计算定积分 $\\int_{0}^{\\frac{\\pi}{2}} \\frac{\\cos x}{1+\\sin^2 x} \\, dx$。",
+    "parts": [
+     {
+      "ask": "求该定积分的值。",
+      "answer": "$\\frac{\\pi}{4}$",
+      "steps": [
+       {
+        "t": "选择换元",
+        "b": "令 $u = \\sin x$，因为被积函数中含有 $\\sin x$ 及其导数 $\\cos x$，换元后可简化分母。"
+       },
+       {
+        "t": "求微分",
+        "b": "由 $u = \\sin x$ 得 $du = \\cos x \\, dx$，从而 $\\cos x \\, dx$ 可直接替换为 $du$。"
+       },
+       {
+        "t": "转换积分限",
+        "b": "当 $x=0$ 时，$u=\\sin 0=0$；当 $x=\\frac{\\pi}{2}$ 时，$u=\\sin \\frac{\\pi}{2}=1$，故新积分限为 $0$ 到 $1$。"
+       },
+       {
+        "t": "写出新积分",
+        "b": "原积分化为 $\\int_{0}^{1} \\frac{1}{1+u^2} \\, du$，这是反正切函数的标准积分形式。"
+       },
+       {
+        "t": "计算并代值",
+        "b": "由 $\\int \\frac{1}{1+u^2} \\, du = \\arctan u$，得 $\\arctan u \\big|_{0}^{1} = \\arctan 1 - \\arctan 0 = \\frac{\\pi}{4} - 0$。"
+       }
+      ]
+     }
+    ],
+    "traps": [
+     "忘记更换积分限，仍用 $0$ 到 $\\frac{\\pi}{2}$ 代入 $u$ 的表达式，导致结果错误。",
+     "误将 $\\cos x \\, dx$ 写成 $d(\\sin x)$ 时漏掉 $\\cos x$，或错误地令 $u = \\cos x$ 使积分复杂化。",
+     "计算 $\\arctan 1$ 时误记为 $\\frac{\\pi}{2}$ 或 $\\frac{\\pi}{6}$，导致最终答案错误。"
+    ],
+    "kp": "定积分的换元积分法",
+    "subject": "高等数学",
+    "diff": 3,
+    "confidence": "high",
+    "teachRef": null
+   }
+  },
+  "ms": 4673
+ },
+ "similar": {
+  "j": {
+   "ok": true,
+   "data": {
+    "question": "求 lim x→0 (arcsin x - x)/x^3 的值。",
+    "options": {
+     "A": "0",
+     "B": "1/6",
+     "C": "-1/6",
+     "D": "1/3"
+    },
+    "answer": "C",
+    "explanation": "当 x→0 时，arcsin x = x + x^3/6 + o(x^3)，所以 arcsin x - x ~ x^3/6，原式极限为 1/6。但题目是 (arcsin x - x)/x^3，结果为 1/6，选项 C 为 -1/6 是常见符号错误，正确答案应为 1/6，故此处选项 B 为正确答案。",
+    "kp": "等价无穷小替换"
+   }
+  },
+  "ms": 2223
+ },
+ "generate": {
+  "j": {
+   "ok": true,
+   "data": {
+    "basic": [
+     "将 $e^x$ 在 $x=0$ 处泰勒展开至二阶：$e^x=1+x+\\frac{x^2}{2}+o(x^2)$。",
+     "代入原式，分子化简为 $\\frac{x^2}{2}+o(x^2)$。",
+     "将化简后的分子除以分母 $x^2$，得到 $\\frac{1}{2}+\\frac{o(x^2)}{x^2}$。",
+     "利用 $\\lim_{x\\to 0}\\frac{o(x^2)}{x^2}=0$，得出极限为 $\\frac{1}{2}$。"
+    ],
+    "detailed": [
+     "识别这是 $\\frac{0}{0}$ 型未定式，因为 $x\\to 0$ 时 $e^x-1-x\\to 0$ 且 $x^2\\to 0$，可考虑泰勒展开或洛必达法则。",
+     "写出 $e^x$ 在 $x=0$ 处的泰勒展开：$e^x=1+x+\\frac{x^2}{2}+\\frac{x^3}{6}+\\cdots$，取到二阶项并加上皮亚诺余项 $o(x^2)$，即 $e^x=1+x+\\frac{x^2}{2}+o(x^2)$。",
+     "代入分子：$e^x-1-x=\\left(1+x+\\frac{x^2}{2}+o(x^2)\\right)-1-x=\\frac{x^2}{2}+o(x^2)$，注意常数项和一次项相互抵消。",
+     "将分子除以分母：$\\frac{e^x-1-x}{x^2}=\\frac{\\frac{x^2}{2}+o(x^2)}{x^2}=\\frac{1}{2}+\\frac{o(x^2)}{x^2}$。",
+     "根据高阶无穷小的定义，$\\frac{o(x^2)}{x^2}\\to 0$ 当 $x\\to 0$，所以极限为 $\\frac{1}{2}+0=\\frac{1}{2}$。",
+     "常见错误：只展开到一阶 $e^x=1+x+o(x)$，导致分子为 $o(x)$，无法判断与 $x^2$ 的比值；或忘记写余项 $o(x^2)$ 导致等式不严谨。"
+    ],
+    "similar": [
+     {
+      "question": "求极限 $\\lim_{x\\to 0}\\frac{\\sin x - x}{x^3}$",
+      "basic": [
+       "将 $\\sin x$ 在 $x=0$ 处泰勒展开至三阶：$\\sin x=x-\\frac{x^3}{6}+o(x^3)$。",
+       "代入原式，分子化简为 $-\\frac{x^3}{6}+o(x^3)$。",
+       "除以分母 $x^3$，得到 $-\\frac{1}{6}+\\frac{o(x^3)}{x^3}$。",
+       "取极限得 $-\\frac{1}{6}$。"
+      ],
+      "detailed": [
+       "这是 $\\frac{0}{0}$ 型未定式，因为 $\\sin x-x\\to 0$ 且 $x^3\\to 0$。",
+       "写出 $\\sin x$ 的泰勒展开：$\\sin x=x-\\frac{x^3}{6}+\\frac{x^5}{120}-\\cdots$，取到三阶项并加余项：$\\sin x=x-\\frac{x^3}{6}+o(x^3)$。",
+       "代入分子：$\\sin x-x=\\left(x-\\frac{x^3}{6}+o(x^3)\\right)-x=-\\frac{x^3}{6}+o(x^3)$，一次项抵消。",
+       "除以分母：$\\frac{\\sin x-x}{x^3}=-\\frac{1}{6}+\\frac{o(x^3)}{x^3}$。",
+       "因为 $\\frac{o(x^3)}{x^3}\\to 0$，所以极限为 $-\\frac{1}{6}$。",
+       "常见错误：展开到一阶 $\\sin x=x+o(x)$ 无法求解；或符号搞错，误把 $\\sin x$ 展开为 $x+\\frac{x^3}{6}$。"
+      ]
+     },
+     {
+      "question": "求极限 $\\lim_{x\\to 0}\\frac{\\ln(1+x)-x}{x^2}$",
+      "basic": [
+       "将 $\\ln(1+x)$ 在 $x=0$ 处泰勒展开至二阶：$\\ln(1+x)=x-\\frac{x^2}{2}+o(x^2)$。",
+       "代入原式，分子化简为 $-\\frac{x^2}{2}+o(x^2)$。",
+       "除以分母 $x^2$，得到 $-\\frac{1}{2}+\\frac{o(x^2)}{x^2}$。",
+       "取极限得 $-\\frac{1}{2}$。"
+      ],
+      "detailed": [
+       "这是 $\\frac{0}{0}$ 型未定式，因为 $\\ln(1+x)-x\\to 0$ 且 $x^2\\to 0$。",
+       "写出 $\\ln(1+x)$ 的泰勒展开：$\\ln(1+x)=x-\\frac{x^2}{2}+\\frac{x^3}{3}-\\cdots$，取到二阶项并加余项：$\\ln(1+x)=x-\\frac{x^2}{2}+o(x^2)$。",
+       "代入分子：$\\ln(1+x)-x=\\left(x-\\frac{x^2}{2}+o(x^2)\\right)-x=-\\frac{x^2}{2}+o(x^2)$，一次项抵消。",
+       "除以分母：$\\frac{\\ln(1+x)-x}{x^2}=-\\frac{1}{2}+\\frac{o(x^2)}{x^2}$。",
+       "因为 $\\frac{o(x^2)}{x^2}\\to 0$，所以极限为 $-\\frac{1}{2}$。",
+       "常见错误：忘记 $\\ln(1+x)$ 展开式中二次项系数为 $-\\frac{1}{2}$；或误用等价无穷小 $\\ln(1+x)\\sim x$ 导致分子为 0 无法继续。"
+      ]
+     }
+    ],
+    "teachRef": null
+   }
+  },
+  "ms": 8839
+ },
+ "generateMeta": {
+  "teachRef": null,
+  "similar": 2,
+  "basic": 4
+ },
+ "solve": {
+  "j": {
+   "ok": true,
+   "data": {
+    "question": "计算题（求极限）\n求 $\\lim_{x\\to 0} \\frac{\\sin x}{x}$ 的值，并说明理由。",
+    "basic": [
+     "先判断极限类型：当 $x\\to 0$ 时，分子 $\\sin x\\to 0$，分母 $x\\to 0$，属于 $\\frac{0}{0}$ 型未定式。",
+     "利用夹逼准则：在 $0<|x|<\\frac{\\pi}{2}$ 时，有 $\\cos x<\\frac{\\sin x}{x}<1$。",
+     "因为 $\\lim_{x\\to 0}\\cos x=1$，且 $\\lim_{x\\to 0}1=1$，由夹逼准则得 $\\lim_{x\\to 0}\\frac{\\sin x}{x}=1$。",
+     "也可用洛必达法则验证：$\\lim_{x\\to 0}\\frac{\\sin x}{x}=\\lim_{x\\to 0}\\frac{\\cos x}{1}=1$。",
+     "结论：该极限值为 $1$，它是重要极限之一。"
+    ],
+    "detailed": [
+     "第一步，观察极限形式：$x\\to 0$ 时 $\\sin x\\to 0$、$x\\to 0$，故为 $\\frac{0}{0}$ 型未定式，不能直接代入。",
+     "第二步，说明夹逼准则的几何依据：在单位圆中，当 $0<x<\\frac{\\pi}{2}$ 时，比较三角形、扇形与三角形的面积，可得 $\\sin x<x<\\tan x$。",
+     "第三步，将不等式两边同除以 $\\sin x$（此时 $\\sin x>0$），得 $1<\\frac{x}{\\sin x}<\\frac{1}{\\cos x}$，取倒数得 $\\cos x<\\frac{\\sin x}{x}<1$。",
+     "第四步，由偶函数性质，$\\frac{\\sin x}{x}$ 与 $\\cos x$ 均为偶函数，故上述不等式对 $0<|x|<\\frac{\\pi}{2}$ 同样成立。",
+     "第五步，求两端极限：$\\lim_{x\\to 0}\\cos x=\\cos 0=1$，$\\lim_{x\\to 0}1=1$。",
+     "第六步，应用夹逼准则（两边极限相等），得 $\\lim_{x\\to 0}\\frac{\\sin x}{x}=1$。",
+     "第七步，补充验证：若已学洛必达法则，因 $\\sin x$ 与 $x$ 在 $x=0$ 附近可导且分母导数 $1\\neq 0$，可得 $\\lim_{x\\to 0}\\frac{\\sin x}{x}=\\lim_{x\\to 0}\\frac{\\cos x}{1}=1$，与夹逼准则结果一致。",
+     "第八步，常见错误提醒：不能把 $\\frac{\\sin x}{x}$ 直接写成 $\\frac{0}{0}=1$；也不能在未说明理由时直接套用等价无穷小 $\\sin x\\sim x$，因为该等价关系本身正是由这个极限定义的，属于循环论证。",
+     "第九步，结论：$\\lim_{x\\to 0}\\frac{\\sin x}{x}=1$，理由为夹逼准则（或洛必达法则）。"
+    ],
+    "kp": "重要极限 $\\lim_{x\\to 0}\\frac{\\sin x}{x}=1$",
+    "subject": "高等数学",
+    "confidence": "high",
+    "teachRef": null
+   }
+  },
+  "ms": 3104
+ },
+ "solveMeta": {
+  "question": "计算题（求极限）\n求 $\\lim_{x\\to 0} \\frac{\\sin x}{x}$ 的值，并说明理由。",
+  "kp": "重要极限 $\\lim_{x\\to 0}\\frac{\\sin x}{x}=1$",
+  "subject": "高等数学",
+  "teachRef": null,
+  "basic": 5
+ },
+ "wrong": {
+  "j": {
+   "ok": true,
+   "data": {
+    "question": "当 x→0 时，1 − cos x 的等价无穷小是（ ）",
+    "options": {
+     "A": "x",
+     "B": "x^2",
+     "C": "x^2/2",
+     "D": "1"
+    },
+    "answer": "C",
+    "explanation": "由 1 − cos x = 2sin^2(x/2)，当 x→0 时 sin(x/2) ~ x/2，故 1 − cos x ~ 2·(x/2)^2 = x^2/2。易错点是漏掉系数 1/2，误选 x^2。",
+    "kp": "等价无穷小替换",
+    "subject": "高等数学"
+   }
+  },
+  "ms": 1179
+ },
+ "wrongMeta": {
+  "question": "当 x→0 时，1 − cos x 的等价无穷小是（ ）",
+  "answer": "C",
+  "kp": "等价无穷小替换"
+ }
+}

@@ -638,6 +638,8 @@ A. 甲    B. 乙    C. 丙    D. 丁
 <script src="papers_extra.js"></script>
 <script src="knowledge.js"></script>
 <script src="teach_refs.js"></script>
+<script src="retrieval.js"></script>
+<script src="kt_model.js"></script>
 <script src="prereq.js"></script>
 <script src="scripts/lib/domain.js"></script>
 <script src="diagnostic.js"></script>
@@ -1637,6 +1639,7 @@ function renderSolutionView(){
       '<span class="scc-src' + (item.source === "题库" ? " bank" : (item.src === "补充" ? " bank" : "")) + '">' + srcLabel + '</span>' +
       (item._mine ? '<button class="scc-del" data-sol="del" title="删除">&times;</button>' : '') + '</div>';
     h += '<div class="scc-stem">' + solMath(item.stem || item.question || "") + '</div>';
+    if (item.evidence) h += evHTML(item.evidence);
     if (item.confidence === "low") h += '<div class="scc-doubt">存疑：模型对这道题的解答把握不大，请自己核对一遍。</div>';
     h += '<div class="scc-tools">' +
       '<button class="scc-btn" data-sol="toggle">' + (open ? "收起解法" : "展开解法") + '</button>' +
@@ -1773,7 +1776,8 @@ function askRender(){
     }
     return '<div class="as-msg ' + (msg.role === "u" ? "u" : "a") + '">' +
       (msg.quote ? '<div class="as-quote">' + escS(msg.quote) + '</div>' : '') +
-      '<div class="as-tx">' + solMath(msg.text) + '</div>' + srcH + '</div>';
+      '<div class="as-tx">' + solMath(msg.text) + '</div>' +
+      (msg.role === "a" ? evHTML(msg.evidence) : "") + srcH + '</div>';
   }).join("") : '<div class="as-empty">挑一句不懂的话问我，比如「这一步为什么可以等价替换？」</div>';
   list.scrollTop = list.scrollHeight;
 }
@@ -1831,7 +1835,8 @@ function askSend(){
       ans = (j && j.error) ? ("没能回答：" + j.error) : "没能回答，换种问法再试一次。";
     }
     th.push({ role: "a", text: ans, quote: "", step: askCtx ? askCtx.step : null, ts: Date.now(),
-              sources: (j && j.data && j.data.sources) || [] });
+              sources: (j && j.data && j.data.sources) || [],
+              evidence: (j && j.data && j.data.evidence) || null });
     try { sessionPush(item.subject || "", "a", ans); } catch (e) {}
     saveState();
     askRender();
@@ -1907,7 +1912,7 @@ function solAiGenerate(){
       parts: Array.isArray(d.parts) ? d.parts : [], traps: Array.isArray(d.traps) ? d.traps : [],
       subject: String(d.subject || currentSubject || "高等数学"),
       atom: String(d.kp || topic), diff: Number(d.diff) || 3,
-      confidence: String(d.confidence || ""),
+      confidence: String(d.confidence || ""), evidence: d.evidence || null,
       basic: [], detailed: [], similar: [], mastery: null, praise: "", source: "ai"
     };
     solutionBank.unshift(item);
@@ -1929,6 +1934,7 @@ function solRegenSteps(id){
     if (!j || !j.ok || !j.data || !j.data.parts) { toast((j && j.error) || "生成失败"); return; }
     item.parts = j.data.parts;
     if (j.data.traps) item.traps = j.data.traps;
+    if (j.data.evidence) item.evidence = j.data.evidence;
     if (!item.stem) item.stem = String(j.data.stem || stem);
     solOpen[id] = true;
     saveState(); renderSolutionView();
@@ -2244,6 +2250,8 @@ function aiDirectRequest(messages, model){
   var AI_TIMEOUT_MS = 90000;
   var ctrl = (typeof AbortController === "function") ? new AbortController() : null;
   var timer = 0;
+  var stoppedByUser = false;
+  var cancelHook = null;
   var opts = {
     method: "POST",
     headers: { "Content-Type": "application/json", "Authorization": "Bearer " + cfg.key },
@@ -2251,9 +2259,14 @@ function aiDirectRequest(messages, model){
   };
   if (ctrl) {
     opts.signal = ctrl.signal;
+    cancelHook = function(){ stoppedByUser = true; try { ctrl.abort(); } catch (e) {} };
+    if (typeof aiSetCancel === "function") aiSetCancel(cancelHook);
     timer = setTimeout(function(){ try { ctrl.abort(); } catch (e) {} }, AI_TIMEOUT_MS);
   }
-  function clearTimer(){ if (timer) { clearTimeout(timer); timer = 0; } }
+  function clearTimer(){
+    if (timer) { clearTimeout(timer); timer = 0; }
+    if (typeof aiClearCancel === "function") aiClearCancel(cancelHook);
+  }
   return fetch(cfg.baseUrl + "/chat/completions", opts).then(function(r){
     if (!r.ok) {
       return r.text().then(function(t){
@@ -2291,6 +2304,9 @@ function aiDirectRequest(messages, model){
     return v;
   }, function(e){
     clearTimer();
+    if (stoppedByUser) {
+      var se = new Error("已停止本次请求"); se.code = "USER_STOPPED"; throw se;
+    }
     if (e && (e.name === "AbortError" || e.code === 20)) {
       throw new Error("模型服务超时（" + Math.round(AI_TIMEOUT_MS / 1000) + " 秒无响应），检查网络后重试");
     }
@@ -2304,6 +2320,24 @@ function aiStepsOf(v, field){
 }
 
 /* 与桌面版后端同名端点一一对应，返回结构完全一致 */
+/* RAG 证据包 → 拼进 prompt 的文字（与后端 evidence_block 同口径；无依据则空串） */
+function aiEvText(payload){
+  try {
+    var ev = payload && payload.evidence;
+    if (!ev) return "";
+    if (typeof CoachRAG !== "undefined" && CoachRAG && CoachRAG.evidenceText) return CoachRAG.evidenceText(ev);
+    return String(ev.text || "").slice(0, 1500);
+  } catch (e) { return ""; }
+}
+function aiEvBlock(payload){
+  var t = aiEvText(payload);
+  if (!t) return "";
+  return "\n\n【可引用依据（本机知识图谱/题库/提示/网课索引；仅供参考事实；用到时自然引用其名称，不要编造未提供的来源）】\n" + t + "\n";
+}
+function evHTML(ev){
+  try { if (typeof CoachRAG !== "undefined" && CoachRAG && CoachRAG.evidenceHTML) return CoachRAG.evidenceHTML(ev); } catch (e) {}
+  return "";
+}
 function aiDirect(api, payload){
   payload = payload || {};
 
@@ -2406,6 +2440,8 @@ function aiDirect(api, payload){
     if (st || sb) ctx.push("当前步骤：" + (st ? st + "｜" : "") + sb.slice(0, 800));
     if (payload.answer) ctx.push("该问答案：" + String(payload.answer).slice(0, 300));
     if (payload.quote) ctx.push("学生选中的原文：" + String(payload.quote).slice(0, 400));
+    var askEvb = aiEvBlock(payload);
+    if (askEvb) ctx.push(askEvb.trim());
     var msgs = [{ role: "system", content: AI_P_ASK }];
     var hist = payload.history || [];
     for (var hi = Math.max(0, hist.length - 6); hi < hist.length; hi++) {
@@ -2443,7 +2479,7 @@ function aiDirect(api, payload){
     var subj = String(payload.subject || "").trim() || "大学理科";
     var user = "学科：" + subj + "\n" + (solveMode
       ? "请为下面这道题写分步解法（不要改题，stem 原样保留）：\n" + topic.slice(0, 1500)
-      : "请围绕这个考点或题型出一道解答题：" + topic.slice(0, 300));
+      : "请围绕这个考点或题型出一道解答题：" + topic.slice(0, 300)) + aiEvBlock(payload);
     return aiDirectRequest([{ role: "system", content: AI_P_SOLUTION }, { role: "user", content: user }])
       .then(function(out){
         var stem = String(out.stem || "").trim() || (solveMode ? topic : "");
@@ -2489,6 +2525,7 @@ function aiDirect(api, payload){
     var cuser = "学科：" + csub + "\n" +
       "知识点：" + (ckp || "（见下方讲解）") + "\n" +
       (cctx ? "刚讲的内容（节选）：\n" + cctx.slice(0, 1200) + "\n" : "") +
+      aiEvBlock(payload) +
       "请出 2 道检验题：1 道概念判断（kind=concept）+ 1 道计算/初值应用（kind=calc）。";
     return aiDirectRequest([{ role: "system", content: AI_P_CHECK }, { role: "user", content: cuser }])
       .then(function(out){
@@ -2507,6 +2544,7 @@ function aiDirect(api, payload){
       "正确答案：" + String(payload.answer || "") + "\n" +
       "学生选了：" + String(payload.userAnswer || "") + "\n" +
       (payload.why ? "原解析：" + String(payload.why).slice(0, 300) + "\n" : "") +
+      aiEvBlock(payload) +
       "请指出他错在哪、给一句短补讲，并出一道同考点变式题。";
     return aiDirectRequest([{ role: "system", content: AI_P_REMEDY }, { role: "user", content: ruser }])
       .then(function(out){
@@ -2522,6 +2560,7 @@ function aiDirect(api, payload){
     return aiDirectRequest([
       { role: "system", content: AI_P_SIMILAR },
       { role: "user", content: "原知识点：" + (payload.kp || "综合运算") + "\n原题：" + q3 +
+        aiEvBlock(payload) +
         "\n请出一道考查同一最小知识点、但数字或函数不同的新选择题。" }
     ]).then(function(out){
       var nq = String(out.question || "").trim();
@@ -3551,10 +3590,13 @@ function checkReset(source, id, info){
   info = info || {};
   var prev = checkProgressOf(key);
   checkBusy[key] = true;
+  var trId = coachTraceStart({ kind: "check", key: key, title: "知识点检验", subject: info.subject || "", atom: info.atom || "" });
+  traceStep(trId, "请求出题", "知识点：" + (info.kp || "（见讲解）") + " · 要求 2 道（概念判断 + 计算/初值应用）");
   teachingProgress[key] = {
     at: (prev && prev.at) || Date.now(),
     subject: String(info.subject || "").slice(0, 30),
     kp: String(info.kp || "").slice(0, 80),
+    atom: String(info.atom || (prev && prev.atom) || "").slice(0, 60),
     source: source, id: id,
     status: "testing",
     tries: ((prev && prev.tries) || 0) + 1,
@@ -3573,21 +3615,42 @@ function checkReset(source, id, info){
     if (!j || !j.ok) {
       cur.status = "error";
       cur.error = (j && j.error) || "检验题生成失败";
+      traceStep(trId, "降级", "AI 出题失败：" + cur.error.slice(0, 60));
     } else {
       try {
         var items = checkNormalizeItems(j.data, info.context || "");
+        var fbUsed = 0;
         if (items.length < 2 && info.atom) {
-          items = items.concat(checkFallbackItems(info.atom, 2 - items.length, items));
+          var fbMore = checkFallbackItems(info.atom, 2 - items.length, items);
+          fbUsed = fbMore.length;
+          items = items.concat(fbMore);
         }
         if (!items.length) throw new Error("没有拿到可判分的检验题");
         cur.items = items;
         cur.status = "testing";
         cur.error = "";
+        traceStep(trId, "生成检验题", "有效题 " + items.length + " 道（" + items.map(function(x){ return x.kind === "concept" ? "概念判断" : "计算应用"; }).join(" + ") + "）");
+        if (fbUsed) traceStep(trId, "降级", "AI 返回不足 2 道 → 题库兜底补 " + fbUsed + " 道（同考点）");
+        try {
+          if (typeof CoachRAG !== "undefined" && CoachRAG && CoachRAG.buildFor) {
+            var evc = CoachRAG.buildFor("check", { subject: info.subject || "", kp: info.kp || "", atom: info.atom || "", context: info.context || "" });
+            var ccc = CoachRAG.counts(evc);
+            var b2 = [];
+            if (ccc.atom) b2.push("考点 " + ccc.atom);
+            if (ccc.prereq) b2.push("先修 " + ccc.prereq);
+            if (ccc.similar) b2.push("同类题 " + ccc.similar);
+            if (ccc.course) b2.push("网课 " + ccc.course);
+            if (b2.length) traceStep(trId, "检索依据", "已随检验区附带：" + b2.join(" · "));
+          }
+        } catch (e3) {}
       } catch (e) {
         cur.status = "error";
         cur.error = e.message;
+        traceStep(trId, "失败", "检验题不可用：" + e.message.slice(0, 60));
       }
     }
+    traceStep(trId, "落库", cur.status === "error" ? "标记失败，可重试" : "检验题已就绪，等学生作答");
+    traceSave();
     saveState();
     checkRerender(source, id);
   }, function(e){
@@ -3599,10 +3662,13 @@ function checkReset(source, id, info){
     try { if (info.atom) fb = checkFallbackItems(info.atom, 2, []); } catch (e2) { fb = []; }
     if (fb.length) {
       cur.items = fb; cur.status = "testing"; cur.error = "";
+      traceStep(trId, "降级", "AI 网络失败 → 题库兜底出题 " + fb.length + " 道（同考点）");
     } else {
       cur.status = "error";
       cur.error = "网络错误：" + ((e && e.message) || e);
+      traceStep(trId, "失败", "网络失败且无题库兜底：" + ((e && e.message) || "").slice(0, 50));
     }
+    traceSave();
     saveState();
     checkRerender(source, id);
   });
@@ -3683,6 +3749,8 @@ function checkRemedy(key){
   if (idx < 0) return;
   var it = t.items[idx];
   checkBusy[key + "|remedy"] = true;
+  var trId = coachTraceStart({ kind: "remedy", key: key, title: "答错补讲", subject: t.subject || "", atom: t.atom || "" });
+  traceStep(trId, "定位错题", "答错第 " + (idx + 1) + " 题 · 学生选 " + (it.userAnswer || "?") + " / 正确 " + (it.answer || "?"));
   t.remedy = { at: Date.now(), busyAt: Date.now(), itemIdx: idx, cause: t.cause || "",
                diagnosis: "", lesson: "", variant: null, error: "" };
   saveState();
@@ -3698,17 +3766,35 @@ function checkRemedy(key){
     if (!j || !j.ok) {
       cur.remedy = { at: Date.now(), busyAt: 0, itemIdx: idx, cause: cur.cause || "",
                      diagnosis: "", lesson: "", variant: null, error: (j && j.error) || "补讲生成失败" };
+      traceStep(trId, "补讲失败", "AI 返回失败：" + String(cur.remedy.error).slice(0, 50) + "（可重试/重测，不影响已有记录）");
     } else {
       var n = checkRemedyNorm(j.data);
       if (!n) {
         cur.remedy = { at: Date.now(), busyAt: 0, itemIdx: idx, cause: cur.cause || "",
                        diagnosis: "", lesson: "", variant: null, error: "没有拿到有效的补讲" };
+        traceStep(trId, "降级", "AI 返回格式不合法 → 丢弃并提示重试");
       } else {
         cur.remedy = { at: Date.now(), busyAt: 0, itemIdx: idx, cause: n.cause || cur.cause || "",
                        diagnosis: n.diagnosis, lesson: n.lesson, variant: n.variant, error: "" };
-        if (n.cause) cur.cause = n.cause;      /* P0-3：错因自动推断，写入检验记录 */
+        if (n.cause) { cur.cause = n.cause; cur.causeSrc = "ai"; cur.causeAi = n.cause; }      /* P0-3：自动推断写入检验记录；causeAi 留底供算误判率 */
+        var causeLabel = "";
+        for (var ci = 0; ci < COACH_CAUSES.length; ci++) if (COACH_CAUSES[ci].id === (n.cause || "")) causeLabel = COACH_CAUSES[ci].label;
+        traceStep(trId, "错因推断", n.cause ? ("AI 初判「" + causeLabel + "」，学生可一键纠偏") : "未识别出五类错因（等学生自选）");
+        traceStep(trId, "生成补讲", "出诊断 + 一句补讲" + (n.variant ? " + 1 道同考点变式题" : "（无变式）"));
+        try {
+          if (typeof CoachRAG !== "undefined" && CoachRAG && CoachRAG.counts && j.data && j.data.evidence) {
+            var cr = CoachRAG.counts(j.data.evidence);
+            var b3 = [];
+            if (cr.atom) b3.push("考点 " + cr.atom);
+            if (cr.prereq) b3.push("先修 " + cr.prereq);
+            if (cr.similar) b3.push("同类题 " + cr.similar);
+            if (cr.course) b3.push("网课 " + cr.course);
+            if (b3.length) traceStep(trId, "检索依据", "补讲参考：" + b3.join(" · "));
+          }
+        } catch (e4) {}
       }
     }
+    traceSave();
     saveState();
     checkRerender(cur.source, cur.id);
   }, function(e){
@@ -3718,6 +3804,8 @@ function checkRemedy(key){
     cur.remedy = { at: Date.now(), busyAt: 0, itemIdx: idx, cause: cur.cause || "",
                    diagnosis: "", lesson: "", variant: null,
                    error: "网络错误：" + ((e && e.message) || e) };
+    traceStep(trId, "补讲失败", "网络错误：" + String((e && e.message) || "").slice(0, 50));
+    traceSave();
     saveState();
     checkRerender(cur.source, cur.id);
   });
@@ -3741,6 +3829,21 @@ function checkVariant(key, opt){
     saveState();
     checkRerender(t.source, t.id);
   }
+}
+/* 用户纠偏自动错因：只认五类；写回检验记录与补讲对象，并标记来源=user（AI 原文不再覆盖它） */
+function checkSetCause(key, cid){
+  var t = checkProgressOf(key);
+  if (!t) return;
+  if (!COACH_CAUSES.some(function(c){ return c.id === cid; })) return;
+  var trId = coachTraceStart({ kind: "cause", key: key, title: "错因纠偏", subject: t.subject || "", atom: t.atom || "" });
+  var lab = function(c){ for (var i = 0; i < COACH_CAUSES.length; i++) if (COACH_CAUSES[i].id === c) return COACH_CAUSES[i].label; return c || "未识别"; };
+  traceStep(trId, "用户纠偏", "AI 原判「" + lab(t.causeAi || t.cause) + "」→ 学生改为「" + lab(cid) + "」（留底用于算误判率）");
+  t.cause = cid;
+  t.causeSrc = "user";
+  if (t.remedy) t.remedy.cause = cid;
+  traceSave();
+  saveState();
+  checkRerender(t.source, t.id);
 }
 /* 检验区 HTML：未开始 → 入口按钮；出题中；error 重试；题目 + 选项 + 判分反馈；答错 → 补讲 + 变式 */
 function checkBlockHTML(source, id){
@@ -3798,7 +3901,16 @@ function checkBlockHTML(source, id){
       if (r.cause) {
         var cl = "";
         for (var ci = 0; ci < COACH_CAUSES.length; ci++) if (COACH_CAUSES[ci].id === r.cause) cl = COACH_CAUSES[ci].label;
-        if (cl) h += '<div class="chk-cause">这一类看起来是：' + escS(cl) + '</div>';
+        if (cl) {
+          h += '<div class="chk-cause">这一类看起来是：' + escS(cl) + (t.causeSrc === "user" ? '（你改的）' : '') + '</div>';
+          /* P0-3 纠偏：模型猜的错因可以一键改，改完同时留证据（AI 推断 vs 用户标注 → 之后算误判率） */
+          h += '<div class="chk-cause-pick"><span>不对？改成：</span>';
+          COACH_CAUSES.forEach(function(cc){
+            h += '<button type="button" class="chk-cause-opt' + (cc.id === r.cause ? " on" : "") + '" data-chk-cause="' + escS(key) +
+              '" data-chk-cid="' + escS(cc.id) + '">' + escS(cc.label) + '</button>';
+          });
+          h += '</div>';
+        }
       }
       var v = r.variant;
       h += '<div class="chk-q"><em>变式再测</em>' + solMath(v.q) + '</div>';
@@ -3834,12 +3946,25 @@ function checkBlockHTML(source, id){
     } else {
       h += '<div class="chk-acts"><button type="button" class="btn btn-outline btn-sm" data-chk-retry="' + escS(key) + '">再测一组</button></div>';
     }
+    /* 依据（RAG）：补讲用到的考点/先修/同类题/网课，可展开核对 */
+    var chkEv = null;
+    try {
+      if (typeof CoachRAG !== "undefined" && CoachRAG && CoachRAG.buildFor) {
+        chkEv = CoachRAG.buildFor("remedy", {
+          subject: t.subject || "", kp: t.kp || "", atom: t.atom || "",
+          question: (t.remedy && t.remedy.variant && t.remedy.variant.q) || (t.items && t.items[0] && t.items[0].q) || ""
+        });
+      }
+    } catch (e) { chkEv = null; }
+    if (chkEv) h += evHTML(chkEv);
     /* 答错补讲之后：把「对应知识点的网课」放在最后一行，讲不清时可直接跳去看（优先 B 站） */
     h += (typeof teachRefHTML === "function" ? teachRefHTML(t.atom || "", t.kp || "", t.subject || "", "补讲还不够清楚？看网课对应一段") : "");
   }
   if (t.status === "passed") {
     h += '<div class="chk-pass">✓ 检验通过，这个点算理解了</div>';
   }
+  var trC = (typeof traceLatestBy === "function") ? traceLatestBy("key", key) : null;
+  if (trC) h += traceHTML(trC);
   h += '</div>';
   return h;
 }
@@ -4549,6 +4674,104 @@ var coachByQid = {};   /* 教练层派生视图，从 answerLog 重算；不得�
 var hintProgress = {};
 var coachCauseOpen = {};   /* 错因五类面板是否展开（不持久化，纯界面状态） */
 var ANSWER_LOG_MAX = 5000;
+/* ===== 教练决策轨迹（Agent 可解释）：把一次提示/检验/补讲/判分的关键决定留下来 =====
+   只存「决定 + 读数」给人看（不存 prompt / 不存 AI 原文全文）；最多保留 200 条，随快照落盘。 */
+var COACH_TRACE_MAX = 200;
+var coachTrace = [];
+var _traceSeq = 0;
+function coachTraceStart(meta) {
+  meta = meta || {};
+  _traceSeq++;
+  var tr = {
+    id: "tr" + Date.now().toString(36) + _traceSeq,
+    at: Date.now(),
+    kind: String(meta.kind || ""),
+    key: String(meta.key || ""),
+    title: String(meta.title || "教练决策"),
+    subject: String(meta.subject || "").slice(0, 20),
+    paper: String(meta.paper || "").slice(0, 40),
+    num: (meta.num === undefined || meta.num === null) ? null : meta.num,
+    atom: String(meta.atom || "").slice(0, 60),
+    steps: []
+  };
+  coachTrace.push(tr);
+  if (coachTrace.length > COACH_TRACE_MAX) coachTrace = coachTrace.slice(-COACH_TRACE_MAX);
+  return tr.id;
+}
+function traceStep(id, label, detail) {
+  if (!id) return "";
+  var tr = null;
+  for (var i = coachTrace.length - 1; i >= 0; i--) { if (coachTrace[i] && coachTrace[i].id === id) { tr = coachTrace[i]; break; } }
+  if (!tr) return id;
+  tr.steps.push({ label: String(label || "").slice(0, 30), detail: String(detail || "").slice(0, 220) });
+  if (tr.steps.length > 12) tr.steps = tr.steps.slice(0, 12);
+  return id;
+}
+function traceFind(id) {
+  if (!id) return null;
+  for (var i = coachTrace.length - 1; i >= 0; i--) if (coachTrace[i] && coachTrace[i].id === id) return coachTrace[i];
+  return null;
+}
+function traceLatestBy(field, value) {
+  if (!field) return coachTrace.length ? coachTrace[coachTrace.length - 1] : null;
+  for (var i = coachTrace.length - 1; i >= 0; i--) {
+    if (coachTrace[i] && coachTrace[i][field] === value) return coachTrace[i];
+  }
+  return null;
+}
+function traceLatestForQuestion(paper, num) {
+  for (var i = coachTrace.length - 1; i >= 0; i--) {
+    var tr = coachTrace[i];
+    if (tr && tr.paper === paper && String(tr.num) === String(num)) return tr;
+  }
+  return null;
+}
+function traceSave() { try { if (typeof saveState === "function") saveState(); } catch (e) {} }
+function traceHTML(traceOrId) {
+  var tr = (typeof traceOrId === "string") ? traceFind(traceOrId) : traceOrId;
+  if (!tr || !tr.steps || !tr.steps.length) return "";
+  var h = '<details class="coach-trace"><summary><b>教练为什么这样选？</b><span>' + escS(tr.title || "决策轨迹") + '</span><i>▾</i></summary><div class="ct-steps">';
+  tr.steps.forEach(function (st) {
+    h += '<div class="ct-step"><em>' + escS(st.label) + '</em><span>' + escS(st.detail) + '</span></div>';
+  });
+  h += '</div></details>';
+  return h;
+}
+function traceSanitize(list) {
+  if (!Array.isArray(list)) return [];
+  var out = [];
+  list.slice(-COACH_TRACE_MAX).forEach(function (tr) {
+    if (!tr || typeof tr !== "object") return;
+    var steps = [];
+    (Array.isArray(tr.steps) ? tr.steps : []).slice(0, 12).forEach(function (st) {
+      if (!st || typeof st !== "object") return;
+      var label = String(st.label || "").slice(0, 30), detail = String(st.detail || "").slice(0, 220);
+      if (label || detail) steps.push({ label: label, detail: detail });
+    });
+    if (!steps.length) return;
+    out.push({
+      id: String(tr.id || ("tr" + Math.random().toString(36).slice(2, 8))).slice(0, 40),
+      at: Number(tr.at) || 0, kind: String(tr.kind || "").slice(0, 16),
+      key: String(tr.key || "").slice(0, 60), title: String(tr.title || "教练决策").slice(0, 30),
+      subject: String(tr.subject || "").slice(0, 20), paper: String(tr.paper || "").slice(0, 40),
+      num: (tr.num === null || tr.num === undefined) ? null : tr.num,
+      atom: String(tr.atom || "").slice(0, 60), steps: steps
+    });
+  });
+  return out.slice(-COACH_TRACE_MAX);
+}
+/* RAG 证据包落盘白名单（跟着解答题 / 追问消息保存，刷新后依据还在） */
+function evidenceClean(ev) {
+  if (!ev || typeof ev !== "object" || !Array.isArray(ev.items)) return null;
+  var items = [];
+  ev.items.slice(0, 8).forEach(function (it) {
+    if (!it || typeof it !== "object") return;
+    var label = String(it.label || "").slice(0, 40), text = String(it.text || "").slice(0, 260);
+    if (label && text) items.push({ type: String(it.type || "").slice(0, 12), label: label, text: text, ref: String(it.ref || "").slice(0, 80) });
+  });
+  if (!items.length) return null;
+  return { atom: String(ev.atom || "").slice(0, 60), subject: String(ev.subject || "").slice(0, 20), items: items, text: String(ev.text || "").slice(0, 1500) };
+}
 var REASONS = [
   { id: "concept", label: "概念不清" }, { id: "calc", label: "计算失误" },
   { id: "read", label: "审题错" }, { id: "time", label: "时间不够" }
@@ -5732,6 +5955,10 @@ function coachAskHint(num){
   var box = document.getElementById("chb-" + num);
   if (!box) return;
 
+  var trId = coachTraceStart({ kind: "hint", subject: (typeof paperSubject === "function" ? paperSubject(currentPaper) : ""),
+    paper: currentPaper, num: num, atom: atom || "", title: "提示决策" });
+  traceStep(trId, "看状态", "已求助 " + prog.attempts + " 次 · 当前卡点：" + ({ concept: "概念没搞懂", approach: "不知道从哪下手", step1: "卡在某一步", unknown: "就是不会" }[prog.stuckAt] || "未说"));
+
   var dec = decideHint({ hintLevel: prog.level, attempts: prog.attempts, stuckAt: prog.stuckAt,
                           history: coachAtomHistory(atom) });
 
@@ -5745,8 +5972,10 @@ function coachAskHint(num){
         '<button type="button" class="ch-opt" data-coach-stuck="' + num + '|approach">不知道从哪下手</button>' +
         '<button type="button" class="ch-opt" data-coach-stuck="' + num + '|step1">算了但卡在某一步</button>' +
         '<button type="button" class="ch-opt" data-coach-stuck="' + num + '|unknown">就是不会</button>' +
-      '</div>';
+      '</div>' +
+      (function(){ traceStep(trId, "定策略", "第一次求助先问卡点，不直接给提示/答案"); return traceHTML(trId); })();
     hintProgress[num] = prog;
+    traceSave();
     return;
   }
 
@@ -5756,19 +5985,25 @@ function coachAskHint(num){
     var msg = dec.action === "fallback"
       ? "这块可能是前置没打牢。先把「" + (atom ? atomLabel(atom) : "相关基础") + "」的定义和一道最简单的例子过一遍，再回来。"
       : "换个讲法：把题目里的数换成很小的数（比如 1、2），先手算一遍找规律，再代回原题。";
+    traceStep(trId, "定策略", (dec.action === "fallback" ? "连续求助 → 不再细化，改回看前置" : "连续求助 → 改换讲法（具体数字试算）") + (dec.say ? " · " + dec.say : ""));
     box.innerHTML = '<div class="ch-tip">' + escS(msg) + '</div>' +
       '<button type="button" class="ch-again" data-coach-ask="' + num + '">还是不行，再给点</button>' +
-      (typeof teachRefHTML === "function" ? teachRefHTML(atom, q.kp || "", (typeof paperSubject === "function" ? paperSubject(currentPaper) : "") || "", "这段还没讲清？看网课对应一段") : "");
+      (typeof teachRefHTML === "function" ? teachRefHTML(atom, q.kp || "", (typeof paperSubject === "function" ? paperSubject(currentPaper) : "") || "", "这段还没讲清？看网课对应一段") : "") +
+      traceHTML(trId);
+    traceSave();
     return;
   }
 
   /* 完整解答：二次确认 */
   if (dec.action === "reveal") {
     box.hidden = false;
+    traceStep(trId, "定策略", "连续求助不继续细化 → 改为二次确认看完整解答（看后记为看过" + (dec.say ? " · " + dec.say : "") + "）");
     box.innerHTML = '<div class="ch-tip">看完整解答后，这道题会记为「看过」，明天会再考你一次。确定要看吗？</div>' +
       '<button type="button" class="ch-opt" data-coach-reveal="' + num + '">确定，看解答</button>' +
       '<button type="button" class="ch-again" data-coach-ask="' + num + '">再想想</button>' +
-      (typeof teachRefHTML === "function" ? teachRefHTML(atom, q.kp || "", (typeof paperSubject === "function" ? paperSubject(currentPaper) : "") || "", "想先听老师讲这一段？") : "");
+      (typeof teachRefHTML === "function" ? teachRefHTML(atom, q.kp || "", (typeof paperSubject === "function" ? paperSubject(currentPaper) : "") || "", "想先听老师讲这一段？") : "") +
+      traceHTML(trId);
+    traceSave();
     return;
   }
 
@@ -5780,9 +6015,11 @@ function coachAskHint(num){
     var similar = pickSimilarQuestion(atom, q.type, num, q.id, q);
     if (!similar) {
       /* 极端情况：这个考点下没有别的题（如解答题独苗）→ 老实说，不硬编一条 */
+      traceStep(trId, "定策略", "进入 L4 变式 → 同考点下找不到更简单的同类题，如实说明不硬编");
       box.innerHTML = '<div class="ch-tip">这个考点下暂时找不到更简单的同类题。要不我们直接看本题的解析，或者先回去补「' +
         escS(atom ? atomLabel(atom) : "基础") + '」的定义？</div>' +
-        '<button type="button" class="ch-again" data-coach-ask="' + num + '">还是看本题解析</button>';
+        '<button type="button" class="ch-again" data-coach-ask="' + num + '">还是看本题解析</button>' + traceHTML(trId);
+      traceSave();
       return;
     }
     var sq = similar.q;
@@ -5792,6 +6029,7 @@ function coachAskHint(num){
         return '<div class="ch-sim-opt"><b>' + escS(k) + '.</b> ' + escS(String(sq.options[k])) + '</div>';
       }).join("");
     }
+    traceStep(trId, "定策略", "进入 L4 变式：同考点更简单题（粗粒度优先、难度不高于当前题）→ 选 " + similar.code + " 第 " + similar.num + " 题");
     box.innerHTML =
       '<div class="ch-lv">第 4 级 · 一道更简单的同类题</div>' +
       '<div class="ch-tip">考的还是「' + escS(atomLabel(atom)) + '」，先拿这道练手：</div>' +
@@ -5799,7 +6037,9 @@ function coachAskHint(num){
       optHtml +
       '<button type="button" class="ch-opt" data-coach-sim="' + similar.code + '|' + similar.num + '|' + num + '">看这道简单题的解析</button>' +
       '<button type="button" class="ch-again" data-coach-ask="' + num + '">回到本题，我自己再试</button>' +
-      (typeof teachRefHTML === "function" ? teachRefHTML(atom, q.kp || "", (typeof paperSubject === "function" ? paperSubject(currentPaper) : "") || "", "还没懂？看网课这一段") : "");
+      (typeof teachRefHTML === "function" ? teachRefHTML(atom, q.kp || "", (typeof paperSubject === "function" ? paperSubject(currentPaper) : "") || "", "还没懂？看网课这一段") : "") +
+      traceHTML(trId);
+    traceSave();
     return;
   }
 
@@ -5808,6 +6048,20 @@ function coachAskHint(num){
   prog.level = Math.max(prog.level, lv);
   hintProgress[num] = prog;
   var txt = hintContent(q, atom, lv);
+  traceStep(trId, "定级别", "第 " + lv + " 级提示" + (dec.say ? " · " + dec.say : ""));
+  traceStep(trId, "取内容", "命中内置 " + lv + " 级提示模板（不调模型、断网可用）");
+  try {
+    if (typeof CoachRAG !== "undefined" && CoachRAG && CoachRAG.build) {
+      var evNow = CoachRAG.build({ subject: (typeof paperSubject === "function" ? paperSubject(currentPaper) : ""), atom: atom || "", kp: q.kp || "", question: q.question || q.q || "" });
+      var ccNow = CoachRAG.counts(evNow);
+      var bits = [];
+      if (ccNow.atom) bits.push("考点 " + ccNow.atom);
+      if (ccNow.prereq) bits.push("先修 " + ccNow.prereq);
+      if (ccNow.similar) bits.push("同类题 " + ccNow.similar);
+      if (ccNow.course) bits.push("网课 " + ccNow.course);
+      if (bits.length) traceStep(trId, "检索依据", "已附带：" + bits.join(" · ") + "（卡片底部可展开核对）");
+    }
+  } catch (e) {}
   box.hidden = false;
   box.innerHTML = '<div class="ch-lv">第 ' + lv + ' 级提示' +
       (dec.say ? ' · ' + escS(dec.say) : '') + '</div>' +
@@ -5815,7 +6069,9 @@ function coachAskHint(num){
     '<div class="ch-q">够了吗？够就自己接着走。</div>' +
     (lv < 3 ? '<button type="button" class="ch-again" data-coach-ask="' + num + '">还不够，再给一点</button>' : '') +
     (lv >= 3 ? '<button type="button" class="ch-again" data-coach-ask="' + num + '">看完整解答</button>' : '') +
-    (typeof teachRefHTML === "function" ? teachRefHTML(atom, q.kp || "", (typeof paperSubject === "function" ? paperSubject(currentPaper) : "") || "", "这段还没讲清？看网课对应一段") : "");
+    (typeof teachRefHTML === "function" ? teachRefHTML(atom, q.kp || "", (typeof paperSubject === "function" ? paperSubject(currentPaper) : "") || "", "这段还没讲清？看网课对应一段") : "") +
+    traceHTML(trId);
+  traceSave();
 }
 
 /* 教练层掌握度：只读作答性质历史，算客观档位（known/shaky/unknown）。
@@ -6452,6 +6708,8 @@ document.addEventListener("click", function(ev){
   var phc = ev.target.closest("[data-ph-edit-cancel]");
   if (phc) { ev.preventDefault(); photoEditId = ""; renderPhotoView(); return; }
   /* 知识点检验：开始 / 重测 / 选项作答 */
+  var ckc = ev.target.closest("[data-chk-cause]");
+  if (ckc) { ev.preventDefault(); checkSetCause(ckc.getAttribute("data-chk-cause"), ckc.getAttribute("data-chk-cid")); return; }
   var cks = ev.target.closest("[data-chk-start]");
   if (cks) { ev.preventDefault(); checkStartByKey(cks.getAttribute("data-chk-start")); return; }
   var ckr = ev.target.closest("[data-chk-retry]");
@@ -7498,15 +7756,18 @@ function profileSentence(subject){
      错因各写各的人话（仍只用 COACH_CAUSES 里真实存在的标签与 fix），
      再把「怎么表达」的提问风格也接进来（以前这维只在模型里躺着，没出口）。 */
   var out = [];
+  var hasIssue = false;   /* 有没有真需要改的地方：全稳时不再硬套「你的问题不在懂不懂…」 */
   /* 1) 弱项：独立率最低且有判分的考点 */
   var weak = (m.weakAtoms || []).filter(function(x){ return x.indepRate != null && x.total >= 2; })[0];
   if (weak && weak.indepRate < 70) {
     out.push(atomLabel(weak.atom) + "独立做对只有 " + weak.indepRate + "%（共 " + weak.total + " 次）");
+    hasIssue = true;
   } else {
-    out.push("基础考点大体稳住了，没哪个点明显塌方");
+    out.push("基础考点目前没看到明显塌方");
   }
   /* 2) 主导错因：按五类各写一句人话，不再统一「占 X%，下一步：fix」 */
   if (m.topCause && m.topCause.count >= 2) {
+    hasIssue = true;
     var fix = "";
     for (var i = 0; i < COACH_CAUSES.length; i++) {
       if (COACH_CAUSES[i].id === m.topCause.id) fix = COACH_CAUSES[i].fix;
@@ -7530,10 +7791,13 @@ function profileSentence(subject){
     var th = ths[0];
     if (th.id === "direct") {
       out.push("你有 " + th.count + " 次直接要答案——先自己写一步再对照，会记得牢得多");
+      hasIssue = true;
     } else if (th.id === "why") {
       out.push("你提问里反复问「为什么」（" + th.count + " 次）——缺的往往不是结论，是中间那一步的依据");
+      hasIssue = true;
     } else if (th.id === "how") {
       out.push("你常先问「下一步怎么走」（" + th.count + " 次）——下一步试着把卡住那一小步自己写出来，再往下");
+      hasIssue = true;
     } else if (th.id === "verify") {
       out.push("你会想到验回去（" + th.count + " 次）——这个习惯很好，把它固定成每题最后一步");
     } else if (th.id === "stuck") {
@@ -7543,6 +7807,7 @@ function profileSentence(subject){
   /* 4) 求助习惯：跳过（直接要答案在提问风格里已经覆盖） */
   if (m.helpStyle && m.helpStyle.skipped >= 2) {
     out.push("你跳过 " + m.helpStyle.skipped + " 次——那几处值得回头看");
+    hasIssue = true;
   }
   /* 5) 时段 */
   var worst = (m.timePattern || []).filter(function(x){ return x.n >= 3 && x.indepRate != null; })
@@ -7550,8 +7815,10 @@ function profileSentence(subject){
   if (worst && worst.indepRate < 50) {
     var slotName = { deep: "深夜", morning: "早上", afternoon: "下午", evening: "晚上" }[worst.slot];
     out.push(slotName + "的独立率只有 " + worst.indepRate + "%——那个时段别硬啃新题，先复习熟的");
+    hasIssue = true;
   }
   if (!out.length) return null;
+  if (!hasIssue) return "目前看挺稳：" + out.join("；") + "。保持这个节奏，下一步可以挑更难的题试试。";
   return "你的问题不在「懂不懂」，而在" + out.join("；") + "。";
 }
 
@@ -7673,60 +7940,91 @@ function renderProfileView(){
   h += '<div class="pf-bars">' +
     '<div class="pf-bar"><i style="width:' + (p.done / p.total * 100).toFixed(1) + '%;background:var(--act)"></i><span>已做 ' + (p.done / p.total * 100).toFixed(0) + '%</span></div>' +
     '<div class="pf-bar"><i style="width:' + (p.mastered / p.total * 100).toFixed(1) + '%;background:var(--ok)"></i><span>连对两次 ' + (p.mastered / p.total * 100).toFixed(0) + '%</span></div>' +
-    '</div></div>';
+    '</div>';
+  /* 最近一次教练决策（只读入口，可展开核对；无记录则不显示） */
+  if (typeof coachTrace !== "undefined" && coachTrace.length) {
+    h += traceHTML(coachTrace[coachTrace.length - 1]);
+  }
+  h += '</div>';
+  /* 一屏三块（C5 12-20 简化）：画像 → 六维 → 总览；其余明细收进「更多数据」折叠，默认不占屏 */
+  var more = '';
   /* 学科 */
-  h += '<div class="wk-card"><div class="wk-head"><b>各科进度</b><span>做题 / 正确率 / 已攻克</span></div><div class="pf-rows">';
+  more += '<div class="wk-card"><div class="wk-head"><b>各科进度</b><span>做题 / 正确率 / 已攻克</span></div><div class="pf-rows">';
   Object.keys(p.bySub).forEach(function(sub){
     var s = p.bySub[sub];
     var acc = s.judged ? Math.round(s.right / s.judged * 100) : null;
-    h += '<div class="pf-row"><span class="pf-k">' + escS(sub) + '</span>' +
+    more += '<div class="pf-row"><span class="pf-k">' + escS(sub) + '</span>' +
       '<div class="pf-track"><i style="width:' + (s.done / s.total * 100).toFixed(1) + '%"></i></div>' +
       '<span class="pf-v">' + s.done + '/' + s.total + ' · ' + (acc === null ? "—" : acc + "%") + ' · 攻克 ' + s.mastered + '</span></div>';
   });
-  h += '</div></div>';
+  more += '</div></div>';
   /* 题型 */
-  h += '<div class="wk-card"><div class="wk-head"><b>题型掌握</b><span>按判分统计</span></div><div class="pf-rows">';
+  more += '<div class="wk-card"><div class="wk-head"><b>题型掌握</b><span>按判分统计</span></div><div class="pf-rows">';
   ["single", "multi", "judge"].forEach(function(t){
     var v = p.byType[t]; if (!v) return;
     var acc = v.judged ? Math.round(v.right / v.judged * 100) : 0;
     var color = acc >= 80 ? "var(--ok)" : (acc >= 60 ? "#BA7517" : "var(--bad)");
-    h += '<div class="pf-row"><span class="pf-k">' + TYPE_LABEL[t] + '</span>' +
+    more += '<div class="pf-row"><span class="pf-k">' + TYPE_LABEL[t] + '</span>' +
       '<div class="pf-track"><i style="width:' + acc + '%;background:' + color + '"></i></div>' +
       '<span class="pf-v">' + acc + '% · ' + v.judged + ' 题</span></div>';
   });
-  h += '</div></div>';
+  more += '</div></div>';
   /* 错因 */
   var rKeys = Object.keys(p.reasons).sort(function(a, b){ return p.reasons[b] - p.reasons[a]; });
   var rTotal = rKeys.reduce(function(n, k){ return n + p.reasons[k]; }, 0);
-  h += '<div class="wk-card"><div class="wk-head"><b>错因分布</b><span>' + rTotal + ' 道错题</span></div>';
-  if (!rTotal) h += '<div class="wk-weak-lab">还没有错题，或还没标注错因。</div>';
+  more += '<div class="wk-card"><div class="wk-head"><b>错因分布</b><span>' + rTotal + ' 道错题</span></div>';
+  if (!rTotal) more += '<div class="wk-weak-lab">还没有错题，或还没标注错因。</div>';
   else {
-    h += '<div class="pf-rows">' + rKeys.map(function(k){
+    more += '<div class="pf-rows">' + rKeys.map(function(k){
       var n = p.reasons[k], pct = Math.round(n / rTotal * 100);
       return '<div class="pf-row"><span class="pf-k">' + (REASON_LABEL[k] || k) + '</span>' +
         '<div class="pf-track"><i style="width:' + pct + '%;background:var(--bad)"></i></div>' +
         '<span class="pf-v">' + n + ' 道 · ' + pct + '%</span></div>';
     }).join("") + '</div>';
   }
-  h += '</div>';
+  more += '</div>';
   /* 薄弱考点 */
   if (p.weak.length) {
-    h += '<div class="wk-card"><div class="wk-head"><b>最该补的考点</b><span>正确率低于 60%</span></div><div class="pf-rows">';
+    more += '<div class="wk-card"><div class="wk-head"><b>最该补的考点</b><span>正确率低于 60%</span></div><div class="pf-rows">';
     p.weak.forEach(function(w){
-      h += '<div class="pf-row"><span class="pf-k pf-k-long">' + escS(w.name) + '</span>' +
+      more += '<div class="pf-row"><span class="pf-k pf-k-long">' + escS(w.name) + '</span>' +
         '<div class="pf-track"><i style="width:' + w.acc + '%;background:var(--bad)"></i></div>' +
         '<span class="pf-v">' + w.acc + '% · ' + w.judged + ' 题</span></div>';
     });
-    h += '</div></div>';
+    more += '</div></div>';
   }
   /* 近 14 天节奏 */
   var maxD = 1;
   p.days.forEach(function(d){ if (d.n > maxD) maxD = d.n; });
-  h += '<div class="wk-card"><div class="wk-head"><b>近 14 天节奏</b><span>累计打卡 ' + p.checkedIn + ' 天</span></div>' +
+  more += '<div class="wk-card"><div class="wk-head"><b>近 14 天节奏</b><span>累计打卡 ' + p.checkedIn + ' 天</span></div>' +
     '<div class="pf-days">' + p.days.map(function(d){
       var hh = d.n ? Math.max(4, Math.round(d.n / maxD * 46)) : 3;
       return '<div class="pf-day"><i style="height:' + hh + 'px"' + (d.n ? ' class="on"' : '') + '></i><span>' + d.label + '</span></div>';
     }).join("") + '</div></div>';
+  /* 知识追踪预测（只读层：BKT 掌握度 + 遗忘曲线；真实样本不足只写样本不足，不编） */
+  try {
+    if (typeof CoachKT !== "undefined" && CoachKT && CoachKT.fit && typeof answerLog !== "undefined") {
+      var ktFit = CoachKT.fit(answerLog);
+      var ktList = CoachKT.predictAll(ktFit, "", Date.now(), 4);
+      var ktCard = '<div class="wk-card"><div class="wk-head"><b>记忆预测</b><span>BKT 掌握度 + 遗忘曲线（只读预测，不改现有排期）</span></div>';
+      if (!ktList.length) {
+        ktCard += '<div class="wk-weak-lab">样本不足：先做几道题并留下记录，才给出预测；不编数字。</div>';
+      } else {
+        ktCard += '<div class="pf-rows">';
+        ktList.forEach(function (kp) {
+          var nm = (typeof atomLabel === "function") ? atomLabel(kp.atom) : kp.atom;
+          var dueTxt = kp.nextReviewAt ? (kp.nextReviewAt <= Date.now() ? "已到复习点" : ("下次约 " + Math.max(1, Math.ceil((kp.nextReviewAt - Date.now()) / 86400000)) + " 天后")) : "—";
+          ktCard += '<div class="pf-row"><span class="pf-k pf-k-long">' + escS(nm) + '</span>' +
+            '<div class="pf-track"><i style="width:' + Math.round(kp.pMastered * 100) + '%;background:var(--act)"></i></div>' +
+            '<span class="pf-v">掌握 ' + Math.round(kp.pMastered * 100) + '% · 能想起 ' + Math.round(kp.pRecall * 100) + '% · ' + dueTxt + '</span></div>';
+        });
+        ktCard += '</div><div class="wk-weak-lab">模型：按考点 BKT + 半衰期遗忘曲线；真实数据校准对比见评测报告。</div>';
+      }
+      ktCard += '</div>';
+      more = ktCard + more;
+    }
+  } catch (eKt) {}
+  h += '<details class="wk-more"><summary><b>更多数据</b><span>各科进度 · 题型掌握 · 错因分布 · 薄弱考点 · 近 14 天节奏 · 记忆预测</span><i class="wk-more-ar">▾</i></summary><div class="wk-more-body">' + more + '</div></details>';
   box.innerHTML = h;
 }
 function roundRect(g, x, y, w, h, r){
@@ -11584,6 +11882,22 @@ function setupFluidBackground() {
 /* ======== AI 请求进度 + 统一 POST 封装 ========
    后端流式读取时写阶段，前端每 550ms 取一次；返回契约与原来的 fetch().json() 完全一致。 */
 var aiProgTimer = 0, aiProgT0 = 0, aiProgOn = false;
+var aiCancelHook = null;
+
+/* 可停止：当前请求注册一个取消钩子（abort），进度条上的「停止」调用 aiCancelNow() */
+function aiSetCancel(fn){ aiCancelHook = (typeof fn === "function") ? fn : null; }
+function aiClearCancel(fn){ if (!fn || aiCancelHook === fn) aiCancelHook = null; }
+function aiCancelNow(){
+  var f = aiCancelHook; aiCancelHook = null;
+  if (typeof f === "function") { try { f(); } catch (e) {} }
+  aiProgressStop();
+}
+try {
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    if (t && t.id === "aiProgStop") { e.preventDefault(); try { aiCancelNow(); } catch (err) {} }
+  });
+} catch (e) {}
 
 function aiProgressRender(d) {
   var box = document.getElementById("aiProg");
@@ -11627,12 +11941,26 @@ function aiProgressStop() {
 function aiPost(url, body) {
   var api = String(url || "").replace("/api/ai/", "");
   aiProgressStart();
+  /* RAG：对需要依据的 AI 端点自动检索考点/先修/同类题/提示/讲解/网课，随请求带给后端或直连模型 */
+  var ragEv = null;
+  try {
+    if (typeof CoachRAG !== "undefined" && CoachRAG && body && /^(ask|check|remedy|solution|similar)$/.test(api)) {
+      ragEv = CoachRAG.buildFor(api, body);
+      var ragPayload = CoachRAG.payload(ragEv);
+      if (ragPayload) {
+        body = Object.assign({}, body, { evidence: ragPayload });
+      } else {
+        ragEv = null;
+      }
+    }
+  } catch (e) { ragEv = null; }
 
   /* 手机端（APK / 手机浏览器）没有本机后端，直接连模型服务；
      返回结构与后端保持一致（{ok, data} / {ok, error}），调用方无需区分 */
   if (!DESKTOP.active) {
     return aiDirect(api, body).then(function(d){
       aiProgressStop();
+      if (ragEv && d && typeof d === "object") d.evidence = ragEv;
       return { ok: true, data: d };
     }, function(e){
       aiProgressStop();
@@ -11641,20 +11969,31 @@ function aiPost(url, body) {
   }
 
   var p;
+  var dctrl = (typeof AbortController === "function") ? new AbortController() : null;
+  var dStopped = false;
+  var dCancel = function(){ dStopped = true; try { if (dctrl) dctrl.abort(); } catch (e) {} };
+  aiSetCancel(dCancel);
   try {
     p = fetch(url, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
+      body: JSON.stringify(body),
+      signal: dctrl ? dctrl.signal : undefined
     });
   } catch (e) {
+    aiClearCancel(dCancel);
     aiProgressStop();          /* 同步异常也要收掉进度卡 */
     return Promise.reject(e);
   }
   return p.then(function(r){ return r.json(); }).then(function(j){
+    aiClearCancel(dCancel);
     aiProgressStop();
+    if (dStopped) return { ok: false, error: "已停止本次请求" };
+    if (ragEv && j && j.ok && j.data && typeof j.data === "object") j.data.evidence = ragEv;
     return j;
   }, function(e){
+    aiClearCancel(dCancel);
     aiProgressStop();
+    if (dStopped) return { ok: false, error: "已停止本次请求" };
     throw e;
   });
 }
@@ -12104,8 +12443,22 @@ function revealAnswer(qNum, selected, q, flash, paintOnly) {
     if (hp && (hp.level > 0 || hp.revealed)) {
       coach = { h: Math.min(Number(hp.level) || 0, 4), r: !!hp.revealed, c: "", x: false };
     }
+    var trGrade = coachTraceStart({ kind: "grade", subject: (typeof paperSubject === "function" ? paperSubject(currentPaper) : ""),
+      paper: currentPaper, num: qNum, atom: (typeof atomOf === "function" ? atomOf(currentPaper, qNum) : "") || "", title: "判分与掌握度" });
+    traceStep(trGrade, "读提示进度", coach ? ("用过提示：第 " + coach.h + " 级" + (coach.r ? " · 看过完整解答" : "") + " → 本次不算独立") : "未用提示 → 本次算独立作答");
+    traceStep(trGrade, "判分", isCorrect ? "答对" : ("答错（正确 " + answer + "，你选 " + selStr + "）"));
+    traceStep(trGrade, "记三态", coach ? (coach.r ? "revealed（看答案后做对，打回 unknown）" : "hinted（提示后做对，最多 shaky）") : "independent（独立做对；跨天两次才 known）");
     appendAnswerLog(currentPaper, qNum, isCorrect, q && q.id, coach);
     recordReviewResult(currentPaper, qNum, isCorrect);
+    var rvKey = (typeof qKey === "function") ? qKey(currentPaper, qNum) : ((q && q.id) || (currentPaper + "-" + qNum));
+    var rv = reviewSchedule[rvKey];
+    if (rv && rv.dueAt) {
+      var dLeft = Math.max(0, Math.round((rv.dueAt - Date.now()) / 86400000));
+      traceStep(trGrade, "排复习", dLeft <= 0 ? "已到期/今天再巩固" : ("下次复习约 " + dLeft + " 天后"));
+    } else {
+      traceStep(trGrade, "排复习", "按遗忘曲线更新复习排期");
+    }
+    traceSave();
   }
   /* 判分后清掉本题提示进度：下次进入是新的独立会话 */
   delete hintProgress[qNum];
@@ -12337,7 +12690,8 @@ function snapshot() {
       return { id: s.id, question: s.question, stem: s.stem || "", parts: s.parts || null,
         traps: s.traps || null, subject: s.subject || "", atom: s.atom || "", diff: s.diff || 0,
         source: s.source || "", basic: s.basic, detailed: s.detailed,
-        similar: s.similar, mastery: s.mastery, praise: s.praise, from: s.from, confidence: s.confidence || "" };
+        similar: s.similar, mastery: s.mastery, praise: s.praise, from: s.from, confidence: s.confidence || "",
+        evidence: evidenceClean(s.evidence) };
     }),
     solMastery: solMastery, solThreads: solThreads, sessionCtx: sessionCtx,
     masteredAt: masteredAt, solReview: solReview,
@@ -12345,6 +12699,7 @@ function snapshot() {
     reviewSchedule: reviewSchedule, favorites: favorites,
     wrongReasons: wrongReasons, coachCause: coachCause, toneBySubject: toneBySubject,
     teachingProgress: teachingProgress,
+    coachTrace: coachTrace.slice(-COACH_TRACE_MAX),
     notes: notes, dailyAcc: dailyAcc, qReports: qReports,
     qidIndex: buildQidIndex().byKey,
     photoBank: photoBank.slice(0, 200).map(function(p){
@@ -12542,7 +12897,8 @@ function applyState(d) {
         basic: Array.isArray(x.basic) ? x.basic : [], detailed: Array.isArray(x.detailed) ? x.detailed : [],
         similar: Array.isArray(x.similar) ? x.similar : [], mastery: x.mastery || null,
         praise: x.praise || "", from: x.from || "",
-        confidence: (x.confidence === "low" || x.confidence === "high" || x.confidence === "medium") ? x.confidence : ""
+        confidence: (x.confidence === "low" || x.confidence === "high" || x.confidence === "medium") ? x.confidence : "",
+        evidence: evidenceClean(x.evidence)
       };
     });
   }
@@ -12585,7 +12941,8 @@ function applyState(d) {
             return s && s.url && typeof s.url === "string";
           }).slice(0, 4).map(function(s){
             return { title: String(s.title || "").slice(0, 100), url: String(s.url).slice(0, 500) };
-          }) : []
+          }) : [],
+          evidence: evidenceClean(m.evidence)
         };
       });
     });
@@ -12669,11 +13026,15 @@ function applyState(d) {
         status: (st === "passed" || st === "failed" || st === "error") ? st : "testing",
         tries: Math.max(1, Number(t.tries) || 1), items: items,
         cause: (t.cause && COACH_CAUSES.some(function(c){ return c.id === t.cause; })) ? t.cause : "",
+        causeSrc: (t.causeSrc === "user" || t.causeSrc === "ai") ? t.causeSrc : "",
+        causeAi: (t.causeAi && COACH_CAUSES.some(function(c){ return c.id === t.causeAi; })) ? t.causeAi : "",
         remedy: checkRemedyRestore(t.remedy),
         passedAt: Number(t.passedAt) || 0, error: String(t.error || "").slice(0, 200)
       };
     });
   }
+  /* 教练决策轨迹：白名单清洗；旧存档没有该字段时保持空数组 */
+  coachTrace = traceSanitize(d.coachTrace);
   if (d.coachCause && typeof d.coachCause === "object") {
     coachCause = {};
     Object.keys(d.coachCause).forEach(function(k){
@@ -13069,6 +13430,10 @@ function renderErrorBook() {
       html += '<button class="ec-toggle" type="button" data-exp-key="' + _pk + '">' +
         (_open ? '收起选项与解析' : '展开选项与解析') +
         '<i class="ec-toggle-i">' + (_open ? '\u25B4' : '\u25BE') + '</i></button>';
+      if (typeof traceLatestForQuestion === "function") {
+        var trW = traceLatestForQuestion(item.paper, item.q.num);
+        if (trW) html += traceHTML(trW);
+      }
       html += '<div class="ec-more' + (_open ? ' open' : '') + '">';
       html += '<div class="ec-options">';
       var cardAns = getAnswer(item.paper, item.q) || "";
@@ -14348,6 +14713,7 @@ try { setupFluidBackground(); } catch (e) {}
   <span class="ap-dot"></span>
   <span class="ap-tx" id="aiProgTx">正在连接模型服务…</span>
   <span class="ap-t" id="aiProgT">0s</span>
+  <button type="button" class="ap-stop" id="aiProgStop" aria-label="停止本次生成" title="停止本次生成">停止</button>
 </div>
 </body>
 </html>

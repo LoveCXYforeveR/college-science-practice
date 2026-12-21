@@ -151,6 +151,23 @@ setTimeout(async () => {
       ok(/同一个坑/.test(cardHtml), "洞察句内容进了画像卡");
     }
 
+    console.log("\n=== 4b. 画像简化：一屏三块（画像/六维/总览）+ 其余明细折叠 ===");
+    {
+      const src = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+      const a = src.indexOf("function renderProfileView"), b = src.indexOf("function roundRect", a);
+      const fn = src.slice(a, b);
+      ok(/<details class="wk-more"/.test(fn), "画像 HTML 有「更多数据」折叠区");
+      const iR = fn.indexOf("学习画像"), iO = fn.indexOf("<b>总览</b>"), iM = fn.indexOf('<details class="wk-more"');
+      ok(iR >= 0 && iO > iR && iM > iO, "顺序：学习画像 → 总览 → 折叠（一屏三块：画像 / 六维 / 总览）");
+      ["各科进度", "题型掌握", "错因分布", "最该补的考点", "近 14 天节奏"].forEach(function(k){
+        const re = new RegExp("more \\+= '<div class=\"wk-card\"><div class=\"wk-head\"><b>" + k + "</b>");
+        ok(re.test(fn), "「" + k + "」累加进 more（折叠区）");
+      });
+      ok(/<details class="wk-more">[\s\S]*\+ more \+[\s\S]*<\/details>/.test(fn), "折叠区输出时把 more 拼进 details");
+      const css = fs.readFileSync(path.join(ROOT, "app.css"), "utf8");
+      ok(/\.wk-more\[open\]/.test(css) && /\.wk-more>summary\{/.test(css), "折叠样式（含展开箭头）在 app.css");
+    }
+
     console.log("\n=== 5. 持久化：confidence（P1-2） ===");
     {
       const snap = JSON.parse(w.eval("JSON.stringify(snapshot())"));

@@ -1,0 +1,2056 @@
+{
+ "at": "2026-12-21 22:49",
+ "model": "deepseek-v4-pro",
+ "hasKey": true,
+ "n": 40,
+ "ok": 40,
+ "samples": [
+  {
+   "id": "q001",
+   "api": "check",
+   "subject": "高等数学",
+   "kp": "等价无穷小替换",
+   "input": "求 lim(x→0) sin3x/sin5x",
+   "ok": true,
+   "ms": 4144,
+   "data": {
+    "items": [
+     {
+      "kind": "concept",
+      "q": "当 $x \\to 0$ 时，$\\sin 3x$ 与 $3x$ 是等价无穷小。因此在极限 $\\lim_{x \\to 0} \\frac{\\sin 3x - 3x}{x^3}$ 中，可以直接把 $\\sin 3x$ 替换为 $3x$，得到极限为 $0$。这个做法是否正确？",
+      "options": {
+       "A": "正确",
+       "B": "错误"
+      },
+      "answer": "B",
+      "why": "等价无穷小替换只适用于乘除关系，不能用于加减关系。这里 $\\sin 3x - 3x$ 是减法，直接替换会丢失高阶无穷小信息，极限不一定为 $0$。"
+     },
+     {
+      "kind": "calc",
+      "q": "求极限 $\\lim_{x \\to 0} \\frac{\\sin 4x \\cdot \\tan 2x}{x^2}$。",
+      "options": {
+       "A": "$2$",
+       "B": "$4$",
+       "C": "$8$",
+       "D": "$16$"
+      },
+      "answer": "C",
+      "why": "当 $x \\to 0$ 时，$\\sin 4x \\sim 4x$，$\\tan 2x \\sim 2x$，且均为乘除关系，可直接替换，得 $\\frac{4x \\cdot 2x}{x^2}=8$。"
+     }
+    ],
+    "teachRef": {
+     "atom": "equiv_inf",
+     "subject": "高等数学",
+     "name": "等价无穷小替换",
+     "tags": [
+      "等价无穷小替换",
+      "等价无穷小",
+      "等价无穷小代换",
+      "无穷小的比较"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV1CAxaeHEeH",
+       "p": 12,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1CAxaeHEeH?p=12",
+       "stamp": "P12 · 11 无穷小的比较 等价无穷小替换",
+       "title": "《高等数学》全程教学视频 2.0版【宋浩老师】",
+       "author": "宋浩老师官方",
+       "part": "11 无穷小的比较 等价无穷小替换",
+       "note": "对应「11 无穷小的比较 等价无穷小替换」整节",
+       "dur": 3007,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q002",
+   "api": "remedy",
+   "subject": "高等数学",
+   "kp": "等价无穷小替换",
+   "input": "求 lim(x→0) sin3x/sin5x",
+   "ok": true,
+   "ms": 3221,
+   "data": {
+    "cause": "concept",
+    "diagnosis": "你把 sin3x 和 sin5x 的等价无穷小替换方向弄反了，导致分子分母的系数颠倒，得到 5/3。",
+    "lesson": "当 x→0 时，sin(kx)∼kx，系数 k 保留在对应位置。替换后分子是 3x，分母是 5x，再约去 x。",
+    "variant": {
+     "q": "求 $\\lim_{x\\to 0} \\frac{\\sin 4x}{\\sin 7x}$。",
+     "options": {
+      "A": "$\\frac{4}{7}$",
+      "B": "$\\frac{7}{4}$",
+      "C": "$1$",
+      "D": "$0$"
+     },
+     "answer": "A",
+     "why": "当 $x\\to 0$ 时，$\\sin 4x \\sim 4x$，$\\sin 7x \\sim 7x$，所以原式 $\\sim \\frac{4x}{7x}=\\frac{4}{7}$。"
+    },
+    "teachRef": {
+     "atom": "equiv_inf",
+     "subject": "高等数学",
+     "name": "等价无穷小替换",
+     "tags": [
+      "等价无穷小替换",
+      "等价无穷小",
+      "等价无穷小代换",
+      "无穷小的比较"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV1CAxaeHEeH",
+       "p": 12,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1CAxaeHEeH?p=12",
+       "stamp": "P12 · 11 无穷小的比较 等价无穷小替换",
+       "title": "《高等数学》全程教学视频 2.0版【宋浩老师】",
+       "author": "宋浩老师官方",
+       "part": "11 无穷小的比较 等价无穷小替换",
+       "note": "对应「11 无穷小的比较 等价无穷小替换」整节",
+       "dur": 3007,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q003",
+   "api": "similar",
+   "subject": "高等数学",
+   "kp": "等价无穷小替换",
+   "input": "求 lim(x→0) sin3x/sin5x",
+   "ok": true,
+   "ms": 2375,
+   "data": {
+    "question": "求极限 lim(x→0) tan2x / sin7x 的值。",
+    "options": {
+     "A": "2/7",
+     "B": "7/2",
+     "C": "1",
+     "D": "0"
+    },
+    "answer": "A",
+    "explanation": "当 x 趋于 0 时，tan2x 等价于 2x，sin7x 等价于 7x，所以极限等于 2x/(7x)=2/7。干扰项 B 是分子分母等价量写反，C 是误认为两者等价相同，D 是误认为分子趋于 0 更快。",
+    "kp": "等价无穷小替换"
+   },
+   "error": ""
+  },
+  {
+   "id": "q004",
+   "api": "ask",
+   "subject": "高等数学",
+   "kp": "等价无穷小替换",
+   "input": "求 lim(x→0) sin3x/sin5x",
+   "ok": true,
+   "ms": 2170,
+   "data": {
+    "answer": "因为当 $x \\to 0$ 时，$\\sin x$ 与 $x$ 是等价无穷小，即 $\\sin x \\sim x$，所以 $\\sin 3x \\sim 3x$、$\\sin 5x \\sim 5x$。原式是乘除结构，等价无穷小替换不会改变极限值，替换后得到 $\\frac{3x}{5x}$，可直接约分求出极限 $\\frac{3}{5}$。",
+    "sources": [],
+    "teachRef": {
+     "atom": "equiv_inf",
+     "subject": "高等数学",
+     "name": "等价无穷小替换",
+     "tags": [
+      "等价无穷小替换",
+      "等价无穷小",
+      "等价无穷小代换",
+      "无穷小的比较"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV1CAxaeHEeH",
+       "p": 12,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1CAxaeHEeH?p=12",
+       "stamp": "P12 · 11 无穷小的比较 等价无穷小替换",
+       "title": "《高等数学》全程教学视频 2.0版【宋浩老师】",
+       "author": "宋浩老师官方",
+       "part": "11 无穷小的比较 等价无穷小替换",
+       "note": "对应「11 无穷小的比较 等价无穷小替换」整节",
+       "dur": 3007,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q005",
+   "api": "check",
+   "subject": "高等数学",
+   "kp": "洛必达法则",
+   "input": "求 lim(x→0) (e^x - 1 - x)/x^2",
+   "ok": true,
+   "ms": 4554,
+   "data": {
+    "items": [
+     {
+      "kind": "concept",
+      "q": "关于洛必达法则，下列说法正确的是：",
+      "options": {
+       "A": "只要极限是 $\\frac{0}{0}$ 型，且分子分母都可导，就一定能用洛必达法则求出极限值",
+       "B": "洛必达法则只能用于 $\\frac{0}{0}$ 型或 $\\frac{\\infty}{\\infty}$ 型未定式，且求导后极限存在或为无穷大时才能使用"
+      },
+      "answer": "B",
+      "why": "洛必达法则要求求导后的极限存在或为无穷大，否则不能推出原极限；A 忽略了这一条件。"
+     },
+     {
+      "kind": "calc",
+      "q": "求极限 $\\lim_{x \\to 0} \\frac{\\sin 3x - 3x}{x^3}$。",
+      "options": {
+       "A": "$-\\frac{9}{2}$",
+       "B": "$\\frac{9}{2}$",
+       "C": "$-\\frac{3}{2}$",
+       "D": "$\\frac{3}{2}$"
+      },
+      "answer": "A",
+      "why": "连续三次使用洛必达法则：原式为 $\\frac{0}{0}$ 型，求导后得 $\\lim_{x \\to 0} \\frac{-27\\cos 3x}{6} = -\\frac{9}{2}$。"
+     }
+    ],
+    "teachRef": {
+     "atom": "lhopital",
+     "subject": "高等数学",
+     "name": "洛必达法则与未定式",
+     "tags": [
+      "洛必达法则与未定式",
+      "洛必达",
+      "洛必达法则",
+      "未定式"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV1CAxaeHEeH",
+       "p": 30,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1CAxaeHEeH?p=30",
+       "stamp": "P30 · 29 洛必达法则",
+       "title": "《高等数学》全程教学视频 2.0版【宋浩老师】",
+       "author": "宋浩老师官方",
+       "part": "29 洛必达法则",
+       "note": "对应「29 洛必达法则」整节",
+       "dur": 3460,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q006",
+   "api": "remedy",
+   "subject": "高等数学",
+   "kp": "洛必达法则",
+   "input": "求 lim(x→0) (e^x - 1 - x)/x^2",
+   "ok": true,
+   "ms": 4015,
+   "data": {
+    "cause": "execution",
+    "diagnosis": "你选了 B，说明你只对分子分母求了一次导，得到 $\\frac{e^x-1}{2x}$ 后直接代入 $x=0$，但此时仍是 $\\frac{0}{0}$ 型，不能直接代入。",
+    "lesson": "洛必达法则可以连续使用，只要每次使用前都确认仍是 $\\frac{0}{0}$ 或 $\\frac{\\infty}{\\infty}$ 型。本题第一次求导后仍是 $\\frac{0}{0}$，需要再求一次导。",
+    "variant": {
+     "q": "求 $\\lim_{x\\to 0} \\frac{\\sin x - x}{x^3}$。",
+     "options": {
+      "A": "$-\\frac{1}{6}$",
+      "B": "$\\frac{1}{6}$",
+      "C": "$0$",
+      "D": "$-\\frac{1}{2}$"
+     },
+     "answer": "A",
+     "why": "第一次求导得 $\\frac{\\cos x-1}{3x^2}$，仍是 $\\frac{0}{0}$；第二次求导得 $\\frac{-\\sin x}{6x}$，仍是 $\\frac{0}{0}$；第三次求导得 $\\frac{-\\cos x}{6}$，代入 $x=0$ 得 $-\\frac{1}{6}$。"
+    },
+    "teachRef": {
+     "atom": "lhopital",
+     "subject": "高等数学",
+     "name": "洛必达法则与未定式",
+     "tags": [
+      "洛必达法则与未定式",
+      "洛必达",
+      "洛必达法则",
+      "未定式"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV1CAxaeHEeH",
+       "p": 30,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1CAxaeHEeH?p=30",
+       "stamp": "P30 · 29 洛必达法则",
+       "title": "《高等数学》全程教学视频 2.0版【宋浩老师】",
+       "author": "宋浩老师官方",
+       "part": "29 洛必达法则",
+       "note": "对应「29 洛必达法则」整节",
+       "dur": 3460,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q007",
+   "api": "similar",
+   "subject": "高等数学",
+   "kp": "洛必达法则",
+   "input": "求 lim(x→0) (e^x - 1 - x)/x^2",
+   "ok": true,
+   "ms": 3005,
+   "data": {
+    "question": "求极限 lim(x→0) (sin x - x)/x^3 的值。",
+    "options": {
+     "A": "0",
+     "B": "-1/6",
+     "C": "1/6",
+     "D": "-1/2"
+    },
+    "answer": "B",
+    "explanation": "当 x 趋于 0 时，分子 sin x - x 和分母 x^3 都趋于 0，可用洛必达法则。连续三次求导后，分子三阶导数为 -cos x，在 x=0 处为 -1，分母三阶导数为 6，故极限为 -1/6。",
+    "kp": "洛必达法则"
+   },
+   "error": ""
+  },
+  {
+   "id": "q008",
+   "api": "ask",
+   "subject": "高等数学",
+   "kp": "洛必达法则",
+   "input": "求 lim(x→0) (e^x - 1 - x)/x^2",
+   "ok": true,
+   "ms": 3054,
+   "data": {
+    "answer": "这一步是因为原式 $\\lim_{x\\to 0}\\frac{e^x-1-x}{x^2}$ 直接代入 $x=0$ 得 $\\frac{0}{0}$，属于未定式，无法直接求值。洛必达法则专门处理 $\\frac{0}{0}$ 或 $\\frac{\\infty}{\\infty}$ 型极限，通过分子分母分别求导把问题转化为更简单的极限。这里分子 $e^x-1-x$ 和分母 $x^2$ 都可导，且求导后 $\\frac{e^x-1}{2x}$ 仍是 $\\frac{0}{0}$，可继续用洛必达法则，最终得到 $\\frac{1}{2}$。",
+    "sources": [],
+    "teachRef": {
+     "atom": "lhopital",
+     "subject": "高等数学",
+     "name": "洛必达法则与未定式",
+     "tags": [
+      "洛必达法则与未定式",
+      "洛必达",
+      "洛必达法则",
+      "未定式"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV1CAxaeHEeH",
+       "p": 30,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1CAxaeHEeH?p=30",
+       "stamp": "P30 · 29 洛必达法则",
+       "title": "《高等数学》全程教学视频 2.0版【宋浩老师】",
+       "author": "宋浩老师官方",
+       "part": "29 洛必达法则",
+       "note": "对应「29 洛必达法则」整节",
+       "dur": 3460,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q009",
+   "api": "check",
+   "subject": "高等数学",
+   "kp": "定积分的换元法",
+   "input": "求 ∫_0^1 x·sqrt(1-x^2) dx",
+   "ok": true,
+   "ms": 5384,
+   "data": {
+    "items": [
+     {
+      "kind": "concept",
+      "q": "在定积分换元法中，设 $\\int_{a}^{b} f(x)\\,dx$，令 $x = g(t)$，且 $g(\\alpha)=a$，$g(\\beta)=b$，则换元后的积分上下限应如何确定？",
+      "options": {
+       "A": "下限为 $\\alpha$，上限为 $\\beta$",
+       "B": "下限为 $\\beta$，上限为 $\\alpha$"
+      },
+      "answer": "A",
+      "why": "换元后积分变量变为 $t$，上下限必须对应 $t$ 的取值：当 $x=a$ 时 $t=\\alpha$，当 $x=b$ 时 $t=\\beta$，所以下限是 $\\alpha$、上限是 $\\beta$。"
+     },
+     {
+      "kind": "calc",
+      "q": "计算定积分 $\\int_{0}^{1} x \\sqrt{1 - x^2} \\, dx$。",
+      "options": {
+       "A": "$\\frac{1}{4}$",
+       "B": "$\\frac{1}{3}$",
+       "C": "$\\frac{1}{6}$",
+       "D": "$\\frac{1}{2}$"
+      },
+      "answer": "B",
+      "why": "令 $u = 1 - x^2$，则 $du = -2x\\,dx$，即 $x\\,dx = -\\frac{1}{2}du$；当 $x=0$ 时 $u=1$，当 $x=1$ 时 $u=0$，所以原式 $= -\\frac{1}{2}\\int_{1}^{0} \\sqrt{u}\\,du = \\frac{1}{2}\\int_{0}^{1} u^{1/2}\\,du = \\frac{1}{2} \\cdot \\frac{2}{3} = \\frac{1}{3}$。"
+     }
+    ],
+    "teachRef": {
+     "atom": "def_sub",
+     "subject": "高等数学",
+     "name": "定积分的换元与分部",
+     "tags": [
+      "定积分的换元与分部",
+      "定积分的换元",
+      "定积分换元法",
+      "定积分分部积分"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV1CAxaeHEeH",
+       "p": 49,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1CAxaeHEeH?p=49",
+       "stamp": "P49 · 48 定积分的换元法（上集）",
+       "title": "《高等数学》全程教学视频 2.0版【宋浩老师】",
+       "author": "宋浩老师官方",
+       "part": "48 定积分的换元法（上集）",
+       "note": "对应「48 定积分的换元法（上集）」整节",
+       "dur": 2580,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      },
+      {
+       "platform": "bilibili",
+       "bvid": "BV1CAxaeHEeH",
+       "p": 50,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1CAxaeHEeH?p=50",
+       "stamp": "P50 · 49 定积分的换元法（下集）",
+       "title": "《高等数学》全程教学视频 2.0版【宋浩老师】",
+       "author": "宋浩老师官方",
+       "part": "49 定积分的换元法（下集）",
+       "note": "对应「49 定积分的换元法（下集）」整节",
+       "dur": 2505,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      },
+      {
+       "platform": "bilibili",
+       "bvid": "BV1CAxaeHEeH",
+       "p": 51,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1CAxaeHEeH?p=51",
+       "stamp": "P51 · 50 定积分分部积分法",
+       "title": "《高等数学》全程教学视频 2.0版【宋浩老师】",
+       "author": "宋浩老师官方",
+       "part": "50 定积分分部积分法",
+       "note": "对应「50 定积分分部积分法」整节",
+       "dur": 1681,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q010",
+   "api": "remedy",
+   "subject": "高等数学",
+   "kp": "定积分的换元法",
+   "input": "求 ∫_0^1 x·sqrt(1-x^2) dx",
+   "ok": true,
+   "ms": 5031,
+   "data": {
+    "cause": "execution",
+    "diagnosis": "你换元后忘记调整积分限，把上限 1 代入新变量得到 0、下限 0 代入得到 1，但没有处理积分限颠倒产生的负号，导致结果符号出错。",
+    "lesson": "定积分换元时，积分限必须随新变量同步改变：若 $x=a$ 对应 $u=\\alpha$，$x=b$ 对应 $u=\\beta$，则 $\\int_a^b f(x)dx=\\int_\\alpha^\\beta g(u)du$。当 $\\beta<\\alpha$ 时，可利用 $\\int_\\alpha^\\beta=-\\int_\\beta^\\alpha$ 调换上下限并添负号。",
+    "variant": {
+     "q": "求 $\\int_0^2 x\\sqrt{4-x^2}\\,dx$。",
+     "options": {
+      "A": "$\\frac{8}{3}$",
+      "B": "$\\frac{4}{3}$",
+      "C": "$\\frac{16}{3}$",
+      "D": "$\\frac{2}{3}$"
+     },
+     "answer": "A",
+     "why": "令 $u=4-x^2$，则 $du=-2x\\,dx$，且 $x=0$ 时 $u=4$，$x=2$ 时 $u=0$。原式 $=-\\frac{1}{2}\\int_4^0 \\sqrt{u}\\,du=\\frac{1}{2}\\int_0^4 u^{1/2}\\,du=\\frac{1}{2}\\cdot\\frac{2}{3}u^{3/2}\\big|_0^4=\\frac{8}{3}$。"
+    },
+    "teachRef": {
+     "atom": "def_sub",
+     "subject": "高等数学",
+     "name": "定积分的换元与分部",
+     "tags": [
+      "定积分的换元与分部",
+      "定积分的换元",
+      "定积分换元法",
+      "定积分分部积分"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV1CAxaeHEeH",
+       "p": 49,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1CAxaeHEeH?p=49",
+       "stamp": "P49 · 48 定积分的换元法（上集）",
+       "title": "《高等数学》全程教学视频 2.0版【宋浩老师】",
+       "author": "宋浩老师官方",
+       "part": "48 定积分的换元法（上集）",
+       "note": "对应「48 定积分的换元法（上集）」整节",
+       "dur": 2580,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      },
+      {
+       "platform": "bilibili",
+       "bvid": "BV1CAxaeHEeH",
+       "p": 50,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1CAxaeHEeH?p=50",
+       "stamp": "P50 · 49 定积分的换元法（下集）",
+       "title": "《高等数学》全程教学视频 2.0版【宋浩老师】",
+       "author": "宋浩老师官方",
+       "part": "49 定积分的换元法（下集）",
+       "note": "对应「49 定积分的换元法（下集）」整节",
+       "dur": 2505,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      },
+      {
+       "platform": "bilibili",
+       "bvid": "BV1CAxaeHEeH",
+       "p": 51,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1CAxaeHEeH?p=51",
+       "stamp": "P51 · 50 定积分分部积分法",
+       "title": "《高等数学》全程教学视频 2.0版【宋浩老师】",
+       "author": "宋浩老师官方",
+       "part": "50 定积分分部积分法",
+       "note": "对应「50 定积分分部积分法」整节",
+       "dur": 1681,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q011",
+   "api": "similar",
+   "subject": "高等数学",
+   "kp": "定积分的换元法",
+   "input": "求 ∫_0^1 x·sqrt(1-x^2) dx",
+   "ok": true,
+   "ms": 2517,
+   "data": {
+    "question": "求定积分 ∫_0^2 x·sqrt(4-x^2) dx 的值。",
+    "options": {
+     "A": "2/3",
+     "B": "4/3",
+     "C": "8/3",
+     "D": "16/3"
+    },
+    "answer": "C",
+    "explanation": "令 u=4-x^2，则 du=-2x dx，x dx=-du/2。当 x=0 时 u=4，x=2 时 u=0，积分变为 -(1/2)∫_4^0 sqrt(u) du = (1/2)∫_0^4 u^(1/2) du = (1/2)*(2/3)*4^(3/2)=8/3。",
+    "kp": "定积分的换元法"
+   },
+   "error": ""
+  },
+  {
+   "id": "q012",
+   "api": "ask",
+   "subject": "高等数学",
+   "kp": "定积分的换元法",
+   "input": "求 ∫_0^1 x·sqrt(1-x^2) dx",
+   "ok": true,
+   "ms": 2433,
+   "data": {
+    "answer": "被积函数里 $x$ 与 $\\sqrt{1-x^2}$ 是导数关系：$(1-x^2)'=-2x$，所以令 $u=1-x^2$ 后 $x\\,dx$ 正好变成 $-\\frac{1}{2}du$，根号也化为 $\\sqrt{u}$。这是典型的“凑微分”换元，目的是把含根号的乘积转化为简单的幂函数积分。",
+    "sources": [],
+    "teachRef": {
+     "atom": "def_sub",
+     "subject": "高等数学",
+     "name": "定积分的换元与分部",
+     "tags": [
+      "定积分的换元与分部",
+      "定积分的换元",
+      "定积分换元法",
+      "定积分分部积分"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV1CAxaeHEeH",
+       "p": 49,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1CAxaeHEeH?p=49",
+       "stamp": "P49 · 48 定积分的换元法（上集）",
+       "title": "《高等数学》全程教学视频 2.0版【宋浩老师】",
+       "author": "宋浩老师官方",
+       "part": "48 定积分的换元法（上集）",
+       "note": "对应「48 定积分的换元法（上集）」整节",
+       "dur": 2580,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      },
+      {
+       "platform": "bilibili",
+       "bvid": "BV1CAxaeHEeH",
+       "p": 50,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1CAxaeHEeH?p=50",
+       "stamp": "P50 · 49 定积分的换元法（下集）",
+       "title": "《高等数学》全程教学视频 2.0版【宋浩老师】",
+       "author": "宋浩老师官方",
+       "part": "49 定积分的换元法（下集）",
+       "note": "对应「49 定积分的换元法（下集）」整节",
+       "dur": 2505,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      },
+      {
+       "platform": "bilibili",
+       "bvid": "BV1CAxaeHEeH",
+       "p": 51,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1CAxaeHEeH?p=51",
+       "stamp": "P51 · 50 定积分分部积分法",
+       "title": "《高等数学》全程教学视频 2.0版【宋浩老师】",
+       "author": "宋浩老师官方",
+       "part": "50 定积分分部积分法",
+       "note": "对应「50 定积分分部积分法」整节",
+       "dur": 1681,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q013",
+   "api": "check",
+   "subject": "高等数学",
+   "kp": "分部积分法",
+   "input": "求 ∫ x·e^x dx",
+   "ok": true,
+   "ms": 4504,
+   "data": {
+    "items": [
+     {
+      "kind": "concept",
+      "q": "用分部积分法计算 $\\int x \\cos x \\, dx$ 时，若取 $u = \\cos x$，$dv = x \\, dx$，则后续积分会比原积分更复杂。",
+      "options": {
+       "A": "正确",
+       "B": "错误"
+      },
+      "answer": "A",
+      "why": "这样取 $u$ 后，$du = -\\sin x \\, dx$，而 $v = \\frac{x^2}{2}$，新积分 $\\int v \\, du$ 会出现 $x^2 \\sin x$，比原积分更难积。"
+     },
+     {
+      "kind": "calc",
+      "q": "计算 $\\int_{0}^{\\frac{\\pi}{2}} x \\sin x \\, dx$。",
+      "options": {
+       "A": "$1$",
+       "B": "$\\frac{\\pi}{2}$",
+       "C": "$\\frac{\\pi}{2} - 1$",
+       "D": "$\\frac{\\pi}{2} + 1$"
+      },
+      "answer": "A",
+      "why": "取 $u = x$，$dv = \\sin x \\, dx$，得 $\\int x \\sin x \\, dx = -x \\cos x + \\sin x + C$。代入上下限：$\\left[-x \\cos x + \\sin x\\right]_{0}^{\\frac{\\pi}{2}} = 1$。"
+     }
+    ],
+    "teachRef": {
+     "atom": "int_part",
+     "subject": "高等数学",
+     "name": "分部积分法",
+     "tags": [
+      "分部积分法",
+      "分部积分"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV1CAxaeHEeH",
+       "p": 42,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1CAxaeHEeH?p=42",
+       "stamp": "P42 · 41 分部积分法",
+       "title": "《高等数学》全程教学视频 2.0版【宋浩老师】",
+       "author": "宋浩老师官方",
+       "part": "41 分部积分法",
+       "note": "对应「41 分部积分法」整节",
+       "dur": 2953,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q014",
+   "api": "remedy",
+   "subject": "高等数学",
+   "kp": "分部积分法",
+   "input": "求 ∫ x·e^x dx",
+   "ok": true,
+   "ms": 3909,
+   "data": {
+    "cause": "execution",
+    "diagnosis": "你选了 B，说明在分部积分后常数项符号弄反了：$\\int e^x dx = e^x$，所以结果是 $x e^x - e^x + C$，不是 $x e^x + e^x + C$。",
+    "lesson": "分部积分公式 $\\int u\\,dv = uv - \\int v\\,du$ 中，第二项是减去 $\\int v\\,du$。这里 $u=x,\\ dv=e^x dx$，所以 $v=e^x$，得到 $x e^x - \\int e^x dx = x e^x - e^x + C$。",
+    "variant": {
+     "q": "求 $\\int x \\cdot \\cos x \\, dx$。",
+     "options": {
+      "A": "$x\\sin x + \\cos x + C$",
+      "B": "$x\\sin x - \\cos x + C$",
+      "C": "$x\\cos x + \\sin x + C$",
+      "D": "$x\\cos x - \\sin x + C$"
+     },
+     "answer": "A",
+     "why": "取 $u=x,\\ dv=\\cos x\\,dx$，则 $du=dx,\\ v=\\sin x$。由分部积分得 $x\\sin x - \\int \\sin x\\,dx = x\\sin x + \\cos x + C$。"
+    },
+    "teachRef": {
+     "atom": "int_part",
+     "subject": "高等数学",
+     "name": "分部积分法",
+     "tags": [
+      "分部积分法",
+      "分部积分"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV1CAxaeHEeH",
+       "p": 42,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1CAxaeHEeH?p=42",
+       "stamp": "P42 · 41 分部积分法",
+       "title": "《高等数学》全程教学视频 2.0版【宋浩老师】",
+       "author": "宋浩老师官方",
+       "part": "41 分部积分法",
+       "note": "对应「41 分部积分法」整节",
+       "dur": 2953,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q015",
+   "api": "similar",
+   "subject": "高等数学",
+   "kp": "分部积分法",
+   "input": "求 ∫ x·e^x dx",
+   "ok": true,
+   "ms": 2951,
+   "data": {
+    "question": "求 ∫ x·sin(2x) dx",
+    "options": {
+     "A": "-(x/2)cos(2x) + (1/4)sin(2x) + C",
+     "B": "(x/2)cos(2x) - (1/4)sin(2x) + C",
+     "C": "-(x/2)cos(2x) - (1/4)sin(2x) + C",
+     "D": "(x/2)sin(2x) + (1/4)cos(2x) + C"
+    },
+    "answer": "A",
+    "explanation": "设 u = x，dv = sin(2x)dx，则 du = dx，v = -(1/2)cos(2x)。代入分部积分公式 ∫u dv = uv - ∫v du，得 -(x/2)cos(2x) + (1/2)∫cos(2x)dx = -(x/2)cos(2x) + (1/4)sin(2x) + C。",
+    "kp": "分部积分法"
+   },
+   "error": ""
+  },
+  {
+   "id": "q016",
+   "api": "ask",
+   "subject": "高等数学",
+   "kp": "分部积分法",
+   "input": "求 ∫ x·e^x dx",
+   "ok": true,
+   "ms": 2708,
+   "data": {
+    "answer": "因为被积函数是多项式 $x$ 与指数函数 $e^x$ 的乘积，这类函数用分部积分法通常能降低多项式的次数。取 $u=x$ 后，$du=dx$，而 $dv=e^x dx$ 积分得 $v=e^x$，代入公式后剩下的积分 $\\int e^x dx$ 比原积分简单。若反过来取 $u=e^x$，$v=\\frac{x^2}{2}$，新积分 $\\int \\frac{x^2}{2}e^x dx$ 反而更复杂，所以选择让多项式作 $u$。",
+    "sources": [],
+    "teachRef": {
+     "atom": "int_part",
+     "subject": "高等数学",
+     "name": "分部积分法",
+     "tags": [
+      "分部积分法",
+      "分部积分"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV1CAxaeHEeH",
+       "p": 42,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1CAxaeHEeH?p=42",
+       "stamp": "P42 · 41 分部积分法",
+       "title": "《高等数学》全程教学视频 2.0版【宋浩老师】",
+       "author": "宋浩老师官方",
+       "part": "41 分部积分法",
+       "note": "对应「41 分部积分法」整节",
+       "dur": 2953,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q017",
+   "api": "check",
+   "subject": "线性代数",
+   "kp": "行列式按行展开",
+   "input": "计算 3 阶行列式 |2 1 0; 1 3 1; 0 1 2|",
+   "ok": true,
+   "ms": 5134,
+   "data": {
+    "items": [
+     {
+      "kind": "concept",
+      "q": "设 $D$ 为 $n$ 阶行列式，$A_{ij}$ 是元素 $a_{ij}$ 的代数余子式。按第 $i$ 行展开时，$D = a_{i1}A_{i1} + a_{i2}A_{i2} + \\cdots + a_{in}A_{in}$。下列说法正确的是：",
+      "options": {
+       "A": "代数余子式 $A_{ij}$ 与元素 $a_{ij}$ 的取值无关",
+       "B": "代数余子式 $A_{ij}$ 与元素 $a_{ij}$ 的取值有关"
+      },
+      "answer": "A",
+      "why": "代数余子式 $A_{ij}$ 是划去第 $i$ 行和第 $j$ 列后剩余元素构成的行列式再乘以 $(-1)^{i+j}$，不包含 $a_{ij}$ 本身，因此与 $a_{ij}$ 的取值无关。"
+     },
+     {
+      "kind": "calc",
+      "q": "计算行列式 $D = \\begin{vmatrix} 1 & 2 & 3 \\\\ 0 & 4 & 5 \\\\ 1 & 0 & 6 \\end{vmatrix}$ 按第一行展开后的值。",
+      "options": {
+       "A": "$-2$",
+       "B": "$16$",
+       "C": "$22$",
+       "D": "$-16$"
+      },
+      "answer": "B",
+      "why": "按第一行展开：$D = 1 \\cdot (-1)^{1+1} \\begin{vmatrix} 4 & 5 \\\\ 0 & 6 \\end{vmatrix} + 2 \\cdot (-1)^{1+2} \\begin{vmatrix} 0 & 5 \\\\ 1 & 6 \\end{vmatrix} + 3 \\cdot (-1)^{1+3} \\begin{vmatrix} 0 & 4 \\\\ 1 & 0 \\end{vmatrix} = 24 - 2(-5) + 3(-4) = 24 + 10 - 12 = 22$，故值为 $22$。"
+     }
+    ],
+    "teachRef": {
+     "atom": "det_prop",
+     "subject": "线性代数",
+     "name": "行列式的性质与展开定理",
+     "tags": [
+      "行列式的性质与展开定理",
+      "行列式的性质",
+      "行列式按行展开",
+      "行列式展开定理"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV1d7wAzsE8V",
+       "p": 3,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1d7wAzsE8V?p=3",
+       "stamp": "P3 · 1.3 行列式的性质",
+       "title": "《线性代数》教学视频 3.0版｜宋浩老师",
+       "author": "宋浩老师官方",
+       "part": "1.3 行列式的性质",
+       "note": "对应「1.3 行列式的性质」整节",
+       "dur": 3842,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      },
+      {
+       "platform": "bilibili",
+       "bvid": "BV1d7wAzsE8V",
+       "p": 4,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1d7wAzsE8V?p=4",
+       "stamp": "P4 · 1.4 行列式按行（列）展开",
+       "title": "《线性代数》教学视频 3.0版｜宋浩老师",
+       "author": "宋浩老师官方",
+       "part": "1.4 行列式按行（列）展开",
+       "note": "对应「1.4 行列式按行（列）展开」整节",
+       "dur": 3970,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q018",
+   "api": "remedy",
+   "subject": "线性代数",
+   "kp": "行列式按行展开",
+   "input": "计算 3 阶行列式 |2 1 0; 1 3 1; 0 1 2|",
+   "ok": true,
+   "ms": 3841,
+   "data": {
+    "cause": "execution",
+    "diagnosis": "你按第一行展开时，$a_{12}=1$ 的代数余子式符号应为负，即 $-1 \\cdot (1 \\cdot 2 - 1 \\cdot 0)$，但你把这一项算成了正号，导致结果多加了 2。",
+    "lesson": "按行展开时，代数余子式要带符号 $(-1)^{i+j}$。第一行第 2 列符号为负，所以那一项要减掉 $a_{12}M_{12}$。",
+    "variant": {
+     "q": "计算 3 阶行列式 $\\begin{vmatrix} 3 & 1 & 0 \\\\ 1 & 4 & 1 \\\\ 0 & 1 & 3 \\end{vmatrix}$",
+     "options": {
+      "A": "30",
+      "B": "36",
+      "C": "24",
+      "D": "28"
+     },
+     "answer": "A",
+     "why": "按第一行展开：$3 \\cdot (4 \\cdot 3 - 1 \\cdot 1) - 1 \\cdot (1 \\cdot 3 - 1 \\cdot 0) = 3 \\cdot 11 - 3 = 30$。"
+    },
+    "teachRef": {
+     "atom": "det_prop",
+     "subject": "线性代数",
+     "name": "行列式的性质与展开定理",
+     "tags": [
+      "行列式的性质与展开定理",
+      "行列式的性质",
+      "行列式按行展开",
+      "行列式展开定理"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV1d7wAzsE8V",
+       "p": 3,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1d7wAzsE8V?p=3",
+       "stamp": "P3 · 1.3 行列式的性质",
+       "title": "《线性代数》教学视频 3.0版｜宋浩老师",
+       "author": "宋浩老师官方",
+       "part": "1.3 行列式的性质",
+       "note": "对应「1.3 行列式的性质」整节",
+       "dur": 3842,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      },
+      {
+       "platform": "bilibili",
+       "bvid": "BV1d7wAzsE8V",
+       "p": 4,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1d7wAzsE8V?p=4",
+       "stamp": "P4 · 1.4 行列式按行（列）展开",
+       "title": "《线性代数》教学视频 3.0版｜宋浩老师",
+       "author": "宋浩老师官方",
+       "part": "1.4 行列式按行（列）展开",
+       "note": "对应「1.4 行列式按行（列）展开」整节",
+       "dur": 3970,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q019",
+   "api": "similar",
+   "subject": "线性代数",
+   "kp": "行列式按行展开",
+   "input": "计算 3 阶行列式 |2 1 0; 1 3 1; 0 1 2|",
+   "ok": true,
+   "ms": 2551,
+   "data": {
+    "question": "计算 3 阶行列式 |3 1 0; 1 4 1; 0 1 3| 的值。",
+    "options": {
+     "A": "24",
+     "B": "26",
+     "C": "28",
+     "D": "30"
+    },
+    "answer": "C",
+    "explanation": "按第一行展开：3×|4 1; 1 3| - 1×|1 1; 0 3| = 3×(12-1) - 1×(3-0) = 33 - 3 = 30。常见错误是忘记第二项符号或算错二阶行列式。",
+    "kp": "行列式按行展开"
+   },
+   "error": ""
+  },
+  {
+   "id": "q020",
+   "api": "ask",
+   "subject": "线性代数",
+   "kp": "行列式按行展开",
+   "input": "计算 3 阶行列式 |2 1 0; 1 3 1; 0 1 2|",
+   "ok": true,
+   "ms": 3015,
+   "data": {
+    "answer": "这一步用按行展开是为了把 3 阶行列式降成 2 阶，因为第一行有一个元素是 0，展开后只剩两项，计算量最小。选择第一行展开的依据是：某行（或列）中 0 越多，展开后需要算的低阶行列式就越少。展开公式为 $D = a_{11}A_{11} + a_{12}A_{12} + a_{13}A_{13}$，其中 $a_{13}=0$，所以只需算两个 2 阶代数余子式。",
+    "sources": [],
+    "teachRef": {
+     "atom": "det_prop",
+     "subject": "线性代数",
+     "name": "行列式的性质与展开定理",
+     "tags": [
+      "行列式的性质与展开定理",
+      "行列式的性质",
+      "行列式按行展开",
+      "行列式展开定理"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV1d7wAzsE8V",
+       "p": 3,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1d7wAzsE8V?p=3",
+       "stamp": "P3 · 1.3 行列式的性质",
+       "title": "《线性代数》教学视频 3.0版｜宋浩老师",
+       "author": "宋浩老师官方",
+       "part": "1.3 行列式的性质",
+       "note": "对应「1.3 行列式的性质」整节",
+       "dur": 3842,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      },
+      {
+       "platform": "bilibili",
+       "bvid": "BV1d7wAzsE8V",
+       "p": 4,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1d7wAzsE8V?p=4",
+       "stamp": "P4 · 1.4 行列式按行（列）展开",
+       "title": "《线性代数》教学视频 3.0版｜宋浩老师",
+       "author": "宋浩老师官方",
+       "part": "1.4 行列式按行（列）展开",
+       "note": "对应「1.4 行列式按行（列）展开」整节",
+       "dur": 3970,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q021",
+   "api": "check",
+   "subject": "线性代数",
+   "kp": "矩阵的秩",
+   "input": "求矩阵 A=[[1,2,3],[2,4,6],[0,1,1]] 的秩",
+   "ok": true,
+   "ms": 3940,
+   "data": {
+    "items": [
+     {
+      "kind": "concept",
+      "q": "关于矩阵的秩，下列说法正确的是：",
+      "options": {
+       "A": "对矩阵做初等行变换化为行阶梯形后，非零行的数目就是矩阵的秩",
+       "B": "对矩阵做初等行变换化为行阶梯形后，零行的数目就是矩阵的秩"
+      },
+      "answer": "A",
+      "why": "秩定义为行阶梯形中非零行的数目，零行数目是总行数减去秩，不能直接表示秩。"
+     },
+     {
+      "kind": "calc",
+      "q": "设矩阵 $A=\\begin{pmatrix} 1 & 2 & 3 \\\\ 2 & 4 & 6 \\\\ 3 & 6 & 9 \\end{pmatrix}$，则 $r(A)$ 为：",
+      "options": {
+       "A": "0",
+       "B": "1",
+       "C": "2",
+       "D": "3"
+      },
+      "answer": "B",
+      "why": "第二行是第一行的2倍，第三行是第一行的3倍，行阶梯形只有第一行非零，故秩为1。"
+     }
+    ],
+    "teachRef": {
+     "atom": "rank_prop",
+     "subject": "线性代数",
+     "name": "秩的定义、性质与初等变换",
+     "tags": [
+      "秩的定义、性质与初等变换",
+      "矩阵的秩",
+      "秩的性质",
+      "矩阵秩的定义"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV1d7wAzsE8V",
+       "p": 18,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1d7wAzsE8V?p=18",
+       "stamp": "P18 · 2.6 矩阵的秩",
+       "title": "《线性代数》教学视频 3.0版｜宋浩老师",
+       "author": "宋浩老师官方",
+       "part": "2.6 矩阵的秩",
+       "note": "对应「2.6 矩阵的秩」整节",
+       "dur": 4340,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q022",
+   "api": "remedy",
+   "subject": "线性代数",
+   "kp": "矩阵的秩",
+   "input": "求矩阵 A=[[1,2,3],[2,4,6],[0,1,1]] 的秩",
+   "ok": true,
+   "ms": 3357,
+   "data": {
+    "cause": "concept",
+    "diagnosis": "你把“行与行之间不全成比例”误当成了满秩，实际上秩等于非零行的最大线性无关组个数，而不是行数。",
+    "lesson": "矩阵的秩是行向量组中线性无关向量的最大个数。若某行是另一行的倍数，它们线性相关，不能同时计入秩。",
+    "variant": {
+     "q": "求矩阵 $B=\\begin{pmatrix} 1 & 2 & 1 \\\\ 2 & 4 & 2 \\\\ 1 & 3 & 2 \\end{pmatrix}$ 的秩。",
+     "options": {
+      "A": "1",
+      "B": "2",
+      "C": "3",
+      "D": "0"
+     },
+     "answer": "B",
+     "why": "第二行是第一行的 $2$ 倍，故前两行线性相关；第三行与第一行不成比例，所以秩为 $2$。"
+    },
+    "teachRef": {
+     "atom": "rank_prop",
+     "subject": "线性代数",
+     "name": "秩的定义、性质与初等变换",
+     "tags": [
+      "秩的定义、性质与初等变换",
+      "矩阵的秩",
+      "秩的性质",
+      "矩阵秩的定义"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV1d7wAzsE8V",
+       "p": 18,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1d7wAzsE8V?p=18",
+       "stamp": "P18 · 2.6 矩阵的秩",
+       "title": "《线性代数》教学视频 3.0版｜宋浩老师",
+       "author": "宋浩老师官方",
+       "part": "2.6 矩阵的秩",
+       "note": "对应「2.6 矩阵的秩」整节",
+       "dur": 4340,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q023",
+   "api": "similar",
+   "subject": "线性代数",
+   "kp": "矩阵的秩",
+   "input": "求矩阵 A=[[1,2,3],[2,4,6],[0,1,1]] 的秩",
+   "ok": true,
+   "ms": 1737,
+   "data": {
+    "question": "求矩阵 B=[[2,4,6],[1,2,3],[0,1,2]] 的秩",
+    "options": {
+     "A": "1",
+     "B": "2",
+     "C": "3",
+     "D": "0"
+    },
+    "answer": "B",
+    "explanation": "矩阵 B 的第一行是第二行的两倍，因此前两行线性相关；第三行与第二行不成比例，所以秩为 2。",
+    "kp": "矩阵的秩"
+   },
+   "error": ""
+  },
+  {
+   "id": "q024",
+   "api": "ask",
+   "subject": "线性代数",
+   "kp": "矩阵的秩",
+   "input": "求矩阵 A=[[1,2,3],[2,4,6],[0,1,1]] 的秩",
+   "ok": true,
+   "ms": 2266,
+   "data": {
+    "answer": "初等行变换不改变矩阵的秩，所以可以把原矩阵化简为行阶梯形，便于直接观察非零行数。行阶梯形中每一非零行都有一个主元，这些主元对应的列构成线性无关的列向量，因此非零行数就是秩。这样比直接判断原矩阵列向量的线性相关性更简单。",
+    "sources": [],
+    "teachRef": {
+     "atom": "rank_prop",
+     "subject": "线性代数",
+     "name": "秩的定义、性质与初等变换",
+     "tags": [
+      "秩的定义、性质与初等变换",
+      "矩阵的秩",
+      "秩的性质",
+      "矩阵秩的定义"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV1d7wAzsE8V",
+       "p": 18,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV1d7wAzsE8V?p=18",
+       "stamp": "P18 · 2.6 矩阵的秩",
+       "title": "《线性代数》教学视频 3.0版｜宋浩老师",
+       "author": "宋浩老师官方",
+       "part": "2.6 矩阵的秩",
+       "note": "对应「2.6 矩阵的秩」整节",
+       "dur": 4340,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q025",
+   "api": "check",
+   "subject": "大学物理",
+   "kp": "牛顿第二定律",
+   "input": "质量为 2kg 的物体在水平面上受 10N 水平拉力，摩擦力 2N，求加速度",
+   "ok": true,
+   "ms": 5196,
+   "data": {
+    "items": [
+     {
+      "kind": "concept",
+      "q": "关于牛顿第二定律 $\\vec{F}_{合} = m\\vec{a}$，下列说法正确的是：",
+      "options": {
+       "A": "合外力的方向一定与加速度方向相同，且加速度大小与合外力大小成正比，与质量成反比",
+       "B": "物体速度越大，所受合外力一定越大",
+       "C": "质量越大的物体，加速度一定越小，与合外力无关",
+       "D": "合外力为零时，物体一定处于静止状态"
+      },
+      "answer": "A",
+      "why": "牛顿第二定律是矢量关系，$\\vec{a}$ 与 $\\vec{F}_{合}$ 同向，且 $a = \\frac{F_{合}}{m}$；速度大小与合外力无直接关系，合外力为零时物体可能做匀速直线运动。"
+     },
+     {
+      "kind": "calc",
+      "q": "质量 $m = 4\\,\\text{kg}$ 的物体放在水平面上，受到水平向右的拉力 $F = 20\\,\\text{N}$，同时受到水平向左的摩擦力 $f = 8\\,\\text{N}$。求物体的加速度大小。",
+      "options": {
+       "A": "$2\\,\\text{m/s}^2$",
+       "B": "$3\\,\\text{m/s}^2$",
+       "C": "$5\\,\\text{m/s}^2$",
+       "D": "$7\\,\\text{m/s}^2$"
+      },
+      "answer": "B",
+      "why": "合力 $F_{合} = 20 - 8 = 12\\,\\text{N}$，由 $a = \\frac{F_{合}}{m} = \\frac{12}{4} = 3\\,\\text{m/s}^2$。"
+     }
+    ],
+    "teachRef": {
+     "atom": "new_fma",
+     "subject": "大学物理",
+     "name": "牛顿第二定律 F = ma",
+     "tags": [
+      "牛顿第二定律 F = ma",
+      "牛顿第二定律",
+      "牛顿定律",
+      "F=ma"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV16t411u7p2",
+       "p": 9,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV16t411u7p2?p=9",
+       "stamp": "P9 · 第1讲 牛顿定律",
+       "title": "高清20普物《大学物理》（全）含配套讲义 同济大学",
+       "author": "兄弟今天学习了没",
+       "part": "第1讲 牛顿定律",
+       "note": "对应「第1讲 牛顿定律」整节",
+       "dur": 605,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q026",
+   "api": "remedy",
+   "subject": "大学物理",
+   "kp": "牛顿第二定律",
+   "input": "质量为 2kg 的物体在水平面上受 10N 水平拉力，摩擦力 2N，求加速度",
+   "ok": true,
+   "ms": 3651,
+   "data": {
+    "cause": "reading",
+    "diagnosis": "你直接用拉力 10N 除以质量 2kg 得到 5 m/s²，漏掉了题目中还有 2N 的摩擦力。",
+    "lesson": "牛顿第二定律中的 F 是合外力，不是某一个力。水平方向有拉力和摩擦力时，要先求合力 $F_{\\text{合}}=F_{\\text{拉}}-f$，再用 $a=\\frac{F_{\\text{合}}}{m}$。",
+    "variant": {
+     "q": "质量为 3kg 的物体在水平面上受 18N 水平拉力，摩擦力 3N，求加速度。",
+     "options": {
+      "A": "6 m/s²",
+      "B": "5 m/s²",
+      "C": "7 m/s²",
+      "D": "1 m/s²"
+     },
+     "answer": "B",
+     "why": "合外力 $F_{\\text{合}}=18-3=15\\text{ N}$，加速度 $a=\\frac{15}{3}=5\\text{ m/s}^2$。"
+    },
+    "teachRef": {
+     "atom": "new_fma",
+     "subject": "大学物理",
+     "name": "牛顿第二定律 F = ma",
+     "tags": [
+      "牛顿第二定律 F = ma",
+      "牛顿第二定律",
+      "牛顿定律",
+      "F=ma"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV16t411u7p2",
+       "p": 9,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV16t411u7p2?p=9",
+       "stamp": "P9 · 第1讲 牛顿定律",
+       "title": "高清20普物《大学物理》（全）含配套讲义 同济大学",
+       "author": "兄弟今天学习了没",
+       "part": "第1讲 牛顿定律",
+       "note": "对应「第1讲 牛顿定律」整节",
+       "dur": 605,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q027",
+   "api": "similar",
+   "subject": "大学物理",
+   "kp": "牛顿第二定律",
+   "input": "质量为 2kg 的物体在水平面上受 10N 水平拉力，摩擦力 2N，求加速度",
+   "ok": true,
+   "ms": 2191,
+   "data": {
+    "question": "质量为 5kg 的物体在水平面上受 30N 水平拉力，摩擦力 5N，求加速度大小。",
+    "options": {
+     "A": "4 m/s²",
+     "B": "5 m/s²",
+     "C": "6 m/s²",
+     "D": "7 m/s²"
+    },
+    "answer": "B",
+    "explanation": "物体所受合力为拉力减摩擦力，即 30N - 5N = 25N。根据牛顿第二定律 F = ma，加速度 a = 25N / 5kg = 5 m/s²。",
+    "kp": "牛顿第二定律"
+   },
+   "error": ""
+  },
+  {
+   "id": "q028",
+   "api": "ask",
+   "subject": "大学物理",
+   "kp": "牛顿第二定律",
+   "input": "质量为 2kg 的物体在水平面上受 10N 水平拉力，摩擦力 2N，求加速度",
+   "ok": true,
+   "ms": 2176,
+   "data": {
+    "answer": "因为牛顿第二定律 $F_{\\text{合}}=ma$ 把合力与加速度直接联系起来，所以先求合力是必要步骤。这里拉力与摩擦力方向相反，合力为 $10\\,\\text{N}-2\\,\\text{N}=8\\,\\text{N}$，再除以质量 $m=2\\,\\text{kg}$ 即得 $a=\\frac{8}{2}=4\\,\\text{m/s}^2$。",
+    "sources": [],
+    "teachRef": {
+     "atom": "new_fma",
+     "subject": "大学物理",
+     "name": "牛顿第二定律 F = ma",
+     "tags": [
+      "牛顿第二定律 F = ma",
+      "牛顿第二定律",
+      "牛顿定律",
+      "F=ma"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV16t411u7p2",
+       "p": 9,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV16t411u7p2?p=9",
+       "stamp": "P9 · 第1讲 牛顿定律",
+       "title": "高清20普物《大学物理》（全）含配套讲义 同济大学",
+       "author": "兄弟今天学习了没",
+       "part": "第1讲 牛顿定律",
+       "note": "对应「第1讲 牛顿定律」整节",
+       "dur": 605,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q029",
+   "api": "check",
+   "subject": "大学物理",
+   "kp": "动量守恒定律",
+   "input": "光滑水平面上质量 2kg 以 3m/s 运动的小球与静止的 1kg 小球弹性碰撞，求碰后 2kg 小球速度",
+   "ok": true,
+   "ms": 4531,
+   "data": {
+    "items": [
+     {
+      "kind": "concept",
+      "q": "两个小球发生弹性碰撞时，以下说法正确的是：",
+      "options": {
+       "A": "碰撞前后系统的总动量守恒，总动能也守恒",
+       "B": "碰撞前后系统的总动量守恒，但总动能不一定守恒",
+       "C": "碰撞前后系统的总动能守恒，但总动量不一定守恒",
+       "D": "碰撞前后系统的总动量和总动能都不一定守恒"
+      },
+      "answer": "A",
+      "why": "弹性碰撞的定义就是同时满足动量守恒和动能守恒，因此总动量和总动能都守恒。"
+     },
+     {
+      "kind": "calc",
+      "q": "质量 $m_1=2\\,\\text{kg}$ 的小球以 $v_1=4\\,\\text{m/s}$ 向右运动，与质量 $m_2=3\\,\\text{kg}$ 静止的小球发生一维弹性碰撞。碰撞后 $m_1$ 的速度为：",
+      "options": {
+       "A": "$-0.8\\,\\text{m/s}$",
+       "B": "$0.8\\,\\text{m/s}$",
+       "C": "$-1.6\\,\\text{m/s}$",
+       "D": "$1.6\\,\\text{m/s}$"
+      },
+      "answer": "A",
+      "why": "由一维弹性碰撞公式 $v_1'=\\frac{m_1-m_2}{m_1+m_2}v_1$，代入得 $v_1'=\\frac{2-3}{2+3}\\cdot 4=-0.8\\,\\text{m/s}$，负号表示反向。"
+     }
+    ],
+    "teachRef": {
+     "atom": "col_inelastic",
+     "subject": "大学物理",
+     "name": "完全非弹性碰撞与动量守恒",
+     "tags": [
+      "完全非弹性碰撞与动量守恒",
+      "完全非弹性碰撞",
+      "非弹性碰撞",
+      "动量守恒"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV16t411u7p2",
+       "p": 13,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV16t411u7p2?p=13",
+       "stamp": "P13 · 第5讲 动量守恒定律",
+       "title": "高清20普物《大学物理》（全）含配套讲义 同济大学",
+       "author": "兄弟今天学习了没",
+       "part": "第5讲 动量守恒定律",
+       "note": "对应「第5讲 动量守恒定律」整节",
+       "dur": 974,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q030",
+   "api": "remedy",
+   "subject": "大学物理",
+   "kp": "动量守恒定律",
+   "input": "光滑水平面上质量 2kg 以 3m/s 运动的小球与静止的 1kg 小球弹性碰撞，求碰后 2kg 小球速度",
+   "ok": true,
+   "ms": 4052,
+   "data": {
+    "cause": "execution",
+    "diagnosis": "你直接套用了等质量交换速度的结论，但本题两球质量不相等，不能用这个简化结果。",
+    "lesson": "弹性碰撞中只有两物体质量相等时才会交换速度。质量不等时，必须用公式 $v_1'=\\frac{m_1-m_2}{m_1+m_2}v_1$ 计算。",
+    "variant": {
+     "q": "光滑水平面上质量 $3\\ \\text{kg}$ 以 $4\\ \\text{m/s}$ 运动的小球与静止的 $1\\ \\text{kg}$ 小球发生弹性碰撞，求碰后 $3\\ \\text{kg}$ 小球的速度。",
+     "options": {
+      "A": "$1\\ \\text{m/s}$",
+      "B": "$2\\ \\text{m/s}$",
+      "C": "$3\\ \\text{m/s}$",
+      "D": "$4\\ \\text{m/s}$"
+     },
+     "answer": "B",
+     "why": "由弹性碰撞公式 $v_1'=\\frac{m_1-m_2}{m_1+m_2}v_1$，代入 $m_1=3\\ \\text{kg}$、$m_2=1\\ \\text{kg}$、$v_1=4\\ \\text{m/s}$，得 $v_1'=\\frac{3-1}{3+1}\\cdot 4=2\\ \\text{m/s}$。"
+    },
+    "teachRef": {
+     "atom": "col_inelastic",
+     "subject": "大学物理",
+     "name": "完全非弹性碰撞与动量守恒",
+     "tags": [
+      "完全非弹性碰撞与动量守恒",
+      "完全非弹性碰撞",
+      "非弹性碰撞",
+      "动量守恒"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV16t411u7p2",
+       "p": 13,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV16t411u7p2?p=13",
+       "stamp": "P13 · 第5讲 动量守恒定律",
+       "title": "高清20普物《大学物理》（全）含配套讲义 同济大学",
+       "author": "兄弟今天学习了没",
+       "part": "第5讲 动量守恒定律",
+       "note": "对应「第5讲 动量守恒定律」整节",
+       "dur": 974,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q031",
+   "api": "similar",
+   "subject": "大学物理",
+   "kp": "动量守恒定律",
+   "input": "光滑水平面上质量 2kg 以 3m/s 运动的小球与静止的 1kg 小球弹性碰撞，求碰后 2kg 小球速度",
+   "ok": true,
+   "ms": 2710,
+   "data": {
+    "question": "光滑水平面上，质量 3kg 的小球以 4m/s 的速度运动，与静止的质量 1kg 的小球发生弹性碰撞，求碰后 3kg 小球的速度大小。",
+    "options": {
+     "A": "1 m/s",
+     "B": "2 m/s",
+     "C": "3 m/s",
+     "D": "4 m/s"
+    },
+    "answer": "B",
+    "explanation": "弹性碰撞同时满足动量守恒和动能守恒。设碰后 3kg 小球速度为 v1，1kg 小球速度为 v2，由动量守恒 3×4 = 3v1 + 1×v2，动能守恒 0.5×3×16 = 0.5×3×v1² + 0.5×1×v2²，联立解得 v1 = 2 m/s。",
+    "kp": "动量守恒定律"
+   },
+   "error": ""
+  },
+  {
+   "id": "q032",
+   "api": "ask",
+   "subject": "大学物理",
+   "kp": "动量守恒定律",
+   "input": "光滑水平面上质量 2kg 以 3m/s 运动的小球与静止的 1kg 小球弹性碰撞，求碰后 2kg 小球速度",
+   "ok": true,
+   "ms": 2460,
+   "data": {
+    "answer": "因为这是弹性碰撞，系统不受外力，动量守恒 $m_1 v_{10} = m_1 v_1 + m_2 v_2$ 始终成立；同时弹性碰撞没有动能损失，还需满足 $\\frac{1}{2}m_1 v_{10}^2 = \\frac{1}{2}m_1 v_1^2 + \\frac{1}{2}m_2 v_2^2$。两个未知速度 $v_1, v_2$ 正好由这两个独立方程联立解出，所以必须同时用动量守恒和动能守恒。",
+    "sources": [],
+    "teachRef": {
+     "atom": "col_inelastic",
+     "subject": "大学物理",
+     "name": "完全非弹性碰撞与动量守恒",
+     "tags": [
+      "完全非弹性碰撞与动量守恒",
+      "完全非弹性碰撞",
+      "非弹性碰撞",
+      "动量守恒"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV16t411u7p2",
+       "p": 13,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV16t411u7p2?p=13",
+       "stamp": "P13 · 第5讲 动量守恒定律",
+       "title": "高清20普物《大学物理》（全）含配套讲义 同济大学",
+       "author": "兄弟今天学习了没",
+       "part": "第5讲 动量守恒定律",
+       "note": "对应「第5讲 动量守恒定律」整节",
+       "dur": 974,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q033",
+   "api": "check",
+   "subject": "大学化学",
+   "kp": "物质的量与摩尔质量",
+   "input": "计算 18g H2O 的物质的量（H2O 摩尔质量 18 g/mol）",
+   "ok": true,
+   "ms": 5656,
+   "data": {
+    "items": [
+     {
+      "kind": "concept",
+      "q": "关于物质的量 $n$ 与摩尔质量 $M$，下列说法正确的是（　）",
+      "options": {
+       "A": "摩尔质量在数值上等于该物质的相对分子质量或相对原子质量，单位是 g/mol",
+       "B": "物质的量 $n$ 表示物质所含微粒数目，单位是 mol",
+       "C": "1 mol 任何物质的质量都等于其相对分子质量",
+       "D": "摩尔质量会随物质的质量改变而改变"
+      },
+      "answer": "A",
+      "why": "摩尔质量是单位物质的量的物质所具有的质量，数值上等于相对分子质量或相对原子质量，单位为 g/mol；物质的量是表示含有一定数目粒子的集合体的物理量，不是直接表示微粒数目；1 mol 物质的质量以克为单位时数值等于相对分子质量，但必须带单位 g；摩尔质量是物质的固有属性，不随质量改变。"
+     },
+     {
+      "kind": "calc",
+      "q": "已知某金属 M 的摩尔质量为 $56 \\ \\mathrm{g/mol}$，现有该金属 $2.8 \\ \\mathrm{g}$，其物质的量为（　）",
+      "options": {
+       "A": "0.02 mol",
+       "B": "0.05 mol",
+       "C": "0.10 mol",
+       "D": "0.20 mol"
+      },
+      "answer": "B",
+      "why": "由 $n = \\frac{m}{M}$ 得 $n = \\frac{2.8 \\ \\mathrm{g}}{56 \\ \\mathrm{g/mol}} = 0.05 \\ \\mathrm{mol}$。"
+     }
+    ],
+    "teachRef": {
+     "atom": "chem_mole",
+     "subject": "大学化学",
+     "name": "物质的量与化学计量",
+     "tags": [
+      "物质的量与化学计量",
+      "物质的量",
+      "摩尔",
+      "化学计量"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV19DN16YEt1",
+       "p": 2,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV19DN16YEt1?p=2",
+       "stamp": "P2 · 2 1.2化学中的计量",
+       "title": "《无机化学》【天津大学完整版公开课】配套宋天佑第五版上下册全章节精讲，原子结构、配位化学、元素化学专题深度授课，平衡计算、物质推断大题完整解析，化工化学大一期末",
+       "author": "数据结构与算法",
+       "part": "2 1.2化学中的计量",
+       "note": "对应「2 1.2化学中的计量」整节",
+       "dur": 1717,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      },
+      {
+       "platform": "bilibili",
+       "bvid": "BV19DN16YEt1",
+       "p": 3,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV19DN16YEt1?p=3",
+       "stamp": "P3 · 3 1.3化学反应中的质量关系",
+       "title": "《无机化学》【天津大学完整版公开课】配套宋天佑第五版上下册全章节精讲，原子结构、配位化学、元素化学专题深度授课，平衡计算、物质推断大题完整解析，化工化学大一期末",
+       "author": "数据结构与算法",
+       "part": "3 1.3化学反应中的质量关系",
+       "note": "对应「3 1.3化学反应中的质量关系」整节",
+       "dur": 796,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q034",
+   "api": "remedy",
+   "subject": "大学化学",
+   "kp": "物质的量与摩尔质量",
+   "input": "计算 18g H2O 的物质的量（H2O 摩尔质量 18 g/mol）",
+   "ok": true,
+   "ms": 3853,
+   "data": {
+    "cause": "method",
+    "diagnosis": "他可能把公式记成 $n=M/m$，用摩尔质量除以质量得到 $18/18=1$ 后又误乘了 2，或者把水的化学式 $H_2O$ 中的 2 当成系数乘进结果。",
+    "lesson": "物质的量公式是 $n=\\frac{m}{M}$，质量 $m$ 在上、摩尔质量 $M$ 在下。$H_2O$ 中的 2 只表示一个水分子里有 2 个氢原子，不能乘到物质的量上。",
+    "variant": {
+     "q": "计算 44g CO₂ 的物质的量（CO₂ 摩尔质量 44 g/mol）。",
+     "options": {
+      "A": "0.5 mol",
+      "B": "1 mol",
+      "C": "2 mol",
+      "D": "44 mol"
+     },
+     "answer": "B",
+     "why": "根据 $n=\\frac{m}{M}$，$n=\\frac{44\\ \\text{g}}{44\\ \\text{g/mol}}=1\\ \\text{mol}$。"
+    },
+    "teachRef": {
+     "atom": "chem_mole",
+     "subject": "大学化学",
+     "name": "物质的量与化学计量",
+     "tags": [
+      "物质的量与化学计量",
+      "物质的量",
+      "摩尔",
+      "化学计量"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV19DN16YEt1",
+       "p": 2,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV19DN16YEt1?p=2",
+       "stamp": "P2 · 2 1.2化学中的计量",
+       "title": "《无机化学》【天津大学完整版公开课】配套宋天佑第五版上下册全章节精讲，原子结构、配位化学、元素化学专题深度授课，平衡计算、物质推断大题完整解析，化工化学大一期末",
+       "author": "数据结构与算法",
+       "part": "2 1.2化学中的计量",
+       "note": "对应「2 1.2化学中的计量」整节",
+       "dur": 1717,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      },
+      {
+       "platform": "bilibili",
+       "bvid": "BV19DN16YEt1",
+       "p": 3,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV19DN16YEt1?p=3",
+       "stamp": "P3 · 3 1.3化学反应中的质量关系",
+       "title": "《无机化学》【天津大学完整版公开课】配套宋天佑第五版上下册全章节精讲，原子结构、配位化学、元素化学专题深度授课，平衡计算、物质推断大题完整解析，化工化学大一期末",
+       "author": "数据结构与算法",
+       "part": "3 1.3化学反应中的质量关系",
+       "note": "对应「3 1.3化学反应中的质量关系」整节",
+       "dur": 796,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q035",
+   "api": "similar",
+   "subject": "大学化学",
+   "kp": "物质的量与摩尔质量",
+   "input": "计算 18g H2O 的物质的量（H2O 摩尔质量 18 g/mol）",
+   "ok": true,
+   "ms": 2354,
+   "data": {
+    "question": "计算 44g CO2 的物质的量（CO2 摩尔质量 44 g/mol）",
+    "options": {
+     "A": "0.5 mol",
+     "B": "1 mol",
+     "C": "2 mol",
+     "D": "44 mol"
+    },
+    "answer": "B",
+    "explanation": "物质的量等于质量除以摩尔质量，即 44g ÷ 44 g/mol = 1 mol。选项 A 是误将摩尔质量当 88 g/mol，选项 C 是误乘以 2，选项 D 是混淆了质量与物质的量。",
+    "kp": "物质的量与摩尔质量"
+   },
+   "error": ""
+  },
+  {
+   "id": "q036",
+   "api": "ask",
+   "subject": "大学化学",
+   "kp": "物质的量与摩尔质量",
+   "input": "计算 18g H2O 的物质的量（H2O 摩尔质量 18 g/mol）",
+   "ok": true,
+   "ms": 2498,
+   "data": {
+    "answer": "这一步用的是物质的量的定义式 $n = \\frac{m}{M}$，其中 $m$ 是质量，$M$ 是摩尔质量。因为题目给了 $18\\ \\text{g}$ 和 $18\\ \\text{g/mol}$，直接代入就能得到 $n = 1\\ \\text{mol}$。这个公式是连接宏观质量和微观粒子数的桥梁，看到“质量”和“摩尔质量”就应该想到它。",
+    "sources": [],
+    "teachRef": {
+     "atom": "chem_mole",
+     "subject": "大学化学",
+     "name": "物质的量与化学计量",
+     "tags": [
+      "物质的量与化学计量",
+      "物质的量",
+      "摩尔",
+      "化学计量"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV19DN16YEt1",
+       "p": 2,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV19DN16YEt1?p=2",
+       "stamp": "P2 · 2 1.2化学中的计量",
+       "title": "《无机化学》【天津大学完整版公开课】配套宋天佑第五版上下册全章节精讲，原子结构、配位化学、元素化学专题深度授课，平衡计算、物质推断大题完整解析，化工化学大一期末",
+       "author": "数据结构与算法",
+       "part": "2 1.2化学中的计量",
+       "note": "对应「2 1.2化学中的计量」整节",
+       "dur": 1717,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      },
+      {
+       "platform": "bilibili",
+       "bvid": "BV19DN16YEt1",
+       "p": 3,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV19DN16YEt1?p=3",
+       "stamp": "P3 · 3 1.3化学反应中的质量关系",
+       "title": "《无机化学》【天津大学完整版公开课】配套宋天佑第五版上下册全章节精讲，原子结构、配位化学、元素化学专题深度授课，平衡计算、物质推断大题完整解析，化工化学大一期末",
+       "author": "数据结构与算法",
+       "part": "3 1.3化学反应中的质量关系",
+       "note": "对应「3 1.3化学反应中的质量关系」整节",
+       "dur": 796,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q037",
+   "api": "check",
+   "subject": "大学化学",
+   "kp": "化学平衡移动",
+   "input": "对 N2 + 3H2 ⇌ 2NH3（正反应放热），升高温度平衡如何移动",
+   "ok": true,
+   "ms": 5337,
+   "data": {
+    "items": [
+     {
+      "kind": "concept",
+      "q": "对于放热反应 $\\mathrm{N_2(g) + 3H_2(g) \\rightleftharpoons 2NH_3(g)}$，下列说法正确的是：",
+      "options": {
+       "A": "升高温度，平衡向逆反应方向移动，$K$ 减小",
+       "B": "升高温度，平衡向正反应方向移动，$K$ 增大",
+       "C": "降低温度，平衡向逆反应方向移动，$K$ 减小",
+       "D": "降低温度，平衡向正反应方向移动，$K$ 增大"
+      },
+      "answer": "A",
+      "why": "该反应为放热反应，升温平衡向吸热方向（逆反应）移动，因此 $K$ 减小；降温则平衡向正反应方向移动，$K$ 增大。"
+     },
+     {
+      "kind": "calc",
+      "q": "反应 $\\mathrm{CO(g) + H_2O(g) \\rightleftharpoons CO_2(g) + H_2(g)}$ 在 1000 K 时 $K_c = 1.6$。若初始时容器中 $[\\mathrm{CO}] = 0.50\\ \\mathrm{mol\\cdot L^{-1}}$，$[\\mathrm{H_2O}] = 0.50\\ \\mathrm{mol\\cdot L^{-1}}$，$[\\mathrm{CO_2}] = 0$，$[\\mathrm{H_2}] = 0$，则平衡时 $[\\mathrm{CO_2}]$ 最接近：",
+      "options": {
+       "A": "0.10 mol/L",
+       "B": "0.20 mol/L",
+       "C": "0.28 mol/L",
+       "D": "0.35 mol/L"
+      },
+      "answer": "C",
+      "why": "设平衡时 $[\\mathrm{CO_2}] = x$，则 $K_c = \\frac{x^2}{(0.50-x)^2} = 1.6$，解得 $x \\approx 0.28\\ \\mathrm{mol\\cdot L^{-1}}$。"
+     }
+    ],
+    "teachRef": {
+     "atom": "chem_equilibrium",
+     "subject": "大学化学",
+     "name": "化学平衡移动与平衡常数",
+     "tags": [
+      "化学平衡移动与平衡常数",
+      "化学平衡",
+      "平衡常数",
+      "平衡移动"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV19DN16YEt1",
+       "p": 11,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV19DN16YEt1?p=11",
+       "stamp": "P11 · 11 2.5化学反应限度",
+       "title": "《无机化学》【天津大学完整版公开课】配套宋天佑第五版上下册全章节精讲，原子结构、配位化学、元素化学专题深度授课，平衡计算、物质推断大题完整解析，化工化学大一期末",
+       "author": "数据结构与算法",
+       "part": "11 2.5化学反应限度",
+       "note": "对应「11 2.5化学反应限度」整节",
+       "dur": 2388,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      },
+      {
+       "platform": "bilibili",
+       "bvid": "BV19DN16YEt1",
+       "p": 12,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV19DN16YEt1?p=12",
+       "stamp": "P12 · 12 2.6化学平衡的移动",
+       "title": "《无机化学》【天津大学完整版公开课】配套宋天佑第五版上下册全章节精讲，原子结构、配位化学、元素化学专题深度授课，平衡计算、物质推断大题完整解析，化工化学大一期末",
+       "author": "数据结构与算法",
+       "part": "12 2.6化学平衡的移动",
+       "note": "对应「12 2.6化学平衡的移动」整节",
+       "dur": 1996,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q038",
+   "api": "remedy",
+   "subject": "大学化学",
+   "kp": "化学平衡移动",
+   "input": "对 N2 + 3H2 ⇌ 2NH3（正反应放热），升高温度平衡如何移动",
+   "ok": true,
+   "ms": 3349,
+   "data": {
+    "cause": "concept",
+    "diagnosis": "他把“放热反应”与“升温促进放热方向”混了，以为升温会帮助放热，实际勒夏特列原理是升温向吸热方向移动。",
+    "lesson": "记住：升高温度，平衡向吸热反应方向移动；降低温度，平衡向放热反应方向移动。本题正反应放热，所以逆反应吸热，升温应逆向移动。",
+    "variant": {
+     "q": "对反应 2SO2 + O2 ⇌ 2SO3（正反应放热），降低温度时平衡如何移动？",
+     "options": {
+      "A": "正向移动",
+      "B": "逆向移动",
+      "C": "不移动",
+      "D": "无法判断"
+     },
+     "answer": "A",
+     "why": "正反应放热，则逆反应吸热。降低温度时平衡向放热方向移动，即正向移动。"
+    },
+    "teachRef": {
+     "atom": "chem_equilibrium",
+     "subject": "大学化学",
+     "name": "化学平衡移动与平衡常数",
+     "tags": [
+      "化学平衡移动与平衡常数",
+      "化学平衡",
+      "平衡常数",
+      "平衡移动"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV19DN16YEt1",
+       "p": 11,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV19DN16YEt1?p=11",
+       "stamp": "P11 · 11 2.5化学反应限度",
+       "title": "《无机化学》【天津大学完整版公开课】配套宋天佑第五版上下册全章节精讲，原子结构、配位化学、元素化学专题深度授课，平衡计算、物质推断大题完整解析，化工化学大一期末",
+       "author": "数据结构与算法",
+       "part": "11 2.5化学反应限度",
+       "note": "对应「11 2.5化学反应限度」整节",
+       "dur": 2388,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      },
+      {
+       "platform": "bilibili",
+       "bvid": "BV19DN16YEt1",
+       "p": 12,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV19DN16YEt1?p=12",
+       "stamp": "P12 · 12 2.6化学平衡的移动",
+       "title": "《无机化学》【天津大学完整版公开课】配套宋天佑第五版上下册全章节精讲，原子结构、配位化学、元素化学专题深度授课，平衡计算、物质推断大题完整解析，化工化学大一期末",
+       "author": "数据结构与算法",
+       "part": "12 2.6化学平衡的移动",
+       "note": "对应「12 2.6化学平衡的移动」整节",
+       "dur": 1996,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  },
+  {
+   "id": "q039",
+   "api": "similar",
+   "subject": "大学化学",
+   "kp": "化学平衡移动",
+   "input": "对 N2 + 3H2 ⇌ 2NH3（正反应放热），升高温度平衡如何移动",
+   "ok": true,
+   "ms": 2695,
+   "data": {
+    "question": "对反应 2SO2 + O2 ⇌ 2SO3（正反应放热），降低温度时平衡将如何移动？",
+    "options": {
+     "A": "向正反应方向移动",
+     "B": "向逆反应方向移动",
+     "C": "不移动",
+     "D": "无法判断"
+    },
+    "answer": "A",
+    "explanation": "该反应正反应放热，降低温度相当于移走热量，平衡会向放热方向即正反应方向移动，以减弱温度降低的影响。",
+    "kp": "化学平衡移动"
+   },
+   "error": ""
+  },
+  {
+   "id": "q040",
+   "api": "ask",
+   "subject": "大学化学",
+   "kp": "化学平衡移动",
+   "input": "对 N2 + 3H2 ⇌ 2NH3（正反应放热），升高温度平衡如何移动",
+   "ok": true,
+   "ms": 1747,
+   "data": {
+    "answer": "因为题目已说明正反应放热，所以逆反应就是吸热方向。勒夏特列原理指出，升高温度时平衡会向能减弱这种改变的方向移动，即向吸热方向移动。因此升温后平衡逆向移动，NH₃ 的量减少。",
+    "sources": [],
+    "teachRef": {
+     "atom": "chem_equilibrium",
+     "subject": "大学化学",
+     "name": "化学平衡移动与平衡常数",
+     "tags": [
+      "化学平衡移动与平衡常数",
+      "化学平衡",
+      "平衡常数",
+      "平衡移动"
+     ],
+     "videos": [
+      {
+       "platform": "bilibili",
+       "bvid": "BV19DN16YEt1",
+       "p": 11,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV19DN16YEt1?p=11",
+       "stamp": "P11 · 11 2.5化学反应限度",
+       "title": "《无机化学》【天津大学完整版公开课】配套宋天佑第五版上下册全章节精讲，原子结构、配位化学、元素化学专题深度授课，平衡计算、物质推断大题完整解析，化工化学大一期末",
+       "author": "数据结构与算法",
+       "part": "11 2.5化学反应限度",
+       "note": "对应「11 2.5化学反应限度」整节",
+       "dur": 2388,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      },
+      {
+       "platform": "bilibili",
+       "bvid": "BV19DN16YEt1",
+       "p": 12,
+       "t": 0,
+       "url": "https://www.bilibili.com/video/BV19DN16YEt1?p=12",
+       "stamp": "P12 · 12 2.6化学平衡的移动",
+       "title": "《无机化学》【天津大学完整版公开课】配套宋天佑第五版上下册全章节精讲，原子结构、配位化学、元素化学专题深度授课，平衡计算、物质推断大题完整解析，化工化学大一期末",
+       "author": "数据结构与算法",
+       "part": "12 2.6化学平衡的移动",
+       "note": "对应「12 2.6化学平衡的移动」整节",
+       "dur": 1996,
+       "verified": true,
+       "checkedAt": "2026-12-20"
+      }
+     ]
+    }
+   },
+   "error": ""
+  }
+ ]
+}

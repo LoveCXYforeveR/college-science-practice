@@ -178,6 +178,16 @@ setTimeout(async () => {
       const block = w.eval('checkBlockHTML("photo", "p2")');
       ok(/错在哪/.test(block) && /补一句/.test(block) && /变式再测/.test(block), "界面显示 错在哪 + 补讲 + 变式");
       ok(/data-chk-vpick="photo:p2"/.test(block), "变式选项可点");
+      /* P0-3 纠偏：模型推断的错因可一键改，改完留来源标记（AI vs 用户），供之后算误判率 */
+      ok(/data-chk-cause="photo:p2"/.test(block) && (block.match(/chk-cause-opt/g) || []).length >= 5, "错因区给五类纠偏按钮", (block.match(/chk-cause-opt/g) || []).length);
+      w.eval('checkSetCause("photo:p2", "concept")');
+      let tc = JSON.parse(w.eval('JSON.stringify(teachingProgress["photo:p2"])'));
+      ok(tc.cause === "concept" && tc.causeSrc === "user" && tc.remedy.cause === "concept", "用户纠偏写回 cause / causeSrc=user / remedy.cause", { cause: tc.cause, src: tc.causeSrc });
+      const bC = w.eval('checkBlockHTML("photo", "p2")');
+      ok(/（你改的）/.test(bC), "界面标明「（你改的）」");
+      w.eval('checkSetCause("photo:p2", "execution")');   /* 恢复，后续用例仍按 execution 断言 */
+      tc = JSON.parse(w.eval('JSON.stringify(teachingProgress["photo:p2"])'));
+      ok(tc.cause === "execution" && tc.causeSrc === "user", "可改回原类；causeSrc 仍记 user");
       /* 变式答错 → 不算通过，给「再换一道」 */
       w.eval(`checkVariant("${key}", "A")`);
       t = JSON.parse(w.eval(`JSON.stringify(teachingProgress["${key}"])`));

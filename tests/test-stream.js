@@ -121,6 +121,44 @@ setTimeout(async () => {
          "aiDirectRequest 内没有残留 stream:false");
     }
 
+    console.log("\n=== 7. 可停止：进度条「停止」+ 取消钩子（桌面 / 手机直连） ===");
+    {
+      const src = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+      ok(/id="aiProgStop"/.test(src) && /function aiCancelNow/.test(src), "进度条有「停止」按钮与 aiCancelNow");
+      let called = 0;
+      w.aiSetCancel(function(){ called++; });
+      w.aiCancelNow();
+      ok(called === 1, "aiCancelNow 调用当前取消钩子一次", called);
+      w.aiCancelNow();
+      ok(called === 1, "钩子只触发一次（调用后清空）", called);
+
+      /* 桌面链路：fetch 被 abort 时返回「已停止」而不是网络错误 */
+      w.DESKTOP.active = true;
+      w.fetch = function(url, opts){
+        return new Promise(function(resolve, reject){
+          if (opts && opts.signal) {
+            opts.signal.addEventListener("abort", function(){
+              const e = new Error("aborted"); e.name = "AbortError"; reject(e);
+            });
+          }
+        });
+      };
+      const pr = w.aiPost("/api/ai/ask", { question: "x" });
+      w.aiCancelNow();
+      const res = await pr;
+      ok(res && res.ok === false && res.error === "已停止本次请求", "桌面链路停止 → 返回「已停止本次请求」", res);
+      ok(!w.document.getElementById("aiProg").classList.contains("show"), "停止后进度条收起");
+
+      /* 手机直连：aiDirectRequest 被停止 → 抛「已停止本次请求」，不误报超时 */
+      w.DESKTOP.active = false;
+      w.aiDirectConfig = function(){ return { baseUrl: "http://mock", model: "m", key: "k" }; };
+      const pr2 = w.aiDirectRequest([{ role: "user", content: "hi" }]);
+      w.aiCancelNow();
+      let err2 = null;
+      try { await pr2; } catch (e) { err2 = e; }
+      ok(err2 && err2.message === "已停止本次请求" && err2.code === "USER_STOPPED", "手机直连流式停止 → 抛已停止（不是超时）", err2 && err2.message);
+    }
+
   } catch (e) {
     fail++;
     console.log("  ✗ 运行异常: " + e.message);

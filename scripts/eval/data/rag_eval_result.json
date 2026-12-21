@@ -1,0 +1,370 @@
+{
+ "generatedAt": "2026-12-21T14:48:00.389Z",
+ "queries": 13,
+ "pass": 13,
+ "hitRate": "12/12",
+ "avgChars": 432,
+ "maxChars": 585,
+ "elapsedMs": 68,
+ "catCoverage": {
+  "atom": 12,
+  "prereq": 10,
+  "similar": 3,
+  "hint": 12,
+  "lesson": 5,
+  "course": 11
+ },
+ "rows": [
+  {
+   "id": "Q01",
+   "kind": "显式 atom",
+   "desc": "等价无穷小替换",
+   "subject": "高等数学",
+   "atom": "equiv_inf",
+   "items": 8,
+   "chars": 585,
+   "cats": {
+    "atom": 1,
+    "prereq": 1,
+    "similar": 3,
+    "hint": 1,
+    "lesson": 1,
+    "course": 1
+   },
+   "first": "考点·等价无穷小替换",
+   "ok": true,
+   "checks": {
+    "resolved": true,
+    "itemsOk": true,
+    "sizeOk": true,
+    "payloadOk": true,
+    "htmlOk": true,
+    "deterministic": true
+   }
+  },
+  {
+   "id": "Q02",
+   "kind": "考点全名",
+   "desc": "定积分计算",
+   "subject": "高等数学",
+   "atom": "def_nl",
+   "items": 6,
+   "chars": 403,
+   "cats": {
+    "atom": 1,
+    "prereq": 2,
+    "similar": 0,
+    "hint": 1,
+    "lesson": 1,
+    "course": 1
+   },
+   "first": "考点·牛顿–莱布尼茨公式计算定积分",
+   "ok": true,
+   "checks": {
+    "resolved": true,
+    "itemsOk": true,
+    "sizeOk": true,
+    "payloadOk": true,
+    "htmlOk": true,
+    "deterministic": true
+   }
+  },
+  {
+   "id": "Q03",
+   "kind": "题干关键词",
+   "desc": "洛必达法则",
+   "subject": "高等数学",
+   "atom": "lhopital",
+   "items": 8,
+   "chars": 514,
+   "cats": {
+    "atom": 1,
+    "prereq": 2,
+    "similar": 3,
+    "hint": 1,
+    "lesson": 1,
+    "course": 0
+   },
+   "first": "考点·洛必达法则与未定式",
+   "ok": true,
+   "checks": {
+    "resolved": true,
+    "itemsOk": true,
+    "sizeOk": true,
+    "payloadOk": true,
+    "htmlOk": true,
+    "deterministic": true
+   }
+  },
+  {
+   "id": "Q04",
+   "kind": "考点全名",
+   "desc": "行列式计算",
+   "subject": "线性代数",
+   "atom": "det_calc",
+   "items": 5,
+   "chars": 395,
+   "cats": {
+    "atom": 1,
+    "prereq": 1,
+    "similar": 0,
+    "hint": 1,
+    "lesson": 1,
+    "course": 1
+   },
+   "first": "考点·行列式的计算（对角线 / 降阶）",
+   "ok": true,
+   "checks": {
+    "resolved": true,
+    "itemsOk": true,
+    "sizeOk": true,
+    "payloadOk": true,
+    "htmlOk": true,
+    "deterministic": true
+   }
+  },
+  {
+   "id": "Q05",
+   "kind": "显式 atom",
+   "desc": "矩阵求秩",
+   "subject": "线性代数",
+   "atom": "rank_calc",
+   "items": 5,
+   "chars": 360,
+   "cats": {
+    "atom": 1,
+    "prereq": 2,
+    "similar": 0,
+    "hint": 1,
+    "lesson": 0,
+    "course": 1
+   },
+   "first": "考点·矩阵求秩（行阶梯形）",
+   "ok": true,
+   "checks": {
+    "resolved": true,
+    "itemsOk": true,
+    "sizeOk": true,
+    "payloadOk": true,
+    "htmlOk": true,
+    "deterministic": true
+   }
+  },
+  {
+   "id": "Q06",
+   "kind": "题干关键词",
+   "desc": "特征值",
+   "subject": "线性代数",
+   "atom": "eig_concept",
+   "items": 3,
+   "chars": 284,
+   "cats": {
+    "atom": 1,
+    "prereq": 0,
+    "similar": 0,
+    "hint": 1,
+    "lesson": 0,
+    "course": 1
+   },
+   "first": "考点·特征值与特征向量的概念性质",
+   "ok": true,
+   "checks": {
+    "resolved": true,
+    "itemsOk": true,
+    "sizeOk": true,
+    "payloadOk": true,
+    "htmlOk": true,
+    "deterministic": true
+   }
+  },
+  {
+   "id": "Q07",
+   "kind": "考点全名",
+   "desc": "匀变速速度",
+   "subject": "大学物理",
+   "atom": "kin_vt",
+   "items": 4,
+   "chars": 359,
+   "cats": {
+    "atom": 1,
+    "prereq": 1,
+    "similar": 0,
+    "hint": 1,
+    "lesson": 0,
+    "course": 1
+   },
+   "first": "考点·匀变速速度公式 v = v₀ + at",
+   "ok": true,
+   "checks": {
+    "resolved": true,
+    "itemsOk": true,
+    "sizeOk": true,
+    "payloadOk": true,
+    "htmlOk": true,
+    "deterministic": true
+   }
+  },
+  {
+   "id": "Q08",
+   "kind": "显式 atom",
+   "desc": "牛顿第二定律",
+   "subject": "大学物理",
+   "atom": "new_fma",
+   "items": 4,
+   "chars": 357,
+   "cats": {
+    "atom": 1,
+    "prereq": 1,
+    "similar": 0,
+    "hint": 1,
+    "lesson": 0,
+    "course": 1
+   },
+   "first": "考点·牛顿第二定律 F = ma",
+   "ok": true,
+   "checks": {
+    "resolved": true,
+    "itemsOk": true,
+    "sizeOk": true,
+    "payloadOk": true,
+    "htmlOk": true,
+    "deterministic": true
+   }
+  },
+  {
+   "id": "Q09",
+   "kind": "题干关键词",
+   "desc": "动量守恒",
+   "subject": "大学物理",
+   "atom": "col_inelastic",
+   "items": 4,
+   "chars": 324,
+   "cats": {
+    "atom": 1,
+    "prereq": 1,
+    "similar": 0,
+    "hint": 1,
+    "lesson": 0,
+    "course": 1
+   },
+   "first": "考点·完全非弹性碰撞与动量守恒",
+   "ok": true,
+   "checks": {
+    "resolved": true,
+    "itemsOk": true,
+    "sizeOk": true,
+    "payloadOk": true,
+    "htmlOk": true,
+    "deterministic": true
+   }
+  },
+  {
+   "id": "Q10",
+   "kind": "考点全名",
+   "desc": "物质的量",
+   "subject": "大学化学",
+   "atom": "chem_mole",
+   "items": 4,
+   "chars": 452,
+   "cats": {
+    "atom": 1,
+    "prereq": 0,
+    "similar": 0,
+    "hint": 1,
+    "lesson": 0,
+    "course": 2
+   },
+   "first": "考点·物质的量与化学计量",
+   "ok": true,
+   "checks": {
+    "resolved": true,
+    "itemsOk": true,
+    "sizeOk": true,
+    "payloadOk": true,
+    "htmlOk": true,
+    "deterministic": true
+   }
+  },
+  {
+   "id": "Q11",
+   "kind": "显式 atom",
+   "desc": "化学平衡移动",
+   "subject": "大学化学",
+   "atom": "chem_equilibrium",
+   "items": 6,
+   "chars": 565,
+   "cats": {
+    "atom": 1,
+    "prereq": 2,
+    "similar": 0,
+    "hint": 1,
+    "lesson": 0,
+    "course": 2
+   },
+   "first": "考点·化学平衡移动与平衡常数",
+   "ok": true,
+   "checks": {
+    "resolved": true,
+    "itemsOk": true,
+    "sizeOk": true,
+    "payloadOk": true,
+    "htmlOk": true,
+    "deterministic": true
+   }
+  },
+  {
+   "id": "Q12",
+   "kind": "buildFor 模拟拍题补讲",
+   "desc": "remedy 场景",
+   "subject": "高等数学",
+   "atom": "equiv_inf",
+   "items": 8,
+   "chars": 585,
+   "cats": {
+    "atom": 1,
+    "prereq": 1,
+    "similar": 3,
+    "hint": 1,
+    "lesson": 1,
+    "course": 1
+   },
+   "first": "考点·等价无穷小替换",
+   "ok": true,
+   "checks": {
+    "resolved": true,
+    "itemsOk": true,
+    "sizeOk": true,
+    "payloadOk": true,
+    "htmlOk": true,
+    "deterministic": true
+   }
+  },
+  {
+   "id": "N01",
+   "kind": "负例（无此考点）",
+   "desc": "应返回空包",
+   "subject": "高等数学",
+   "atom": "",
+   "items": 0,
+   "chars": 0,
+   "cats": {
+    "atom": 0,
+    "prereq": 0,
+    "similar": 0,
+    "hint": 0,
+    "lesson": 0,
+    "course": 0
+   },
+   "first": "",
+   "ok": true,
+   "checks": {
+    "resolved": true,
+    "itemsOk": true,
+    "sizeOk": true,
+    "payloadOk": true,
+    "htmlOk": true,
+    "deterministic": true
+   }
+  }
+ ]
+}
