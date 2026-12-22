@@ -2827,3 +2827,145 @@ html[data-ui-style="plain"] .home-smart::before{display:none}
 .teach-ref .tr-link:hover{color:var(--act); border-bottom-color:var(--act-line)}
 .teach-ref .tr-more{font-size:10.5px; color:var(--t3)}
 .teach-ref .tr-meta{flex:1 0 100%; font-size:10.5px; color:var(--t3); line-height:1.55}
+
+/* ===== 班级模式（可选，S1）：首页小条 + 入班/同步弹窗 ===== */
+.school-bar{display:flex; align-items:center; gap:9px; margin:8px 2px 0; padding:9px 11px; border:1px dashed var(--line); border-radius:11px;
+  background:var(--card); font-size:12px; line-height:1.5; color:var(--t2)}
+.school-bar.on{border-style:solid; border-color:var(--line2)}
+.school-bar .sc-dot{flex:0 0 auto; width:7px; height:7px; border-radius:50%; background:var(--t3); opacity:.65}
+.school-bar .sc-dot.on{background:var(--ok,#3d8b5f)}
+.school-bar .sc-dot.err{background:var(--bad,#b0463c)}
+.school-bar .sc-info{flex:1; min-width:0}
+.school-bar .sc-tx{font-weight:600; color:var(--t1); font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.school-bar .sc-sub{font-size:11px; color:var(--t3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.sc-btn{flex:0 0 auto; border:1px solid var(--line); background:var(--card); color:var(--t1); border-radius:8px; padding:6px 10px;
+  font-size:12px; cursor:pointer; font-family:inherit; line-height:1.2}
+.sc-btn:hover{border-color:var(--act-line,#d9b7a5); color:var(--act)}
+.sc-btn.primary{background:var(--act,#a8542f); border-color:var(--act,#a8542f); color:#fff}
+.sc-btn.primary:hover{color:#fff; opacity:.92}
+.sc-btn.danger{color:var(--bad,#b0463c); border-color:var(--bad,#b0463c)}
+.ssc-link, .sc-link{font-size:11.5px; color:var(--t3); text-decoration:underline; text-underline-offset:2px}
+.school-modal{position:fixed; inset:0; z-index:9999; display:none; align-items:center; justify-content:center; padding:18px;
+  background:rgba(20,18,14,.42); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px)}
+.school-modal.show{display:flex}
+.school-modal .sm-card-wrap{width:100%; max-width:440px; max-height:88vh; overflow:auto; background:var(--card,#fff); color:var(--t1,#222);
+  border:1px solid var(--line,#e6e2d8); border-radius:16px; box-shadow:0 18px 50px rgba(0,0,0,.22)}
+.sm-head{display:flex; align-items:center; justify-content:space-between; padding:13px 16px 10px; border-bottom:1px solid var(--line2,#eee)}
+.sm-head b{font-size:15px}
+.sm-x{border:0; background:transparent; color:var(--t3); font-size:22px; line-height:1; padding:0 4px; cursor:pointer}
+.sm-body{padding:12px 16px 16px; display:flex; flex-direction:column; gap:10px}
+.sm-note{font-size:12px; line-height:1.65; color:var(--t2); background:var(--soft,#f7f4ec); border-radius:9px; padding:9px 11px}
+.sm-row{display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--t2)}
+.sm-input{width:100%; box-sizing:border-box; border:1px solid var(--line); border-radius:9px; padding:9px 10px; font-size:14px;
+  background:var(--bg,#fff); color:var(--t1,#222); font-family:inherit}
+.sm-input:focus{outline:none; border-color:var(--act,#a8542f)}
+.sm-consent{display:flex; align-items:flex-start; gap:7px; font-size:11.5px; line-height:1.6; color:var(--t2)}
+.sm-consent input{margin-top:3px}
+.sm-consent a{color:var(--act,#a8542f)}
+.sm-err{min-height:16px; font-size:12px; color:var(--bad,#b0463c)}
+.sm-acts{display:flex; align-items:center; gap:10px}
+.sm-acts.wrap{flex-wrap:wrap}
+.sm-card{border:1px solid var(--line); border-radius:10px; padding:10px 12px; display:flex; flex-direction:column; gap:4px; font-size:12.5px}
+.sm-card b{font-size:14px; margin-right:6px}
+.sm-card span{color:var(--t3); font-size:11.5px}
+.sm-sub{font-size:11.5px; color:var(--t3)}
+.sm-dark{font-size:11px; color:var(--t3); margin-top:4px; letter-spacing:.5px}
+@media (prefers-color-scheme: dark){
+  .sm-input{background:#141311}
+}
+html[data-theme="dark"] .school-modal .sm-card-wrap{background:#181816; border-color:#2e2d29}
+html[data-theme="dark"] .sm-input{background:#0f0f0e}
+
+/* ===== 教师端（teacher.html，S2）：班级聚合看板 ===== */
+body.teacher-page{margin:0; background:var(--bg,#f5f3ee); color:var(--t1,#222); font-family:inherit; line-height:1.6}
+.teacher-wrap{max-width:1180px; margin:0 auto; padding:20px 18px 50px}
+.teacher-head{display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px}
+.teacher-head h1{margin:0; font-size:22px; letter-spacing:.5px}
+.teacher-head p{margin:4px 0 0; font-size:12.5px; color:var(--t3,#777)}
+.teacher-head-right{display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--t2,#555)}
+.teacher-cols{display:grid; grid-template-columns:270px minmax(0,1fr); gap:14px; align-items:start}
+.teacher-side{display:flex; flex-direction:column; gap:12px}
+.teacher-main{display:flex; flex-direction:column; gap:12px; min-width:0}
+.t-card{background:var(--card,#fff); border:1px solid var(--line,#e6e2d8); border-radius:13px; padding:13px 15px; box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.t-card h2{margin:0 0 2px; font-size:18px}
+.t-card h3{margin:0 0 9px; font-size:14px; color:var(--t1,#222)}
+.t-card h3 small{font-weight:400; color:var(--t3,#888); font-size:11px; margin-left:4px}
+.t-muted{font-size:12px; color:var(--t3,#777); line-height:1.6}
+.t-note{font-size:12px; color:var(--t2,#555); line-height:1.7; background:var(--soft,#f7f4ec)}
+.t-note a{color:var(--act,#a8542f); margin-left:4px}
+.t-login{max-width:480px}
+.t-field{display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--t2,#555); margin:8px 0}
+.t-field input,.t-card input[type="text"],.t-card input:not([type]){width:100%; box-sizing:border-box; border:1px solid var(--line,#dedad0); border-radius:9px;
+  padding:8px 10px; font-size:13.5px; background:var(--bg,#fff); color:var(--t1,#222); font-family:inherit}
+.t-card input:focus{outline:none; border-color:var(--act,#a8542f)}
+.t-btn{border:1px solid var(--line,#dedad0); background:var(--card,#fff); color:var(--t1,#222); border-radius:9px; padding:7px 12px; font-size:12.5px;
+  cursor:pointer; font-family:inherit; line-height:1.2}
+.t-btn:hover{border-color:var(--act-line,#d9b7a5); color:var(--act,#a8542f)}
+.t-btn.primary{background:var(--act,#a8542f); border-color:var(--act,#a8542f); color:#fff}
+.t-btn.primary:hover{color:#fff; opacity:.92}
+.t-btn.ghost{padding:4px 8px; font-size:11.5px}
+.t-err{min-height:16px; font-size:12px; color:var(--bad,#b0463c); margin-top:6px}
+.t-msg{min-height:16px; font-size:12px; color:var(--ok,#3d8b5f); margin-top:6px}
+.t-msg.err{color:var(--bad,#b0463c)}
+.t-class-item{display:flex; flex-direction:column; gap:2px; width:100%; text-align:left; border:1px solid transparent; background:transparent; border-radius:9px;
+  padding:7px 8px; cursor:pointer; font-family:inherit; color:var(--t1,#222)}
+.t-class-item:hover{background:var(--soft,#f7f4ec)}
+.t-class-item.on{background:var(--soft,#f7f4ec); border-color:var(--act-line,#d9b7a5)}
+.t-class-item b{font-size:13px}
+.t-class-item span{font-size:11px; color:var(--t3,#777)}
+.teacher-class-head{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
+.t-join{display:flex; align-items:center; gap:7px; font-size:12px; color:var(--t3,#777); background:var(--soft,#f7f4ec); border-radius:9px; padding:6px 10px}
+.t-join b{font-size:16px; letter-spacing:2px; color:var(--t1,#222); font-family:ui-monospace,Consolas,monospace}
+.teacher-stats{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px}
+.t-stat{background:var(--card,#fff); border:1px solid var(--line,#e6e2d8); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:2px}
+.t-stat span{font-size:11.5px; color:var(--t3,#777)}
+.t-stat b{font-size:20px; color:var(--t1,#222); letter-spacing:.3px}
+.t-stat small{font-size:10.5px; color:var(--t3,#888)}
+.t-forgot{display:flex; align-items:flex-start; gap:9px; padding:8px 0; border-top:1px solid var(--line2,#eee)}
+.t-forgot:first-child{border-top:0; padding-top:2px}
+.t-forgot em{flex:0 0 auto; width:20px; height:20px; border-radius:50%; background:var(--act,#a8542f); color:#fff; font-style:normal; font-size:11px;
+  display:flex; align-items:center; justify-content:center; margin-top:1px}
+.t-forgot b{font-size:13.5px; display:block}
+.t-forgot span{font-size:11.5px; color:var(--t3,#777)}
+.t-sug{padding:7px 0; border-top:1px solid var(--line2,#eee); display:flex; flex-direction:column; gap:2px}
+.t-sug:first-child{border-top:0; padding-top:2px}
+.t-sug b{font-size:13px}
+.t-sug span{font-size:12.5px; color:var(--t2,#444)}
+.t-sug small{font-size:11px; color:var(--t3,#888)}
+.t-table-wrap{overflow:auto; max-width:100%}
+.t-table{width:100%; border-collapse:collapse; font-size:12px; min-width:760px}
+.t-table th,.t-table td{padding:7px 8px; border-bottom:1px solid var(--line2,#eee); text-align:left; white-space:nowrap}
+.t-table th{color:var(--t3,#777); font-weight:500; font-size:11px}
+.t-table td:first-child{white-space:normal; min-width:120px; font-weight:500}
+.t-bar{display:flex; align-items:center; gap:8px; margin:5px 0; font-size:12px}
+.t-bar span{flex:0 0 70px; color:var(--t2,#555)}
+.t-bar i{flex:1; height:7px; background:var(--line2,#eee); border-radius:6px; overflow:hidden; display:block}
+.t-bar i b{display:block; height:100%; background:var(--act,#a8542f); border-radius:6px}
+.t-bar em{flex:0 0 24px; font-style:normal; color:var(--t3,#777); text-align:right}
+.teacher-two{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:12px; align-items:start}
+.t-atoms{max-height:230px; overflow:auto; border:1px solid var(--line,#e6e2d8); border-radius:9px; padding:6px 8px; margin:6px 0 9px;
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px 8px}
+.t-atom{display:flex; align-items:center; gap:5px; font-size:12px; color:var(--t2,#444); cursor:pointer; padding:2px 0}
+.t-atom input{margin:0}
+.t-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:9px}
+.t-stu{display:flex; align-items:center; gap:7px; padding:5px 0; border-bottom:1px solid var(--line2,#eee); font-size:12px}
+.t-stu:last-child{border-bottom:0}
+.t-stu b{font-family:ui-monospace,Consolas,monospace; font-size:11.5px; color:var(--t2,#444)}
+.t-stu span{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--t1,#222)}
+.t-stu i{font-style:normal; font-size:10.5px; color:var(--t3,#888); border:1px solid var(--line,#e6e2d8); border-radius:5px; padding:1px 5px}
+.t-stu i.ok{color:var(--ok,#3d8b5f); border-color:var(--ok,#3d8b5f)}
+.t-pack{padding:7px 0; border-top:1px solid var(--line2,#eee); display:flex; flex-direction:column; gap:2px}
+.t-pack:first-child{border-top:0; padding-top:2px}
+.t-pack b{font-size:12.5px}
+.t-pack span{font-size:11px; color:var(--t3,#777)}
+.t-pack small{font-size:10.5px; color:var(--t3,#888); line-height:1.5}
+.teacher-foot{margin-top:18px; text-align:center; font-size:11.5px; color:var(--t3,#888)}
+@media (max-width: 860px){
+  .teacher-cols{grid-template-columns:1fr}
+  .teacher-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .teacher-two{grid-template-columns:1fr}
+  .t-atoms{grid-template-columns:1fr}
+}
+html[data-theme="dark"] .t-card, html[data-theme="dark"] .t-stat{background:#181816; border-color:#2e2d29}
+html[data-theme="dark"] .t-field input, html[data-theme="dark"] .t-card input{background:#0f0f0e; border-color:#2e2d29}
+html[data-theme="dark"] .t-note, html[data-theme="dark"] .t-join, html[data-theme="dark"] .t-class-item.on{background:#22221f}

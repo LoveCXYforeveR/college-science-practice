@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<title>隐私说明 · 「思阶」班级模式</title>
+<link rel="stylesheet" href="app.css">
+<style>
+  html,body{margin:0;padding:0;background:var(--bg,#f5f3ee);color:var(--t1,#222);}
+  .pv-wrap{max-width:760px;margin:0 auto;padding:26px 18px 60px;line-height:1.85;font-size:15px;}
+  .pv-wrap h1{font-size:22px;margin:0 0 6px;letter-spacing:.5px;}
+  .pv-sub{color:var(--t3,#777);font-size:13px;margin-bottom:18px;}
+  .pv-card{background:var(--card,#fff);border:1px solid var(--line,#e6e2d8);border-radius:12px;padding:16px 18px;margin:12px 0;}
+  .pv-card h2{font-size:16px;margin:0 0 8px;color:var(--act,#a8542f);}
+  .pv-card p,.pv-card li{margin:6px 0;color:var(--t2,#444);}
+  .pv-card ul{padding-left:20px;margin:6px 0;}
+  .pv-key{background:var(--soft,#f7f4ec);border-left:3px solid var(--act,#a8542f);padding:10px 12px;border-radius:6px;margin:10px 0;}
+  .pv-back{display:inline-block;margin-top:16px;padding:8px 14px;border:1px solid var(--line,#ddd);border-radius:8px;color:var(--t1,#222);text-decoration:none;background:var(--card,#fff);}
+  .pv-foot{margin-top:20px;color:var(--t3,#777);font-size:12.5px;}
+</style>
+</head>
+<body>
+<div class="pv-wrap">
+  <h1>隐私说明 · 班级模式</h1>
+  <div class="pv-sub">「思阶」自学教练 · 校级试点演示版 · 2026-12-22　适用范围：加入老师班级（School 模式）的用户</div>
+
+  <div class="pv-key">
+    <b>一句话：</b>个人模式数据只在本机；加入班级后用“昵称 + 匿名编号”，只上传匿名作答用于班级聚合学情；老师默认只看全班统计，不看你的个人明细；可随时退出并删除云端副本。
+  </div>
+
+  <div class="pv-card">
+    <h2>1. 我们收集什么</h2>
+    <ul>
+      <li><b>加入班级时</b>：班级码、昵称（1–16 字，可用化名）；系统生成匿名编号（如 <code>S-7F3K2A</code>）与登录会话令牌。</li>
+      <li><b>使用中</b>：题目编号（卷码-题号）、作答对错、是否使用提示与提示级别、是否看过完整解答、检验与错因结果、作答时间、设备随机编号。</li>
+      <li><b>不收集</b>：真实姓名、学号、手机号、身份证号、定位、通讯录、相册；不收集你的 AI Key；不保存你的聊天全文或原始截图。</li>
+    </ul>
+  </div>
+
+  <div class="pv-card">
+    <h2>2. 用来做什么</h2>
+    <ul>
+      <li>给你自己：同步多端学习记录、计算掌握度/复习预测、展示学习画像。</li>
+      <li>给老师/助教：只用于<b>班级聚合学情</b>（如“某考点全班独立作答率 42%、主要错因是概念混淆”），帮助安排讲评；不用于排名、监考、纪律处分或课程成绩评定。</li>
+      <li>给作者/比赛材料：只使用匿名汇总数据（如参与人数、前后测均值、匿名薄弱点），不出现可识别你个人的信息；引用原话会另行征得同意。</li>
+    </ul>
+  </div>
+
+  <div class="pv-card">
+    <h2>3. 谁能看到</h2>
+    <ul>
+      <li><b>你本人</b>：可随时查看、导出自己的完整记录。</li>
+      <li><b>任课老师/助教</b>：默认只看班级聚合；班级/分组人数少于 5 人时显示“样本不足”以保护匿名。</li>
+      <li><b>个人明细（授权）</b>：只有在你主动授权后，指定教师才可查看你的个人报告；授权可随时撤销，查看会留记录。</li>
+      <li><b>管理员</b>：仅在学院/课程运营必要范围内维护班级与课程包，操作留审计日志。</li>
+    </ul>
+  </div>
+
+  <div class="pv-card">
+    <h2>4. 存在哪里、保存多久</h2>
+    <ul>
+      <li>个人模式：只存在你的电脑/手机浏览器本地（<code>localStorage</code> / 本地文件）。</li>
+      <li>班级模式：除本机外，匿名作答与状态同步到本次试点的服务端数据库（仅限试点用途）。</li>
+      <li>保存期限：至本次试点/比赛提交结束；到期后按试点约定删除或去标识化；聚合报告（不含个人信息）可保留用于教学总结。</li>
+    </ul>
+  </div>
+
+  <div class="pv-card">
+    <h2>5. 你的权利</h2>
+    <ul>
+      <li><b>自愿</b>：不加入班级也能完整使用个人模式；不参加不影响课程成绩。</li>
+      <li><b>退出</b>：首页「班级」→ 管理 → 退出班级（保留本地记录）或退出并删除云端副本。</li>
+      <li><b>导出 / 删除</b>：可导出自己的云端副本；如需删除或更正，可通过下方联系方式提交你的匿名编号处理。</li>
+      <li><b>撤回授权</b>：可随时撤销对教师的个人明细授权。</li>
+    </ul>
+  </div>
+
+  <div class="pv-card">
+    <h2>6. AI 与第三方</h2>
+    <ul>
+      <li>核心判分、三态、分级提示、检验、复习排期、RAG 本机检索都在本机完成；没有 API Key 也能用。</li>
+      <li>只有你主动使用 AI 增强功能（如生成检验题/补讲/识图/追问）时，相关题目上下文才会发给你配置的模型服务；API Key 只保存在你的本机，<b>不上传本服务端</b>。</li>
+      <li>本服务端只保存匿名学习事件与最小状态，不保存模型 Key、不保存聊天全文、不保存图片。</li>
+    </ul>
+  </div>
+
+  <div class="pv-card">
+    <h2>7. 安全与边界</h2>
+    <ul>
+      <li>会话令牌只存哈希；服务端按角色/班级做权限隔离；接口限流与输入校验；导出/删除/查看明细写审计日志。</li>
+      <li>本系统是学习辅助工具，不用于监考、不替代课堂与教师判断；发现数据问题可立即停止相关收集并删除。</li>
+    </ul>
+  </div>
+
+  <div class="pv-card">
+    <h2>8. 联系方式</h2>
+    <p>作品作者（深圳大学人工智能学院第二届程序设计大赛 · 方向一）：<b>__________</b>（邮箱/微信，试点启动前填写）</p>
+    <p>教学顾问/任课老师：由试点班级另行告知。提交撤回/删除请求时请提供你的<b>匿名编号</b>（无需提供真实姓名）。</p>
+  </div>
+
+  <a class="pv-back" href="index.html">← 返回「思阶」</a>
+  <div class="pv-foot">本说明随试点方案更新；如与实际实现有差异，以试点知情同意书与学院要求为准。</div>
+</div>
+</body>
+</html>

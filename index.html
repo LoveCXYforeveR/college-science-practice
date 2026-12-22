@@ -69,6 +69,9 @@
       </div>
     </div>
 
+    <!-- 班级模式（可选）：未加入时不影响个人本地模式；加入后匿名同步、老师端只看聚合 -->
+    <div id="schoolBar" class="school-bar"></div>
+
     <div class="review-strip" id="reviewStrip" role="button" tabindex="0">
       <div class="rs-ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></div>
       <div class="rs-tx"><b>今日待复习</b><small id="reviewStripSub">按遗忘曲线把到期的错题排进今日推荐</small></div>
@@ -640,6 +643,7 @@ A. 甲    B. 乙    C. 丙    D. 丁
 <script src="teach_refs.js"></script>
 <script src="retrieval.js"></script>
 <script src="kt_model.js"></script>
+<script src="school.js"></script>
 <script src="prereq.js"></script>
 <script src="scripts/lib/domain.js"></script>
 <script src="diagnostic.js"></script>
@@ -5494,6 +5498,52 @@ function appendAnswerLog(code, num, ok, qid, coach){
     coachByQid[ck] = rec;
   }
   _coachEventsCache = null;   /* 有新作答，考点索引失效，下次查询重建 */
+  /* 班级模式（可选）：把这条真实作答放进同步 outbox；Solo 模式为空操作 */
+  try { if (typeof School !== "undefined" && School && typeof School.onAnswerLogged === "function") School.onAnswerLogged(e); } catch (e2) {}
+}
+
+/* 班级模式：远端事件合并（追加进 answerLog → 用同一套回放重建派生；Solo 不调用）。
+   事件签名与 school.js 的 sigOf 保持一致，用于防止同一作答重复入账。 */
+function schoolEventSig(e){
+  if (!e) return "";
+  var c = (e.coach && typeof e.coach === "object")
+    ? [Math.min(4, Math.max(0, Number(e.coach.h) || 0)), e.coach.r ? 1 : 0, String(e.coach.c || ""), e.coach.x ? 1 : 0].join("/")
+    : "";
+  return [Number(e.at) || 0, String(e.code || ""), Number(e.num) || 0, e.ok ? 1 : 0, String(e.qid || ""), c].join("|");
+}
+function schoolMergeRemoteEvents(list){
+  var incoming = Array.isArray(list) ? list : [];
+  if (!incoming.length) return 0;
+  var seen = {};
+  (Array.isArray(answerLog) ? answerLog : []).forEach(function(e){ seen[schoolEventSig(e)] = 1; });
+  var added = 0;
+  incoming.forEach(function(r){
+    if (!r || !r.code || r.num == null || !(Number(r.at) > 0)) return;
+    var e = { at: Number(r.at) || 0, code: String(r.code), num: Number(r.num), ok: !!r.ok, qid: String(r.qid || "") };
+    if (r.coach && typeof r.coach === "object") {
+      e.coach = { h: Math.min(4, Math.max(0, Number(r.coach.h) || 0)), r: !!r.coach.r, c: String(r.coach.c || "").slice(0, 16), x: !!r.coach.x };
+    }
+    var sig = schoolEventSig(e);
+    if (seen[sig]) return;
+    seen[sig] = 1;
+    answerLog.push(e);
+    added++;
+  });
+  if (!added) return 0;
+  answerLog.sort(function(a, b){ return (Number(a.at) || 0) - (Number(b.at) || 0); });
+  if (answerLog.length > ANSWER_LOG_MAX) answerLog = answerLog.slice(-ANSWER_LOG_MAX);
+  if (!logBaseline) logBaseline = replayAnswerLog([], liveReviewState());
+  var replayed = replayAnswerLog(answerLog, logBaseline);
+  reviewSchedule = replayed.reviewSchedule;
+  masteredAt = replayed.masteredAt;
+  dailyAcc = replayed.dailyAcc;
+  coachByQid = replayed.coachByQid;
+  _coachEventsCache = null;
+  saveState();
+  try { if (typeof updateSaveBar === "function") updateSaveBar(); } catch (e3) {}
+  try { if (typeof renderHome === "function" && currentView === "home") renderHome(); } catch (e4) {}
+  try { if (typeof renderReviewStrip === "function") renderReviewStrip(); } catch (e5) {}
+  return added;
 }
 
 /* 从基线重放日志。纯函数：不改任何全局状态，也不改基线对象。 */
@@ -10638,6 +10688,8 @@ var booted = false;
     /* 联网检测更新：内部自己等 2.5 秒再发请求，不抢首屏；
        离线、超时、清单坏了一律静默，只在「我的」里留一行状态。 */
     try { if (window.UPDATE) UPDATE.boot(); } catch (e) {}
+    /* 班级模式（可选）：渲染首页班级条；已加入则后台增量同步，失败不打扰 */
+    try { if (window.School && typeof School.boot === "function") School.boot(); } catch (e) {}
     /* 首页画好就通知原生撤掉启动页。
        onPageFinished 会被启动渲染拖后一两秒，用户会对着 logo 干等。 */
     try {
@@ -12758,6 +12810,8 @@ function saveState() {
   }
   idbSet(data).catch(function(){});
   updateSaveBar();   /* 答题后立刻反馈「已保存」，不等节流 */
+  /* 班级模式（可选）：状态有变，标记待同步并防抖推送；Solo 模式为空操作 */
+  try { if (typeof School !== "undefined" && School && typeof School.onStateSaved === "function") School.onStateSaved(); } catch (e2) {}
   if (saveState._t) clearTimeout(saveState._t);
   saveState._t = setTimeout(updateStorageHint, 400);
 }

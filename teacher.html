@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>教师端 · 「思阶」班级学情</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="teacher-page">
+<div class="teacher-wrap">
+  <header class="teacher-head">
+    <div>
+      <h1>思阶 · 教师端</h1>
+      <p>校级试点演示版 · 只看班级聚合学情，不看学生个人明细</p>
+    </div>
+    <div class="teacher-head-right">
+      <span id="teacherWho"></span>
+      <button type="button" id="logoutBtn" class="t-btn ghost" hidden>退出登录</button>
+    </div>
+  </header>
+
+  <section id="loginView">
+    <form id="loginForm" class="t-card t-login">
+      <h3>教师登录</h3>
+      <p class="t-muted">使用管理员发放的教师邀请码登录（首版仅开放高等数学课程；学生端不需要登录这里）。</p>
+      <label class="t-field"><span>教师邀请码</span>
+        <input id="inviteCode" maxlength="40" autocomplete="off" placeholder="试点演示邀请码：TEACH2026" style="text-transform:uppercase">
+      </label>
+      <button type="submit" class="t-btn primary">登录</button>
+      <div id="loginErr" class="t-err"></div>
+    </form>
+    <div class="t-card t-note">
+      <b>边界说明：</b>教师端默认只看全班聚合（薄弱考点、错因分布、检验通过率等）；有数据学生少于 5 人的考点显示“样本不足”；不提供学生排名、不显示个人聊天或原始答题流；查看个人报告必须先由学生授权并留审计记录。
+      <a href="privacy.html" target="_blank" rel="noopener">隐私说明 ↗</a>
+    </div>
+  </section>
+
+  <section id="appView" hidden>
+    <div class="teacher-cols">
+      <aside class="teacher-side">
+        <div class="t-card">
+          <h3>我的班级</h3>
+          <div id="classList"></div>
+        </div>
+        <form id="newClassForm" class="t-card">
+          <h3>新建班级</h3>
+          <label class="t-field"><span>班级名称</span>
+            <input id="newClassName" maxlength="30" placeholder="如：高数 · 2026 秋 1 班">
+          </label>
+          <div class="t-muted">首版仅开放：高等数学（gs）</div>
+          <button type="submit" class="t-btn">创建班级</button>
+          <div id="classErr" class="t-err"></div>
+        </form>
+        <div class="t-card">
+          <h3>课程包 <small>（已审核，v1）</small></h3>
+          <div id="coursePacks"></div>
+        </div>
+        <div class="t-card t-note">
+          <b>隐私护栏：</b>学生用班级码 + 昵称入班，不收集学号/手机号；看板只输出聚合；&lt;5 人自动隐藏；个人报告需学生授权并写审计。
+        </div>
+      </aside>
+
+      <main class="teacher-main">
+        <div id="emptyClass" class="t-card">请选择或新建一个班级。</div>
+        <div id="classPanel" hidden>
+          <div class="t-card teacher-class-head">
+            <div>
+              <h2 id="className"></h2>
+              <div id="classMeta" class="t-muted"></div>
+            </div>
+            <div class="t-join">
+              <span>班级码</span><b id="joinCode"></b>
+              <button type="button" id="rotateBtn" class="t-btn ghost">轮换班级码</button>
+            </div>
+          </div>
+
+          <div id="dashStats" class="teacher-stats"></div>
+
+          <div class="t-card">
+            <h3>最可能忘的考点 <small>（有数据学生 ≥5 人）</small></h3>
+            <div id="topForgot"></div>
+          </div>
+
+          <div class="t-card">
+            <h3>讲评建议 <small>（规则草稿，请老师确认后使用）</small></h3>
+            <div id="suggestions"></div>
+          </div>
+
+          <div class="t-card">
+            <h3>考点明细 <small>（隐藏样本不足考点）</small></h3>
+            <div id="atomTable"></div>
+          </div>
+
+          <div class="t-card">
+            <h3>错因分布（五类）</h3>
+            <div id="causeBars"></div>
+          </div>
+
+          <div class="teacher-two">
+            <form id="assignForm" class="t-card">
+              <h3>布置小练 <small>（最多 8 个考点）</small></h3>
+              <label class="t-field"><span>任务标题</span>
+                <input id="assignTitle" maxlength="40" placeholder="如：极限小练">
+              </label>
+              <label class="t-field"><span>搜索考点</span>
+                <input id="atomFilter" placeholder="输入考点名筛选（如 等价、积分）">
+              </label>
+              <div id="atomChecks" class="t-atoms"></div>
+              <button type="submit" class="t-btn primary">发布任务</button>
+              <div id="assignMsg" class="t-msg"></div>
+            </form>
+
+            <div class="t-card">
+              <h3>学生（匿名编号）</h3>
+              <div id="studentList"></div>
+              <div class="t-actions">
+                <button type="button" id="exportMd" class="t-btn">导出 Markdown</button>
+                <button type="button" id="exportCsv" class="t-btn">导出 CSV</button>
+              </div>
+              <div id="exportMsg" class="t-msg"></div>
+              <div class="t-muted">个人报告需学生端主动授权后才可查看；导出文件只含聚合数据。</div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <div id="teacherReportModal" class="school-modal" role="dialog" aria-modal="true">
+    <div class="sm-card-wrap" id="teacherReportBody"></div>
+  </div>
+
+  <footer class="teacher-foot">
+    「思阶」自学教练 · 方向一 人工智能前沿技术与创新应用 · 校级试点演示版（S2） · 不替代课堂与教师判断
+  </footer>
+</div>
+<script src="teacher.js"></script>
+</body>
+</html>

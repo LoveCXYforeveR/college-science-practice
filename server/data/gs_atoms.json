@@ -1,0 +1,446 @@
+{
+ "courseId": "gs",
+ "courseName": "高等数学",
+ "atoms": {
+  "domain": {
+   "name": "函数定义域、值域与函数概念",
+   "chapter": "函数与极限"
+  },
+  "parity": {
+   "name": "奇偶性、单调性、有界性与周期性",
+   "chapter": "函数与极限"
+  },
+  "seq_limit": {
+   "name": "数列极限与收敛性",
+   "chapter": "函数与极限"
+  },
+  "squeeze": {
+   "name": "夹逼准则与无穷小×有界量",
+   "chapter": "函数与极限"
+  },
+  "inf_order": {
+   "name": "无穷小阶的比较",
+   "chapter": "函数与极限"
+  },
+  "equiv_inf": {
+   "name": "等价无穷小替换",
+   "chapter": "函数与极限"
+  },
+  "imp_limit_e": {
+   "name": "重要极限 1^∞ 与 e",
+   "chapter": "函数与极限"
+  },
+  "imp_limit_sin": {
+   "name": "重要极限 sin x / x",
+   "chapter": "函数与极限"
+  },
+  "lhopital": {
+   "name": "洛必达法则与未定式",
+   "chapter": "函数与极限"
+  },
+  "deriv_def": {
+   "name": "导数定义的差商极限",
+   "chapter": "函数与极限"
+  },
+  "limit_direct": {
+   "name": "0/0 与 ∞/∞ 有理式化简求极限",
+   "chapter": "函数与极限"
+  },
+  "limit_concept": {
+   "name": "极限概念、性质与综合判断",
+   "chapter": "函数与极限"
+  },
+  "cont_disc": {
+   "name": "间断点类型与个数判定",
+   "chapter": "无穷小与连续性"
+  },
+  "cont_define": {
+   "name": "补充定义 / 分段参数使连续",
+   "chapter": "无穷小与连续性"
+  },
+  "zero_theorem": {
+   "name": "零点定理与介值定理",
+   "chapter": "无穷小与连续性"
+  },
+  "rationalize": {
+   "name": "根式有理化求极限",
+   "chapter": "无穷小与连续性"
+  },
+  "cont_lim": {
+   "name": "利用连续性求极限",
+   "chapter": "无穷小与连续性"
+  },
+  "cont_concept": {
+   "name": "连续性的概念、性质与判定",
+   "chapter": "无穷小与连续性"
+  },
+  "deriv_geo": {
+   "name": "切线与法线",
+   "chapter": "导数与微分"
+  },
+  "log_deriv": {
+   "name": "对数求导法与幂指函数",
+   "chapter": "导数与微分"
+  },
+  "implicit": {
+   "name": "隐函数求导",
+   "chapter": "导数与微分"
+  },
+  "parametric": {
+   "name": "参数方程求导",
+   "chapter": "导数与微分"
+  },
+  "higher_deriv": {
+   "name": "高阶导数",
+   "chapter": "导数与微分"
+  },
+  "deriv_diff": {
+   "name": "微分的概念、计算与近似",
+   "chapter": "导数与微分"
+  },
+  "chain_rule": {
+   "name": "复合函数链式求导",
+   "chapter": "导数与微分"
+  },
+  "product_rule": {
+   "name": "乘积与商的求导法则",
+   "chapter": "导数与微分"
+  },
+  "deriv_concept": {
+   "name": "导数概念、可导性与综合判断",
+   "chapter": "导数与微分"
+  },
+  "deriv_basic": {
+   "name": "基本初等函数求导公式",
+   "chapter": "导数与微分"
+  },
+  "rolle": {
+   "name": "罗尔中值定理",
+   "chapter": "中值定理与导数应用"
+  },
+  "lagrange": {
+   "name": "拉格朗日与柯西中值定理",
+   "chapter": "中值定理与导数应用"
+  },
+  "asymptote": {
+   "name": "曲线的渐近线",
+   "chapter": "中值定理与导数应用"
+  },
+  "concavity": {
+   "name": "凹凸性与拐点",
+   "chapter": "中值定理与导数应用"
+  },
+  "extremum": {
+   "name": "极值与闭区间最值",
+   "chapter": "中值定理与导数应用"
+  },
+  "mvt_concept": {
+   "name": "导数应用：单调性、不等式、泰勒与综合判断",
+   "chapter": "中值定理与导数应用"
+  },
+  "int_concept": {
+   "name": "原函数与不定积分概念",
+   "chapter": "不定积分"
+  },
+  "int_part": {
+   "name": "分部积分法",
+   "chapter": "不定积分"
+  },
+  "int_sub2": {
+   "name": "第二类换元（三角 / 根式代换）",
+   "chapter": "不定积分"
+  },
+  "int_rational": {
+   "name": "有理函数积分与部分分式",
+   "chapter": "不定积分"
+  },
+  "int_sub": {
+   "name": "第一类换元（凑微分）",
+   "chapter": "不定积分"
+  },
+  "int_basic": {
+   "name": "基本积分公式表",
+   "chapter": "不定积分"
+  },
+  "def_improper": {
+   "name": "反常积分的敛散性",
+   "chapter": "定积分与反常积分"
+  },
+  "def_varupper": {
+   "name": "变上限积分及其求导",
+   "chapter": "定积分与反常积分"
+  },
+  "def_sym": {
+   "name": "奇偶函数在对称区间上的积分",
+   "chapter": "定积分与反常积分"
+  },
+  "def_prop": {
+   "name": "定积分性质、概念与综合判断",
+   "chapter": "定积分与反常积分"
+  },
+  "def_sub": {
+   "name": "定积分的换元与分部",
+   "chapter": "定积分与反常积分"
+  },
+  "def_nl": {
+   "name": "牛顿–莱布尼茨公式计算定积分",
+   "chapter": "定积分与反常积分"
+  },
+  "app_volume": {
+   "name": "旋转体体积（圆盘 / 垫圈 / 柱壳）",
+   "chapter": "定积分的几何应用"
+  },
+  "app_arc": {
+   "name": "平面曲线弧长",
+   "chapter": "定积分的几何应用"
+  },
+  "app_area": {
+   "name": "平面图形的面积",
+   "chapter": "定积分的几何应用"
+  },
+  "ode_ivp": {
+   "name": "初值问题求特解",
+   "chapter": "常微分方程"
+  },
+  "ode_2const": {
+   "name": "二阶常系数齐次线性方程",
+   "chapter": "常微分方程"
+  },
+  "ode_2nonhomo": {
+   "name": "二阶非齐次线性方程的解结构",
+   "chapter": "常微分方程"
+  },
+  "ode_linear1": {
+   "name": "一阶线性微分方程",
+   "chapter": "常微分方程"
+  },
+  "ode_sep": {
+   "name": "可分离变量微分方程",
+   "chapter": "常微分方程"
+  },
+  "ode_concept": {
+   "name": "微分方程的阶、通解与解的结构",
+   "chapter": "常微分方程"
+  },
+  "limit_one_side": {
+   "name": "左右极限与极限存在性",
+   "chapter": "函数与极限"
+  },
+  "continuity": {
+   "name": "连续性与间断点分类",
+   "chapter": "无穷小与连续性"
+  },
+  "deriv_cont": {
+   "name": "可导与连续的关系",
+   "chapter": "导数与微分"
+  },
+  "monotone": {
+   "name": "单调性与单调区间",
+   "chapter": "中值定理与导数应用"
+  },
+  "general": {
+   "name": "综合运算（未命中具体考点）",
+   "chapter": "高等数学 A（1）· 期中"
+  },
+  "a2_vec_basic": {
+   "name": "向量概念与线性运算",
+   "chapter": "向量代数与空间解析几何"
+  },
+  "a2_vec_dot": {
+   "name": "数量积",
+   "chapter": "向量代数与空间解析几何"
+  },
+  "a2_vec_cross": {
+   "name": "向量积",
+   "chapter": "向量代数与空间解析几何"
+  },
+  "a2_vec_mixed": {
+   "name": "混合积与共面",
+   "chapter": "向量代数与空间解析几何"
+  },
+  "a2_vec_plane": {
+   "name": "平面方程",
+   "chapter": "向量代数与空间解析几何"
+  },
+  "a2_vec_line": {
+   "name": "空间直线方程",
+   "chapter": "向量代数与空间解析几何"
+  },
+  "a2_vec_pos": {
+   "name": "平面与直线的位置关系",
+   "chapter": "向量代数与空间解析几何"
+  },
+  "a2_vec_dist": {
+   "name": "距离问题",
+   "chapter": "向量代数与空间解析几何"
+  },
+  "a2_vec_proj": {
+   "name": "投影直线与投影平面",
+   "chapter": "向量代数与空间解析几何"
+  },
+  "a2_vec_surface": {
+   "name": "旋转曲面与柱面",
+   "chapter": "向量代数与空间解析几何"
+  },
+  "a2_vec_quad": {
+   "name": "二次曲面识别",
+   "chapter": "向量代数与空间解析几何"
+  },
+  "a2_vec_curve": {
+   "name": "空间曲线及其投影",
+   "chapter": "向量代数与空间解析几何"
+  },
+  "a2_mv_limit": {
+   "name": "多元函数的极限与连续",
+   "chapter": "多元函数微分学"
+  },
+  "a2_mv_partial": {
+   "name": "偏导数",
+   "chapter": "多元函数微分学"
+  },
+  "a2_mv_high": {
+   "name": "高阶偏导数",
+   "chapter": "多元函数微分学"
+  },
+  "a2_mv_total": {
+   "name": "全微分与可微性",
+   "chapter": "多元函数微分学"
+  },
+  "a2_mv_chain": {
+   "name": "多元复合函数求导",
+   "chapter": "多元函数微分学"
+  },
+  "a2_mv_implicit": {
+   "name": "隐函数求导",
+   "chapter": "多元函数微分学"
+  },
+  "a2_mv_dir": {
+   "name": "方向导数与梯度",
+   "chapter": "多元函数微分学"
+  },
+  "a2_mv_tanplane": {
+   "name": "曲面的切平面与法线",
+   "chapter": "多元函数微分学"
+  },
+  "a2_mv_tanline": {
+   "name": "空间曲线的切线与法平面",
+   "chapter": "多元函数微分学"
+  },
+  "a2_mv_extremum": {
+   "name": "多元函数极值与综合应用",
+   "chapter": "多元函数微分学"
+  },
+  "a2_mv_cond": {
+   "name": "条件极值",
+   "chapter": "多元函数微分学"
+  },
+  "a2_mi_concept": {
+   "name": "重积分的概念、性质与反常积分",
+   "chapter": "重积分"
+  },
+  "a2_mi_cart": {
+   "name": "直角坐标下的二重积分",
+   "chapter": "重积分"
+  },
+  "a2_mi_polar": {
+   "name": "极坐标下的二重积分",
+   "chapter": "重积分"
+  },
+  "a2_mi_triple": {
+   "name": "三重积分",
+   "chapter": "重积分"
+  },
+  "a2_mi_sym": {
+   "name": "重积分的对称性",
+   "chapter": "重积分"
+  },
+  "a2_mi_geom": {
+   "name": "面积与体积",
+   "chapter": "重积分"
+  },
+  "a2_mi_surface": {
+   "name": "曲面面积",
+   "chapter": "重积分"
+  },
+  "a2_mi_centroid": {
+   "name": "质心",
+   "chapter": "重积分"
+  },
+  "a2_mi_inertia": {
+   "name": "转动惯量",
+   "chapter": "重积分"
+  },
+  "a2_mi_general": {
+   "name": "重积分综合",
+   "chapter": "重积分"
+  },
+  "a2_ci_arc": {
+   "name": "对弧长的曲线积分",
+   "chapter": "曲线积分与曲面积分"
+  },
+  "a2_ci_coord": {
+   "name": "对坐标的曲线积分",
+   "chapter": "曲线积分与曲面积分"
+  },
+  "a2_ci_green": {
+   "name": "格林公式",
+   "chapter": "曲线积分与曲面积分"
+  },
+  "a2_ci_path": {
+   "name": "路径无关与全微分",
+   "chapter": "曲线积分与曲面积分"
+  },
+  "a2_si_area": {
+   "name": "对面积的曲面积分",
+   "chapter": "曲线积分与曲面积分"
+  },
+  "a2_si_coord": {
+   "name": "对坐标的曲面积分",
+   "chapter": "曲线积分与曲面积分"
+  },
+  "a2_si_gauss": {
+   "name": "高斯公式",
+   "chapter": "曲线积分与曲面积分"
+  },
+  "a2_si_stokes": {
+   "name": "斯托克斯公式",
+   "chapter": "曲线积分与曲面积分"
+  },
+  "a2_se_concept": {
+   "name": "级数的概念与性质",
+   "chapter": "无穷级数"
+  },
+  "a2_se_pos": {
+   "name": "正项级数判敛",
+   "chapter": "无穷级数"
+  },
+  "a2_se_alt": {
+   "name": "交错级数与条件收敛",
+   "chapter": "无穷级数"
+  },
+  "a2_se_radius": {
+   "name": "幂级数的收敛半径",
+   "chapter": "无穷级数"
+  },
+  "a2_se_domain": {
+   "name": "幂级数的收敛域",
+   "chapter": "无穷级数"
+  },
+  "a2_se_sum": {
+   "name": "和函数",
+   "chapter": "无穷级数"
+  },
+  "a2_se_taylor": {
+   "name": "泰勒展开与级数应用",
+   "chapter": "无穷级数"
+  },
+  "a2_se_fourier": {
+   "name": "傅里叶级数",
+   "chapter": "无穷级数"
+  },
+  "a2_se_general": {
+   "name": "级数综合",
+   "chapter": "无穷级数"
+  }
+ }
+}

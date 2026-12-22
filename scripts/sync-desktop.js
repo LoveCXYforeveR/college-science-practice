@@ -67,7 +67,8 @@ walk(WEB, "");
 const known = ["bank_extra_pack.js", "bank_extra_szu.js", "bank_fixes.js",
                "bank_extra_a2.js", "solutions_a2.js",
                "hints_by_atom.js", "c_atoms.js", "lessons_by_atom.js", "teach_refs.js",
-               "retrieval.js", "kt_model.js"];
+               "retrieval.js", "kt_model.js", "school.js", "school_stats.js", "privacy.html",
+               "teacher.html", "teacher.js"];
 known.forEach(function (f) {
   if (!fs.existsSync(path.join(WEB, f))) put(f);
 });
