@@ -18,6 +18,32 @@
     if (!el) return;
     el.textContent = text || "";
     el.className = (id === "loginErr" || id === "classErr") ? "t-err" : "t-msg" + (isErr ? " err" : "");
+    /* 读屏播报：错误用 alert，进度/成功用 status（HTML 里也写了对应属性，这里兜底） */
+    try {
+      el.setAttribute("aria-live", isErr ? "assertive" : "polite");
+      el.setAttribute("role", isErr ? "alert" : "status");
+    } catch (e) {}
+  }
+  /* 按钮忙碌态：防连点 + 给出「处理中…」反馈 */
+  function setBusy(btn, busy, busyText) {
+    if (!btn) return;
+    if (busy) {
+      if (btn.getAttribute("data-idle-text") == null) btn.setAttribute("data-idle-text", btn.textContent);
+      btn.disabled = true;
+      btn.setAttribute("aria-busy", "true");
+      if (busyText) btn.textContent = busyText;
+    } else {
+      var t = btn.getAttribute("data-idle-text");
+      if (t != null) { btn.textContent = t; btn.removeAttribute("data-idle-text"); }
+      btn.disabled = false;
+      btn.removeAttribute("aria-busy");
+    }
+  }
+  function busyRun(btn, fn, busyText) {
+    if (btn && btn.disabled) return Promise.resolve(null);
+    setBusy(btn, true, busyText || "处理中…");
+    var done = function () { setBusy(btn, false); };
+    return Promise.resolve().then(fn).then(function (r) { done(); return r; }, function (e) { done(); throw e; });
   }
   function apiBase() { return (G.TEACHER_API_BASE ? String(G.TEACHER_API_BASE) : "").replace(/\/+$/, ""); }
   function api(method, path, body) {
@@ -218,12 +244,28 @@
         (s.authorized ? '<i class="ok">已授权</i><button type="button" class="t-btn ghost" data-report-anon="' + esc(s.anonCode) + '">查看报告</button>' : '<i>仅聚合</i>') + '</div>';
     }).join("");
   }
+  var reportReturnFocus = null;
   function closeReport() {
     var m = $("teacherReportModal");
     if (m) m.classList.remove("show");
+    try { if (reportReturnFocus && reportReturnFocus.focus) reportReturnFocus.focus(); } catch (e) {}
+    reportReturnFocus = null;
+  }
+  function openReportModal() {
+    var m = $("teacherReportModal"), box = $("teacherReportBody");
+    if (!m || !box) return;
+    m.classList.add("show");
+    setTimeout(function () {
+      try {
+        var c = box.querySelector("[data-report-close]");
+        if (c && c.focus) c.focus();
+        else if (m.focus) m.focus();
+      } catch (e) {}
+    }, 20);
   }
   function openStudentReport(anonCode) {
     if (!state.currentClassId || !anonCode) return Promise.resolve(null);
+    try { reportReturnFocus = G.document && G.document.activeElement; } catch (e) {}
     return api("GET", "/api/school/teacher/classes/" + encodeURIComponent(state.currentClassId) + "/students/" + encodeURIComponent(anonCode) + "/report").then(function (d) {
       var m = $("teacherReportModal"), box = $("teacherReportBody");
       if (!m || !box) return d;
@@ -232,20 +274,20 @@
       var rows = list.length ? list.map(function (a) {
         return '<tr><td>' + esc(a.name) + '</td><td>' + a.events + '</td><td>' + pct(a.independentRate) + '</td><td>' + pct(a.hintedRate) + '</td><td>' + pct(a.failedRate) + '</td><td>' + pct(a.avgMastery) + '</td><td>' + pct(a.avgRecall) + '</td></tr>';
       }).join("") : '<tr><td colspan="7">样本不足</td></tr>';
-      box.innerHTML = '<div class="sm-head"><b>个人报告 · ' + esc(d.student.anonCode) + '</b><button type="button" class="sm-x" data-report-close="1" aria-label="关闭">×</button></div>' +
+      box.innerHTML = '<div class="sm-head"><b id="teacherReportTitle">个人报告 · ' + esc(d.student.anonCode) + '</b><button type="button" class="sm-x" data-report-close="1" aria-label="关闭">×</button></div>' +
         '<div class="sm-body">' +
           '<div class="sm-note">已获得 <b>' + esc(d.student.displayName) + '</b>（匿名 ' + esc(d.student.anonCode) + '）授权；本次查看已写入审计日志。请仅用于教学辅导。</div>' +
           '<div class="sm-sub">事件 ' + (rep.rates && rep.rates.events || 0) + ' 条 · 独立率 ' + pct(rep.rates && rep.rates.independentRate) + ' · 重复错率 ' + pct(rep.rates && rep.rates.repeatedErrorRate) + ' · 检验通过率 ' + pct(rep.checks && rep.checks.passRate) + '</div>' +
           '<div class="t-table-wrap"><table class="t-table"><thead><tr><th>考点</th><th>事件</th><th>独立率</th><th>提示后</th><th>答错</th><th>平均掌握</th><th>能想起</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
           '<div class="sm-acts"><button type="button" class="sc-btn" data-report-close="1">关闭</button></div>' +
         '</div>';
-      m.classList.add("show");
+      openReportModal();
       return d;
     }).catch(function (e) {
       var m = $("teacherReportModal"), box = $("teacherReportBody");
       if (m && box) {
-        box.innerHTML = '<div class="sm-head"><b>无法查看</b><button type="button" class="sm-x" data-report-close="1">×</button></div><div class="sm-body"><div class="sm-err">' + esc(e.message || "无权限") + '</div></div>';
-        m.classList.add("show");
+        box.innerHTML = '<div class="sm-head"><b id="teacherReportTitle">无法查看</b><button type="button" class="sm-x" data-report-close="1" aria-label="关闭">×</button></div><div class="sm-body"><div class="sm-err" role="alert">' + esc(e.message || "无权限") + '</div></div>';
+        openReportModal();
       }
     });
   }
@@ -257,52 +299,82 @@
     box.innerHTML = list.length ? list.map(function (a) {
       return '<label class="t-atom"><input type="checkbox" value="' + esc(a.id) + '"><span>' + esc(a.name) + '</span></label>';
     }).join("") : '<div class="t-muted">没有匹配的考点</div>';
+    updateAtomCount();
   }
 
+  function loginBtn() { var f = $("loginForm"); return f ? f.querySelector('button[type="submit"]') : null; }
+  function newClassBtn() { var f = $("newClassForm"); return f ? f.querySelector('button[type="submit"]') : null; }
+  function assignBtn() { var f = $("assignForm"); return f ? f.querySelector('button[type="submit"]') : null; }
   function login(inviteCode) {
     setMsg("loginErr", "");
-    return api("POST", "/api/school/teacher/login", { inviteCode: String(inviteCode || "").trim() }).then(function (d) {
-      state.token = d.token; state.teacher = d.teacher;
-      save(); showApp();
-      return loadClasses();
-    }).catch(function (e) {
+    return busyRun(loginBtn(), function () {
+      return api("POST", "/api/school/teacher/login", { inviteCode: String(inviteCode || "").trim() }).then(function (d) {
+        state.token = d.token; state.teacher = d.teacher;
+        save(); showApp();
+        return loadClasses();
+      });
+    }, "登录中…").catch(function (e) {
       setMsg("loginErr", e.message || "登录失败", true);
       throw e;
     });
   }
   function createClass(name) {
     setMsg("classErr", "");
-    return api("POST", "/api/school/teacher/classes", { name: String(name || "").trim(), courseId: "gs" }).then(function (d) {
-      var id = d.class && d.class.id;
-      var nc = $("newClassName"); if (nc) nc.value = "";
-      return loadClasses(id).then(function () { if (id) return showPanel(id); });
-    }).catch(function (e) { setMsg("classErr", e.message || "创建失败", true); });
+    return busyRun(newClassBtn(), function () {
+      return api("POST", "/api/school/teacher/classes", { name: String(name || "").trim(), courseId: "gs" }).then(function (d) {
+        var id = d.class && d.class.id;
+        var nc = $("newClassName"); if (nc) nc.value = "";
+        return loadClasses(id).then(function () { if (id) return showPanel(id); });
+      });
+    }, "创建中…").catch(function (e) { setMsg("classErr", e.message || "创建失败", true); });
   }
   function rotateCode() {
     if (!state.currentClassId) return Promise.resolve();
-    return api("POST", "/api/school/teacher/classes/" + encodeURIComponent(state.currentClassId) + "/rotate-code", {}).then(function (d) {
-      var cur = state.classes.filter(function (c) { return c.id === state.currentClassId; })[0];
-      if (cur) cur.joinCode = d.joinCode;
-      var jc = $("joinCode"); if (jc) jc.textContent = d.joinCode;
-      renderClasses();
-      var meta = $("classMeta"); if (meta && cur) meta.textContent = cur.courseName + (cur.term ? (" · " + cur.term) : "") + " · 班级码 " + d.joinCode;
-    }).catch(function (e) { setMsg("assignMsg", "轮换失败：" + e.message, true); });
+    return busyRun($("rotateBtn"), function () {
+      return api("POST", "/api/school/teacher/classes/" + encodeURIComponent(state.currentClassId) + "/rotate-code", {}).then(function (d) {
+        var cur = state.classes.filter(function (c) { return c.id === state.currentClassId; })[0];
+        if (cur) cur.joinCode = d.joinCode;
+        var jc = $("joinCode"); if (jc) jc.textContent = d.joinCode;
+        renderClasses();
+        var meta = $("classMeta"); if (meta && cur) meta.textContent = cur.courseName + (cur.term ? (" · " + cur.term) : "") + " · 班级码 " + d.joinCode;
+      });
+    }, "轮换中…").catch(function (e) { setMsg("assignMsg", "轮换失败：" + e.message, true); });
+  }
+  function selectedAtoms() {
+    var box = $("atomChecks");
+    return box ? Array.prototype.slice.call(box.querySelectorAll('input[type="checkbox"]:checked')).map(function (x) { return x.value; }) : [];
+  }
+  function updateAtomCount() {
+    var box = $("atomChecks"), lab = $("atomCount");
+    if (!box) return;
+    var all = Array.prototype.slice.call(box.querySelectorAll('input[type="checkbox"]'));
+    var n = selectedAtoms().length;
+    if (lab) {
+      lab.textContent = "已选 " + n + " / 8";
+      lab.className = "t-atoms-count" + (n > 8 ? " over" : "");
+      lab.setAttribute("aria-label", "已选 " + n + " 个考点，最多 8 个");
+    }
+    all.forEach(function (x) { x.disabled = (!x.checked && n >= 8); });
   }
   function assign() {
     if (!state.currentClassId) return Promise.resolve();
     setMsg("assignMsg", "");
-    var box = $("atomChecks");
-    var checked = box ? Array.prototype.slice.call(box.querySelectorAll('input[type="checkbox"]:checked')).map(function (x) { return x.value; }) : [];
+    var checked = selectedAtoms();
     var title = String(($("assignTitle") && $("assignTitle").value) || "").trim();
     if (!title) { setMsg("assignMsg", "请填写任务标题", true); return Promise.resolve(); }
     if (!checked.length) { setMsg("assignMsg", "请至少勾选 1 个考点", true); return Promise.resolve(); }
-    return api("POST", "/api/school/teacher/classes/" + encodeURIComponent(state.currentClassId) + "/assignments", { title: title, atomIds: checked }).then(function (d) {
-      var a = d.assignment;
-      setMsg("assignMsg", "已发布：「" + a.title + "」（" + a.atomIds.length + " 个考点）。学生打开班级会看到本周任务。");
-      var t = $("assignTitle"); if (t) t.value = "";
-      if (box) Array.prototype.slice.call(box.querySelectorAll('input[type="checkbox"]:checked')).forEach(function (x) { x.checked = false; });
-      return loadDashboard();
-    }).catch(function (e) { setMsg("assignMsg", e.message || "发布失败", true); });
+    if (checked.length > 8) { setMsg("assignMsg", "最多勾选 8 个考点（当前 " + checked.length + " 个）", true); return Promise.resolve(); }
+    return busyRun(assignBtn(), function () {
+      return api("POST", "/api/school/teacher/classes/" + encodeURIComponent(state.currentClassId) + "/assignments", { title: title, atomIds: checked }).then(function (d) {
+        var a = d.assignment;
+        setMsg("assignMsg", "已发布：「" + a.title + "」（" + a.atomIds.length + " 个考点）。学生打开班级会看到本周任务。");
+        var t = $("assignTitle"); if (t) t.value = "";
+        var box = $("atomChecks");
+        if (box) Array.prototype.slice.call(box.querySelectorAll('input[type="checkbox"]:checked')).forEach(function (x) { x.checked = false; });
+        updateAtomCount();
+        return loadDashboard();
+      });
+    }, "发布中…").catch(function (e) { setMsg("assignMsg", e.message || "发布失败", true); });
   }
   function download(filename, text, mime) {
     try {
@@ -321,12 +393,15 @@
   function exportReport(format) {
     if (!state.currentClassId) return Promise.resolve();
     setMsg("exportMsg", "正在生成…");
-    return api("GET", "/api/school/teacher/classes/" + encodeURIComponent(state.currentClassId) + "/export?format=" + encodeURIComponent(format)).then(function (d) {
-      state.lastExport = d;
-      var ok = download(d.filename, d.text, d.mime);
-      setMsg("exportMsg", "已生成 " + d.filename + "（" + (d.text || "").length + " 字，仅聚合数据）" + (ok ? "" : "；当前环境不支持自动下载，可复制弹窗内容"));
-      return d;
-    }).catch(function (e) { setMsg("exportMsg", "导出失败：" + e.message, true); });
+    var btn = $(format === "csv" ? "exportCsv" : "exportMd");
+    return busyRun(btn, function () {
+      return api("GET", "/api/school/teacher/classes/" + encodeURIComponent(state.currentClassId) + "/export?format=" + encodeURIComponent(format)).then(function (d) {
+        state.lastExport = d;
+        var ok = download(d.filename, d.text, d.mime);
+        setMsg("exportMsg", "已生成 " + d.filename + "（" + (d.text || "").length + " 字，仅聚合数据）" + (ok ? "" : "；当前环境不支持自动下载，可复制弹窗内容"));
+        return d;
+      });
+    }, "生成中…").catch(function (e) { setMsg("exportMsg", "导出失败：" + e.message, true); });
   }
   function logout() {
     state.token = ""; state.teacher = null; clearSaved(); showLogin("");
@@ -350,6 +425,25 @@
     var af = $("assignForm");
     if (af) af.addEventListener("submit", function (e) { e.preventDefault(); assign(); });
     var filt = $("atomFilter"); if (filt) filt.addEventListener("input", renderAtomChecks);
+    var ac = $("atomChecks");
+    if (ac) ac.addEventListener("change", function () {
+      updateAtomCount();
+      var n = selectedAtoms().length;
+      if (n >= 8 && $("atomCount")) setMsg("assignMsg", "已选 8 个考点（达到上限，取消勾选后可改选其他）");
+    });
+    var rf = $("refreshStudents");
+    if (rf) rf.addEventListener("click", function () {
+      if (!state.token) return;
+      busyRun(rf, function () { return Promise.all([loadStudents(), loadPacks(), loadDashboard()]); }, "刷新中…");
+    });
+    if (G.addEventListener) G.addEventListener("focus", function () {
+      var av = $("appView");
+      if (!state.token || !av || av.hidden) return;
+      loadStudents().catch(function () {}); loadPacks().catch(function () {});
+    });
+    if (G.document && G.document.addEventListener) G.document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { var m = $("teacherReportModal"); if (m && m.classList.contains("show")) closeReport(); }
+    });
     var em = $("exportMd"); if (em) em.addEventListener("click", function () { exportReport("md"); });
     var ec = $("exportCsv"); if (ec) ec.addEventListener("click", function () { exportReport("csv"); });
     var sl = $("studentList");

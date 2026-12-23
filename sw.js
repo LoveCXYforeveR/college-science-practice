@@ -1,13 +1,16 @@
-const CACHE = "sd-math-pwa-v101";
+const CACHE = "sd-math-pwa-v102";
 const ASSETS = [
   "./",
   "./index.html",
   "./app.css",
   "./privacy.html",
+  "./teacher.html",
+  "./teacher.js",
+  "./school.js",
+  "./school_stats.js",
   "./knowledge.js",
   "./retrieval.js",
   "./kt_model.js",
-  "./school.js",
   "./practice.js",
   "./papers_core.js",
   "./papers_extra.js",

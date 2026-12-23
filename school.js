@@ -380,18 +380,19 @@
     if (!el) return;
     el.className = "school-bar" + (isEnabled() ? " on" : "");
     el.innerHTML = barHTML();
+    try { el.setAttribute("aria-live", "polite"); } catch (e) {}
   }
 
   function modalHTML() {
     var st = status();
     if (!st.enabled) {
-      return '<div class="sm-head"><b>加入老师班级</b><button type="button" class="sm-x" data-school-act="close" aria-label="关闭">×</button></div>' +
+      return '<div class="sm-head"><b id="smTitle">加入老师班级</b><button type="button" class="sm-x" data-school-act="close" aria-label="关闭">×</button></div>' +
         '<div class="sm-body">' +
           '<div class="sm-note">加入班级后：用昵称/匿名编号（不收集学号、手机号）；你的作答以匿名形式同步，用于<b>班级聚合学情</b>（老师默认只看全班统计、不看你的个人明细）。个人模式仍可离线使用。</div>' +
-          '<label class="sm-row"><span>班级码</span><input id="schoolCode" class="sm-input" maxlength="16" autocomplete="off" placeholder="例如 GS2026" style="text-transform:uppercase"></label>' +
-          '<label class="sm-row"><span>昵称</span><input id="schoolNick" class="sm-input" maxlength="16" autocomplete="off" placeholder="1–16 个字，可用化名"></label>' +
-          '<label class="sm-consent"><input type="checkbox" id="schoolConsent"><span>我已阅读并同意 <a href="privacy.html" target="_blank" rel="noopener">《隐私说明》</a>：自愿加入、匿名同步、可随时退出并删除云端副本。</span></label>' +
-          '<div class="sm-err" id="schoolErr"></div>' +
+          '<label class="sm-row"><span>班级码</span><input id="schoolCode" name="schoolCode" class="sm-input" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例如 GS2026" style="text-transform:uppercase"></label>' +
+          '<label class="sm-row"><span>昵称</span><input id="schoolNick" name="schoolNick" class="sm-input" maxlength="16" autocomplete="off" placeholder="1–16 个字，可用化名"></label>' +
+          '<label class="sm-consent"><input type="checkbox" id="schoolConsent" name="schoolConsent"><span>我已阅读并同意 <a href="privacy.html" target="_blank" rel="noopener">《隐私说明》</a>：自愿加入、匿名同步、可随时退出并删除云端副本。</span></label>' +
+          '<div class="sm-err" id="schoolErr" role="alert" aria-live="assertive"></div>' +
           '<div class="sm-acts"><button type="button" class="sc-btn primary" data-school-act="join">加入班级</button>' +
           '<a class="sc-link" href="privacy.html" target="_blank" rel="noopener">查看隐私说明</a></div>' +
         '</div>';
@@ -412,13 +413,13 @@
       grantHtml = '<b>个人报告授权</b><span>老师默认只看班级聚合（考点薄弱点等）。如需老师个别辅导，可主动授权查看你的个人报告（默认 7 天，可随时撤销）。</span>' +
         '<div class="sm-acts"><button type="button" class="sc-btn" data-school-act="grant">允许老师查看我的报告（7 天）</button></div>';
     }
-    return '<div class="sm-head"><b>班级同步</b><button type="button" class="sm-x" data-school-act="close" aria-label="关闭">×</button></div>' +
+    return '<div class="sm-head"><b id="smTitle">班级同步</b><button type="button" class="sm-x" data-school-act="close" aria-label="关闭">×</button></div>' +
       '<div class="sm-body">' +
         '<div class="sm-card"><div><b>' + esc(st.className) + '</b><span>匿名编号：' + esc(st.anonCode || "—") + ' · 昵称：' + esc(st.nickname || "—") + '</span></div>' +
         '<div class="sm-sub">状态：' + esc(st.state === "synced" ? "已同步" : st.state === "syncing" ? "同步中…" : st.state === "pending" ? ("待传 " + st.pending + " 条") : "同步失败") +
         ' · 最近同步：' + esc(last) + '</div></div>' +
         err +
-        '<div class="sm-err" id="schoolErr"></div>' +
+        '<div class="sm-err" id="schoolErr" role="alert" aria-live="assertive"></div>' +
         '<div class="sm-card sm-tasks"><b>本周任务</b>' + tasks + '</div>' +
         '<div class="sm-card sm-grant">' + grantHtml + '</div>' +
         '<div class="sm-note">老师端默认只看<b>班级聚合统计</b>（考点薄弱点/错因分布等），不看你的个人明细；退出不会删除本机学习记录。</div>' +
@@ -430,6 +431,7 @@
         '</div>' +
       '</div>';
   }
+  var modalReturnFocus = null;
   function ensureModal() {
     if (!G.document || !G.document.body) return null;
     var m = G.document.getElementById("schoolModal");
@@ -439,28 +441,59 @@
       m.className = "school-modal";
       m.setAttribute("role", "dialog");
       m.setAttribute("aria-modal", "true");
+      m.setAttribute("aria-labelledby", "smTitle");
+      m.setAttribute("tabindex", "-1");
       G.document.body.appendChild(m);
     }
     return m;
+  }
+  function focusables(m) {
+    if (!m) return [];
+    var all = m.querySelectorAll('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+    return Array.prototype.slice.call(all).filter(function (el) { return !el.disabled; });
   }
   function openModal() {
     if (!cfg) load();
     var m = ensureModal();
     if (!m) return;
+    if (!m.classList.contains("show")) {
+      try { modalReturnFocus = G.document.activeElement; } catch (e) {}
+    }
+    m.setAttribute("aria-labelledby", "smTitle");
     m.innerHTML = '<div class="sm-card-wrap">' + modalHTML() + '</div>';
     m.classList.add("show");
     try {
       var ni = m.querySelector("#schoolNick");
       if (ni && G.nickname && !ni.value) ni.value = "";
     } catch (e) {}
+    setTimeout(function () {
+      try {
+        var first = m.querySelector("#schoolCode") || m.querySelector("[data-school-act]") || m;
+        if (first && first.focus) first.focus();
+      } catch (e) {}
+    }, 30);
   }
   function closeModal() {
     var m = G.document && G.document.getElementById("schoolModal");
     if (m) m.classList.remove("show");
+    try { if (modalReturnFocus && modalReturnFocus.focus) modalReturnFocus.focus(); } catch (e) {}
+    modalReturnFocus = null;
   }
   function setModalErr(msg) {
     var el = G.document && G.document.getElementById("schoolErr");
     if (el) el.textContent = msg || "";
+  }
+  function setModalBusy(btn, busy, label) {
+    if (!btn) return;
+    if (busy) {
+      if (btn.getAttribute("data-idle-text") == null) btn.setAttribute("data-idle-text", btn.textContent);
+      btn.disabled = true; btn.setAttribute("aria-busy", "true");
+      if (label) btn.textContent = label;
+    } else {
+      var t = btn.getAttribute("data-idle-text");
+      if (t != null) { btn.textContent = t; btn.removeAttribute("data-idle-text"); }
+      btn.disabled = false; btn.removeAttribute("aria-busy");
+    }
   }
   function onDocClick(ev) {
     var t = ev && ev.target;
@@ -470,15 +503,29 @@
     var act = btn.getAttribute("data-school-act");
     if (act === "open") { ev.preventDefault(); openModal(); return; }
     if (act === "close") { ev.preventDefault(); closeModal(); return; }
-    if (act === "sync") { ev.preventDefault(); syncNow({ noRetry: false }).then(function () { if (isEnabled()) openModal(); else renderBar(); }); return; }
+    if (act === "sync") {
+      ev.preventDefault();
+      if (btn.disabled) return;
+      setModalBusy(btn, true, "同步中…");
+      syncNow({ noRetry: false }).then(function () {
+        setModalBusy(btn, false);
+        if (isEnabled()) openModal(); else renderBar();
+      }, function () { setModalBusy(btn, false); });
+      return;
+    }
     if (act === "join") {
       ev.preventDefault();
+      if (btn.disabled) return;
       var doc = G.document;
       var codeEl = doc.getElementById("schoolCode");
       var nickEl = doc.getElementById("schoolNick");
       var consentEl = doc.getElementById("schoolConsent");
       setModalErr("");
-      join(codeEl ? codeEl.value : "", nickEl ? nickEl.value : "", !!(consentEl && consentEl.checked)).catch(function (e) {
+      setModalBusy(btn, true, "正在加入…");
+      join(codeEl ? codeEl.value : "", nickEl ? nickEl.value : "", !!(consentEl && consentEl.checked)).then(function () {
+        setModalBusy(btn, false);
+      }, function (e) {
+        setModalBusy(btn, false);
         setModalErr((e && e.message) || "加入失败");
       });
       return;
@@ -520,6 +567,19 @@
       G.document.addEventListener("click", onDocClick);
       var modal = G.document.getElementById("schoolModal");
       if (modal) modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+      /* 键盘：Escape 关闭，Tab 在弹窗内循环 */
+      G.document.addEventListener("keydown", function (e) {
+        var m = G.document.getElementById("schoolModal");
+        if (!m || !m.classList.contains("show")) return;
+        if (e.key === "Escape") { e.preventDefault(); closeModal(); return; }
+        if (e.key === "Tab") {
+          var list = focusables(m);
+          if (!list.length) return;
+          var first = list[0], last = list[list.length - 1];
+          if (e.shiftKey && G.document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && G.document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      });
     }
     if (G.addEventListener) {
       G.addEventListener("online", function () { if (isEnabled()) syncNow({ noRetry: false }).catch(function () {}); });

@@ -1,29 +1,41 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-skin="ink">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F5F1E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14120F" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <title>隐私说明 · 「思阶」班级模式</title>
+<script>
+(function(){try{
+  var t=localStorage.getItem("sd_theme");
+  if(t==="dark") document.documentElement.setAttribute("data-theme","dark");
+  var sk=localStorage.getItem("sd_skin");
+  if(sk==="modern") document.documentElement.setAttribute("data-skin","modern");
+}catch(e){}})();
+</script>
 <link rel="stylesheet" href="app.css">
 <style>
-  html,body{margin:0;padding:0;background:var(--bg,#f5f3ee);color:var(--t1,#222);}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--t1);}
   .pv-wrap{max-width:760px;margin:0 auto;padding:26px 18px 60px;line-height:1.85;font-size:15px;}
   .pv-wrap h1{font-size:22px;margin:0 0 6px;letter-spacing:.5px;}
-  .pv-sub{color:var(--t3,#777);font-size:13px;margin-bottom:18px;}
-  .pv-card{background:var(--card,#fff);border:1px solid var(--line,#e6e2d8);border-radius:12px;padding:16px 18px;margin:12px 0;}
-  .pv-card h2{font-size:16px;margin:0 0 8px;color:var(--act,#a8542f);}
-  .pv-card p,.pv-card li{margin:6px 0;color:var(--t2,#444);}
+  .pv-sub{color:var(--t3);font-size:13px;margin-bottom:18px;}
+  .pv-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0;box-shadow:var(--sh);}
+  .pv-card h2{font-size:16px;margin:0 0 8px;color:var(--act);}
+  .pv-card p,.pv-card li{margin:6px 0;color:var(--t2);}
   .pv-card ul{padding-left:20px;margin:6px 0;}
-  .pv-key{background:var(--soft,#f7f4ec);border-left:3px solid var(--act,#a8542f);padding:10px 12px;border-radius:6px;margin:10px 0;}
-  .pv-back{display:inline-block;margin-top:16px;padding:8px 14px;border:1px solid var(--line,#ddd);border-radius:8px;color:var(--t1,#222);text-decoration:none;background:var(--card,#fff);}
-  .pv-foot{margin-top:20px;color:var(--t3,#777);font-size:12.5px;}
+  .pv-key{background:var(--surface2);border-left:3px solid var(--act);padding:10px 12px;border-radius:6px;margin:10px 0;}
+  .pv-back{display:inline-flex;align-items:center;min-height:40px;margin-top:16px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;color:var(--t1);text-decoration:none;background:var(--surface);}
+  .pv-back:hover{border-color:var(--act-line);color:var(--act);}
+  .pv-foot{margin-top:20px;color:var(--t3);font-size:12.5px;}
+  .pv-back:focus-visible{outline:2px solid var(--act);outline-offset:2px;}
 </style>
 </head>
-<body>
+<body class="privacy-page">
 <div class="pv-wrap">
   <h1>隐私说明 · 班级模式</h1>
-  <div class="pv-sub">「思阶」自学教练 · 校级试点演示版 · 2026-12-22　适用范围：加入老师班级（School 模式）的用户</div>
+  <div class="pv-sub">「思阶」自学教练 · 校级试点演示版 · 2026-12-23　适用范围：加入老师班级（School 模式）的用户</div>
 
   <div class="pv-key">
     <b>一句话：</b>个人模式数据只在本机；加入班级后用“昵称 + 匿名编号”，只上传匿名作答用于班级聚合学情；老师默认只看全班统计，不看你的个人明细；可随时退出并删除云端副本。
@@ -95,8 +107,8 @@
 
   <div class="pv-card">
     <h2>8. 联系方式</h2>
-    <p>作品作者（深圳大学人工智能学院第二届程序设计大赛 · 方向一）：<b>__________</b>（邮箱/微信，试点启动前填写）</p>
-    <p>教学顾问/任课老师：由试点班级另行告知。提交撤回/删除请求时请提供你的<b>匿名编号</b>（无需提供真实姓名）。</p>
+    <p>试点联系：请通过所在试点班级的任课老师，或学院试点通知中公布的项目负责人渠道转交（提交撤回 / 删除请求时请附上你的<b>匿名编号</b>，无需提供真实姓名）。</p>
+    <p>教学顾问/任课老师：由试点班级另行告知。我们会在收到请求后的合理期限内完成处理并反馈。</p>
   </div>
 
   <a class="pv-back" href="index.html">← 返回「思阶」</a>

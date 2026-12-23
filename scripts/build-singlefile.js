@@ -99,8 +99,8 @@ html = html.replace(/\bregisterSW\(\);/, "/* 单文件版：不做 Service Worke
 console.log("  跳过 SW 注册:", beforeSW !== html ? "是" : "未找到调用");
 
 /* ---------- 8) 标题注明离线版 ---------- */
-html = html.replace("<title>作品 · 大学课程练习</title>",
-                    "<title>作品 · 大学课程练习（离线版）</title>");
+html = html.replace("<title>思阶 · 大学课程练习</title>",
+                    "<title>思阶 · 大学课程练习（离线版）</title>");
 
 fs.writeFileSync(OUT, html, "utf8");
 

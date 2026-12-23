@@ -37,7 +37,7 @@ const MIME = {
   ".md": "text/markdown; charset=utf-8"
 };
 /* 只开放静态站点需要的文件，避免把 server/ 与源码外文件暴露出去 */
-const STATIC_ALLOW = /^\/(index\.html|privacy\.html|teacher\.html|teacher\.js|school\.js|school_stats\.js|app\.css|favicon\.ico|manifest\.json|update\.js|kt_model\.js|retrieval\.js|knowledge\.js|prereq\.js|teach_refs\.js|hints_by_atom\.js|lessons_by_atom\.js|papers_core\.js|papers_extra\.js|practice\.js|c_atoms\.js|solutions\.js|solutions_papers\.js|solutions_bank\.js|solution_traps\.js|solution_fix\.js|solution_ai_answers\.js|solution_extra\.js|solutions_a2\.js|vendor\/.*|icons\/.*|scripts\/lib\/domain\.js|bank\.js|bank\.json|bank_extra.*\.js|bank_fixes\.js|sw\.js|docs\/.*)$/;
+const STATIC_ALLOW = /^\/(index\.html|privacy\.html|teacher\.html|teacher\.js|school\.js|school_stats\.js|app\.css|favicon\.ico|manifest\.json|update\.js|kt_model\.js|retrieval\.js|knowledge\.js|prereq\.js|teach_refs\.js|hints_by_atom\.js|lessons_by_atom\.js|papers_core\.js|papers_extra\.js|practice\.js|c_atoms\.js|diagnostic\.js|diagnostic\.json|viz\.js|variant\.js|steps\.js|concepts\.js|solutions\.js|solutions_papers\.js|solutions_bank\.js|solution_traps\.js|solution_fix\.js|solution_ai_answers\.js|solution_extra\.js|solutions_a2\.js|vendor\/.*|icons\/.*|scripts\/lib\/domain\.js|bank\.js|bank\.json|bank_extra.*\.js|bank_fixes\.js|sw\.js|docs\/.*)$/;
 
 if (FRESH) {
   for (const f of [DB_PATH, DB_PATH + "-wal", DB_PATH + "-shm"]) {

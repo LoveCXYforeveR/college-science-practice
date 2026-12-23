@@ -1,9 +1,20 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-skin="ink">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F5F1E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14120F" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <title>教师端 · 「思阶」班级学情</title>
+<script>
+(function(){try{
+  var t=localStorage.getItem("sd_theme");
+  if(t==="dark") document.documentElement.setAttribute("data-theme","dark");
+  var sk=localStorage.getItem("sd_skin");
+  if(sk==="modern") document.documentElement.setAttribute("data-skin","modern");
+}catch(e){}})();
+</script>
 <link rel="stylesheet" href="app.css">
 </head>
 <body class="teacher-page">
@@ -14,6 +25,7 @@
       <p>校级试点演示版 · 只看班级聚合学情，不看学生个人明细</p>
     </div>
     <div class="teacher-head-right">
+      <button type="button" id="themeToggle" class="theme-chip" aria-label="切换深色 / 浅色" title="切换深色 / 浅色">深色</button>
       <span id="teacherWho"></span>
       <button type="button" id="logoutBtn" class="t-btn ghost" hidden>退出登录</button>
     </div>
@@ -24,10 +36,10 @@
       <h3>教师登录</h3>
       <p class="t-muted">使用管理员发放的教师邀请码登录（首版仅开放高等数学课程；学生端不需要登录这里）。</p>
       <label class="t-field"><span>教师邀请码</span>
-        <input id="inviteCode" maxlength="40" autocomplete="off" placeholder="试点演示邀请码：TEACH2026" style="text-transform:uppercase">
+        <input id="inviteCode" name="inviteCode" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="请输入管理员发放的教师邀请码" style="text-transform:uppercase">
       </label>
       <button type="submit" class="t-btn primary">登录</button>
-      <div id="loginErr" class="t-err"></div>
+      <div id="loginErr" class="t-err" role="alert" aria-live="assertive"></div>
     </form>
     <div class="t-card t-note">
       <b>边界说明：</b>教师端默认只看全班聚合（薄弱考点、错因分布、检验通过率等）；有数据学生少于 5 人的考点显示“样本不足”；不提供学生排名、不显示个人聊天或原始答题流；查看个人报告必须先由学生授权并留审计记录。
@@ -45,11 +57,11 @@
         <form id="newClassForm" class="t-card">
           <h3>新建班级</h3>
           <label class="t-field"><span>班级名称</span>
-            <input id="newClassName" maxlength="30" placeholder="如：高数 · 2026 秋 1 班">
+            <input id="newClassName" name="className" maxlength="30" placeholder="如：高数 · 2026 秋 1 班">
           </label>
           <div class="t-muted">首版仅开放：高等数学（gs）</div>
           <button type="submit" class="t-btn">创建班级</button>
-          <div id="classErr" class="t-err"></div>
+          <div id="classErr" class="t-err" role="alert" aria-live="assertive"></div>
         </form>
         <div class="t-card">
           <h3>课程包 <small>（已审核，v1）</small></h3>
@@ -100,24 +112,28 @@
             <form id="assignForm" class="t-card">
               <h3>布置小练 <small>（最多 8 个考点）</small></h3>
               <label class="t-field"><span>任务标题</span>
-                <input id="assignTitle" maxlength="40" placeholder="如：极限小练">
+                <input id="assignTitle" name="assignTitle" maxlength="40" placeholder="如：极限小练">
               </label>
               <label class="t-field"><span>搜索考点</span>
-                <input id="atomFilter" placeholder="输入考点名筛选（如 等价、积分）">
+                <input id="atomFilter" name="atomFilter" placeholder="输入考点名筛选（如 等价、积分）">
               </label>
+              <div class="t-atoms-head">
+                <span>勾选考点</span>
+                <span class="t-atoms-count" id="atomCount" aria-live="polite">已选 0 / 8</span>
+              </div>
               <div id="atomChecks" class="t-atoms"></div>
               <button type="submit" class="t-btn primary">发布任务</button>
-              <div id="assignMsg" class="t-msg"></div>
+              <div id="assignMsg" class="t-msg" role="status" aria-live="polite"></div>
             </form>
 
             <div class="t-card">
-              <h3>学生（匿名编号）</h3>
+              <h3>学生（匿名编号） <button type="button" id="refreshStudents" class="t-btn ghost" style="float:right;margin-top:-4px">刷新</button></h3>
               <div id="studentList"></div>
               <div class="t-actions">
                 <button type="button" id="exportMd" class="t-btn">导出 Markdown</button>
                 <button type="button" id="exportCsv" class="t-btn">导出 CSV</button>
               </div>
-              <div id="exportMsg" class="t-msg"></div>
+              <div id="exportMsg" class="t-msg" role="status" aria-live="polite"></div>
               <div class="t-muted">个人报告需学生端主动授权后才可查看；导出文件只含聚合数据。</div>
             </div>
           </div>
@@ -126,14 +142,32 @@
     </div>
   </section>
 
-  <div id="teacherReportModal" class="school-modal" role="dialog" aria-modal="true">
+  <div id="teacherReportModal" class="school-modal" role="dialog" aria-modal="true" aria-labelledby="teacherReportTitle" tabindex="-1">
     <div class="sm-card-wrap" id="teacherReportBody"></div>
   </div>
 
   <footer class="teacher-foot">
-    「思阶」自学教练 · 方向一 人工智能前沿技术与创新应用 · 校级试点演示版（S2） · 不替代课堂与教师判断
+    「思阶」自学教练 · 方向一 人工智能前沿技术与创新应用 · 校级试点演示版 · 不替代课堂与教师判断
   </footer>
 </div>
 <script src="teacher.js"></script>
+<script>
+(function(){
+  var btn = document.getElementById("themeToggle");
+  function paint(){
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    if (btn) { btn.textContent = dark ? "浅色" : "深色"; btn.setAttribute("aria-pressed", dark ? "true" : "false"); }
+  }
+  if (btn) btn.addEventListener("click", function(){
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    var next = dark ? "light" : "dark";
+    if (next === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    else document.documentElement.removeAttribute("data-theme");
+    try { localStorage.setItem("sd_theme", next); } catch (e) {}
+    paint();
+  });
+  paint();
+})();
+</script>
 </body>
 </html>
