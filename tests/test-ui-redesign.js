@@ -67,7 +67,7 @@ console.log("\n=== 1. 品牌统一「思阶」 ===");
 
 console.log("\n=== 2. 两套皮肤（纸墨 / 现代极简） ===");
 {
-  ok(/<html lang="zh-CN" data-skin="ink">/.test(indexHtml), "默认皮肤 data-skin=ink");
+  ok(/<html lang="zh-CN" data-skin="press">/.test(indexHtml), "默认皮肤 data-skin=press（雾白）");
   ok(/sd_skin/.test(indexHtml) && /applySkin/.test(indexHtml) && /toggleSkin/.test(indexHtml), "学生端有皮肤读写与应用函数");
   ok(/id="pmSkinChips"/.test(indexHtml) && /data-skin="modern"/.test(indexHtml), "个人设置里有皮肤选择器");
   ok(/id="sideRail"/.test(indexHtml) && /data-nav="mastery"/.test(indexHtml), "桌面侧栏入口齐全");
@@ -155,7 +155,7 @@ console.log("\n=== 7. 离线缓存版本 ===");
   ok(/^sd-math-pwa-v\d+$/.test(cache), "sw.js CACHE 版本格式正确", cache);
   ok(version.sw === cache, "version.json 的 sw 与 sw.js 同步", { sw: version.sw, cache });
   ok(/\.\/teacher\.html/.test(sw) && /\.\/teacher\.js/.test(sw) && /\.\/app\.css/.test(sw), "SW 预缓存含教师端与公共样式");
-  ok(version.app === "2026.12.25-1200", "version.json 主程序版本已更新", version.app);
+  ok(version.app === "2026.12.25-1300", "version.json 主程序版本已更新", version.app);
 }
 
 console.log("\n" + (fail === 0 ? "✓ 全部通过（" + pass + " 项）" : "✗ 有 " + fail + " 项失败（通过 " + pass + "）"));

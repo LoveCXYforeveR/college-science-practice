@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-skin="ink">
+<html lang="zh-CN" data-skin="press">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#F5F1E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#F5F3F1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14120F" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <title>教师端 · 「思阶」班级学情</title>
@@ -12,7 +12,7 @@
   var t=localStorage.getItem("sd_theme");
   if(t==="dark") document.documentElement.setAttribute("data-theme","dark");
   var sk=localStorage.getItem("sd_skin");
-  if(sk==="modern"||sk==="press"||sk==="blueprint") document.documentElement.setAttribute("data-skin",sk);
+  if(sk==="ink"||sk==="modern"||sk==="press"||sk==="blueprint") document.documentElement.setAttribute("data-skin",sk);
 }catch(e){}})();
 </script>
 <link rel="stylesheet" href="app.css">

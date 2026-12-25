@@ -5269,3 +5269,31 @@ html[data-skin="blueprint"] .t-field input::placeholder,
 html[data-skin="blueprint"] .t-card input::placeholder{color:var(--t3); opacity:.9}
 html[data-skin="blueprint"][data-theme="dark"] .t-field input,
 html[data-skin="blueprint"][data-theme="dark"] .t-card input{border-bottom-color:rgba(242,244,248,.22)}
+
+/* ================= 首次引导 · 选皮肤那一步（四张迷你色卡，实时预览） ================= */
+.tour-skins{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:12px}
+.tour-skins[hidden]{display:none}
+.tour-skin{
+  display:flex; flex-direction:column; gap:7px; padding:0; border:0; background:transparent;
+  font-family:inherit; text-align:left; cursor:pointer; border-radius:12px;
+}
+.tour-skin:focus-visible{outline:2px solid var(--act); outline-offset:3px}
+.ts-swatch{
+  position:relative; display:block; height:58px; border-radius:10px; overflow:hidden;
+  background:var(--tsbg); border:1px solid rgba(17,17,17,.12);
+  transition:transform .16s cubic-bezier(.2,.7,.2,1), box-shadow .16s ease, border-color .16s ease;
+}
+.ts-swatch i{position:absolute; left:9px; top:10px; width:42%; height:5px; border-radius:3px; background:var(--tsink); opacity:.82}
+.ts-swatch b{position:absolute; left:9px; right:9px; top:22px; bottom:9px; border-radius:6px; background:var(--tssurf); border:1px solid rgba(17,17,17,.07)}
+.ts-swatch b::before{content:""; position:absolute; left:8px; top:7px; width:36%; height:4px; border-radius:2px; background:rgba(17,17,17,.16)}
+.ts-swatch b::after{content:""; position:absolute; left:8px; top:15px; width:24%; height:4px; border-radius:2px; background:rgba(17,17,17,.09)}
+.ts-swatch em{position:absolute; right:15px; top:32px; width:24px; height:8px; border-radius:999px; background:var(--tsact)}
+.ts-ink{--tsbg:#F3EEE3; --tssurf:#FFFDF9; --tsink:#2B2620; --tsact:#9C3B2C}
+.ts-modern{--tsbg:#F4F6F7; --tssurf:#FFFFFF; --tsink:#14181C; --tsact:#0F766E}
+.ts-press{--tsbg:#F5F3F1; --tssurf:#FFFFFF; --tsink:#111111; --tsact:#29CC57}
+.ts-blueprint{--tsbg:#F7F8FA; --tssurf:#FFFFFF; --tsink:#1B1E26; --tsact:#1865F2}
+.tour-skin:hover .ts-swatch{transform:translateY(-1px); border-color:rgba(17,17,17,.3)}
+.tour-skin:active .ts-swatch{transform:scale(.98)}
+.tour-skin.on .ts-swatch{box-shadow:0 0 0 2px var(--surface), 0 0 0 4px var(--act)}
+.tour-skin .ts-name{font-size:11.5px; line-height:1.3; color:var(--t2); padding-left:2px; letter-spacing:.01em}
+.tour-skin.on .ts-name{color:var(--t1); font-weight:650}

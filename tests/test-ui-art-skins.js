@@ -224,8 +224,27 @@ console.log("\n=== 6. 对比度（新皮肤小字 / 正文强调 ≥ 4.5:1） ==
 console.log("\n=== 7. 旧皮肤不受影响 ===");
 {
   ok(/html\[data-skin="modern"\]\{/.test(appCss) && /html\[data-skin="modern"\]\[data-theme="dark"\]\{/.test(appCss), "现代极简皮肤保留");
-  ok(/<html lang="zh-CN" data-skin="ink">/.test(indexHtml), "默认皮肤仍是纸墨 2.0");
+  ok(/<html lang="zh-CN" data-skin="press">/.test(indexHtml), "新用户默认皮肤落在雾白 press");
+  ok(/var SKIN_DEFAULT = "press";/.test(indexHtml) && /return SKINS\[s\] \? s : SKIN_DEFAULT;/.test(indexHtml) && /s = SKINS\[s\] \? s : SKIN_DEFAULT;/.test(indexHtml), "currentSkin / applySkin 的兜底都走 SKIN_DEFAULT");
+  ok(/<html lang="zh-CN" data-skin="press">/.test(teacherHtml) && /<html lang="zh-CN" data-skin="press">/.test(privacyHtml), "教师端 / 隐私页默认也跟随雾白");
+  ok(/sk==="ink"\|\|sk==="modern"\|\|sk==="press"\|\|sk==="blueprint"/.test(indexHtml), "首屏脚本允许把已保存的 ink 回写，老用户选择不被默认值覆盖");
   ok(!/html\[data-skin="press"\] \.home-card\{/.test(appCss), "press 的首页工具样式限定在 .home-tools 内，不大范围改旧卡片");
+}
+
+console.log("\n=== 8. 首次引导：开头一步挑皮肤 ===");
+{
+  const stepStart = indexHtml.indexOf("var TOUR_STEPS = [");
+  const firstStep = indexHtml.slice(stepStart, indexHtml.indexOf("},", stepStart) + 2);
+  ok(/center: true, skinPick: true/.test(firstStep) && /先挑一个顺眼的界面/.test(firstStep), "教程第一步是选皮肤（居中、可跳过的下一步）");
+  ok(/点一下就能整页换肤/.test(firstStep) && /个人设置 → 界面主题/.test(firstStep), "文案说明可实时预览、之后去哪换");
+  ok(/class="tour-skins" hidden/.test(indexHtml), "教程提示里预留色卡容器（默认隐藏）");
+  ok(/applySkin\(btn\.getAttribute\("data-tour-skin"\)\)/.test(indexHtml), "点色卡立刻 applySkin：整页实时预览并记住选择");
+  ok(/tour-skin' \+ \(on \? " on" : ""\) \+ '[\s\S]{0,160}aria-pressed/.test(indexHtml), "色卡带选中态与 aria-pressed");
+  ok(/\.tour-skins\{display:grid; grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/.test(appCss), "四张色卡 2×2 排布");
+  ok(/\.ts-ink\{[^}]*--tsact:#9C3B2C/.test(appCss) && /\.ts-modern\{[^}]*--tsact:#0F766E/.test(appCss) && /\.ts-press\{[^}]*--tsact:#29CC57/.test(appCss) && /\.ts-blueprint\{[^}]*--tsact:#1865F2/.test(appCss), "色卡用四套皮肤各自的真实底色与主色预览");
+  ok(/\.tour-skin\.on \.ts-swatch\{box-shadow:0 0 0 2px var\(--surface\), 0 0 0 4px var\(--act\)\}/.test(appCss), "选中色卡外圈跟着当前皮肤主色");
+  ok(/"theme_color": "#F5F3F1"/.test(read("manifest.json")) && /"background_color": "#F5F3F1"/.test(read("manifest.json")), "PWA 启动底色 / 主题色跟随默认雾白 #F5F3F1");
+  ok(/<meta name="theme-color" content="#F5F3F1" media="\(prefers-color-scheme: light\)">/.test(indexHtml) && /<meta name="theme-color" content="#F5F3F1" media="\(prefers-color-scheme: light\)">/.test(teacherHtml), "浏览器地址栏主题色跟随默认雾白");
 }
 
 console.log("\n" + (fail === 0 ? "✓ 全部通过（" + pass + " 项）" : "✗ 有 " + fail + " 项失败（通过 " + pass + "）"));

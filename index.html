@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-skin="ink">
+<html lang="zh-CN" data-skin="press">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#F5F1E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#F5F3F1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14120F" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.json">
@@ -22,7 +22,7 @@
   var sm=location.search.match(/[?&]skin=(ink|modern|press|blueprint)/);
   if(sm) localStorage.setItem("sd_skin", sm[1]);
   var sk=(sm&&sm[1])||localStorage.getItem("sd_skin");
-  if(sk==="modern"||sk==="press"||sk==="blueprint") document.documentElement.setAttribute("data-skin",sk);
+  if(sk==="ink"||sk==="modern"||sk==="press"||sk==="blueprint") document.documentElement.setAttribute("data-skin",sk);
 }catch(e){}})();
 </script>
 <link rel="stylesheet" href="vendor/katex.min.css">
@@ -10113,10 +10113,11 @@ function toggleTheme() {
   toast(currentTheme() === "dark" ? "已切换深色" : "已切换浅色");
 }
 
-/* ======== 界面皮肤：纸墨 2.0 / 现代极简 ========
-   两套皮肤共用同一份 DOM 与数据；皮肤只写 <html data-skin="ink|modern">，
-   字号/行距/字体等仍由 uiPrefs 五项控制，互不覆盖。 */
+/* ======== 界面皮肤：纸墨 2.0 / 现代极简 / 雾白 / 课堂蓝 ========
+   四套皮肤共用同一份 DOM 与数据；皮肤只写 <html data-skin="ink|modern|press|blueprint">。
+   新用户（本地没存过 sd_skin）默认落在雾白 press；已保存过的用户保持自己的选择。 */
 var SKIN_KEY = "sd_skin";
+var SKIN_DEFAULT = "press";
 var SKINS = {
   ink: { label: "纸墨 2.0", short: "纸墨" },
   modern: { label: "现代极简", short: "现代" },
@@ -10126,10 +10127,10 @@ var SKINS = {
 var SKIN_ORDER = ["ink", "modern", "press", "blueprint"];
 function currentSkin() {
   var s = document.documentElement.getAttribute("data-skin");
-  return SKINS[s] ? s : "ink";
+  return SKINS[s] ? s : SKIN_DEFAULT;
 }
 function applySkin(s, persist) {
-  s = SKINS[s] ? s : "ink";
+  s = SKINS[s] ? s : SKIN_DEFAULT;
   document.documentElement.setAttribute("data-skin", s);
   if (persist !== false) { try { localStorage.setItem(SKIN_KEY, s); } catch(e) {} }
   renderSkinSettings();
@@ -10364,6 +10365,7 @@ function tourWaitFor(sel, tries, gap, pick){
 }
 
 var TOUR_STEPS = [
+  { center: true, skinPick: true, title: "先挑一个顺眼的界面", desc: "四套界面共用同一份数据，点一下就能整页换肤。不选也没关系，之后在「个人设置 → 界面主题」里随时能换。" },
   { center: true, title: "先认一遍界面", desc: "接下来只带你看五处：开始、作答、错题、存档、大题。高亮框内点一下就能继续，随时可以退出。" },
   { sel: "#homeSmart", title: "① 今日推荐", desc: "不用挑题。点这里，系统按你的错题和薄弱考点排好今天的顺序；中途退出会记住做到哪，下次这里变成「继续」。也可以在「我的」里限定只出哪几门。" },
   { sel: "#questionsContainer .option", pick: function(){
@@ -10429,6 +10431,7 @@ function tourBuild(){
   var tip = document.createElement("div");
   tip.className = "tour-tip";
   tip.innerHTML = '<div class="tour-copy"><div class="tour-step"></div><b class="tour-title"></b><p class="tour-desc"></p></div>' +
+    '<div class="tour-skins" hidden></div>' +
     '<div class="tour-act"><span class="tour-hint"><i></i>点高亮框内任意位置继续</span>' +
     '<button class="tour-next" type="button">下一步</button>' +
     '<button class="tour-skip" type="button">退出教程</button></div>' +
@@ -10616,6 +10619,33 @@ function tourGo(i){
     hint0.style.display = "none";
     next0.style.display = "inline-block";
     next0.textContent = st.last ? "开始使用" : "下一步";
+  }
+
+  /* 选皮肤那一步：四张迷你色卡，点一下立刻整页预览并记住选择 */
+  var skinBox = tour.tip.querySelector(".tour-skins");
+  if (skinBox) {
+    if (st.skinPick) {
+      skinBox.hidden = false;
+      skinBox.innerHTML = SKIN_ORDER.map(function(k){
+        var on = k === currentSkin();
+        return '<button type="button" class="tour-skin' + (on ? " on" : "") + '" data-tour-skin="' + k + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+          '<span class="ts-swatch ts-' + k + '"><i></i><b></b><em></em></span>' +
+          '<span class="ts-name">' + SKINS[k].label + '</span></button>';
+      }).join("");
+      Array.prototype.forEach.call(skinBox.querySelectorAll("[data-tour-skin]"), function(btn){
+        btn.addEventListener("click", function(){
+          applySkin(btn.getAttribute("data-tour-skin"));
+          Array.prototype.forEach.call(skinBox.querySelectorAll("[data-tour-skin]"), function(x){
+            var sel = x === btn;
+            x.classList.toggle("on", sel);
+            x.setAttribute("aria-pressed", sel ? "true" : "false");
+          });
+        });
+      });
+    } else {
+      skinBox.hidden = true;
+      skinBox.innerHTML = "";
+    }
   }
 
   var readyTarget = st.sel ? tourWaitFor(st.sel, 34, 300, st.pick) : Promise.resolve(null);
@@ -14821,7 +14851,7 @@ try { setupFluidBackground(); } catch (e) {}
         <button class="pm-tour" id="pmTourBtn" type="button">▶ 看新手教程（约 1 分钟，跟着点一遍就会）</button>
         <div class="pm-upd">
           <div class="pm-upd-head">
-            <span class="pm-ver">版本 <b id="pmVerText">2026.12.25-1200</b></span>
+            <span class="pm-ver">版本 <b id="pmVerText">2026.12.25-1300</b></span>
             <button class="pm-upd-btn" id="pmCheckBtn" type="button">检查更新</button>
           </div>
 
