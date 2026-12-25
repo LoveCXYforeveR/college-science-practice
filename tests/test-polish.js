@@ -48,8 +48,13 @@ setTimeout(async () => {
       ok(/confidence：high 很确定/.test(ps), "AI_P_SOLVE 要求行含置信度说明");
       ok(/"confidence":"high"/.test(pl), "AI_P_SOLUTION 格式含 confidence");
       ok(/confidence：high 很确定/.test(pl), "AI_P_SOLUTION 要求行含置信度说明");
-      const py = fs.readFileSync(path.join(ROOT, "..", "_desktop", "app.py"), "utf8");
-      ok(/confidence/.test(py) && /def _conf/.test(py), "后端 app.py 也加了 confidence（_conf + prompt）");
+      const pyPath = path.join(ROOT, "..", "_desktop", "app.py");
+      if (fs.existsSync(pyPath)) {
+        const py = fs.readFileSync(pyPath, "utf8");
+        ok(/confidence/.test(py) && /def _conf/.test(py), "后端 app.py 也加了 confidence（_conf + prompt）");
+      } else {
+        console.log("  - 跳过后端 app.py 检查：当前检出不含 ../_desktop（CI 只拉取作品目录）");
+      }
 
       /* 解析：solve 分支白名单 */
       w.aiDirectRequest = function () {
