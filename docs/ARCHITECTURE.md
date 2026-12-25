@@ -1,6 +1,6 @@
 # 架构说明
 
-这个项目刻意保持在「无框架、无打包器、无后端」的形态。本文说明为什么这么选，以及各部分怎么协作。
+这个项目刻意保持在「无框架、无打包器」的形态；默认纯前端、零后端，可选班级模式另起一个零依赖的 Node 服务端（`server/`）。本文说明为什么这么选，以及各部分怎么协作。
 
 ## 当前规模（自动生成）
 
@@ -31,44 +31,53 @@
 
 ---
 
-## 一、三种运行形态，同一份代码
+## 一、四种运行形态，同一份代码
 
 ```
                   作品/（源码，静态站点）
                           │
-        ┌─────────────────┼─────────────────┐
-        │                 │                 │
-   浏览器直开        单文件 HTML         安卓 APK
- (python -m http.server) (build-singlefile)  (WebView + assets)
+        ┌─────────────────┼─────────────────┬─────────────────┐
+        │                 │                 │                 │
+   浏览器 / PWA       单文件 HTML        安卓 APK        Windows 桌面版
+ (静态托管 / http)  (packaging/_build)  (WebView + assets) (PyInstaller + webroot)
 ```
 
 | 形态 | 入口 | 特点 |
 |---|---|---|
-| 桌面/浏览器 | `index.html` | 外链 `app.css` 与各 `.js`，可热改 |
-| 单文件 | `作品-手机版.html` | 一切内联（含 20 个字体 base64），6MB 单文件 |
+| 桌面/浏览器 / PWA | `index.html` | 外链 `app.css` 与各 `.js`，可热改；`sw.js` 缓存离线 |
+| 单文件 | `作品-手机版.html` | 一切内联（含 20 个字体 base64），约 8MB 单文件 |
 | 安卓 APK | `assets/index.html` | 页面在 `file://` 下运行，通过 `@JavascriptInterface` 桥接原生能力 |
+| Windows 桌面版 | `作品.exe`（内含 `webroot/`） | 本地 HTTP 壳 + 记录落盘到同目录文件，重启恢复 |
 
-**关键约束**：三种形态共用同一套 HTML/JS/CSS，差异只在「资源怎么进来」和「能力怎么出去」。这决定了两个设计：
+**关键约束**：四种形态共用同一套 HTML/JS/CSS，差异只在「资源怎么进来」和「能力怎么出去」。这决定了两个设计：
 
 - 资源加载必须同时支持 `file://` 和 `http://`
-- 所有原生能力必须有 Web 端降级路径（比如保存文件：APK 走桥接，浏览器走 `Blob` 下载）
+- 所有原生能力必须有 Web 端降级路径（比如保存文件：APK 走桥接，桌面版写本地文件，浏览器走 `Blob` 下载）
+
+**界面皮肤**：同一份 DOM 上通过 `<html data-skin="ink|modern|press|blueprint">` 切四套皮肤（默认 `press` 雾白），全部样式追加在 `app.css` 末尾的皮肤分段里，靠 `source order` 覆盖；业务脚本不感知皮肤。
 
 ## 二、模块职责
 
 | 文件 | 职责 | 体量 |
 |---|---|---|
-| `index.html` | 页面结构 + 全部业务脚本 | 10067 行 |
-| `app.css` | 全部样式，按功能分区注释 | 1968 行 |
+| `index.html` | 页面结构 + 全部业务脚本（含皮肤切换、首次引导） | 约 15000 行 |
+| `app.css` | 全部样式：基础版式 + 纸墨 / 现代 / 雾白 / 课堂蓝分段 | 约 5300 行 |
 | `papers_core.js` | 高数 A–D 卷的题目定义（`PAPERS`） | 21KB |
 | `papers_extra.js` | 补充卷子 + 学科定义（`SUBJECTS`） | 4KB |
-| `bank.js` | 多学科题库（`BANK`：4 学科 / 44 分类） | 3.1MB |
+| `bank.js` | 多学科题库（`BANK`：4 学科 / 49 分类） | 3.1MB |
 | `bank_extra.js` | 薄弱章节补充题（`BANK_EXTRA`），运行时并入 `BANK` | 9KB |
-| `knowledge.js` | 知识点库（`KP_KB` / `KP_BY_ID`），带覆盖表 | 569KB |
-| `solutions*.js` | 详解数据，按题型分 5 片 | 约 1.4MB |
-| `solutions_papers.js` | 四套模拟卷（A–D）的解答题，带 `paper` / `num` 字段，卡片上显示「A卷」等来源 | 30KB |
+| `knowledge.js` | 知识点库（`KP_KB` / `KP_BY_ID`），带覆盖表 | 618KB |
+| `solutions*.js` | 详解与解答题数据，按题型分片延后加载 | 约 2.1MB |
 | `practice.js` | 变式题生成（`KP_VARIANTS`） | 55KB |
-| `update.js` | 联网检测更新：清单比对 / 内容热更 / 主程序提示（`UPDATE`） | 27KB |
-| `sw.js` | Service Worker，离线缓存 | 3KB |
+| `concepts.js` / `viz.js` | 概念动画：6 个可拖动演示与绘制 | 22KB |
+| `kt_model.js` / `school_stats.js` | 三态 / 掌握 / 遗忘模型；班级聚合纯函数（与教练同口径、<5 人隐藏） | 11KB / 10KB |
+| `school.js` | 学生端班级模式：隐私同意 / 入班 / 离线 outbox / 退出删云端 | 29KB |
+| `teacher.html` / `teacher.js` | 教师端：邀请码登录、聚合看板、布置小练、导出、授权报告 | 8KB / 20KB |
+| `privacy.html` | 班级模式隐私说明 | 7KB |
+| `server/` | 本地演示服务端 `dev_server.js` + `school_core.js`（770 行）+ SQLite / 内存存储 + Cloudflare D1 适配 | — |
+| `tests/` | 56 个自动化测试：jsdom 行为回归、Playwright 点击、皮肤对比度、CI 契约自检 | — |
+| `update.js` | 联网检测更新：清单比对 / 内容热更 / 主程序提示（`UPDATE`） | 36KB |
+| `sw.js` | Service Worker，离线缓存（当前 `sd-math-pwa-v106`） | 109 行 |
 
 **为什么把大题量数据切成多个文件？** 因为它们不是首屏需要的。首屏只需要 HTML + CSS + 主脚本；题库、详解、知识点都是「用户真的点到那一步」才需要，所以它们走延后加载（见第五节）。
 

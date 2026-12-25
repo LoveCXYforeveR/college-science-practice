@@ -3,18 +3,19 @@
 一个**不注册账号、不上传学习数据**的大学理科刷题工具。
 
 题库 → 智能组卷 → 判分 → 错题诊断 → AI 讲解，全流程闭环，可完全离线运行。
-桌面浏览器、安卓 APK、单文件 HTML —— 同一份代码，三种形态。
+网页 PWA、安卓 APK、单文件 HTML、Windows 桌面版 —— 同一份代码，四种形态。
+界面有四套皮肤（新用户默认「雾白」）；另有可选的**班级模式**（自建服务端，学生自愿加入、教师端只看聚合）。
 
 <p align="center">
-  <img src="docs/screenshots/home-light.png" width="235" alt="首页（浅色）">
-  <img src="docs/screenshots/quiz.png" width="235" alt="答题与详解">
-  <img src="docs/screenshots/wrong-book.png" width="235" alt="错题本">
+  <img src="docs/screenshots/redesign/01-wubai-home-light.png" width="47%" alt="首页 · 雾白（默认皮肤）">
+  <img src="docs/screenshots/redesign/03-ketang-home-light.png" width="47%" alt="首页 · 课堂蓝">
 </p>
 <p align="center">
-  <img src="docs/screenshots/home-dark.png" width="235" alt="首页（深色）">
-  <img src="docs/screenshots/practice.png" width="235" alt="知识点分类与掌握度">
+  <img src="docs/screenshots/redesign/07-onboarding-skin-picker.png" width="30%" alt="新手教程第一步：挑皮肤">
+  <img src="docs/screenshots/redesign/10-wubai-mastery.png" width="30%" alt="掌握度">
+  <img src="docs/screenshots/redesign/11-wubai-concept.png" width="30%" alt="概念动画">
   <br>
-  <sub>同一套结构，两套皮肤；知识点按薄弱优先排序</sub>
+  <sub>新用户默认雾白，教程第一步可实时切换四套皮肤；知识点按薄弱优先排序</sub>
 </p>
 
 ---
@@ -36,7 +37,7 @@
 | 是 | 不是 |
 |---|---|
 | 一个完整的学习闭环（组卷 → 判分 → 诊断 → 复习） | 不是题库规模战 —— 规模见下方自动生成的统计 |
-| 一个本地优先的工具 | 不是云平台 —— 无账号、无同步、无排行榜 |
+| 一个本地优先的工具 | 不是云平台 —— 默认无账号、无同步、无排行榜；班级模式需学生自愿加入并阅读隐私说明 |
 | 一份可以读、可以改、可以自己加题库的代码 | 不是商业产品 —— 没有会员、没有广告位 |
 
 ## 当前规模
@@ -68,7 +69,7 @@
 
 ## 先修关系图
 
-151 个原子考点之间有 223 条带理由的先修边，回答的是「这个考点卡住，是不是因为前面的没会」。
+201 个原子考点之间有 296 条带理由的先修边（216 条 hard / 80 条 soft），回答的是「这个考点卡住，是不是因为前面的没会」。
 
 数据在 `prereq.json`（人工维护），`prereq.js` 是它的运行时形态，由
 `node scripts/validate-prereq.js --emit` 生成——**校验不过不会生成**。
@@ -95,7 +96,7 @@
    - **不自动跳转**，只给一个按钮，练不练由用户决定
 
 校验器抓的东西：端点不存在、自环、成环（三色 DFS 打印完整环路）、跨学科、重复边、reason 过短、
-兜底考点混入、以及 `prereq.json` 与 `prereq.js` 不同步。151 个考点里没有任何一个游离在图外。
+兜底考点混入、以及 `prereq.json` 与 `prereq.js` 不同步。201 个考点里没有任何一个游离在图外。
 
 ### 答错之后发生什么
 
@@ -110,7 +111,7 @@
 
 ### 每个考点一道诊断题
 
-`diagnostic.json` 里，151 个考点各有一道「代表题」——从该考点的题里按
+`diagnostic.json` 里，201 个考点各有一道「代表题」——从该考点的题里按
 「题干 24–220 字 + 有解析 + 优先单选 + 长度接近 70 字」挑出来。
 第一次点某个从没做过的考点时，这道题会排到练习队列最前面：
 对了说明基础还在，不必刷十道；错了才值得认真练。
@@ -184,6 +185,34 @@
 
 **全自动保存**：答一题存一次，杀进程、换设备都不会丢进度。
 
+**概念动画与知识关系图**：6 个可拖动的演示把公式变图形；关系图支持空态入口 → 局部 → 多层 → 全图，点节点直接开练。
+
+**班级模式（可选，默认关闭）**：学生用班级码 + 同意隐私说明后加入，事件增量同步、离线补传、退出可一键删云端；教师端（`teacher.html`）凭邀请码登录，只看班级聚合学情（样本少于 5 人自动隐藏）、布置小练、导出报告；查看个人报告必须由学生授权并留审计记录。本地演示与接口清单见 [server/README.md](server/README.md)，隐私说明见 [privacy.html](privacy.html)。
+
+## 界面与四套皮肤
+
+同一份 DOM 与数据，只切 `<html data-skin="…">`；四套皮肤都支持浅色 / 深色。
+
+| 皮肤 | 取值 | 默认 | 参照与特征 |
+|---|---|---|---|
+| 纸墨 2.0 | `ink` | | 暖纸底 + 砖红；左侧导航、纸墨气质，最早的一套 |
+| 现代极简 | `modern` | | 白底 + 青蓝；干净的功能主义 |
+| **雾白** | `press` | **新用户默认** | 雾灰白 `#F5F3F1` + 单一绿 `#29CC57 / #0F7A33` + 衬线标题；参照 Brilliant / Duolingo / Quizlet / Photomath 的取色与字号阶梯 |
+| 课堂蓝 | `blueprint` | | 离白 `#F7F8FA` + 蓝 `#1865F2` / 金 `#FFB100` + 六边形记号；参照 Khan Academy / Coursera / Desmos / Quizlet |
+
+- 切换入口：新手教程第一步（四张迷你色卡，点一下实时预览并记住）→ 个人设置 →「外观 → 界面主题」→ 右上角主题按钮循环（纸墨 → 现代极简 → 雾白 → 课堂蓝）→ URL 参数 `?skin=press|blueprint`。
+- 首次打开、教师端（`teacher.html`）、隐私页（`privacy.html`）与 PWA 启动底色都跟随默认雾白；已经把皮肤存进本地的老用户保持自己的选择，不会被默认值覆盖。
+- 两套新皮肤采用「横栏导航 + 账页卡片 + 目录行 + 发丝线 + 柔影 + 单处可按压按钮」的版式骨架，覆盖首页、练习、错题、学习报告、掌握度、解答题、概念动画、关系图、导入题目、个人设置、班级弹窗、教师端与隐私页；选中态统一为「浅底细彩边」，不再出现实心色块堆叠。
+
+<p align="center">
+  <img src="docs/screenshots/redesign/05-ink-home-light.png" width="47%" alt="纸墨 2.0">
+  <img src="docs/screenshots/redesign/06-modern-home-light.png" width="47%" alt="现代极简">
+  <br>
+  <sub>纸墨 2.0（左）与现代极简（右）继续保留，可在个人设置里切换</sub>
+</p>
+
+> 完整的逐页截图、自查清单与验收步骤见 **[docs/验收说明.md](docs/验收说明.md)**。
+
 ## 快速开始
 
 ### 方式零：在线直接试
@@ -205,17 +234,33 @@ python -m http.server 8080
 
 Windows 用户也可以直接双击 `启动.bat`（会自动检测 Python 并起服务）。
 
+想演示**班级模式 / 教师端**，用自带的服务端（同一端口提供页面与 `/api/school/*`，SQLite 存本地）：
+
+```bash
+node server/dev_server.js --fresh      # 需要 Node >= 22.5
+# 学生端：http://127.0.0.1:8788/index.html  （演示班级码 GS2026）
+# 教师端：http://127.0.0.1:8788/teacher.html（演示邀请码 TEACH2026）
+# 隐私说明：http://127.0.0.1:8788/privacy.html
+```
+
+演示码只用于本地；对外部署前务必改掉，部署与接口清单见 [server/README.md](server/README.md)。
+
 ### 方式二：单文件离线版
 
 ```bash
-node scripts/build-singlefile.js
+node scripts/build-singlefile.js        # 不依赖本机路径，产出 dist/作品-手机版.html
+node packaging/_build_mobile.js         # 本机打包用：产出 ../作品-手机版.html（硬编码工作区路径）
 ```
 
-生成 `dist/作品-手机版.html`：所有脚本、样式、20 个字体、图标全部内联进一个文件，拷到任何设备双击就能用。
+所有脚本、样式、KaTeX 的 20 个字体、图标全部内联进一个 HTML（约 8MB），拷到任何设备双击就能用。
 
 ### 方式三：安卓 APK
 
-APK 构建需要本地 Android SDK（`aapt2` / `d8` / `apksigner`），不在仓库里。步骤见 [docs/BUILD.md](docs/BUILD.md)。
+APK 构建需要本地 Android SDK（`aapt2` / `d8` / `apksigner`），不在仓库里。步骤与产物路径见 [docs/BUILD.md](docs/BUILD.md)。
+
+### 方式四：Windows 桌面版（exe）
+
+用 PyInstaller 把 `webroot/` 与本地启动壳打成单个 `作品.exe`，记录存在同目录的本地文件里。步骤见 [docs/BUILD.md](docs/BUILD.md) 第 7 节。
 
 ## 配置 AI
 
@@ -241,25 +286,33 @@ APK 构建需要本地 Android SDK（`aapt2` / `d8` / `apksigner`），不在仓
 
 ```
 作品/
-├── index.html            单页骨架（10067 行，含 HTML 结构与业务脚本）
-├── app.css               全部样式（1968 行，按功能分区注释）
+├── index.html            单页骨架（约 15000 行，含 HTML 结构、业务脚本与四套皮肤切换）
+├── app.css               全部样式（约 5300 行：基础版式 + 纸墨 / 现代 / 雾白 / 课堂蓝分段）
 ├── papers_core.js        卷子与题目定义
-├── papers_extra.js       补充卷子
-├── bank.json             题库索引（2.5MB，构建产物，优先加载）
-├── bank.js / bank_extra.js  题库原始定义（fallback 与单文件版使用）
-├── knowledge.js          知识点库
-├── solutions*.js         详解（按题型分片，延后加载）
+├── papers_extra.js       补充卷子 + 学科定义
+├── bank.json             题库索引（3.12MB，构建产物，优先加载）
+├── bank.js / bank_extra*.js  题库原始定义（fallback 与单文件版使用）
+├── knowledge.js          知识点库；prereq.js 先修图；kt_model.js 三态 / 掌握 / 遗忘模型
+├── solutions*.js         详解与解答题（按题型分片，延后加载）
+├── concepts.js / viz.js  概念动画（6 个可拖动演示）
 ├── practice.js           练习交互
+├── school.js             学生端班级模式：同意 / 入班 / 离线补传 / 退出
+├── teacher.html / teacher.js  教师端：登录、班级聚合看板、布置、导出、授权报告
+├── privacy.html          班级模式隐私说明
+├── server/               本地演示服务端（dev_server.js）与 Cloudflare 适配（cloudflare/）
+├── tests/                56 个自动化测试（jsdom + Playwright + 契约自检），npm test 全跑
+├── packaging/            APK 素材与单文件打包脚本（README.md 里有说明）
+├── docs/                 架构 / 构建 / 发布 / 验收说明与界面截图
 ├── update.js             联网检测更新（清单 / 内容热更 / 主程序提示）
 ├── release.json          发布源：版本号、更新日志、内容包文件名
-├── version.json          构建产物：给客户端读的清单（scripts/publish-update.js 生成）
-├── sw.js                 Service Worker（PWA 离线）
+├── version.json          构建产物：给客户端读的清单（含 SW 缓存号）
+├── sw.js                 Service Worker（PWA 离线，缓存号 sd-math-pwa-v106）
 ├── vendor/               KaTeX
 ├── icons/
-└── scripts/              构建脚本
+└── scripts/              构建与校验脚本（validate / check-artifacts / stats / publish-update …）
 ```
 
-数据流和关键设计决策见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
+数据流和关键设计决策见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)；验收清单见 [docs/验收说明.md](docs/验收说明.md)。
 
 ## 联网更新
 
@@ -278,13 +331,14 @@ APK 构建需要本地 Android SDK（`aapt2` / `d8` / `apksigner`），不在仓
 上传新版到云.bat ──▶ 对象存储（公有读）──▶ 手机自动检查、下载、装
 ```
 
-三种载体的能力不一样，`update.js` 分开处理：
+四种载体的能力不一样，`update.js` 分开处理：
 
 | 载体 | 代码能不能自己换 | 内容能不能热更 | 做法 |
 |---|---|---|---|
 | 安卓 APK | **不能**，`assets/` 安装后只读 | **能** | 数据合并进 IndexedDB，加题不用重装 |
-| 桌面版 | 能（覆盖文件），但要重新分发 | 能 | 同 APK |
-| 在线版 | 能，Service Worker 负责 | 不需要 | 只做版本提示 |
+| 桌面版（exe） | 不能（重新打包分发） | 能 | 同 APK |
+| 在线版 / PWA | 能，Service Worker 负责 | 不需要 | 只做版本提示 |
+| 单文件 HTML | 不能（重新拷一份新文件） | 不能 | 不参与联网更新，作为离线兜底 |
 
 ### 怎么发一版
 
@@ -378,7 +432,20 @@ Waited 5016ms for MotionEvent (540,1580)
 
 ## 测试
 
-没有单元测试框架（单文件项目的 ROI 不划算），但有一套真机自动化验收：
+自动化门禁以 `npm test` 为主入口（Node 22+）：
+
+| 命令 | 检查什么 | 通过标准 |
+|---|---|---|
+| `npm test` | 56 个测试文件：核心链路、教练壳、班级同步与教师端、四套皮肤与对比度、单文件一致性、CI 契约变异自检、Playwright 点击流程（36 项） | 全部退出码 0 |
+| `node scripts/validate.js --strict` | 题库 / 考点 / 资源引用 / 版本号等静态校验 | `VALIDATION PASSED`（0 警告） |
+| `node scripts/check-artifacts.js --strict` | 单文件版、桌面版 webroot、APK 与仓库是否同版本且不旧于题库 | 四端同版本 |
+| `node ../test_exe.js` | 打包后的 `作品.exe`：启动、写本地记录、重启后恢复（Windows 本机） | 13 / 13 |
+| `npm run test:ui` | Playwright + Edge：单文件版 36 项真实点击 | 36 / 36 |
+| `npm run test:ui:device` | 模拟器 APK WebView 37 项（含 adb 物理点击） | 需模拟器在跑 |
+
+CI（`.github/workflows/ci.yml`）在 ubuntu-latest / Node 22 上跑 `npm install` → `validate --strict` → `npm test`；依赖桌面 Edge 或本机打包产物的用例在 CI 里自动跳过并打印原因，`test-ci-workflow.js` 用变异自检锁住「不许放宽 CI 配置」。
+
+### 真机冷启动压测（Android）
 
 ```bash
 # 10 轮冷启动压测：每轮 force-stop → 冷启 → 完整走一遍主流程
@@ -398,13 +465,19 @@ ANR 0 次 / JS 错误 0 个
 
 启动耗时的波动主要来自模拟器本身（无 GPU 加速时能到 5 秒以上），不是应用逻辑的开销——同条件下用 `am start -W` 量 Activity 启动只有 519–623ms。
 
+## 交付与验收
+
+- 交付形态与验收清单：[docs/验收说明.md](docs/验收说明.md)（四端产物路径与体积、逐模块可演示步骤、门禁结果、截图索引、已知边界）。
+- 界面截图索引：[docs/screenshots/redesign/](docs/screenshots/redesign/)（四套皮肤首页、选皮肤引导、掌握度、概念动画、关系图、班级弹窗、教师端、隐私页）。
+- 班级模式服务端：本地演示 `server/dev_server.js`，接口契约与 Cloudflare D1 部署步骤见 [server/README.md](server/README.md)。
+
 ## 局限
 
 诚实列一下，别指望它做这些：
 
 - **题库规模有限**（准确数字见「当前规模」，由脚本现算）。这是个人项目的上限，不是产品级规模。想加题需要自己写 `papers_*.js`。
 - **AI 能力依赖外部模型服务**。没有 Key 就只能做题、看自带详解，用不了拍照识别。
-- **无账号、无云同步**。换设备要靠「导出记录 → 导入」。这是隐私优先的代价，不是没做完。
+- **默认无账号、无云同步**。换设备要靠「导出记录 → 导入」；班级模式是可选扩展，需要自建服务端并自愿加入，目前只在本地 `dev_server` 上验证过，Cloudflare 实账号部署尚未做。
 - **数字变焦必然损失清晰度**。放大是裁切再插值，物理上就是这样，建议走近拍。
 - **iPhone 刘海适配只在 CSS 层按标准写了**，没有真机验证过。
 - **iOS 上的相机/文件选择行为未测试**。

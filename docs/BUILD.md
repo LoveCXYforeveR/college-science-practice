@@ -19,14 +19,15 @@ python -m http.server 8080
 ## 2. 单文件离线版
 
 ```bash
-node scripts/build-singlefile.js
+node scripts/build-singlefile.js      # 可移植版：读仓库内 index.html，产出 dist/作品-手机版.html
+node packaging/_build_mobile.js       # 本机打包用：产出 ../作品-手机版.html（路径写死为当前工作区）
 ```
 
-产出 `作品-手机版.html`（约 6MB），把它拷到任何设备双击即可用。
+产出约 8MB 的单文件 HTML，把它拷到任何设备双击即可用。
 
 做四件事：
 
-1. 把 11 个 `<script src>` 内联进 HTML
+1. 把全部本地 `<script src>`（当前 28 个）内联进 HTML
 2. 内联 `app.css`
 3. 内联 KaTeX 样式，并把 20 个 `woff2` 字体转成 base64
 4. 把 app 图标转 base64、去掉 `manifest` 引用和 Service Worker 注册
@@ -129,3 +130,44 @@ window.__AI_DEFAULT__ = { baseUrl, model, visionModel, key };
 部署到任意静态托管（GitHub Pages / Cloudflare Pages / Vercel）即可。HTTP 环境下 Service Worker 才会注册（`file://` 下自动跳过）。
 
 改资源后记得把 `sw.js` 里的 `CACHE` 版本号 +1，否则用户拿到的是旧缓存。
+
+## 7. Windows 桌面版（exe）
+
+桌面版 = Exe 外壳 + `webroot/` 静态站点。PyInstaller 把两者打成一个 `作品.exe`；学习记录存在 exe 同目录的本地文件里，重启后自动恢复。
+
+```powershell
+# 以下命令在 作品/ 目录执行
+node packaging/_build_mobile.js                              # 1) 先出最新单文件版（../作品-手机版.html）
+Copy-Item ..\作品-手机版.html ..\手机端\作品-手机版.html -Force
+Copy-Item ..\作品-手机版.html dist\作品-手机版.html -Force
+node scripts/sync-desktop.js                                 # 2) 把仓库资产同步到 ../作品-桌面版/webroot
+robocopy ..\作品-桌面版\webroot ..\_desktop\webroot /MIR    # 3) 同步进 PyInstaller 工程
+
+# 4) 打包（在 ../_desktop 下）
+cd ..\_desktop
+python -m PyInstaller --noconfirm Zuopin.spec
+Copy-Item dist\Zuopin.exe ..\作品-桌面版\作品.exe -Force
+node ..\test_exe.js                                          # 5) 13 项自检：启动 / 落盘 / 重启恢复
+```
+
+> `robocopy` 返回码 1 表示「有文件被复制」，属正常成功；`test_exe.js` 会临时写沙箱记录，跑完自动清理。
+
+## 8. 发一版：版本与四端重打清单
+
+版本号三处必须一致：`index.html` 首屏与 `#pmVerText`、`update.js` 的 `LOCAL_VERSION`、`release.json` / `version.json` 的 `app`；同时把 `sw.js` 的 `CACHE` 号 +1，并更新 `tests/test-ui-redesign.js` 里的版本断言。
+
+改完界面或样式后按顺序重打，最后用 `node scripts/check-artifacts.js --strict` 兜底：
+
+```powershell
+npm test
+node scripts/validate.js --strict
+node packaging/_build_mobile.js
+Copy-Item ..\作品-手机版.html ..\手机端\作品-手机版.html -Force
+Copy-Item ..\作品-手机版.html dist\作品-手机版.html -Force
+node scripts/sync-desktop.js
+# robocopy → PyInstaller → 复制 exe → node ..\test_exe.js（见第 7 节）
+# APK：用本机 Android SDK 跑 packaging/android/build.sh，把产物复制到
+#      作品/作品-安卓版.apk、作品-安卓版.apk、手机端/作品.apk
+node scripts/check-artifacts.js --strict
+node tests/test-ui-flow.js
+```
