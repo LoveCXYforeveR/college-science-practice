@@ -137,7 +137,9 @@ setTimeout(() => {
     {
       const src = w.eval("document.getElementById('homeHello').textContent + ' ' + document.getElementById('homeSub').textContent");
       ok(!/你错了|还没掌握|该复习了/.test(src), "首页文案无审判词", src);
-      ok(/停下了|接着看看|好/.test(src), "是陪伴式措辞", src);
+      /* 问候语随本地小时变化：0–5 点是「夜深了」，其余是「早上好 / 下午好 / 晚上好」。
+         CI 在 UTC 跑，可能正好落在深夜时段，这里要把四种问候都算通过。 */
+      ok(/停下了|接着看看|好|夜深了/.test(src), "是陪伴式措辞（四种时段问候都算通过）", src);
     }
 
     console.log("\n=== 6. 实时增量 == 启动重放（防分叉） ===");
