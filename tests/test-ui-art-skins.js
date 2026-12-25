@@ -162,9 +162,31 @@ console.log("\n=== 5. 其它页面覆盖 ===");
     ok(new RegExp('html\\[data-skin="' + sk + '"\\] \\.toast').test(appCss), sk + "：Toast 覆盖");
   });
   ok(/html\[data-skin="blueprint"\] \.option\.correct-answer \.opt-letter\{background:var\(--ok\); color:#0E2A22\}/.test(appCss), "blueprint 对错选项保留可读对比度");
-  ok(/html\[data-skin="blueprint"\] body\.teacher-page,\s*html\[data-skin="blueprint"\] body\.privacy-page\{/.test(appCss), "blueprint 教师端 / 隐私页共用蓝晒底");
-  ok(/html\[data-skin="press"\] body\.teacher-page,\s*html\[data-skin="press"\] body\.privacy-page\{/.test(appCss), "press 教师端 / 隐私页共用纸底");
+  ok(/html\[data-skin="blueprint"\] body\.teacher-page,\s*html\[data-skin="blueprint"\] body\.privacy-page,\s*html\[data-skin="blueprint"\]\[data-theme="dark"\] body\.teacher-page,\s*html\[data-skin="blueprint"\]\[data-theme="dark"\] body\.privacy-page\{background-image:none; background-color:var\(--bg\)\}/.test(appCss), "blueprint 教师端 / 隐私页退出旧蓝晒底，回到离白纸面");
+  ok(/html\[data-skin="press"\] body\.teacher-page,\s*html\[data-skin="press"\] body\.privacy-page\{[\s\S]{0,160}background-color:var\(--bg\)/.test(appCss), "press 教师端 / 隐私页共用纸底");
   ok(/@media\(max-width:760px\)\{[\s\S]{0,200}html\[data-skin="press"\] \.home-tools \.home-grid,\s*html\[data-skin="blueprint"\] \.home-tools \.home-grid\{grid-template-columns:1fr\}/.test(appCss), "窄屏下两套皮肤的更多工具回到单列");
+}
+
+console.log("\n=== 5b. 次级页面收口（v8）：掌握度 / 报告 / 设置 / 概念动画 / 关系图 ===");
+{
+  ok(/html\[data-skin="press"\] \.pm-chips:not\(\.pm-skin-chips\) button\.on,\s*html\[data-skin="press"\] \.pm-subj-chips \[data-subject="__all__"\]\.on\{[\s\S]{0,140}background:var\(--act-soft\); border-color:var\(--act-line\); color:var\(--act\)/.test(appCss), "press 学科/目标/模式 chips 选中态 = 浅绿底细边（不再是实心色块）");
+  ok(/html\[data-skin="blueprint"\] \.pm-chips:not\(\.pm-skin-chips\) button\.on,\s*html\[data-skin="blueprint"\] \.pm-subj-chips \[data-subject="__all__"\]\.on\{[\s\S]{0,140}background:var\(--blue-soft\)/.test(appCss), "blueprint 学科/目标/模式 chips 选中态 = 浅蓝底细边");
+  ok(/html\[data-skin="press"\] \.tn-opt\.on\{background:var\(--act-soft\); border-color:var\(--act-line\); color:var\(--act\)/.test(appCss), "press 语气三档选中态 = 浅绿底");
+  ok(/html\[data-skin="blueprint"\] \.tn-opt\.on\{background:var\(--blue-soft\)/.test(appCss), "blueprint 语气三档选中态 = 浅蓝底");
+  ok(/html\[data-skin="press"\] \.mst-mode button\.on\{background:var\(--act-soft\); border-color:var\(--act-line\); color:var\(--act\)/.test(appCss), "press 掌握度「按考点/按知识域」统一成药丸");
+  ok(/html\[data-skin="blueprint"\] \.mst-mode button\.on\{background:var\(--blue-soft\)/.test(appCss), "blueprint 掌握度分段统一成药丸");
+  ok(/html\[data-skin="press"\] \.mst-dom-b\{background:transparent; border-top:1px solid var\(--hair\)/.test(appCss), "press 掌握度域展开改为发丝线目录行（去掉灰色内嵌块）");
+  ok(/html\[data-skin="press"\] \.wk-tab\.on\{background:var\(--act-soft\); border-color:var\(--act-line\); color:var\(--act\)/.test(appCss), "press 学习报告「本周/画像」= 浅绿药丸");
+  ok(/html\[data-skin="blueprint"\] \.wk-tab\.on\{background:var\(--blue-soft\)/.test(appCss), "blueprint 学习报告「本周/画像」= 浅蓝药丸");
+  ok(/html\[data-skin="press"\] \.cc-badge\{[\s\S]{0,260}background:transparent; border:0/.test(appCss), "press 概念动画栏目名去掉旧色块标签");
+  ok(/html\[data-skin="press"\] \.cc-links \.cc-go\{[\s\S]{0,260}linear-gradient\(180deg,#3CD96B 0%,#28CC56 100%\)/.test(appCss), "press 概念动画主按钮 = 可按压绿渐变");
+  ok(/html\[data-skin="blueprint"\] \.cc-links \.cc-go\{[\s\S]{0,260}linear-gradient\(180deg,#2E78F8 0%,#1865F2 100%\)/.test(appCss), "blueprint 概念动画主按钮 = 可按压蓝渐变");
+  ok(/html\[data-skin="blueprint"\] \.cc-badge::before\{[^}]*background:#FFB100/.test(appCss), "blueprint 概念动画栏目名用金色短竖条记号");
+  ok(/html\[data-skin="press"\] \.grem-b\{[\s\S]{0,320}border-top:1px solid var\(--hair\)/.test(appCss), "press 关系图空态入口改为目录行");
+  ok(/html\[data-skin="press"\] \.gr-go\{[\s\S]{0,200}linear-gradient\(180deg,#3CD96B 0%,#28CC56 100%\)/.test(appCss), "press 关系图「开练这个考点」= 可按压绿渐变");
+  ok(/html\[data-skin="blueprint"\] \.gr-go\{[\s\S]{0,200}linear-gradient\(180deg,#2E78F8 0%,#1865F2 100%\)/.test(appCss), "blueprint 关系图「开练这个考点」= 可按压蓝渐变");
+  ok(/html\[data-skin="blueprint"\] \.t-class-item\.on\{background:var\(--blue-soft\); border-color:rgba\(24,101,242,\.35\)\}/.test(appCss), "blueprint 教师端班级选中项改为浅蓝");
+  ok(/html\[data-skin="blueprint"\] \.t-field input,\s*html\[data-skin="blueprint"\] \.t-card input\{border-bottom:1px solid rgba\(33,36,44,\.22\)\}/.test(appCss), "blueprint 教师端输入框回到下划线");
 }
 
 console.log("\n=== 6. 对比度（新皮肤小字 / 正文强调 ≥ 4.5:1） ===");

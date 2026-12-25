@@ -4970,3 +4970,302 @@ html[data-skin="press"] .icon-btn:hover,
 html[data-skin="blueprint"] .icon-btn:hover{background:rgba(17,17,17,.05)}
 html[data-skin="blueprint"] .icon-btn:hover{background:rgba(16,24,40,.05)}
 html[data-skin="press"] .sr-item, html[data-skin="blueprint"] .sr-item{transition:color .16s ease, background .16s ease}
+
+/* ================= 教育皮肤 · 收口（v8）：掌握度 / 学习报告 / 个人设置 / 概念动画 / 关系图 ================= */
+
+/* ---- A. 雾白 ---- */
+/* 1) 学科 / 目标 / 模式 chips：选中一律「浅绿底 + 细绿边 + 深绿字」，不再实心黑块 */
+html[data-skin="press"] .pm-chips button{
+  background:var(--surface); border:1px solid var(--card-line); color:var(--t2); border-radius:999px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  transition:color .16s ease, border-color .16s ease, background .16s ease;
+}
+html[data-skin="press"] .pm-chips button:hover{color:var(--act); border-color:rgba(15,122,51,.35)}
+html[data-skin="press"] .pm-chips:not(.pm-skin-chips) button.on,
+html[data-skin="press"] .pm-subj-chips [data-subject="__all__"].on{
+  background:var(--act-soft); border-color:var(--act-line); color:var(--act); font-weight:650;
+}
+
+/* 2) 语气三档：细边药丸，选中浅底 */
+html[data-skin="press"] .tn-row{border-bottom-color:var(--hair)}
+html[data-skin="press"] .tn-sub{font-size:12.5px; font-weight:600; color:var(--t1); min-width:70px}
+html[data-skin="press"] .tn-opt{
+  background:var(--surface); border:1px solid var(--card-line); border-radius:999px;
+  padding:4px 12px; font-size:12px; color:var(--t2);
+  transition:color .16s ease, border-color .16s ease, background .16s ease;
+}
+html[data-skin="press"] .tn-opt:hover{color:var(--act); border-color:rgba(15,122,51,.35)}
+html[data-skin="press"] .tn-opt.on{background:var(--act-soft); border-color:var(--act-line); color:var(--act); font-weight:650}
+html[data-skin="press"] .tn-desc{font-size:11.5px; color:var(--t3)}
+
+/* 3) 掌握度：账页卡片 + 药丸分段 + 发丝线目录行 */
+html[data-skin="press"] .mst-grp{
+  border:1px solid var(--card-line); border-radius:18px; background:var(--surface); box-shadow:var(--shadow-card);
+}
+html[data-skin="press"] .mst-grp:has(.mst-dom){background:transparent; border:0; box-shadow:none; border-radius:0}
+html[data-skin="press"] .mst-mode{gap:8px; padding:0 14px 12px}
+html[data-skin="press"] .mst-mode button{
+  background:transparent; border:1px solid var(--card-line); border-radius:999px;
+  padding:4px 13px; font-size:12px; color:var(--t2);
+  transition:color .16s ease, border-color .16s ease, background .16s ease;
+}
+html[data-skin="press"] .mst-mode button:hover{color:var(--act)}
+html[data-skin="press"] .mst-mode button.on{background:var(--act-soft); border-color:var(--act-line); color:var(--act); font-weight:650}
+html[data-skin="press"] .mst-dom{border:1px solid var(--card-line); border-radius:18px; background:var(--surface); box-shadow:var(--shadow-card)}
+html[data-skin="press"] .mst-dom-b{background:transparent; border-top:1px solid var(--hair); padding:2px 10px 8px}
+html[data-skin="press"] .mst-row--sub{border-radius:0; border-bottom:1px solid var(--hair); padding:10px 6px}
+html[data-skin="press"] .mst-row--sub:last-child{border-bottom:0}
+html[data-skin="press"] .mst-row--sub b{font-size:13px}
+html[data-skin="press"] .mst-sub{font-size:11.5px; letter-spacing:.04em; color:var(--t3); margin:0 4px 8px}
+html[data-skin="press"] .mst-row{border-bottom-color:var(--hair)}
+html[data-skin="press"] .mst-row:hover{background:rgba(17,17,17,.025)}
+html[data-skin="press"] .mst-tx b{font-size:13.5px}
+html[data-skin="press"] .mst-tx small{font-size:11.5px; color:var(--t3)}
+html[data-skin="press"] .mst-bar{background:rgba(17,17,17,.07); border-radius:999px}
+html[data-skin="press"] .mst-bar i{border-radius:999px}
+html[data-skin="press"] .mst-more{color:var(--act); font-size:12.5px; font-weight:600; padding:12px 8px 4px; letter-spacing:.01em}
+html[data-skin="press"] .mst-more:hover{text-decoration:underline; text-underline-offset:3px}
+
+/* 4) 学习报告：本周 / 画像 两枚药丸 */
+html[data-skin="press"] .wk-tab{
+  background:var(--surface); border:1px solid var(--card-line); border-radius:999px;
+  padding:6px 15px; font-size:12.5px; color:var(--t2); box-shadow:0 1px 2px rgba(17,17,17,.03);
+  transition:color .16s ease, border-color .16s ease, background .16s ease;
+}
+html[data-skin="press"] .wk-tab:hover{color:var(--act); border-color:rgba(15,122,51,.35)}
+html[data-skin="press"] .wk-tab.on{background:var(--act-soft); border-color:var(--act-line); color:var(--act); font-weight:650}
+
+/* 5) 概念动画：账页卡片 + 圆点栏目 + 下方单一可按压按钮 */
+html[data-skin="press"] .cc-intro{
+  background:var(--surface); border:1px solid var(--card-line); border-radius:14px;
+  padding:12px 15px; font-size:13px; line-height:1.75; color:var(--t2); margin:0 0 16px;
+}
+html[data-skin="press"] .concept-grid{gap:16px}
+html[data-skin="press"] .concept-card{
+  background:var(--surface); border:1px solid var(--card-line); border-radius:18px;
+  box-shadow:var(--shadow-card); padding:17px 17px 15px;
+}
+html[data-skin="press"] .cc-badge{
+  display:inline-flex; align-items:center; gap:7px; align-self:flex-start;
+  background:transparent; border:0; border-radius:0; padding:0; margin-bottom:9px;
+  font-size:11px; font-weight:600; letter-spacing:.08em; color:var(--act);
+}
+html[data-skin="press"] .cc-badge::before{content:""; width:7px; height:7px; border-radius:50%; background:#29CC57; box-shadow:0 0 0 3px rgba(41,204,87,.16); flex:none}
+html[data-skin="press"] .cc-head{margin-bottom:6px; font-size:13px; letter-spacing:0}
+html[data-skin="press"] .cc-head b{border-left:0; padding-left:0; font-size:19px; font-weight:650; letter-spacing:-.01em; color:var(--t1)}
+html[data-skin="press"] .cc-cap{font-size:13px; line-height:1.72; color:var(--t2)}
+html[data-skin="press"] .cc-viz .sdviz{margin-top:12px; background:var(--surface2); border:1px solid var(--card-line); border-radius:14px; padding:11px 12px}
+html[data-skin="press"] .cc-viz .sdviz .vz-cap{font-size:12px; color:var(--t2)}
+html[data-skin="press"] .cc-viz .sdviz .vz-bar{flex-wrap:wrap; row-gap:7px}
+html[data-skin="press"] .cc-viz .sdviz .vz-val{white-space:normal; font-size:11.5px}
+html[data-skin="press"] .cc-viz .sdviz .vz-play{width:32px; height:32px; border:0; background:#29CC57; color:#04240F; box-shadow:0 2px 0 #1B9E41}
+html[data-skin="press"] .cc-kp{border-top:1px solid var(--hair); font-size:11.5px; color:var(--t3); padding-top:10px; margin-top:12px}
+html[data-skin="press"] .cc-kp::before{content:""; display:inline-block; width:5px; height:5px; border-radius:50%; background:var(--act); margin-right:6px; vertical-align:middle}
+html[data-skin="press"] .cc-links{gap:9px; margin-top:12px}
+html[data-skin="press"] .cc-links .cc-go{
+  flex:1; padding:10px 12px; border:0; border-radius:12px; font-size:13px; font-weight:700; letter-spacing:.01em;
+  background:linear-gradient(180deg,#3CD96B 0%,#28CC56 100%); color:#04240F;
+  box-shadow:0 2px 0 #1B9E41, inset 0 1px 0 rgba(255,255,255,.4);
+  transition:transform .16s cubic-bezier(.2,.7,.2,1), box-shadow .16s ease;
+}
+html[data-skin="press"] .cc-links .cc-go:hover{filter:none; box-shadow:0 2px 0 #1B9E41, 0 10px 18px -12px rgba(41,204,87,.7), inset 0 1px 0 rgba(255,255,255,.4)}
+html[data-skin="press"] .cc-links .cc-go:active{transform:translateY(2px); box-shadow:0 0 0 #1B9E41}
+html[data-skin="press"] .cc-links .cc-go.ghost{
+  background:transparent; color:var(--t1); border:1px solid var(--card-line); box-shadow:none; font-weight:600;
+}
+html[data-skin="press"] .cc-links .cc-go.ghost:hover{background:rgba(17,17,17,.03); color:var(--act); border-color:rgba(15,122,51,.35)}
+
+/* 6) 知识关系图：空态目录行 + 详情卡 + 深度药丸 */
+html[data-skin="press"] .gr-empty{padding:24px 20px 18px}
+html[data-skin="press"] .grem-h{font-size:19px; font-weight:650; letter-spacing:-.01em; margin-bottom:6px}
+html[data-skin="press"] .grem-p{font-size:13px; line-height:1.75; color:var(--t2); margin-bottom:10px}
+html[data-skin="press"] .grem-b{
+  display:flex; align-items:center; gap:12px; width:100%; text-align:left; margin-bottom:0;
+  background:transparent; border:0; border-top:1px solid var(--hair); border-radius:0;
+  padding:12px 2px; font-size:13.5px; color:var(--t1);
+  transition:background .16s ease, color .16s ease;
+}
+html[data-skin="press"] .grem-b:last-of-type{border-bottom:1px solid var(--hair)}
+html[data-skin="press"] .grem-b:hover{background:rgba(17,17,17,.025); color:var(--act)}
+html[data-skin="press"] .grem-b span{font-size:11px; letter-spacing:.06em; color:var(--act); font-weight:650}
+html[data-skin="press"] .grem-all{
+  display:block; width:100%; margin-top:12px; background:transparent; border:1px solid var(--card-line);
+  border-radius:12px; padding:10px 12px; color:var(--t2); font-size:12.5px; font-weight:600;
+  transition:color .16s ease, border-color .16s ease, background .16s ease;
+}
+html[data-skin="press"] .grem-all:hover{color:var(--act); border-color:rgba(15,122,51,.35); background:rgba(41,204,87,.06)}
+html[data-skin="press"] .gr-depth button{background:transparent; border:1px solid var(--card-line); border-radius:999px; padding:4px 12px; font-size:12px; color:var(--t2)}
+html[data-skin="press"] .gr-depth button.on{background:var(--act-soft); border-color:var(--act-line); color:var(--act); font-weight:650}
+html[data-skin="press"] .gr-card{background:transparent; border:0; border-top:1px solid var(--hair); border-radius:0; padding:14px 2px 0; margin-top:10px}
+html[data-skin="press"] .gr-chip{background:var(--surface); border:1px solid var(--card-line); border-radius:999px; padding:4px 11px; font-size:11.5px; color:var(--t2)}
+html[data-skin="press"] .gr-chip:hover{color:var(--act); border-color:rgba(15,122,51,.35)}
+html[data-skin="press"] .gr-go{
+  border-radius:12px; padding:11px 14px; font-size:13.5px; font-weight:700;
+  background:linear-gradient(180deg,#3CD96B 0%,#28CC56 100%); color:#04240F;
+  box-shadow:0 2px 0 #1B9E41, inset 0 1px 0 rgba(255,255,255,.4);
+}
+html[data-skin="press"] .gr-go:hover{filter:none; box-shadow:0 2px 0 #1B9E41, 0 10px 18px -12px rgba(41,204,87,.7), inset 0 1px 0 rgba(255,255,255,.4)}
+
+/* ---- B. 课堂蓝 ---- */
+html[data-skin="blueprint"] .pm-chips button{
+  background:var(--surface); border:1px solid var(--card-line); color:var(--t2); border-radius:999px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  transition:color .16s ease, border-color .16s ease, background .16s ease;
+}
+html[data-skin="blueprint"] .pm-chips button:hover{color:var(--act); border-color:rgba(24,101,242,.4)}
+html[data-skin="blueprint"] .pm-chips:not(.pm-skin-chips) button.on,
+html[data-skin="blueprint"] .pm-subj-chips [data-subject="__all__"].on{
+  background:var(--blue-soft); border-color:rgba(24,101,242,.42); color:var(--act); font-weight:650;
+}
+html[data-skin="blueprint"] .tn-row{border-bottom-color:var(--hair)}
+html[data-skin="blueprint"] .tn-sub{font-size:12.5px; font-weight:600; color:var(--ink); min-width:70px}
+html[data-skin="blueprint"] .tn-opt{
+  background:var(--surface); border:1px solid var(--card-line); border-radius:999px;
+  padding:4px 12px; font-size:12px; color:var(--t2);
+  transition:color .16s ease, border-color .16s ease, background .16s ease;
+}
+html[data-skin="blueprint"] .tn-opt:hover{color:var(--act); border-color:rgba(24,101,242,.4)}
+html[data-skin="blueprint"] .tn-opt.on{background:var(--blue-soft); border-color:rgba(24,101,242,.42); color:var(--act); font-weight:650}
+html[data-skin="blueprint"] .tn-desc{font-size:11.5px; color:var(--t3)}
+
+html[data-skin="blueprint"] .mst-grp{
+  border:1px solid var(--card-line); border-radius:18px; background:var(--surface); box-shadow:var(--shadow-card);
+}
+html[data-skin="blueprint"] .mst-grp:has(.mst-dom){background:transparent; border:0; box-shadow:none; border-radius:0}
+html[data-skin="blueprint"] .mst-mode{gap:8px; padding:0 14px 12px}
+html[data-skin="blueprint"] .mst-mode button{
+  background:transparent; border:1px solid var(--card-line); border-radius:999px;
+  padding:4px 13px; font-size:12px; color:var(--t2);
+  transition:color .16s ease, border-color .16s ease, background .16s ease;
+}
+html[data-skin="blueprint"] .mst-mode button:hover{color:var(--act)}
+html[data-skin="blueprint"] .mst-mode button.on{background:var(--blue-soft); border-color:rgba(24,101,242,.42); color:var(--act); font-weight:650}
+html[data-skin="blueprint"] .mst-dom{border:1px solid var(--card-line); border-radius:18px; background:var(--surface); box-shadow:var(--shadow-card)}
+html[data-skin="blueprint"] .mst-dom-b{background:transparent; border-top:1px solid var(--hair); padding:2px 10px 8px}
+html[data-skin="blueprint"] .mst-row--sub{border-radius:0; border-bottom:1px solid var(--hair); padding:10px 6px}
+html[data-skin="blueprint"] .mst-row--sub:last-child{border-bottom:0}
+html[data-skin="blueprint"] .mst-row--sub b{font-size:13px}
+html[data-skin="blueprint"] .mst-sub{font-size:11.5px; letter-spacing:.04em; color:var(--t3); margin:0 4px 8px}
+html[data-skin="blueprint"] .mst-row{border-bottom-color:var(--hair)}
+html[data-skin="blueprint"] .mst-row:hover{background:rgba(16,24,40,.025)}
+html[data-skin="blueprint"] .mst-tx b{font-size:13.5px}
+html[data-skin="blueprint"] .mst-tx small{font-size:11.5px; color:var(--t3)}
+html[data-skin="blueprint"] .mst-bar{background:rgba(33,36,44,.08); border-radius:999px}
+html[data-skin="blueprint"] .mst-bar i{border-radius:999px}
+html[data-skin="blueprint"] .mst-more{color:var(--act); font-size:12.5px; font-weight:600; padding:12px 8px 4px; letter-spacing:.01em}
+html[data-skin="blueprint"] .mst-more:hover{text-decoration:underline; text-underline-offset:3px}
+
+html[data-skin="blueprint"] .wk-tab{
+  background:var(--surface); border:1px solid var(--card-line); border-radius:999px;
+  padding:6px 15px; font-size:12.5px; color:var(--t2); box-shadow:0 1px 2px rgba(16,24,40,.03);
+  transition:color .16s ease, border-color .16s ease, background .16s ease;
+}
+html[data-skin="blueprint"] .wk-tab:hover{color:var(--act); border-color:rgba(24,101,242,.4)}
+html[data-skin="blueprint"] .wk-tab.on{background:var(--blue-soft); border-color:rgba(24,101,242,.42); color:var(--act); font-weight:650}
+
+html[data-skin="blueprint"] .cc-intro{
+  background:var(--surface); border:1px solid var(--card-line); border-radius:14px;
+  padding:12px 15px; font-size:13px; line-height:1.75; color:var(--t2); margin:0 0 16px;
+}
+html[data-skin="blueprint"] .concept-grid{gap:16px}
+html[data-skin="blueprint"] .concept-card{
+  background:var(--surface); border:1px solid var(--card-line); border-radius:18px;
+  box-shadow:var(--shadow-card); padding:17px 17px 15px;
+}
+html[data-skin="blueprint"] .cc-badge{
+  display:inline-flex; align-items:center; gap:7px; align-self:flex-start;
+  background:transparent; border:0; border-radius:0; padding:0; margin-bottom:9px;
+  font-size:11px; font-weight:600; letter-spacing:.08em; color:var(--act);
+}
+html[data-skin="blueprint"] .cc-badge::before{content:""; width:4px; height:12px; border-radius:1px; background:#FFB100; flex:none}
+html[data-skin="blueprint"] .cc-head{margin-bottom:6px; font-size:13px; letter-spacing:0}
+html[data-skin="blueprint"] .cc-head b{border-left:0; padding-left:0; font-size:19px; font-weight:650; letter-spacing:-.01em; color:var(--ink)}
+html[data-skin="blueprint"] .cc-cap{font-size:13px; line-height:1.72; color:var(--t2)}
+html[data-skin="blueprint"] .cc-viz .sdviz{margin-top:12px; background:var(--surface2); border:1px solid var(--card-line); border-radius:14px; padding:11px 12px}
+html[data-skin="blueprint"] .cc-viz .sdviz .vz-cap{font-size:12px; color:var(--t2)}
+html[data-skin="blueprint"] .cc-viz .sdviz .vz-bar{flex-wrap:wrap; row-gap:7px}
+html[data-skin="blueprint"] .cc-viz .sdviz .vz-val{white-space:normal; font-size:11.5px}
+html[data-skin="blueprint"] .cc-viz .sdviz .vz-play{width:32px; height:32px; border:0; background:#1865F2; color:#fff; box-shadow:0 2px 0 #0C4BC2}
+html[data-skin="blueprint"] .cc-kp{border-top:1px solid var(--hair); font-size:11.5px; color:var(--t3); padding-top:10px; margin-top:12px}
+html[data-skin="blueprint"] .cc-kp::before{content:""; display:inline-block; width:5px; height:5px; background:var(--act); margin-right:6px; vertical-align:middle}
+html[data-skin="blueprint"] .cc-links{gap:9px; margin-top:12px}
+html[data-skin="blueprint"] .cc-links .cc-go{
+  flex:1; padding:10px 12px; border:0; border-radius:12px; font-size:13px; font-weight:700; letter-spacing:.01em;
+  background:linear-gradient(180deg,#2E78F8 0%,#1865F2 100%); color:#fff;
+  box-shadow:0 2px 0 #0C4BC2, inset 0 1px 0 rgba(255,255,255,.28);
+  transition:transform .16s cubic-bezier(.2,.7,.2,1), box-shadow .16s ease;
+}
+html[data-skin="blueprint"] .cc-links .cc-go:hover{filter:none; box-shadow:0 2px 0 #0C4BC2, 0 10px 18px -12px rgba(24,101,242,.7), inset 0 1px 0 rgba(255,255,255,.28)}
+html[data-skin="blueprint"] .cc-links .cc-go:active{transform:translateY(2px); box-shadow:0 0 0 #0C4BC2}
+html[data-skin="blueprint"] .cc-links .cc-go.ghost{
+  background:transparent; color:var(--ink); border:1px solid var(--card-line); box-shadow:none; font-weight:600;
+}
+html[data-skin="blueprint"] .cc-links .cc-go.ghost:hover{background:rgba(16,24,40,.03); color:var(--act); border-color:rgba(24,101,242,.35)}
+
+html[data-skin="blueprint"] .gr-empty{padding:24px 20px 18px}
+html[data-skin="blueprint"] .grem-h{font-size:19px; font-weight:650; letter-spacing:-.01em; margin-bottom:6px}
+html[data-skin="blueprint"] .grem-p{font-size:13px; line-height:1.75; color:var(--t2); margin-bottom:10px}
+html[data-skin="blueprint"] .grem-b{
+  display:flex; align-items:center; gap:12px; width:100%; text-align:left; margin-bottom:0;
+  background:transparent; border:0; border-top:1px solid var(--hair); border-radius:0;
+  padding:12px 2px; font-size:13.5px; color:var(--ink);
+  transition:background .16s ease, color .16s ease;
+}
+html[data-skin="blueprint"] .grem-b:last-of-type{border-bottom:1px solid var(--hair)}
+html[data-skin="blueprint"] .grem-b:hover{background:rgba(16,24,40,.025); color:var(--act)}
+html[data-skin="blueprint"] .grem-b span{font-size:11px; letter-spacing:.06em; color:var(--act); font-weight:650}
+html[data-skin="blueprint"] .grem-all{
+  display:block; width:100%; margin-top:12px; background:transparent; border:1px solid var(--card-line);
+  border-radius:12px; padding:10px 12px; color:var(--t2); font-size:12.5px; font-weight:600;
+  transition:color .16s ease, border-color .16s ease, background .16s ease;
+}
+html[data-skin="blueprint"] .grem-all:hover{color:var(--act); border-color:rgba(24,101,242,.4); background:var(--blue-soft)}
+html[data-skin="blueprint"] .gr-depth button{background:transparent; border:1px solid var(--card-line); border-radius:999px; padding:4px 12px; font-size:12px; color:var(--t2)}
+html[data-skin="blueprint"] .gr-depth button.on{background:var(--blue-soft); border-color:rgba(24,101,242,.42); color:var(--act); font-weight:650}
+html[data-skin="blueprint"] .gr-card{background:transparent; border:0; border-top:1px solid var(--hair); border-radius:0; padding:14px 2px 0; margin-top:10px}
+html[data-skin="blueprint"] .gr-chip{background:var(--surface); border:1px solid var(--card-line); border-radius:999px; padding:4px 11px; font-size:11.5px; color:var(--t2)}
+html[data-skin="blueprint"] .gr-chip:hover{color:var(--act); border-color:rgba(24,101,242,.4)}
+html[data-skin="blueprint"] .gr-go{
+  border-radius:12px; padding:11px 14px; font-size:13.5px; font-weight:700;
+  background:linear-gradient(180deg,#2E78F8 0%,#1865F2 100%); color:#fff;
+  box-shadow:0 2px 0 #0C4BC2, inset 0 1px 0 rgba(255,255,255,.28);
+}
+html[data-skin="blueprint"] .gr-go:hover{filter:none; box-shadow:0 2px 0 #0C4BC2, 0 10px 18px -12px rgba(24,101,242,.7), inset 0 1px 0 rgba(255,255,255,.28)}
+
+/* 7) 教师端 / 隐私页：课堂蓝去掉 v4 的深蓝底图，回到离白纸面 */
+html[data-skin="blueprint"] body.teacher-page,
+html[data-skin="blueprint"] body.privacy-page,
+html[data-skin="blueprint"][data-theme="dark"] body.teacher-page,
+html[data-skin="blueprint"][data-theme="dark"] body.privacy-page{background-image:none; background-color:var(--bg)}
+html[data-skin="blueprint"] .t-field input,
+html[data-skin="blueprint"] .t-card input{background:transparent; border:0; border-bottom:1px solid var(--card-line); border-radius:0; color:var(--ink)}
+html[data-skin="blueprint"] .t-field input:focus,
+html[data-skin="blueprint"] .t-card input:focus{border-bottom-color:var(--act)}
+html[data-skin="blueprint"] .t-note,
+html[data-skin="blueprint"] .t-join{background:var(--surface2); border:1px solid var(--card-line); border-radius:14px}
+html[data-skin="blueprint"] .t-class-item{border-radius:12px}
+html[data-skin="blueprint"] .t-class-item:hover{background:var(--blue-xsoft)}
+html[data-skin="blueprint"] .t-class-item.on{background:var(--blue-soft); border-color:rgba(24,101,242,.35)}
+html[data-skin="blueprint"] .t-btn{
+  border-radius:12px; background:var(--surface); border:1px solid var(--card-line); color:var(--ink);
+  box-shadow:0 1px 2px rgba(16,24,40,.04);
+}
+html[data-skin="blueprint"] .t-btn:hover{border-color:rgba(24,101,242,.35); color:var(--act); background:var(--surface)}
+html[data-skin="blueprint"] .t-forgot em{background:var(--blue-soft); border-radius:6px; color:var(--act)}
+html[data-skin="blueprint"] .pv-key{background:var(--surface); border:1px solid var(--card-line); border-left:2px solid var(--act); border-radius:14px}
+html[data-skin="blueprint"] .pv-back{background:var(--surface); border:1px solid var(--card-line); border-radius:12px; color:var(--ink); box-shadow:0 1px 2px rgba(16,24,40,.04)}
+html[data-skin="blueprint"] .pv-back:hover{border-color:rgba(24,101,242,.35); color:var(--act)}
+html[data-skin="press"] .t-field input,
+html[data-skin="press"] .t-card input{background:transparent; border:0; border-bottom:1px solid rgba(17,17,17,.22); border-radius:0; color:var(--t1)}
+html[data-skin="press"] .t-field input:focus,
+html[data-skin="press"] .t-card input:focus{border-bottom-color:var(--act)}
+html[data-skin="press"] .t-field input::placeholder,
+html[data-skin="press"] .t-card input::placeholder{color:var(--t3)}
+html[data-skin="press"][data-theme="dark"] .t-field input,
+html[data-skin="press"][data-theme="dark"] .t-card input{border-bottom-color:rgba(240,241,239,.22)}
+html[data-skin="blueprint"] .t-field input,
+html[data-skin="blueprint"] .t-card input{border-bottom:1px solid rgba(33,36,44,.22)}
+html[data-skin="blueprint"] .t-field input::placeholder,
+html[data-skin="blueprint"] .t-card input::placeholder{color:var(--t3); opacity:.9}
+html[data-skin="blueprint"][data-theme="dark"] .t-field input,
+html[data-skin="blueprint"][data-theme="dark"] .t-card input{border-bottom-color:rgba(242,244,248,.22)}
