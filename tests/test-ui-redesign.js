@@ -155,7 +155,7 @@ console.log("\n=== 7. 离线缓存版本 ===");
   ok(/^sd-math-pwa-v\d+$/.test(cache), "sw.js CACHE 版本格式正确", cache);
   ok(version.sw === cache, "version.json 的 sw 与 sw.js 同步", { sw: version.sw, cache });
   ok(/\.\/teacher\.html/.test(sw) && /\.\/teacher\.js/.test(sw) && /\.\/app\.css/.test(sw), "SW 预缓存含教师端与公共样式");
-  ok(version.app === "2026.12.23-1600", "version.json 主程序版本已更新", version.app);
+  ok(version.app === "2026.12.25-0900", "version.json 主程序版本已更新", version.app);
 }
 
 console.log("\n" + (fail === 0 ? "✓ 全部通过（" + pass + " 项）" : "✗ 有 " + fail + " 项失败（通过 " + pass + "）"));

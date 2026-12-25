@@ -12,7 +12,7 @@
   var t=localStorage.getItem("sd_theme");
   if(t==="dark") document.documentElement.setAttribute("data-theme","dark");
   var sk=localStorage.getItem("sd_skin");
-  if(sk==="modern") document.documentElement.setAttribute("data-skin","modern");
+  if(sk==="modern"||sk==="press"||sk==="blueprint") document.documentElement.setAttribute("data-skin",sk);
 }catch(e){}})();
 </script>
 <link rel="stylesheet" href="app.css">

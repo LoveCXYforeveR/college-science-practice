@@ -1,0 +1,210 @@
+/* 艺术皮肤回归（2026-12-23）：
+ * 在纸墨 / 现代极简之外有两套全局皮肤——
+ *   教材讲义 press：宋体排版、双线报头、目录点线引导、账页式数据、无方框
+ *   晒图图纸 blueprint：蓝晒底 + 方格纸纹、标尺刻度、等宽标注、编号目录
+ * 锁住：皮肤注册与切换、结构层（横栏代替左侧图标导航、无卡片方框、无图标方块）、
+ * 字体层级、对比度、教师端 / 隐私页覆盖、窄屏单列，以及旧皮肤不被破坏。
+ * 只读检查，不改文件。跑法：node tests/test-ui-art-skins.js
+ */
+"use strict";
+const fs = require("fs");
+const path = require("path");
+const ROOT = path.resolve(__dirname, "..");
+
+let pass = 0, fail = 0;
+function ok(c, label, extra) {
+  if (c) { pass++; console.log("  ✓ " + label); }
+  else { fail++; console.log("  ✗ " + label + (extra !== undefined ? "  →  " + JSON.stringify(extra).slice(0, 300) : "")); }
+}
+const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
+const indexHtml = read("index.html");
+const appCss = read("app.css");
+const teacherHtml = read("teacher.html");
+const privacyHtml = read("privacy.html");
+
+function lum(hex) {
+  const h = hex.replace("#", "");
+  const n = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
+    .map(v => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+  return 0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2];
+}
+function ratio(a, b) {
+  const la = lum(a), lb = lum(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+function block(sel) {
+  let from = 0, found = "";
+  for (;;) {
+    const i = appCss.indexOf(sel, from);
+    if (i < 0) break;
+    const j = appCss.indexOf("}", i);
+    const b = appCss.slice(i, j);
+    if (/--bg\s*:/.test(b)) found = b;
+    from = j + 1;
+  }
+  return found;
+}
+function token(b, name) {
+  const m = b.match(new RegExp("--" + name + "\\s*:\\s*(#[0-9A-Fa-f]{6})"));
+  return m ? m[1] : null;
+}
+
+console.log("\n=== 1. 皮肤注册与入口 ===");
+{
+  ok(/press:\s*\{\s*label:\s*"雾白",\s*short:\s*"雾白"\s*\}/.test(indexHtml), "SKINS 注册「雾白 press」（Brilliant 参照）");
+  ok(/blueprint:\s*\{\s*label:\s*"课堂蓝",\s*short:\s*"课堂蓝"\s*\}/.test(indexHtml), "SKINS 注册「课堂蓝 blueprint」（Khan Academy 参照）");
+  ok(/var SKIN_ORDER = \["ink", "modern", "press", "blueprint"\]/.test(indexHtml), "四皮肤循环顺序固定为 ink → modern → press → blueprint");
+  ok(/\[?\?&\]skin=\(ink\|modern\|press\|blueprint\)/.test(indexHtml), "URL 参数 ?skin= 支持四套皮肤");
+  ok(/sk==="modern"\|\|sk==="press"\|\|sk==="blueprint"/.test(indexHtml), "首屏皮肤初始化包含 press / blueprint");
+  const chipStart = indexHtml.indexOf('id="pmSkinChips"');
+  const chips = indexHtml.slice(chipStart, indexHtml.indexOf("</div>", chipStart));
+  ok(/data-skin="ink"/.test(chips) && /data-skin="modern"/.test(chips) && /data-skin="press"/.test(chips) && /data-skin="blueprint"/.test(chips), "个人设置皮肤选择器有 4 个按钮");
+  ok(/雾白＝雾灰白 \+ 单一绿 \+ 衬线标题；课堂蓝＝离白 \+ 蓝金 \+ 六边形记号/.test(indexHtml), "皮肤提示文案说明两套新皮肤");
+  ok(/sk==="modern"\|\|sk==="press"\|\|sk==="blueprint"/.test(teacherHtml), "教师端首屏跟随 press / blueprint");
+  ok(/sk==="modern"\|\|sk==="press"\|\|sk==="blueprint"/.test(privacyHtml), "隐私页首屏跟随 press / blueprint");
+}
+
+console.log("\n=== 2. 雾白 press：Brilliant 参照 ===");
+{
+  const light = block('html[data-skin="press"]{');
+  const dark = block('html[data-skin="press"][data-theme="dark"]{');
+  ok(!!light && token(light, "bg") === "#F5F3F1", "press 底色是 Brilliant 的 #F5F3F1 雾白", light.slice(0, 60));
+  ok(token(light, "act") === "#0F7A33" && /--stamp-bg:#29CC57; --stamp-t:#08240F/.test(light), "press 单一绿：文字绿 #0F7A33、主按钮 #29CC57 + 深字");
+  ok(/--r-s:8px; --r-m:10px; --r-l:14px; --r-xl:16px/.test(light), "press 圆角 8–16px（学习产品的圆角语言）");
+  ok(/--sh:none; --sh2:none/.test(light), "press 仍无投影");
+  ok(!!token(dark, "bg") && !!token(dark, "t1") && !!token(dark, "surface"), "press 深色 token 完整");
+  ok(/html\[data-skin="press"\] \.fluid-bg\{display:none!important\}/.test(appCss), "press 关闭流体光晕背景");
+  ok(/html\[data-skin="press"\] body\{\s*font-family:"Inter","Manrope"/.test(appCss), "press 正文用 Manrope/Inter 一类的几何无衬线");
+  ok(/html\[data-skin="press"\] \.home-top h1,\s*html\[data-skin="press"\] \.hsm-title[\s\S]{0,800}"Noto Serif SC"/.test(appCss), "press 标题用衬线（Noto Serif / 思源宋体）作编辑感时刻");
+  ok(/html\[data-skin="press"\] body::after\{display:none\}/.test(appCss), "press 去掉纸纹颗粒，保持干净平面");
+  ok(/html\[data-skin="press"\] \.home-top::after\{display:none\}/.test(appCss), "press 去掉双线规则");
+  ok(/html\[data-skin="press"\] \.home-top h1\{font-size:56px; font-weight:700/.test(appCss), "press 刊名 56px / 700");
+  ok(/html\[data-skin="press"\] \.hsm-title\{font-size:52px; font-weight:700/.test(appCss), "press 主标题 52px 衬线");
+  ok(/html\[data-skin="press"\] \.hsm-go\{[\s\S]{0,220}background:var\(--stamp-bg\); color:var\(--stamp-t\); border:0; border-radius:10px/.test(appCss), "press 唯一主行动是亮绿实心按钮 + 深色字");
+  ok(/html\[data-skin="press"\] \.home-smart::before\{display:none\}/.test(appCss), "press 去掉主区环境光斑");
+  ok(/html\[data-skin="press"\] \.hs-num,\s*html\[data-skin="press"\] \.rs-num[\s\S]{0,200}"JetBrains Mono"/.test(appCss), "press 数字用等宽（JetBrains Mono / Consolas）");
+  ok(/html\[data-skin="press"\] \.home-stats \.hs-item:first-child \.hs-num\{color:var\(--act\)\}/.test(appCss), "press 只有关键指标用绿色强调");
+  ok(/html\[data-skin="press"\] \.sec-head \.sec-label::before\{width:10px; height:10px; border-radius:50%; background:var\(--stamp-bg\)\}/.test(appCss), "press 分区标记改为绿色圆点");
+  ok(/html\[data-skin="press"\] \.home-tools \.hc-title\{[\s\S]{0,140}font-weight:650/.test(appCss), "press 工具标题换回无衬线 650 字重");
+  ok(/html\[data-skin="press"\] \.hsub-bar\{height:6px; border-radius:3px; background:var\(--surface3\)\}/.test(appCss), "press 进度条改为圆角 6px");
+  ok(/html\[data-skin="press"\] \.hsm-bars i\{width:6px; border-radius:3px/.test(appCss), "press 7 日柱改为圆角细柱");
+  ok(/html\[data-skin="press"\] \.screen-\{|html\[data-skin="press"\] \.panel,/.test(appCss), "press 面板统一白底 + 14px 圆角");
+  ok(/html\[data-skin="press"\] \.toast\{background:var\(--toast-bg\); color:var\(--toast-t\); border-left:0; border-radius:10px\}/.test(appCss), "press Toast 改为圆角深底");
+  ok(/html\[data-skin="press"\] \.teacher-head h1\{font-size:30px; font-weight:700/.test(appCss), "press 教师端标题跟随");
+}
+
+console.log("\n=== 3. 课堂蓝 blueprint：Khan Academy 参照 ===");
+{
+  const light = block('html[data-skin="blueprint"]{');
+  const dark = block('html[data-skin="blueprint"][data-theme="dark"]{');
+  ok(!!light && token(light, "bg") === "#F7F8FA", "blueprint 底色是 Wonder Blocks 的 #F7F8FA 离白", light.slice(0, 60));
+  ok(token(light, "act") === "#1558D6" && /--stamp-bg:#1865F2/.test(light), "blueprint 蓝：文字 #1558D6（保证对比度）、色块 #1865F2");
+  ok(/--gold:#FFB100; --gold-t:#A65F00/.test(light), "blueprint 金色 #FFB100 只用于小面积强调");
+  ok(/--r-s:8px; --r-m:12px; --r-l:16px/.test(light), "blueprint 圆角 8–16px");
+  ok(/--sh:none; --sh2:none/.test(light), "blueprint 无投影");
+  ok(!!token(dark, "bg") && token(dark, "bg") !== token(light, "bg"), "blueprint 深色版压暗底与卡片");
+  ok(/html\[data-skin="blueprint"\] \.fluid-bg\{display:none!important\}/.test(appCss), "blueprint 关闭流体光晕背景");
+  ok(/html\[data-skin="blueprint"\] body\{[\s\S]{0,220}background-image:none; background-color:var\(--bg\)/.test(appCss), "blueprint 去掉蓝晒网格，回到平底");
+  ok(/html\[data-skin="blueprint"\] body::after\{display:none\}/.test(appCss), "blueprint 去掉纸纹颗粒");
+  ok(/html\[data-skin="blueprint"\] \.home-top::after\{display:none\}/.test(appCss), "blueprint 去掉标尺刻度线");
+  ok(/html\[data-skin="blueprint"\] \.ht-mark,\s*html\[data-skin="blueprint"\] \.sr-mark\{[\s\S]{0,240}clip-path:polygon\(25% 2%,75% 2%,100% 50%,75% 98%,25% 98%,0 50%\)/.test(appCss), "blueprint 品牌记号改为六边形（Khan 的几何记号做法）");
+  ok(/html\[data-skin="blueprint"\] \.home-top h1\{font-size:42px; font-weight:750/.test(appCss), "blueprint 刊名 42px / 750");
+  ok(/html\[data-skin="blueprint"\] \.hsm-title\{font-size:52px; font-weight:750/.test(appCss), "blueprint 主标题 52px");
+  ok(/html\[data-skin="blueprint"\] \.hsm-go\{[\s\S]{0,260}background:var\(--stamp-bg\); color:var\(--stamp-t\); border-radius:12px/.test(appCss), "blueprint 主按钮蓝底白字 12px 圆角");
+  ok(/box-shadow:0 4px 0 #0F4FCB/.test(appCss), "blueprint 按钮带深蓝底边（可按压感）");
+  ok(/html\[data-skin="blueprint"\] \.home-smart::before\{display:none\}/.test(appCss), "blueprint 去掉主区环境光斑");
+  ok(/html\[data-skin="blueprint"\] \.hs-num\{font-size:24px; font-weight:750/.test(appCss), "blueprint 指标数字 24px / 750");
+  ok(/html\[data-skin="blueprint"\] \.rs-num\{font-size:30px; font-weight:750; color:var\(--gold-t\)\}/.test(appCss), "blueprint 待复习数字用金色");
+  ok(/html\[data-skin="blueprint"\] \.sec-head \.sec-label::before\{width:8px; height:18px; border-radius:3px; background:var\(--gold\)/.test(appCss), "blueprint 分区标记改为金色竖条");
+  ok(/html\[data-skin="blueprint"\] \.hsm-bars i\.today\{background:var\(--gold\)/.test(appCss), "blueprint 今日柱用金色");
+  ok(/html\[data-skin="blueprint"\] \.home-tools \.home-card::before\{[\s\S]{0,140}"JetBrains Mono"/.test(appCss), "blueprint 目录序号用等宽蓝色");
+  ok(/html\[data-skin="blueprint"\] \.pv-card\{[\s\S]{0,120}border-radius:14px/.test(appCss), "blueprint 隐私页卡片跟随");
+}
+
+console.log("\n=== 4. 结构层：横栏、无方框、无图标方块 ===");
+{
+  ["press", "blueprint"].forEach(function (sk) {
+    ok(new RegExp('html\\[data-skin="' + sk + '"\\] body\\.has-rail\\{padding-left:0\\}').test(appCss), sk + "：取消左侧固定栏的 224px 留白");
+    ok(new RegExp('html\\[data-skin="' + sk + '"\\] \\.side-rail\\{[\\s\\S]{0,200}position:sticky').test(appCss), sk + "：侧栏改成顶部横栏");
+    ok(new RegExp('html\\[data-skin="' + sk + '"\\] \\.sr-item svg\\{display:none\\}').test(appCss), sk + "：导航去掉图标（最常见模板味）");
+    ok(new RegExp('html\\[data-skin="' + sk + '"\\] \\.ht-eyebrow\\{display:none\\}').test(appCss), sk + "：去掉与主标题重复的小字眉");
+    ok(new RegExp('html\\[data-skin="' + sk + '"\\] \\.home-stats \\.hs-item\\{[\\s\\S]{0,220}flex-direction:row-reverse').test(appCss), sk + "：数据改为账页行（标签左、数值右）");
+    ok(new RegExp('html\\[data-skin="' + sk + '"\\] \\.home-tools \\.hc-meta\\{').test(appCss), sk + "：工具说明移到标题同一行的右侧");
+    ok(new RegExp('html\\[data-skin="' + sk + '"\\] \\.home-tools \\.home-card \\.hc-icon,\\s*html\\[data-skin="' + sk + '"\\] \\.home-tools \\.home-card \\.hc-mark\\{display:none!important\\}').test(appCss), sk + "：工具行不用图标方块或水印图形");
+    ok(new RegExp('html\\[data-skin="' + sk + '"\\] \\.home-tools \\.home-card\\{[\\s\\S]{0,260}grid-column:auto!important').test(appCss), sk + "：工具条目不再跨两列");
+    ok(new RegExp('html\\[data-skin="' + sk + '"\\] \\.(paper-tab|bank-cat)').test(appCss), sk + "：练习试卷列表跟随皮肤");
+    ok(new RegExp('html\\[data-skin="' + sk + '"\\] \\.home-tools \\.home-card:hover\\{[^}]*transform:none').test(appCss), sk + "：取消悬停位移与投影");
+    ok(new RegExp('html\\[data-skin="' + sk + '"\\] \\.tabbar').test(appCss), sk + "：手机底栏跟随皮肤");
+  });
+  ok(/html\[data-skin="press"\] \.sr-mark\{display:none\}/.test(appCss), "press 去掉圆角方块徽标");
+  ok(/html\[data-skin="press"\] \.ht-mark,\s*html\[data-skin="press"\] \.ht-eyebrow\{display:none\}/.test(appCss), "press 首页不再重复出现方块 logo");
+  ok(/html\[data-skin="press"\] \.review-strip\{[\s\S]{0,240}border-bottom:1px solid var\(--t1\)/.test(appCss), "press 待复习改为栏底线，不做卡片");
+  ok(/html\[data-skin="press"\] \.seg-tab\.active\{[\s\S]{0,160}box-shadow:inset 0 -2px 0 var\(--act\)/.test(appCss), "press 选项卡改为下划线，不做色块");
+  ok(/html\[data-skin="press"\] \.paper-tab, html\[data-skin="press"\] \.bank-cat\{[\s\S]{0,220}border-bottom:1px solid var\(--line\)/.test(appCss), "press 试卷列表改为目录行");
+  ok(/html\[data-skin="press"\] \.home-tools \.home-card::before\{[\s\S]{0,340}font-family:Georgia/.test(appCss), "press 目录序号用衬线数字（旧体数字观感）");
+  ok(/html\[data-skin="press"\] \.home-stats \.hs-item::before\{display:none!important\}/.test(appCss), "press 去掉统计格原有的竖分隔线");
+  ok(/html\[data-skin="blueprint"\] \.hsm-title em\{[\s\S]{0,200}border:0/.test(appCss), "blueprint 状态标签不加小方框");
+  ok(/html\[data-skin="blueprint"\] \.dash-side\{border-left:1px solid var\(--line2\); padding-left:30px\}/.test(appCss), "blueprint 两栏之间只留一条细栏线");
+}
+
+console.log("\n=== 5. 其它页面覆盖 ===");
+{
+  ["press", "blueprint"].forEach(function (sk) {
+    ok(new RegExp('html\\[data-skin="' + sk + '"\\] \\.panel,').test(appCss), sk + "：panel 面板覆盖");
+    ok(new RegExp('html\\[data-skin="' + sk + '"\\] \\.question-card,').test(appCss), sk + "：答题 question-card 覆盖");
+    ok(new RegExp('html\\[data-skin="' + sk + '"\\] \\.wk-card,').test(appCss), sk + "：错题卡片覆盖");
+    ok(new RegExp('html\\[data-skin="' + sk + '"\\] \\.sol-card,').test(appCss), sk + "：解答题卡片覆盖");
+    ok(new RegExp('html\\[data-skin="' + sk + '"\\] \\.up-drop,').test(appCss), sk + "：导入上传区覆盖");
+    ok(new RegExp('html\\[data-skin="' + sk + '"\\] \\.modal-content').test(appCss), sk + "：弹窗覆盖");
+    ok(new RegExp('html\\[data-skin="' + sk + '"\\] \\.profile-content').test(appCss), sk + "：个人设置页覆盖");
+    ok(new RegExp('html\\[data-skin="' + sk + '"\\] \\.pm-skin-chips button\\.on').test(appCss), sk + "：皮肤选择器选中态覆盖");
+    ok(new RegExp('html\\[data-skin="' + sk + '"\\] \\.t-card').test(appCss), sk + "：教师端卡片覆盖");
+    ok(new RegExp('html\\[data-skin="' + sk + '"\\] \\.toast').test(appCss), sk + "：Toast 覆盖");
+  });
+  ok(/html\[data-skin="blueprint"\] \.option\.correct-answer \.opt-letter\{background:var\(--ok\); color:#0E2A22\}/.test(appCss), "blueprint 对错选项保留可读对比度");
+  ok(/html\[data-skin="blueprint"\] body\.teacher-page,\s*html\[data-skin="blueprint"\] body\.privacy-page\{/.test(appCss), "blueprint 教师端 / 隐私页共用蓝晒底");
+  ok(/html\[data-skin="press"\] body\.teacher-page,\s*html\[data-skin="press"\] body\.privacy-page\{/.test(appCss), "press 教师端 / 隐私页共用纸底");
+  ok(/@media\(max-width:760px\)\{[\s\S]{0,200}html\[data-skin="press"\] \.home-tools \.home-grid,\s*html\[data-skin="blueprint"\] \.home-tools \.home-grid\{grid-template-columns:1fr\}/.test(appCss), "窄屏下两套皮肤的更多工具回到单列");
+}
+
+console.log("\n=== 6. 对比度（新皮肤小字 / 正文强调 ≥ 4.5:1） ===");
+{
+  const pl = block('html[data-skin="press"]{');
+  const pd = block('html[data-skin="press"][data-theme="dark"]{');
+  const bl = block('html[data-skin="blueprint"]{');
+  const bd = block('html[data-skin="blueprint"][data-theme="dark"]{');
+  const pairs = [
+    ["讲义浅色 t3/surface", pl, "t3", "surface"],
+    ["讲义浅色 t3/bg", pl, "t3", "bg"],
+    ["讲义浅色 act/surface", pl, "act", "surface"],
+    ["讲义浅色 t2/surface", pl, "t2", "surface"],
+    ["讲义深色 t3/surface", pd, "t3", "surface"],
+    ["讲义深色 t3/bg", pd, "t3", "bg"],
+    ["讲义深色 act/surface", pd, "act", "surface"],
+    ["晒图浅色 t3/surface", bl, "t3", "surface"],
+    ["晒图浅色 t3/bg", bl, "t3", "bg"],
+    ["晒图浅色 t3/surface2", bl, "t3", "surface2"],
+    ["晒图浅色 act/surface", bl, "act", "surface"],
+    ["晒图浅色 act/surface2", bl, "act", "surface2"],
+    ["晒图深色 t3/surface", bd, "t3", "surface"],
+    ["晒图深色 t3/bg", bd, "t3", "bg"],
+    ["晒图深色 act/surface", bd, "act", "surface"]
+  ];
+  pairs.forEach(function (p) {
+    const fg = token(p[1], p[2]), bg = token(p[1], p[3]);
+    const r = (fg && bg) ? ratio(fg, bg) : 0;
+    ok(r >= 4.5, p[0] + " 对比度 " + r.toFixed(2) + ":1", { fg: fg, bg: bg });
+  });
+  const stampBg = token(bl, "stamp-bg"), stampT = token(bl, "stamp-t");
+  ok(stampBg && stampT && ratio(stampT, stampBg) >= 4.5, "晒图红块主按钮文字对比度 " + (ratio(stampT, stampBg)).toFixed(2) + ":1");
+}
+
+console.log("\n=== 7. 旧皮肤不受影响 ===");
+{
+  ok(/html\[data-skin="modern"\]\{/.test(appCss) && /html\[data-skin="modern"\]\[data-theme="dark"\]\{/.test(appCss), "现代极简皮肤保留");
+  ok(/<html lang="zh-CN" data-skin="ink">/.test(indexHtml), "默认皮肤仍是纸墨 2.0");
+  ok(!/html\[data-skin="press"\] \.home-card\{/.test(appCss), "press 的首页工具样式限定在 .home-tools 内，不大范围改旧卡片");
+}
+
+console.log("\n" + (fail === 0 ? "✓ 全部通过（" + pass + " 项）" : "✗ 有 " + fail + " 项失败（通过 " + pass + "）"));
+process.exit(fail === 0 ? 0 : 1);

@@ -19,10 +19,10 @@
   if(m) localStorage.setItem("sd_theme", m[1]);
   var t=localStorage.getItem("sd_theme");
   if(t==="dark") document.documentElement.setAttribute("data-theme","dark");
-  var sm=location.search.match(/[?&]skin=(ink|modern)/);
+  var sm=location.search.match(/[?&]skin=(ink|modern|press|blueprint)/);
   if(sm) localStorage.setItem("sd_skin", sm[1]);
   var sk=(sm&&sm[1])||localStorage.getItem("sd_skin");
-  if(sk==="modern") document.documentElement.setAttribute("data-skin","modern");
+  if(sk==="modern"||sk==="press"||sk==="blueprint") document.documentElement.setAttribute("data-skin",sk);
 }catch(e){}})();
 </script>
 <link rel="stylesheet" href="vendor/katex.min.css">
@@ -10117,12 +10117,19 @@ function toggleTheme() {
    两套皮肤共用同一份 DOM 与数据；皮肤只写 <html data-skin="ink|modern">，
    字号/行距/字体等仍由 uiPrefs 五项控制，互不覆盖。 */
 var SKIN_KEY = "sd_skin";
-var SKINS = { ink: { label: "纸墨 2.0", short: "纸墨" }, modern: { label: "现代极简", short: "现代" } };
+var SKINS = {
+  ink: { label: "纸墨 2.0", short: "纸墨" },
+  modern: { label: "现代极简", short: "现代" },
+  press: { label: "雾白", short: "雾白" },
+  blueprint: { label: "课堂蓝", short: "课堂蓝" }
+};
+var SKIN_ORDER = ["ink", "modern", "press", "blueprint"];
 function currentSkin() {
-  return document.documentElement.getAttribute("data-skin") === "modern" ? "modern" : "ink";
+  var s = document.documentElement.getAttribute("data-skin");
+  return SKINS[s] ? s : "ink";
 }
 function applySkin(s, persist) {
-  s = (s === "modern") ? "modern" : "ink";
+  s = SKINS[s] ? s : "ink";
   document.documentElement.setAttribute("data-skin", s);
   if (persist !== false) { try { localStorage.setItem(SKIN_KEY, s); } catch(e) {} }
   renderSkinSettings();
@@ -10137,7 +10144,8 @@ function applySkin(s, persist) {
   } catch (e) {}
 }
 function toggleSkin() {
-  applySkin(currentSkin() === "modern" ? "ink" : "modern");
+  var at = SKIN_ORDER.indexOf(currentSkin());
+  applySkin(SKIN_ORDER[(at + 1) % SKIN_ORDER.length]);
   toast("界面主题：" + SKINS[currentSkin()].label);
 }
 function renderSkinSettings() {
@@ -14754,8 +14762,10 @@ try { setupFluidBackground(); } catch (e) {}
           <div class="pm-chips pm-skin-chips" id="pmSkinChips" role="group" aria-label="界面主题">
             <button type="button" data-skin="ink">纸墨 2.0</button>
             <button type="button" data-skin="modern">现代极简</button>
+            <button type="button" data-skin="press">雾白</button>
+            <button type="button" data-skin="blueprint">课堂蓝</button>
           </div>
-          <div class="pm-hint">纸墨＝暖纸底 + 砖红 + 楷体点缀；现代＝白底 + 青蓝强调、低装饰。浅色 / 深色仍用右上角按钮切换。</div>
+          <div class="pm-hint">纸墨＝暖纸底 + 砖红；现代＝白底 + 青蓝；雾白＝雾灰白 + 单一绿 + 衬线标题；课堂蓝＝离白 + 蓝金 + 六边形记号。浅色 / 深色仍用右上角按钮切换。</div>
         </div>
         <div class="pm-field">
           <div id="pmUiList"></div>
@@ -14811,7 +14821,7 @@ try { setupFluidBackground(); } catch (e) {}
         <button class="pm-tour" id="pmTourBtn" type="button">▶ 看新手教程（约 1 分钟，跟着点一遍就会）</button>
         <div class="pm-upd">
           <div class="pm-upd-head">
-            <span class="pm-ver">版本 <b id="pmVerText">2026.12.23-1600</b></span>
+            <span class="pm-ver">版本 <b id="pmVerText">2026.12.25-0900</b></span>
             <button class="pm-upd-btn" id="pmCheckBtn" type="button">检查更新</button>
           </div>
 
