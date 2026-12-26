@@ -77,7 +77,7 @@
 | `server/` | 本地演示服务端 `dev_server.js` + `school_core.js`（770 行）+ SQLite / 内存存储 + Cloudflare D1 适配 | — |
 | `tests/` | 56 个自动化测试：jsdom 行为回归、Playwright 点击、皮肤对比度、CI 契约自检 | — |
 | `update.js` | 联网检测更新：清单比对 / 内容热更 / 主程序提示（`UPDATE`） | 36KB |
-| `sw.js` | Service Worker，离线缓存（当前 `sd-math-pwa-v106`） | 109 行 |
+| `sw.js` | Service Worker，离线缓存（当前 `sd-math-pwa-v107`） | 109 行 |
 
 **为什么把大题量数据切成多个文件？** 因为它们不是首屏需要的。首屏只需要 HTML + CSS + 主脚本；题库、详解、知识点都是「用户真的点到那一步」才需要，所以它们走延后加载（见第五节）。
 

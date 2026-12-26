@@ -5,7 +5,7 @@
   "use strict";
   var STORE_KEY = "sd_teacher";
   var CAUSE_LABEL = { knowledge: "知识缺失", concept: "概念混淆", method: "方法错误", execution: "执行失误", reading: "审题问题" };
-  var state = { token: "", teacher: null, classes: [], currentClassId: "", dashboard: null, atoms: [], students: [], packs: [], lastExport: null };
+  var state = { token: "", teacher: null, classes: [], currentClassId: "", resumeClassId: "", dashboard: null, atoms: [], students: [], packs: [], lastExport: null };
 
   function $(id) { return G.document ? G.document.getElementById(id) : null; }
   function esc(s) {
@@ -46,6 +46,30 @@
     return Promise.resolve().then(fn).then(function (r) { done(); return r; }, function (e) { done(); throw e; });
   }
   function apiBase() { return (G.TEACHER_API_BASE ? String(G.TEACHER_API_BASE) : "").replace(/\/+$/, ""); }
+  function isAuthErr(e) { return !!(e && (e.status === 401 || e.status === 403)); }
+  /* 会话过期（401/403）统一收口：清掉失效 token、回到登录页并记住刚才的班级；
+     重新登录后自动回到该班级并刷新看板，不再让用户停在“请求失败 401”的报错里。 */
+  function authExpired() {
+    if (!state.token) return;
+    var resume = state.currentClassId || "";
+    state.token = ""; state.teacher = null; state.classes = []; state.currentClassId = "";
+    state.dashboard = null; state.students = []; state.packs = [];
+    state.resumeClassId = resume;
+    clearSaved();
+    showLogin(resume ? "登录已过期，请重新输入邀请码；登录后会自动回到刚才的班级并刷新看板" : "登录已过期，请重新输入邀请码");
+    setMsg("classErr", ""); setMsg("assignMsg", ""); setMsg("exportMsg", "");
+    var ic = $("inviteCode");
+    if (ic) { try { ic.focus(); } catch (e) {} }
+  }
+  var sessionNoteTimer = 0;
+  function showSessionNote(text) {
+    var el = $("sessionNote");
+    if (!el) return;
+    el.textContent = text || "";
+    el.hidden = !text;
+    if (sessionNoteTimer) { try { G.clearTimeout(sessionNoteTimer); } catch (e) {} sessionNoteTimer = 0; }
+    if (text) sessionNoteTimer = G.setTimeout(function () { var n = $("sessionNote"); if (n) n.hidden = true; }, 6000);
+  }
   function api(method, path, body) {
     var f = G.fetch || (typeof fetch === "function" ? fetch : null);
     if (!f) return Promise.reject(new Error("当前环境不支持联网"));
@@ -59,6 +83,7 @@
         if (!res.ok || !j || j.ok === false) {
           var err = new Error((j && j.error) || ("请求失败 " + res.status));
           err.status = res.status; err.code = j && j.code;
+          if ((res.status === 401 || res.status === 403) && !/\/teacher\/login$/.test(String(path))) authExpired();
           throw err;
         }
         return j.data;
@@ -87,6 +112,7 @@
     show($("loginView"), true); show($("appView"), false);
     var who = $("teacherWho"); if (who) who.textContent = "";
     var lo = $("logoutBtn"); if (lo) lo.hidden = true;
+    showSessionNote("");
     setMsg("loginErr", msg || "");
   }
   function showApp() {
@@ -151,7 +177,7 @@
     return api("GET", "/api/school/teacher/classes/" + encodeURIComponent(state.currentClassId) + "/dashboard").then(function (dash) {
       state.dashboard = dash;
       renderDashboard(dash);
-    }).catch(function (e) { setMsg("exportMsg", "看板加载失败：" + e.message, true); });
+    }).catch(function (e) { if (!isAuthErr(e)) setMsg("exportMsg", "看板加载失败：" + e.message, true); });
   }
   function loadStudents() {
     if (!state.currentClassId) return Promise.resolve();
@@ -310,8 +336,14 @@
     return busyRun(loginBtn(), function () {
       return api("POST", "/api/school/teacher/login", { inviteCode: String(inviteCode || "").trim() }).then(function (d) {
         state.token = d.token; state.teacher = d.teacher;
+        var back = state.resumeClassId || "";
         save(); showApp();
-        return loadClasses();
+        return loadClasses(back).then(function () {
+          if (back) {
+            state.resumeClassId = "";
+            if (state.currentClassId === back) showSessionNote("已重新登录，已回到上次的班级并刷新看板");
+          }
+        });
       });
     }, "登录中…").catch(function (e) {
       setMsg("loginErr", e.message || "登录失败", true);
@@ -326,7 +358,7 @@
         var nc = $("newClassName"); if (nc) nc.value = "";
         return loadClasses(id).then(function () { if (id) return showPanel(id); });
       });
-    }, "创建中…").catch(function (e) { setMsg("classErr", e.message || "创建失败", true); });
+    }, "创建中…").catch(function (e) { if (!isAuthErr(e)) setMsg("classErr", e.message || "创建失败", true); });
   }
   function rotateCode() {
     if (!state.currentClassId) return Promise.resolve();
@@ -338,7 +370,7 @@
         renderClasses();
         var meta = $("classMeta"); if (meta && cur) meta.textContent = cur.courseName + (cur.term ? (" · " + cur.term) : "") + " · 班级码 " + d.joinCode;
       });
-    }, "轮换中…").catch(function (e) { setMsg("assignMsg", "轮换失败：" + e.message, true); });
+    }, "轮换中…").catch(function (e) { if (!isAuthErr(e)) setMsg("assignMsg", "轮换失败：" + e.message, true); });
   }
   function selectedAtoms() {
     var box = $("atomChecks");
@@ -374,7 +406,7 @@
         updateAtomCount();
         return loadDashboard();
       });
-    }, "发布中…").catch(function (e) { setMsg("assignMsg", e.message || "发布失败", true); });
+    }, "发布中…").catch(function (e) { if (!isAuthErr(e)) setMsg("assignMsg", e.message || "发布失败", true); });
   }
   function download(filename, text, mime) {
     try {
@@ -401,10 +433,10 @@
         setMsg("exportMsg", "已生成 " + d.filename + "（" + (d.text || "").length + " 字，仅聚合数据）" + (ok ? "" : "；当前环境不支持自动下载，可复制弹窗内容"));
         return d;
       });
-    }, "生成中…").catch(function (e) { setMsg("exportMsg", "导出失败：" + e.message, true); });
+    }, "生成中…").catch(function (e) { if (!isAuthErr(e)) setMsg("exportMsg", "导出失败：" + e.message, true); });
   }
   function logout() {
-    state.token = ""; state.teacher = null; clearSaved(); showLogin("");
+    state.token = ""; state.teacher = null; state.resumeClassId = ""; clearSaved(); showLogin("");
   }
 
   function bind() {
@@ -434,12 +466,13 @@
     var rf = $("refreshStudents");
     if (rf) rf.addEventListener("click", function () {
       if (!state.token) return;
-      busyRun(rf, function () { return Promise.all([loadStudents(), loadPacks(), loadDashboard()]); }, "刷新中…");
+      busyRun(rf, function () { return Promise.all([loadStudents(), loadPacks(), loadDashboard()]); }, "刷新中…")
+        .catch(function () {});
     });
     if (G.addEventListener) G.addEventListener("focus", function () {
       var av = $("appView");
       if (!state.token || !av || av.hidden) return;
-      loadStudents().catch(function () {}); loadPacks().catch(function () {});
+      loadDashboard().catch(function () {}); loadStudents().catch(function () {}); loadPacks().catch(function () {});
     });
     if (G.document && G.document.addEventListener) G.document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") { var m = $("teacherReportModal"); if (m && m.classList.contains("show")) closeReport(); }
@@ -464,8 +497,9 @@
     if (loadSaved()) {
       showApp();
       loadClasses().catch(function (e) {
-        if (e && (e.status === 401 || e.status === 403)) { clearSaved(); showLogin("会话已失效，请重新登录"); }
-        else showLogin(e && e.message || "加载失败");
+        if (e && (e.status === 401 || e.status === 403)) {
+          if (state.token) { clearSaved(); state.resumeClassId = ""; showLogin("会话已失效，请重新登录"); }
+        } else showLogin(e && e.message || "加载失败");
       });
     } else {
       showLogin("");

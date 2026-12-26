@@ -247,5 +247,36 @@ console.log("\n=== 8. 首次引导：开头一步挑皮肤 ===");
   ok(/<meta name="theme-color" content="#F5F3F1" media="\(prefers-color-scheme: light\)">/.test(indexHtml) && /<meta name="theme-color" content="#F5F3F1" media="\(prefers-color-scheme: light\)">/.test(teacherHtml), "浏览器地址栏主题色跟随默认雾白");
 }
 
+console.log("\n=== 9. P2 无障碍：触控目标 44px / 教程键盘操作 / 教师端会话过期 ===");
+{
+  const teacherJs = read("teacher.js");
+  /* 触屏区块：只在 hover:none 或窄屏下生效，桌面密度不变 */
+  const touchBlock = appCss.slice(appCss.lastIndexOf("@media(hover:none),(max-width:760px){"));
+  ok(touchBlock.indexOf(".tour-skin.on .ts-name") < 0 && /button,\s*\[role="button"\],\s*select\{min-height:44px\}/.test(touchBlock), "触屏下按钮 / 角色按钮 / 下拉统一 min-height:44px");
+  ok(/button,\s*\[role="button"\]\{min-width:44px\}/.test(touchBlock) && /button\.pm-link\{min-width:0\}/.test(touchBlock), "按钮最小宽度 44px，纯文字链式按钮不加宽");
+  ok(/\.icon-btn, \.modal-close\{[\s\S]{0,120}min-width:44px; min-height:44px/.test(touchBlock), "页头图标按钮 / 弹窗关闭 44×44 热区");
+  ok(/\.back-btn\{min-height:44px/.test(touchBlock) && /\.theme-chip\{min-width:44px; min-height:44px/.test(touchBlock), "返回 / 主题按钮 ≥44");
+  ok(/\.chip\{height:44px; padding:0 14px; border-radius:22px\}/.test(touchBlock) && /body\.in-quiz #filterBar \.chip\{height:44px/.test(touchBlock), "药丸 / 筛选 chip 统一 44 高");
+  ok(/\.wf-chip, \.wk-mode, \.wk-pick, \.rr-chip\{min-height:44px/.test(touchBlock) && /\.rec-btn, \.clear-all-btn, \.sb-btn\{min-height:44px\}/.test(touchBlock), "错题 / 复习 / 导入等次要操作按钮 ≥44");
+  ok(/\.sdviz \.vz-play\{width:44px; height:44px\}/.test(touchBlock) && /\.sdviz \.vz-scrub\{height:46px; margin:-13px 0\}/.test(touchBlock), "概念动画播放键与滑杆热区 ≥44");
+  ok(/html\[data-skin\] \.chip\{height:44px; padding:0 14px; border-radius:22px\}/.test(touchBlock) && /html\[data-skin\] \.wk-mode,\s*html\[data-skin\] \.wf-chip,\s*html\[data-skin\] \.cmp-chip\{min-height:44px; padding:10px 14px; border-radius:22px\}/.test(touchBlock), "皮肤层的 chip / 分段也被压回 44 高（同等优先级、后写覆盖）");
+  ok(/html\[data-skin\] \.sc-btn\{min-height:44px; padding:10px 13px\}/.test(touchBlock) && /\.sm-consent\{min-height:44px; align-items:center; padding:6px 0/.test(touchBlock) && /\.sm-consent input\{width:18px; height:18px/.test(touchBlock), "班级弹窗按钮与同意勾选整行 ≥44（复选框由整行 label 承接）");
+  ok(/html\[data-skin\] \.t-btn, \.t-btn\{min-height:44px; padding:10px 14px\}/.test(touchBlock) && /\.teacher-head-right \.theme-chip\{min-height:44px/.test(touchBlock) && /\.teacher-page \.t-note a, \.teacher-page \.t-login a\{display:inline-flex; align-items:center; min-height:44px\}/.test(touchBlock), "教师端按钮 / 主题切换 / 隐私链接 ≥44");
+  ok(/input:not\(\[type=checkbox\]\):not\(\[type=radio\]\):not\(\[type=range\]\):not\(\[type=file\]\):not\(\[type=hidden\]\),\s*textarea\{min-height:44px\}/.test(touchBlock), "文本输入框 / 文本域高度 ≥44");
+  ok(/\.tour-tip button:focus-visible\{outline:2px solid var\(--act\); outline-offset:2px\}/.test(appCss), "教程按钮键盘焦点可见");
+  /* 教程键盘操作 */
+  ok(/tip\.setAttribute\("role", "dialog"\)[\s\S]{0,140}aria-modal[\s\S]{0,90}aria-label", "新手教程"\)/.test(indexHtml), "教程提示是可访问对话框（role=dialog / aria-modal）");
+  ok(/k === "Escape" \|\| k === "Esc"[\s\S]{0,120}tourFinish\(true\)[\s\S]{0,80}toast\("已退出教程"\)/.test(indexHtml), "教程内按 Esc 直接退出并提示");
+  ok(/k === "ArrowRight" \|\| k === "ArrowDown" \|\| k === "ArrowLeft" \|\| k === "ArrowUp"[\s\S]{0,640}\.focus\(\)/.test(indexHtml), "选皮肤色卡支持方向键移动焦点");
+  ok(/document\.addEventListener\("keydown", tour\._key\)/.test(indexHtml) && /document\.removeEventListener\("keydown", tour\._key\)/.test(indexHtml) && /tour\._key = null/.test(indexHtml), "键盘监听成对挂载 / 移除，不随重看教程累积");
+  ok(/skinBox\.setAttribute\("role", "group"\)[\s\S]{0,100}aria-label/.test(indexHtml), "色卡组带分组语义与操作说明");
+  /* 教师端会话过期 */
+  ok(/function authExpired\(\)/.test(teacherJs) && /res\.status === 401 \|\| res\.status === 403\) && !\/\\\/teacher\\\/login\$\/\.test\(String\(path\)\)\) authExpired\(\)/.test(teacherJs), "任意教师接口 401/403 统一走 authExpired（登录失败不误触发）");
+  ok(/state\.resumeClassId = resume;/.test(teacherJs) && /var back = state\.resumeClassId \|\| "";/.test(teacherJs) && /loadClasses\(back\)/.test(teacherJs), "记下失效前班级，重新登录后自动回到该班级");
+  ok(/登录已过期，请重新输入邀请码；登录后会自动回到刚才的班级并刷新看板/.test(teacherJs), "登录页说明过期原因与后续动作");
+  ok(/id="sessionNote"[\s\S]{0,100}role="status" aria-live="polite"/.test(teacherHtml) && /\.t-session-note\{/.test(appCss), "重新登录成功后顶部轻提示（可读屏播报）");
+  ok(/loadDashboard\(\)\.catch\(function \(\) \{\}\); loadStudents\(\)\.catch\(function \(\) \{\}\); loadPacks\(\)/.test(teacherJs), "窗口重新聚焦时静默刷新看板 / 学生 / 课程包");
+}
+
 console.log("\n" + (fail === 0 ? "✓ 全部通过（" + pass + " 项）" : "✗ 有 " + fail + " 项失败（通过 " + pass + "）"));
 process.exit(fail === 0 ? 0 : 1);

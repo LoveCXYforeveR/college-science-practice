@@ -179,6 +179,31 @@ const COURSE = { equiv_inf: { name: "等价无穷小替换" }, domain: { name: "
   await wait(220);
   const codeAfter = d.getElementById("joinCode").textContent;
   ok(codeAfter && codeAfter !== codeBefore && /^[A-Z0-9]{4,16}$/.test(codeAfter), "轮换班级码生效", { codeBefore, codeAfter });
+
+  console.log("\n=== 5b. 会话过期：自动回登录，重新登录后自动恢复班级与看板 ===");
+  {
+    await w.TeacherApp.showPanel("c1");
+    await wait(260);
+    const savedBefore = w.sessionStorage.getItem("sd_teacher");
+    ok(!!savedBefore && /token/.test(savedBefore), "已登录且会话写入 sessionStorage");
+    w.TeacherApp.state.token = "expired-token";
+    d.getElementById("refreshStudents").click();
+    await wait(320);
+    ok(!d.getElementById("loginView").hidden && d.getElementById("appView").hidden, "token 失效后自动退回登录页（不卡在报错）");
+    ok(/登录已过期/.test(d.getElementById("loginErr").textContent), "登录页说明会话已过期", d.getElementById("loginErr").textContent);
+    ok(!w.sessionStorage.getItem("sd_teacher") && !w.localStorage.getItem("sd_teacher"), "失效 token 已从会话存储清除");
+    ok(w.TeacherApp.state.resumeClassId === "c1", "记住失效前所在班级，待恢复", w.TeacherApp.state.resumeClassId);
+    d.getElementById("inviteCode").value = "TEACH2026";
+    d.getElementById("loginForm").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
+    await wait(460);
+    ok(!d.getElementById("appView").hidden && d.getElementById("loginView").hidden, "重新登录成功回到教师端");
+    ok(w.TeacherApp.state.currentClassId === "c1", "自动回到失效前的班级", w.TeacherApp.state.currentClassId);
+    ok(!d.getElementById("sessionNote").hidden && /已重新登录/.test(d.getElementById("sessionNote").textContent), "顶部提示「已重新登录并刷新看板」", d.getElementById("sessionNote").textContent);
+    ok(/等价无穷小替换/.test(d.getElementById("topForgot").textContent), "看板已自动刷新回原班级数据");
+    ok(d.getElementById("exportMsg").textContent === "" && d.getElementById("assignMsg").textContent === "", "过期期间的 401 不残留「请求失败 / 看板加载失败」红字", { exp: d.getElementById("exportMsg").textContent, asg: d.getElementById("assignMsg").textContent });
+    ok(w.TeacherApp.state.resumeClassId === "", "恢复完成后清空待恢复标记");
+  }
+
   d.getElementById("logoutBtn").click();
   await wait(40);
   ok(!d.getElementById("loginView").hidden && d.getElementById("appView").hidden, "退出登录回到登录页");

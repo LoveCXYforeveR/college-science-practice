@@ -10430,6 +10430,9 @@ function tourBuild(){
 
   var tip = document.createElement("div");
   tip.className = "tour-tip";
+  tip.setAttribute("role", "dialog");
+  tip.setAttribute("aria-modal", "true");
+  tip.setAttribute("aria-label", "新手教程");
   tip.innerHTML = '<div class="tour-copy"><div class="tour-step"></div><b class="tour-title"></b><p class="tour-desc"></p></div>' +
     '<div class="tour-skins" hidden></div>' +
     '<div class="tour-act"><span class="tour-hint"><i></i>点高亮框内任意位置继续</span>' +
@@ -10504,6 +10507,30 @@ function tourBuild(){
   tour._place = function(){ if (tour.on) tourPlace(); };
   window.addEventListener("scroll", tour._place, true);
   window.addEventListener("resize", tour._place);
+
+  /* 键盘操作：Esc 随时退出教程；在选皮肤色卡上用方向键移动焦点，Enter / 空格选中 */
+  tour._key = function(e){
+    if (!tour.on) return;
+    var k = e.key;
+    if (k === "Escape" || k === "Esc") {
+      e.preventDefault();
+      tourFinish(true);
+      toast("已退出教程");
+      return;
+    }
+    var cur = e.target && e.target.closest ? e.target.closest("[data-tour-skin]") : null;
+    if (cur && (k === "ArrowRight" || k === "ArrowDown" || k === "ArrowLeft" || k === "ArrowUp")) {
+      var cards = Array.prototype.slice.call(tour.tip.querySelectorAll("[data-tour-skin]"));
+      var idx = cards.indexOf(cur);
+      if (idx >= 0 && cards.length) {
+        e.preventDefault();
+        var dir = (k === "ArrowRight" || k === "ArrowDown") ? 1 : -1;
+        var nxt = cards[(idx + dir + cards.length) % cards.length];
+        if (nxt) { try { nxt.focus(); } catch (e2) {} }
+      }
+    }
+  };
+  document.addEventListener("keydown", tour._key);
 }
 
 function tourNudge(){
@@ -10626,6 +10653,8 @@ function tourGo(i){
   if (skinBox) {
     if (st.skinPick) {
       skinBox.hidden = false;
+      skinBox.setAttribute("role", "group");
+      skinBox.setAttribute("aria-label", "选择界面皮肤（方向键移动，Enter 选中）");
       skinBox.innerHTML = SKIN_ORDER.map(function(k){
         var on = k === currentSkin();
         return '<button type="button" class="tour-skin' + (on ? " on" : "") + '" data-tour-skin="' + k + '" aria-pressed="' + (on ? "true" : "false") + '">' +
@@ -10683,6 +10712,10 @@ function tourFinish(mark){
     window.removeEventListener("scroll", tour._place, true);
     window.removeEventListener("resize", tour._place);
     tour._place = null;
+  }
+  if (tour._key) {
+    document.removeEventListener("keydown", tour._key);
+    tour._key = null;
   }
   try { document.body.classList.remove("modal-open"); } catch (e) {}
 
@@ -14851,7 +14884,7 @@ try { setupFluidBackground(); } catch (e) {}
         <button class="pm-tour" id="pmTourBtn" type="button">▶ 看新手教程（约 1 分钟，跟着点一遍就会）</button>
         <div class="pm-upd">
           <div class="pm-upd-head">
-            <span class="pm-ver">版本 <b id="pmVerText">2026.12.25-1300</b></span>
+            <span class="pm-ver">版本 <b id="pmVerText">2026.12.25-1400</b></span>
             <button class="pm-upd-btn" id="pmCheckBtn" type="button">检查更新</button>
           </div>
 

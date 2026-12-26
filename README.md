@@ -203,6 +203,7 @@
 - 切换入口：新手教程第一步（四张迷你色卡，点一下实时预览并记住）→ 个人设置 →「外观 → 界面主题」→ 右上角主题按钮循环（纸墨 → 现代极简 → 雾白 → 课堂蓝）→ URL 参数 `?skin=press|blueprint`。
 - 首次打开、教师端（`teacher.html`）、隐私页（`privacy.html`）与 PWA 启动底色都跟随默认雾白；已经把皮肤存进本地的老用户保持自己的选择，不会被默认值覆盖。
 - 两套新皮肤采用「横栏导航 + 账页卡片 + 目录行 + 发丝线 + 柔影 + 单处可按压按钮」的版式骨架，覆盖首页、练习、错题、学习报告、掌握度、解答题、概念动画、关系图、导入题目、个人设置、班级弹窗、教师端与隐私页；选中态统一为「浅底细彩边」，不再出现实心色块堆叠。
+- 触屏与键盘：手机上所有可点区域统一 ≥ 44×44；新手教程支持 `Esc` 退出、方向键在四张皮肤色卡间移动、`Enter` 选中，提示带对话框语义与焦点环。教师端任一接口返回 401/403 会自动回登录页、记住当前班级，重新登录后自动恢复看板并提示。
 
 <p align="center">
   <img src="docs/screenshots/redesign/05-ink-home-light.png" width="47%" alt="纸墨 2.0">
@@ -306,7 +307,7 @@ APK 构建需要本地 Android SDK（`aapt2` / `d8` / `apksigner`），不在仓
 ├── update.js             联网检测更新（清单 / 内容热更 / 主程序提示）
 ├── release.json          发布源：版本号、更新日志、内容包文件名
 ├── version.json          构建产物：给客户端读的清单（含 SW 缓存号）
-├── sw.js                 Service Worker（PWA 离线，缓存号 sd-math-pwa-v106）
+├── sw.js                 Service Worker（PWA 离线，缓存号 sd-math-pwa-v107）
 ├── vendor/               KaTeX
 ├── icons/
 └── scripts/              构建与校验脚本（validate / check-artifacts / stats / publish-update …）
