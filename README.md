@@ -307,7 +307,7 @@ APK 构建需要本地 Android SDK（`aapt2` / `d8` / `apksigner`），不在仓
 ├── update.js             联网检测更新（清单 / 内容热更 / 主程序提示）
 ├── release.json          发布源：版本号、更新日志、内容包文件名
 ├── version.json          构建产物：给客户端读的清单（含 SW 缓存号）
-├── sw.js                 Service Worker（PWA 离线，缓存号 sd-math-pwa-v108；/api 接口不缓存）
+├── sw.js                 Service Worker（PWA 离线，缓存号 sd-math-pwa-v109；/api 接口不缓存）
 ├── vendor/               KaTeX
 ├── icons/
 └── scripts/              构建与校验脚本（validate / check-artifacts / stats / publish-update …）

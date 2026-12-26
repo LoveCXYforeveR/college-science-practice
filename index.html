@@ -616,7 +616,7 @@
     <div class="panel">
       <div class="up-name"><input type="text" id="upName" placeholder="试卷名称（如：第三章练习）" maxlength="20"></div>
       <div class="up-name">
-        <select id="upSubject">
+        <select id="upSubject" aria-label="所属学科">
           <option value="高等数学">高等数学</option>
           <option value="线性代数">线性代数</option>
           <option value="大学物理">大学物理</option>
@@ -10019,7 +10019,7 @@ function backToCategories() {
   renderBankGrid();
   updatePracticeMode();
   syncQuizMode();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: scrollBeh() });
 }
 
 /* ======== 专注答题：状态同步 / 顶栏 / 底栏 / 菜单 ======== */
@@ -11633,7 +11633,7 @@ function bindEvents() {
     if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) handleUpFile(e.dataTransfer.files[0]);
   });
   document.getElementById("scrollTopBtn").addEventListener("click", function(){
-    window.scrollTo({top:0, behavior:"smooth"});
+    window.scrollTo({top:0, behavior: scrollBeh()});
   });
   document.getElementById("importFile").addEventListener("change", function(){
     if (this.files && this.files[0]) {
@@ -11725,6 +11725,14 @@ function isLowPower(){
   if (navigator.maxTouchPoints > 0 && window.innerWidth <= 1024) return true;
   return (window.innerWidth || 0) <= 760;
 }
+
+/* 系统「减少动态效果」偏好：为 true 时平滑滚动一律瞬移（scrollBeh()），
+   概念动画的连续播放也会在 viz.js 里降级为「点一下走一帧」。每次都现查，系统设置改了立即生效。 */
+function motionReduced(){
+  try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  catch (e) { return false; }
+}
+function scrollBeh(){ return motionReduced() ? "auto" : "smooth"; }
 
 /* 手机端标记：给 <html> 打 is-mobile，用于隐藏电脑端专属的文案与操作。
    isLowPower 是函数声明、已提升，这里在脚本块顶层调用是安全的。 */
@@ -12410,7 +12418,7 @@ function loadPaper(code) {
   updatePracticeMode();
   updateSmartBar();
   syncQuizMode();
-  window.scrollTo({top:0, behavior:"smooth"});
+  window.scrollTo({top:0, behavior: scrollBeh()});
 }
 
 function visibleQuestions() {
@@ -12606,7 +12614,7 @@ function goTo(idx) {
   }
   renderPager();
   renderQuizChrome();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: scrollBeh() });
 }
 
 function updatePendingBadge(count) {
@@ -12910,7 +12918,7 @@ function showResult(correct, wrong, unanswered, total, doScroll, pending) {
   if (bRedo) bRedo.addEventListener("click", function(){ resetCurrentPaper(); });
   if (bExit) bExit.addEventListener("click", function(){ backToCategories(); });
   if (doScroll !== false) {
-    setTimeout(function(){ banner.scrollIntoView({behavior:"smooth", block:"center"}); }, 100);
+    setTimeout(function(){ banner.scrollIntoView({behavior: scrollBeh(), block:"center"}); }, 100);
   }
 }
 
@@ -12924,7 +12932,7 @@ function resetCurrentPaper() {
   renderQuestions();
   updateScore();
   document.getElementById("resultBanner").classList.remove("show");
-  window.scrollTo({top:0, behavior:"smooth"});
+  window.scrollTo({top:0, behavior: scrollBeh()});
 }
 
 function escapeHtml(text) {
@@ -14346,7 +14354,7 @@ function jumpToPending() {
   if (!q) return;
   var card = document.getElementById("qcard-" + q.num);
   if (card && typeof card.scrollIntoView === "function") {
-    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    card.scrollIntoView({ behavior: scrollBeh(), block: "center" });
   }
   openAnswerModal(q.num);
 }
@@ -14590,7 +14598,7 @@ function renderPractice() {
   function keepCardInView(vi) {
     var cards = document.querySelectorAll("#practiceContent .pr-variant");
     if (cards[vi] && typeof cards[vi].scrollIntoView === "function") {
-      cards[vi].scrollIntoView({ behavior: "smooth", block: "center" });
+      cards[vi].scrollIntoView({ behavior: scrollBeh(), block: "center" });
     }
   }
   box.querySelectorAll(".pr-opt.clickable").forEach(function(el){
@@ -14793,7 +14801,7 @@ try { setupFluidBackground(); } catch (e) {}
           </div>
           <div class="pm-custom">
             <span>自定义</span>
-            <input id="pmGoal" type="number" min="1" max="100" step="1" value="10" />
+            <input id="pmGoal" type="number" min="1" max="100" step="1" value="10" aria-label="自定义每日目标题数" />
             <span>题 / 天</span>
           </div>
           <div class="pm-hint">首页环形进度和「今日推荐」都会跟着这个数字走</div>
@@ -14884,7 +14892,7 @@ try { setupFluidBackground(); } catch (e) {}
         <button class="pm-tour" id="pmTourBtn" type="button">▶ 看新手教程（约 1 分钟，跟着点一遍就会）</button>
         <div class="pm-upd">
           <div class="pm-upd-head">
-            <span class="pm-ver">版本 <b id="pmVerText">2026.12.25-1500</b></span>
+            <span class="pm-ver">版本 <b id="pmVerText">2026.12.25-1600</b></span>
             <button class="pm-upd-btn" id="pmCheckBtn" type="button">检查更新</button>
           </div>
 

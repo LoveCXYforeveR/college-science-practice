@@ -19,6 +19,13 @@
   var SVGNS = "http://www.w3.org/2000/svg";
   var W = 320, H = 200, P = 26; // 画布尺寸与边距
 
+  /* 系统「减少动态效果」：连续扫动的相位动画改为「点一下走一帧」，
+     拖动进度条与改参数（用户自己发起的操作）保留即时反馈。 */
+  function reducedMotion() {
+    try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+    catch (e) { return false; }
+  }
+
   function svgEl(tag, attrs) {
     var e = document.createElementNS(SVGNS, tag);
     if (attrs) for (var k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
@@ -128,12 +135,16 @@
       text: function (x, y, txt, st) { var e = g.add("text", Object.assign({ x: g.X(x), y: g.Y(y), "font-size": 11 }, st || {})); e.textContent = txt; return e; }
     });
 
-    // 控件条
+    // 控件条（播放键用原生 <button>：Tab 可达、Enter/空格与读屏点击都能触发，名称由 syncPlayUi 维护）
     var bar = div("vz-bar");
-    var playBtn = div("vz-play", "▶");
+    var playBtn = document.createElement("button");
+    playBtn.type = "button";
+    playBtn.className = "vz-play";
+    playBtn.textContent = "▶";
     var scrub = document.createElement("input");
     scrub.type = "range"; scrub.min = "0"; scrub.max = "1000"; scrub.value = "0";
     scrub.className = "vz-scrub";
+    scrub.setAttribute("aria-label", "动画进度");
     var read = div("vz-val", "");
     bar.appendChild(playBtn); bar.appendChild(scrub); bar.appendChild(read);
 
@@ -168,6 +179,14 @@
     function render() {
       try { spec.draw(g, t, params, setRead); }
       catch (e) { if (window.console) console.error("[viz] draw error", e); }
+      scrub.setAttribute("aria-valuetext", Math.round(t * 100) + "%");
+    }
+    function syncPlayUi() {
+      var rm = reducedMotion();
+      var label = playing ? "暂停动画" : (rm ? "下一帧（已开启减少动态效果）" : "播放动画");
+      playBtn.textContent = playing ? "⏸" : "▶";
+      playBtn.setAttribute("aria-label", label);
+      playBtn.title = label;
     }
     function tick(ts) {
       if (!playing) return;
@@ -179,8 +198,17 @@
       raf = requestAnimationFrame(tick);
     }
     function play() {
-      if (playing) { playing = false; playBtn.textContent = "▶"; if (raf) cancelAnimationFrame(raf); raf = null; last = null; return; }
-      playing = true; playBtn.textContent = "⏸"; last = null; raf = requestAnimationFrame(tick);
+      if (playing) { playing = false; if (raf) cancelAnimationFrame(raf); raf = null; last = null; syncPlayUi(); return; }
+      /* 减少动态：不连续扫动，每按一次前进 1/8 圈，画面一帧一帧跳到位 */
+      if (reducedMotion()) {
+        t = (Math.floor(t * 8 + 1e-6) + 1) / 8;
+        if (t >= 1) t = 0;
+        scrub.value = String(Math.round(t * 1000));
+        render();
+        syncPlayUi();
+        return;
+      }
+      playing = true; last = null; syncPlayUi(); raf = requestAnimationFrame(tick);
     }
     playBtn.addEventListener("click", play);
     scrub.addEventListener("input", function () {
@@ -195,6 +223,7 @@
     if (spec.controls && spec.controls.length) el.appendChild(paramsBox);
     g.clear();
     render();
+    syncPlayUi();
 
     return {
       el: el,

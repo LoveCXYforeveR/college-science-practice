@@ -289,5 +289,32 @@ console.log("\n=== 10. Service Worker 不缓存接口 ===");
   ok(/var _u = new URL\(req\.url\);[\s\S]{0,260}var _u = new URL/.test(sw) === false, "_u 只解析一次（没有重复声明）");
 }
 
+console.log("\n=== 11. 减少动态效果（prefers-reduced-motion）与读屏名称 ===");
+{
+  const vizJs = read("viz.js");
+  const rmAnchor = appCss.indexOf("整站降级");
+  const rmStart = rmAnchor >= 0 ? appCss.indexOf("@media(prefers-reduced-motion:reduce){", rmAnchor) : -1;
+  const rmBlock = rmStart >= 0 ? appCss.slice(rmStart, rmStart + 900) : "";
+  ok(rmStart >= 0 && /^@media\(prefers-reduced-motion:reduce\)\{\s*\.fluid-bg\{display:none!important\}/.test(rmBlock), "流体背景整层隐藏写在全局降级块开头");
+  ok(/animation-duration:\.001ms!important; animation-delay:0s!important; animation-iteration-count:1!important/.test(rmBlock), "全局动画压到 0.001ms、去延迟、只播一次（依赖 animationend 的逻辑照常收到事件）");
+  ok(/transition-duration:\.001ms!important; transition-delay:0s!important/.test(rmBlock), "全局过渡同样压到 0.001ms（此前只停了 animation，169 个过渡仍在动）");
+  ok(/scroll-behavior:auto!important/.test(rmBlock), "滚动一律瞬移");
+  ok(/\.home-card:hover, \.home-smart:hover, \.paper-tab:hover, \.bank-cat:hover\{transform:none\}/.test(rmBlock), "悬停抬升类装饰位移取消");
+  /* JS 平滑滚动统一走 motionReduced() 判定 */
+  ok(/function motionReduced\(\)\{[\s\S]{0,220}matchMedia\("\(prefers-reduced-motion: reduce\)"\)/.test(indexHtml), "motionReduced() 每次现查系统偏好（改了立即生效）");
+  ok(/function scrollBeh\(\)\{ return motionReduced\(\) \? "auto" : "smooth"; \}/.test(indexHtml), "scrollBeh() 在减少动态时返回 auto");
+  ok(!/behavior:\s*["']smooth["']/.test(indexHtml), "页面里不再有写死的 behavior:\"smooth\"");
+  ok((indexHtml.match(/behavior: scrollBeh\(\)/g) || []).length === 8, "8 处滚动调用全部改走 scrollBeh()", (indexHtml.match(/behavior: scrollBeh\(\)/g) || []).length);
+  /* 读屏名称补齐（CDP 无障碍树自查发现的三类无名称控件） */
+  ok(/<select id="upSubject" aria-label="所属学科">/.test(indexHtml), "导入页「所属学科」下拉有读屏名称");
+  ok(/<input id="pmGoal"[^>]*aria-label="自定义每日目标题数"/.test(indexHtml), "个人设置「自定义每日目标题数」有读屏名称");
+  ok(/scrub\.setAttribute\("aria-label", "动画进度"\)/.test(vizJs) && /scrub\.setAttribute\("aria-valuetext", Math\.round\(t \* 100\) \+ "%"\)/.test(vizJs), "概念动画进度滑杆有名称与百分比读数");
+  ok(/var playBtn = document\.createElement\("button"\);\s*playBtn\.type = "button";\s*playBtn\.className = "vz-play";/.test(vizJs), "概念动画播放键改为原生 button（Tab 可达、Enter/空格可触发）");
+  ok(/function syncPlayUi\(\)[\s\S]{0,260}playBtn\.textContent = playing \? "⏸" : "▶"[\s\S]{0,120}playBtn\.setAttribute\("aria-label", label\)/.test(vizJs), "播放键读屏名随状态切换（播放 / 暂停 / 下一帧）");
+  ok(/function reducedMotion\(\)[\s\S]{0,220}prefers-reduced-motion: reduce/.test(vizJs) && /下一帧（已开启减少动态效果）/.test(vizJs), "viz.js 识别系统减少动态偏好并给出「下一帧」提示");
+  ok(/if \(reducedMotion\(\)\) \{\s*t = \(Math\.floor\(t \* 8 \+ 1e-6\) \+ 1\) \/ 8;[\s\S]{0,160}render\(\);[\s\S]{0,60}return;/.test(vizJs), "减少动态下点播放键只前进 1/8 圈（不启动 rAF 连续扫动）");
+  ok(/\.sdviz \.vz-play\{[^}]*padding:0;/.test(appCss), "原生 button 版本重置内边距，保持圆形播放键外观");
+}
+
 console.log("\n" + (fail === 0 ? "✓ 全部通过（" + pass + " 项）" : "✗ 有 " + fail + " 项失败（通过 " + pass + "）"));
 process.exit(fail === 0 ? 0 : 1);
