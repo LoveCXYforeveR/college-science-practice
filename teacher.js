@@ -466,8 +466,13 @@
     var rf = $("refreshStudents");
     if (rf) rf.addEventListener("click", function () {
       if (!state.token) return;
-      busyRun(rf, function () { return Promise.all([loadStudents(), loadPacks(), loadDashboard()]); }, "刷新中…")
-        .catch(function () {});
+      busyRun(rf, function () {
+        var keep = state.currentClassId;
+        /* 连同班级列表一起刷新：学生退班后「我的班级」里的人数也要跟着变 */
+        return loadClasses(keep).catch(function (e) {
+          if (!isAuthErr(e)) setMsg("exportMsg", "刷新失败：" + ((e && e.message) || "网络错误"), true);
+        });
+      }, "刷新中…").catch(function () {});
     });
     if (G.addEventListener) G.addEventListener("focus", function () {
       var av = $("appView");

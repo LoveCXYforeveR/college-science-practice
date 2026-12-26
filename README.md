@@ -307,7 +307,7 @@ APK 构建需要本地 Android SDK（`aapt2` / `d8` / `apksigner`），不在仓
 ├── update.js             联网检测更新（清单 / 内容热更 / 主程序提示）
 ├── release.json          发布源：版本号、更新日志、内容包文件名
 ├── version.json          构建产物：给客户端读的清单（含 SW 缓存号）
-├── sw.js                 Service Worker（PWA 离线，缓存号 sd-math-pwa-v107）
+├── sw.js                 Service Worker（PWA 离线，缓存号 sd-math-pwa-v108；/api 接口不缓存）
 ├── vendor/               KaTeX
 ├── icons/
 └── scripts/              构建与校验脚本（validate / check-artifacts / stats / publish-update …）
@@ -469,6 +469,7 @@ ANR 0 次 / JS 错误 0 个
 ## 交付与验收
 
 - 交付形态与验收清单：[docs/验收说明.md](docs/验收说明.md)（四端产物路径与体积、逐模块可演示步骤、门禁结果、截图索引、已知边界）。
+- 实机演练记录：[docs/实机演练记录-20261225.md](docs/实机演练记录-20261225.md)（按 A–E 清单 40 项真实浏览器演练，40/40 通过；记录并修复了 SW 缓存接口、教师端刷新人数两处问题）。
 - 界面截图索引：[docs/screenshots/redesign/](docs/screenshots/redesign/)（四套皮肤首页、选皮肤引导、掌握度、概念动画、关系图、班级弹窗、教师端、隐私页）。
 - 班级模式服务端：本地演示 `server/dev_server.js`，接口契约与 Cloudflare D1 部署步骤见 [server/README.md](server/README.md)。
 

@@ -1,4 +1,4 @@
-const CACHE = "sd-math-pwa-v107";
+const CACHE = "sd-math-pwa-v108";
 const ASSETS = [
   "./",
   "./index.html",
@@ -53,12 +53,18 @@ self.addEventListener("activate", function(e){
 self.addEventListener("fetch", function(e){
   if (e.request.method !== "GET") return;
   var req = e.request;
+  var _u = new URL(req.url);
+
+  /* 接口请求（/api/...）一律不经过 Service Worker 缓存：
+     班级会话、看板、学生列表、授权状态都要实时；
+     如果被下面「先用缓存、后台更新」那套命中，老师刚布置的小练、
+     刚撤销的授权都会先读到旧响应。离线时由页面自身的离线队列处理。 */
+  if (/^\/api\//.test(_u.pathname)) return;
 
   /* 更新清单和内容包必须每次都问网络。
      它们每次带不同的 ?t= / ?v=，如果走下面「缓存优先」那套，
      一是读到旧清单就永远发现不了新版本，二是每个 query 都会往缓存里留一份，
      缓存会无限膨胀。 */
-  var _u = new URL(req.url);
   if (/\/version\.json$/.test(_u.pathname) || /[?&]v=/.test(_u.search)) {
     e.respondWith(fetch(req, { cache: "no-store" }).catch(function(){
       return Response.error();

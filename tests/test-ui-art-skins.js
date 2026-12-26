@@ -276,6 +276,17 @@ console.log("\n=== 9. P2 无障碍：触控目标 44px / 教程键盘操作 / �
   ok(/登录已过期，请重新输入邀请码；登录后会自动回到刚才的班级并刷新看板/.test(teacherJs), "登录页说明过期原因与后续动作");
   ok(/id="sessionNote"[\s\S]{0,100}role="status" aria-live="polite"/.test(teacherHtml) && /\.t-session-note\{/.test(appCss), "重新登录成功后顶部轻提示（可读屏播报）");
   ok(/loadDashboard\(\)\.catch\(function \(\) \{\}\); loadStudents\(\)\.catch\(function \(\) \{\}\); loadPacks\(\)/.test(teacherJs), "窗口重新聚焦时静默刷新看板 / 学生 / 课程包");
+  ok(/return loadClasses\(keep\)\.catch\(function \(e\) \{[\s\S]{0,120}刷新失败/.test(teacherJs), "刷新按钮连同班级列表一起刷新（退班后人数同步）");
+}
+
+console.log("\n=== 10. Service Worker 不缓存接口 ===");
+{
+  const sw = read("sw.js");
+  const bypass = 'if (/^\\/api\\//.test(_u.pathname)) return;';
+  const bp = sw.indexOf(bypass), cp = sw.indexOf("caches.match(req)");
+  ok(bp >= 0, "sw.js 对 /api/ 请求直接旁路（交给网络，不进缓存）", bp);
+  ok(bp >= 0 && cp > bp, "旁路判断写在静态资源缓存逻辑之前");
+  ok(/var _u = new URL\(req\.url\);[\s\S]{0,260}var _u = new URL/.test(sw) === false, "_u 只解析一次（没有重复声明）");
 }
 
 console.log("\n" + (fail === 0 ? "✓ 全部通过（" + pass + " 项）" : "✗ 有 " + fail + " 项失败（通过 " + pass + "）"));

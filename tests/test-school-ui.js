@@ -192,6 +192,7 @@ const COURSE = { equiv_inf: { name: "等价无穷小替换" }, domain: { name: "
     ok(!d.getElementById("loginView").hidden && d.getElementById("appView").hidden, "token 失效后自动退回登录页（不卡在报错）");
     ok(/登录已过期/.test(d.getElementById("loginErr").textContent), "登录页说明会话已过期", d.getElementById("loginErr").textContent);
     ok(!w.sessionStorage.getItem("sd_teacher") && !w.localStorage.getItem("sd_teacher"), "失效 token 已从会话存储清除");
+    ok(apiCalls.some(c => /\/teacher\/classes$/.test(c.path)), "刷新按钮先重拉班级列表（班级人数 / 名称同步）", apiCalls.map(c => c.path));
     ok(w.TeacherApp.state.resumeClassId === "c1", "记住失效前所在班级，待恢复", w.TeacherApp.state.resumeClassId);
     d.getElementById("inviteCode").value = "TEACH2026";
     d.getElementById("loginForm").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
