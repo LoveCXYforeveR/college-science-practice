@@ -182,6 +182,26 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms || 30));
     w.School.closeModal();
   }
 
+  console.log("\n=== 5c. 打开「班级同步」弹窗自动刷新会话：老师新布置的任务免 F5 可见 ===");
+  {
+    ok(!w.School._test.cfg().assignments.some(a => a.title === "极限小练"), "布置前本地缓存里还没有新任务");
+    await store.createAssignment({ id: "a2", classId: "c1", title: "极限小练", atomIds: ["equiv_inf"], createdBy: "t_demo" });
+    const sessBefore = apiCalls.filter(c => c.method === "GET" && c.path === "/api/school/session").length;
+    w.School.openModal();
+    const m2 = w.document.getElementById("schoolModal");
+    ok(m2.classList.contains("show") && !/极限小练/.test(m2.textContent), "打开时先即时画出本地缓存（还没有新任务，不等网络）");
+    await wait(160);
+    const sessAfter = apiCalls.filter(c => c.method === "GET" && c.path === "/api/school/session").length;
+    ok(sessAfter > sessBefore, "打开弹窗自动请求一次 GET /api/school/session", { sessBefore, sessAfter });
+    ok(m2.classList.contains("show") && /极限小练/.test(m2.textContent) && /1 个考点/.test(m2.textContent), "拉到最新会话后弹窗重绘：本周任务出现「极限小练 · 1 个考点」", m2.textContent.replace(/\s+/g, " ").slice(0, 160));
+    ok(w.School._test.cfg().assignments.some(a => a.title === "极限小练"), "最新任务也写回本地缓存（下次打开立即可见）");
+    w.School.openModal();
+    const ref1 = m2.querySelector('[data-school-act="grant"]');
+    await wait(160);
+    ok(!!ref1 && m2.querySelector('[data-school-act="grant"]') === ref1, "内容未变时后台刷新不重建 DOM（正在点的按钮不被替换）");
+    w.School.closeModal();
+  }
+
   console.log("\n=== 6. 退出班级（保留云端）→ Solo；再入班删除云端 ===");
   const localBefore = w.eval("answerLog.length");
   const sidBefore = cfg.studentId, tokBefore = cfg.token;

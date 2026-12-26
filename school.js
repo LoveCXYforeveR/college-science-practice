@@ -432,6 +432,7 @@
       '</div>';
   }
   var modalReturnFocus = null;
+  var lastModalHtml = "";
   function ensureModal() {
     if (!G.document || !G.document.body) return null;
     var m = G.document.getElementById("schoolModal");
@@ -460,7 +461,8 @@
       try { modalReturnFocus = G.document.activeElement; } catch (e) {}
     }
     m.setAttribute("aria-labelledby", "smTitle");
-    m.innerHTML = '<div class="sm-card-wrap">' + modalHTML() + '</div>';
+    lastModalHtml = '<div class="sm-card-wrap">' + modalHTML() + '</div>';
+    m.innerHTML = lastModalHtml;
     m.classList.add("show");
     try {
       var ni = m.querySelector("#schoolNick");
@@ -472,10 +474,35 @@
         if (first && first.focus) first.focus();
       } catch (e) {}
     }, 30);
+
+    /* 每次打开「班级同步」都顺手向服务端要一次最新会话：
+       老师刚布置的小练、授权状态、班级名不用按 F5 刷新整页，点「管理」就能看到。
+       先画出本地缓存（打开不等待网络），拉到新数据后只在内容确实变了才重绘，
+       并把焦点留在刚才那个操作按钮上，不打断键盘操作。 */
+    if (isEnabled()) {
+      refreshSession().then(function (d) {
+        if (!d) return;
+        var mm = G.document && G.document.getElementById("schoolModal");
+        if (!mm || !mm.classList.contains("show")) return;
+        var next = '<div class="sm-card-wrap">' + modalHTML() + '</div>';
+        if (next === lastModalHtml) return;
+        var active = G.document.activeElement;
+        var act = active && active.getAttribute ? active.getAttribute("data-school-act") : null;
+        var hadFocus = !!(active && mm.contains && mm.contains(active));
+        lastModalHtml = next;
+        mm.innerHTML = next;
+        try {
+          var again = act ? mm.querySelector('[data-school-act="' + act + '"]') : null;
+          if (again && again.focus) again.focus();
+          else if (hadFocus && mm.focus) mm.focus();
+        } catch (e) {}
+      }).catch(function () {});
+    }
   }
   function closeModal() {
     var m = G.document && G.document.getElementById("schoolModal");
     if (m) m.classList.remove("show");
+    lastModalHtml = "";
     try { if (modalReturnFocus && modalReturnFocus.focus) modalReturnFocus.focus(); } catch (e) {}
     modalReturnFocus = null;
   }
